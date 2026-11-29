@@ -152,12 +152,15 @@ final class DealphaingTest {
         };
         final Logger logger = Logger.getLogger(Dealphaing.class);
         final Level level = logger.getLevel();
+        final boolean additive = logger.getAdditivity();
         logger.setLevel(Level.INFO);
+        logger.setAdditivity(false);
         logger.addAppender(appender);
         try {
             new Unchecked<>(run).value();
         } finally {
             logger.removeAppender(appender);
+            logger.setAdditivity(additive);
             logger.setLevel(level);
         }
         return messages;

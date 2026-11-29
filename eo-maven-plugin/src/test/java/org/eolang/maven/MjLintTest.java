@@ -382,7 +382,9 @@ final class MjLintTest {
         };
         final Logger logger = Logger.getLogger(Linting.class);
         final Level level = logger.getLevel();
+        final boolean additive = logger.getAdditivity();
         logger.setLevel(Level.ALL);
+        logger.setAdditivity(false);
         logger.addAppender(appender);
         try {
             Assertions.assertThrows(
@@ -392,6 +394,7 @@ final class MjLintTest {
             );
         } finally {
             logger.removeAppender(appender);
+            logger.setAdditivity(additive);
             logger.setLevel(level);
         }
         MatcherAssert.assertThat(
