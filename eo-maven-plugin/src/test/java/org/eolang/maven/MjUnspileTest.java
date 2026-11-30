@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Set;
 import org.eolang.cache.Saved;
+import org.eolang.maven.MjOptions.Filters;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -41,9 +42,8 @@ final class MjUnspileTest {
 
     @Test
     void keepsSpecifiedClasses(@Mktmp final Path temp) throws IOException {
-        final FakeMaven maven = new FakeMaven(temp).with(
-            "binaries", new BinaryFilters(Set.of(), Set.of(), Set.of("EOorg/package-info.class"))
-        );
+        final FakeMaven maven = new FakeMaven(temp)
+            .with("filters", new Filters(Set.of(), Set.of(), Set.of("EOorg/package-info.class")));
         new Saved("gen1", maven.generatedPath().resolve("EOorg/package-info.java")).value();
         new Saved(
             "gen2", maven.generatedPath().resolve("EOorg/EOeolang/package-info.java")

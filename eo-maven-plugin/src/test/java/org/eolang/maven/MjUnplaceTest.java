@@ -12,9 +12,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.eolang.cache.Saved;
+import org.eolang.maven.MjOptions.Filters;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -51,9 +53,8 @@ final class MjUnplaceTest {
     @Test
     @SuppressWarnings("PMD.UnnecessaryLocalRule")
     void keepsClasses(@Mktmp final Path temp) throws IOException {
-        final FakeMaven maven = new FakeMaven(temp).with(
-            "binaries", new BinaryFilters(Set.of(), Set.of(), Set.of("**/*.class"))
-        );
+        final Filters filters = new Filters(Set.of(), Set.of(), Set.of("**/*.class"));
+        final FakeMaven maven = new FakeMaven(temp).with("filters", filters);
         final Path clazz = MjUnplaceTest.placed(temp, maven, "class");
         final Path text = MjUnplaceTest.placed(clazz, maven, "txt");
         MatcherAssert.assertThat(
@@ -114,6 +115,29 @@ final class MjUnplaceTest {
             "The binary that place left alone must stay, but it was deleted",
             Files.exists(target),
             Matchers.is(true)
+        );
+    }
+
+    @Test
+    void preservesBinaryFiltersWhenConfigured() {
+        final MjPlace mojo = new MjPlace();
+        final Filters defaults = mojo.binaries();
+        mojo.setPlaceBinaries(Set.of("*.class"));
+        mojo.setSkipBinaries(Set.of("*.txt"));
+        mojo.setKeepBinaries(Set.of("*.jar"));
+        final Filters configured = mojo.binaries();
+        mojo.setPlaceBinaries(Set.of("*.bin"));
+        final Filters included = mojo.binaries();
+        mojo.setSkipBinaries(Set.of("*.so"));
+        MatcherAssert.assertThat(
+            "Each binary parameter must preserve the other filters",
+            List.of(defaults, configured, included, mojo.binaries()),
+            Matchers.contains(
+                new Filters(Set.of("**"), Set.of(), Set.of()),
+                new Filters(Set.of("*.class"), Set.of("*.txt"), Set.of("*.jar")),
+                new Filters(Set.of("*.bin"), Set.of("*.txt"), Set.of("*.jar")),
+                new Filters(Set.of("*.bin"), Set.of("*.so"), Set.of("*.jar"))
+            )
         );
     }
 

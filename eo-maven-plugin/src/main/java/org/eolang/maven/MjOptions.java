@@ -18,47 +18,39 @@ public abstract class MjOptions extends MjSafe {
     /**
      * Filters for binary placement and removal.
      */
-    private BinaryFilters binaries;
+    private Filters filters;
 
     /**
      * Ctor.
      */
     protected MjOptions() {
-        this.binaries = new BinaryFilters(
-            new SetOf<>("**"), new SetOf<>(), new SetOf<>()
-        );
+        this.filters = new Filters(new SetOf<>("**"), new SetOf<>(), new SetOf<>());
     }
 
     /**
-     * List of inclusion GLOB filters for finding class files while placing them from where
-     * they were resolved to classes directory.
+     * Glob patterns in {@code <placeBinaries>} that select resolved files to place.
      *
      * @param globs Glob patterns
      * @since 0.15
      */
     @Parameter
     public final void setPlaceBinaries(final Set<String> globs) {
-        this.binaries = new BinaryFilters(
-            globs, this.binaries.excludes(), this.binaries.keeps()
-        );
+        this.filters = new Filters(globs, this.filters.excludes(), this.filters.keeps());
     }
 
     /**
-     * List of exclusion GLOB filters for finding class files while placing them from where
-     * they were resolved to classed directory.
+     * Glob patterns in {@code <skipBinaries>} for resolved files to skip when placing.
      *
      * @param globs Glob patterns
      * @since 0.15
      */
     @Parameter
     public final void setSkipBinaries(final Set<String> globs) {
-        this.binaries = new BinaryFilters(
-            this.binaries.includes(), globs, this.binaries.keeps()
-        );
+        this.filters = new Filters(this.filters.includes(), globs, this.filters.keeps());
     }
 
     /**
-     * List of inclusion GLOB filters for unplacing and unspiling (ONLY these files will stay).
+     * Glob patterns in {@code <keepBinaries>} for files to retain when unplacing or unspiling.
      *
      * @param globs Glob patterns
      * @see <a href="https://news.eolang.org/2022-07-15-placing-and-unplacing.html">Placing and Unplacing in JAR Artifacts</a>
@@ -66,9 +58,7 @@ public abstract class MjOptions extends MjSafe {
      */
     @Parameter
     public final void setKeepBinaries(final Set<String> globs) {
-        this.binaries = new BinaryFilters(
-            this.binaries.includes(), this.binaries.excludes(), globs
-        );
+        this.filters = new Filters(this.filters.includes(), this.filters.excludes(), globs);
     }
 
     /**
@@ -76,7 +66,17 @@ public abstract class MjOptions extends MjSafe {
      *
      * @return Filters set for this goal
      */
-    final BinaryFilters binaries() {
-        return this.binaries;
+    final Filters binaries() {
+        return this.filters;
+    }
+
+    /**
+     * Binary inclusion, exclusion and retention patterns.
+     *
+     * @param includes Files eligible for placement
+     * @param excludes Files excluded from placement
+     * @param keeps Files preserved during removal
+     */
+    record Filters(Set<String> includes, Set<String> excludes, Set<String> keeps) {
     }
 }
