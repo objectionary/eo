@@ -594,13 +594,16 @@
   The arguments a record of the protocol binds, without the "ρ" it binds
   to the formation of the entry, which the atom leaves out. Any other "ρ"
   is one the runtime never lets a copy rebind, so its entry is a taint.
+  The "site🌵" the siting gives to every "if" is left out too, since it
+  only tells phino where the "if" stands, and the program that runs has
+  no such attribute.
   -->
   <xsl:function name="eo:binds" as="element()*">
     <xsl:param name="record" as="element()?"/>
     <xsl:for-each select="$record/*[@attr = 'ρ' and not(self::meta and eo:entry(normalize-space(.)))][1]">
       <xsl:sequence select="eo:taint(concat('The record ', $record/@meta, ' of the entry ', $number, ' binds ρ to ', normalize-space(.), ', which the runtime never lets a copy rebind'))"/>
     </xsl:for-each>
-    <xsl:sequence select="$record/*[not(@attr = 'ρ')]"/>
+    <xsl:sequence select="$record/*[not(@attr = ('ρ', 'site🌵'))]"/>
   </xsl:function>
   <!-- A record is the entry when it spells out the formation with the λ of the entry. -->
   <xsl:function name="eo:entry" as="xs:boolean">
@@ -1158,14 +1161,15 @@
   since the atom has nothing to bind that argument to, and a void left
   unset fails the copy once the program runs. A copy phino put a symbol
   in the place of, where it cut a loop, takes every argument as the record
-  of the protocol that spells it out.
+  of the protocol that spells it out. The "site🌵" of an "if" is no
+  argument the program that runs knows, so it is left out.
   -->
   <xsl:function name="eo:arguments" as="element()*">
     <xsl:param name="copy" as="element()"/>
-    <xsl:for-each select="$copy[self::deferred]/with/*[not(self::symbol)][1]">
+    <xsl:for-each select="$copy[self::deferred]/with/*[not(@attr = 'site🌵')][not(self::symbol)][1]">
       <xsl:sequence select="eo:taint(concat('The deferred symbol ', $copy/@symbol, ' of the entry ', $number, ' has the argument ', @attr, ', which is no symbol'))"/>
     </xsl:for-each>
-    <xsl:sequence select="$copy/with/*"/>
+    <xsl:sequence select="$copy/with/*[not(@attr = 'site🌵')]"/>
   </xsl:function>
   <!--
   The object a copy is made of, as a chain of takes off the atom: the
