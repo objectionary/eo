@@ -170,8 +170,7 @@ final class LnOnlyPhi implements Line {
     ) {
         final Lhs lhs = new Lhs(inner);
         final int stars = lhs.stars();
-        final boolean open = stars >= 0 || lhs.bare();
-        final Level level = this.transition(stack, suffix, open, emit);
+        final Level level = this.transition(stack, suffix, stars >= 0 || lhs.bare(), emit);
         if (stars >= 0 || !lhs.reversed()) {
             level.consumeReceiver();
         }
