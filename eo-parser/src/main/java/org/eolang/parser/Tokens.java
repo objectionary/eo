@@ -644,6 +644,7 @@ final class Tokens {
     /**
      * Find a marker outside strings and parenthesized expressions.
      * The marker predicate may inspect the next two characters.
+     *
      * @param text Source text
      * @param marker Predicate checking a candidate position
      * @return The first matching index, or -1
