@@ -7,7 +7,6 @@ package org.eolang.parser;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.function.IntPredicate;
 import org.xembly.Directive;
 
 /**
@@ -118,7 +117,7 @@ final class Eo implements Iterable<Directive> {
      * @return Index of the top-level marker, or -1
      */
     static int topLevelGreaterBracketIndex(final String body) {
-        return Eo.topLevelMarker(
+        return Tokens.topLevelMarker(
             body,
             idx -> body.charAt(idx) == '>'
                 && body.charAt(idx + 1) == ' '
@@ -141,7 +140,7 @@ final class Eo implements Iterable<Directive> {
      * @return Index of the top-level marker, or -1
      */
     static int topLevelPlusPlusArrowIndex(final String body) {
-        return Eo.topLevelMarker(body, idx -> Eo.spacedMarker(body, idx, "++>"));
+        return Tokens.topLevelMarker(body, idx -> Eo.spacedMarker(body, idx, "++>"));
     }
 
     /**
@@ -159,7 +158,7 @@ final class Eo implements Iterable<Directive> {
      * @return Index of the top-level marker, or -1
      */
     static int topLevelMinusMinusArrowIndex(final String body) {
-        return Eo.topLevelMarker(body, idx -> Eo.spacedMarker(body, idx, "-->"));
+        return Tokens.topLevelMarker(body, idx -> Eo.spacedMarker(body, idx, "-->"));
     }
 
     /**
@@ -186,28 +185,6 @@ final class Eo implements Iterable<Directive> {
     ) {
         return idx > 0 && body.charAt(idx - 1) == ' '
             && body.startsWith(marker, idx);
-    }
-
-    private static int topLevelMarker(
-        final String body, final IntPredicate marker
-    ) {
-        int depth = 0;
-        int found = -1;
-        int idx = 0;
-        while (idx < body.length() - 2 && found < 0) {
-            final char glyph = body.charAt(idx);
-            if (Tokens.opensString(body, idx)) {
-                idx = Tokens.closingQuote(body, idx);
-            } else if (glyph == '(') {
-                depth = depth + 1;
-            } else if (glyph == ')') {
-                depth = depth - 1;
-            } else if (depth == 0 && marker.test(idx)) {
-                found = idx;
-            }
-            idx = idx + 1;
-        }
-        return found;
     }
 
     private static int mergeBytesContinuation(

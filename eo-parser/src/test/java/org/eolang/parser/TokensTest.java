@@ -20,6 +20,24 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 final class TokensTest {
 
+    @Test
+    void findsInlinePhiAfterAQuoteInAName() {
+        final String text = "a\"b > [x]";
+        MatcherAssert.assertThat(
+            "a quote within a name hides the following inline-phi suffix",
+            Tokens.inlinePhi(text), Matchers.equalTo(text.indexOf('>'))
+        );
+    }
+
+    @Test
+    void ignoresInlinePhiMarkersInsideStringsAndGroups() {
+        final String text = "\"inside > [x]\" (nested > [y]) > [z]";
+        MatcherAssert.assertThat(
+            "a marker in a string or group hides the top-level inline-phi suffix",
+            Tokens.inlinePhi(text), Matchers.equalTo(text.lastIndexOf('>'))
+        );
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = {
