@@ -150,7 +150,7 @@
   <xsl:key name="eo:number" match="dataized[@number] | symbolized[@number]" use="upper-case(normalize-space(.))"/>
   <xsl:key name="eo:deferred" match="deferred | looped[@symbol]" use="@symbol"/>
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
-  <xsl:key name="eo:aliased" match="answered | morphed | bound" use="@meta"/>
+  <xsl:key name="eo:aliased" match="answered | morphed | bound | shared" use="@meta"/>
   <!-- The voids of this entry, by symbol, each as its path and its carrier. -->
   <xsl:variable name="eo:voids" as="map(xs:string, xs:string+)">
     <xsl:map>
@@ -537,12 +537,13 @@
   The bytes of a message the protocol names by the meta of its record, as
   phino writes bytes, or nothing when the message is not the record that
   applies "Φ.string" to the record of literal bytes alone, which is how
-  phino writes a string literal.
+  phino writes a string literal. Either meta may also be an alias of the
+  meta of its record.
   -->
   <xsl:function name="eo:octets" as="xs:string?">
     <xsl:param name="message" as="xs:string"/>
-    <xsl:variable name="string" select="($eo:doc//(applied | formed)[@meta = $message])[1][@of = 'Φ.string' and count(*) = 1]/meta[@attr = 'φ']"/>
-    <xsl:variable name="bytes" select="normalize-space(($eo:doc//(applied | formed)[@meta = normalize-space($string)])[1][@of = 'Φ.bytes' and count(*) = 1]/datum[@attr = 'φ'])"/>
+    <xsl:variable name="string" select="eo:record($message)[@of = 'Φ.string' and count(*) = 1]/meta[@attr = 'φ']"/>
+    <xsl:variable name="bytes" select="normalize-space((if (exists($string)) then eo:record(normalize-space($string)) else ())[@of = 'Φ.bytes' and count(*) = 1]/datum[@attr = 'φ'])"/>
     <xsl:if test="matches($bytes, '^(--|[0-9A-F]{2}-|[0-9A-F]{2}(-[0-9A-F]{2})+)$')">
       <xsl:sequence select="$bytes"/>
     </xsl:if>
@@ -656,7 +657,7 @@
   </xsl:function>
   <!--
   The record of the protocol that spells out the object a meta names. A
-  meta that is only an answer, a morph or a binding of another one stands
+  meta that is only an answer, a morph, a binding or a share of another one stands
   for the object that other one names.
   -->
   <xsl:function name="eo:record" as="element()?">
@@ -675,7 +676,7 @@
     <xsl:variable name="alias" select="eo:alias($meta)"/>
     <xsl:sequence select="if (exists(key('eo:recorded', $meta, $eo:doc)) or $alias = '') then '' else if (contains($alias, '.')) then $alias else eo:path($alias)"/>
   </xsl:function>
-  <!-- The meta or path an answer, a morph or a binding gives another meta, or nothing. -->
+  <!-- The meta or path an answer, a morph, a binding or a share gives another meta, or nothing. -->
   <xsl:function name="eo:alias" as="xs:string">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:sequence select="normalize-space(key('eo:aliased', $meta, $eo:doc)[1])"/>
