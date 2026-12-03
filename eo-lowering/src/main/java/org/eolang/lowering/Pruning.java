@@ -133,9 +133,8 @@ final class Pruning implements Proc<Path> {
         if (!owners.isEmpty()) {
             Logger.warn(
                 this,
-                "No 'if' gets a site, since %s %s an attribute 'if' besides 'bool'",
-                String.join(", ", owners),
-                owners.size() == 1 ? "has" : "have"
+                "No 'if' gets a site, since these objects besides 'bool' have an attribute 'if': %s",
+                String.join(", ", owners)
             );
         }
         final XSL siting = new XSLDocument(
