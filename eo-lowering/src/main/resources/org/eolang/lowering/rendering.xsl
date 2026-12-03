@@ -978,34 +978,51 @@
   </xsl:function>
   <!--
   Every symbol some flow reaches, in the order phino minted them. The roots
-  are read at the leaves, and the condition of every fork where it forks.
-  The symbols are walked from the highest number down, and each one reached
-  reaches the symbols it reads. A root that is a void is returned as the
-  object it is, and is never read as data at all, and neither is a root
-  that is a constant. A joined symbol reads its condition and both of its
-  branches, and a deferred one the arguments it binds that are no voids,
-  since a void bound to a copy is the object it is as well.
+  are read at the leaves, and the condition of every fork where it forks,
+  and each symbol reached reaches the symbols it reads, whatever their
+  numbers are, since phino numbers the symbols of an answer it renamed
+  from an earlier one in the order they appear in that answer, so a
+  symbol may read one with a greater number. A root that is a void is
+  returned as the object it is, and is never read as data at all, and
+  neither is a root that is a constant. A joined symbol reads its
+  condition and both of its branches, and a deferred one the arguments it
+  binds that are no voids, since a void bound to a copy is the object it
+  is as well. A symbol that nothing defines, or one that reads itself
+  through the symbols it reads, leaves the atom nothing to compute it by.
   -->
   <xsl:function name="eo:reached" as="xs:string*">
     <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped)/@symbol, map:keys($eo:voids)))"/>
-    <xsl:variable name="seeds" as="xs:string*" select="(map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))])"/>
-    <xsl:iterate select="sort($all, (), function($s) { -eo:serial($s) })">
-      <xsl:param name="reached" as="xs:string*" select="distinct-values($seeds)"/>
-      <xsl:on-completion>
-        <xsl:for-each select="$reached[not(. = $all)][1]">
-          <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' is read, while nothing defines it'))"/>
-        </xsl:for-each>
-        <xsl:sequence select="sort($reached, (), eo:serial#1)"/>
-      </xsl:on-completion>
-      <xsl:variable name="symbol" select="."/>
-      <xsl:variable name="symbols" select="(if ($symbol = $reached) then eo:reads($symbol) else ())[not(eo:constant(.))]"/>
-      <xsl:for-each select="$symbols[eo:serial(.) &gt;= eo:serial($symbol)][1]">
-        <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' reads ', ., ', which was not minted before it'))"/>
-      </xsl:for-each>
-      <xsl:next-iteration>
-        <xsl:with-param name="reached" select="distinct-values(($reached, $symbols))"/>
-      </xsl:next-iteration>
-    </xsl:iterate>
+    <xsl:variable name="seeds" as="xs:string*" select="distinct-values((map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
+    <xsl:variable name="reached" select="eo:closure($seeds, $seeds, $all)"/>
+    <xsl:for-each select="$reached[not(. = $all)][1]">
+      <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' is read, while nothing defines it'))"/>
+    </xsl:for-each>
+    <xsl:for-each select="sort(eo:circular($reached), (), eo:serial#1)[1]">
+      <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' reads itself, through the symbols it reads'))"/>
+    </xsl:for-each>
+    <xsl:sequence select="sort($reached, (), eo:serial#1)"/>
+  </xsl:function>
+  <!--
+  The symbols reached, and every symbol the ones just reached read, again
+  and again, until no new one comes. A symbol that nothing defines reads
+  nothing.
+  -->
+  <xsl:function name="eo:closure" as="xs:string*">
+    <xsl:param name="reached" as="xs:string*"/>
+    <xsl:param name="fresh" as="xs:string*"/>
+    <xsl:param name="all" as="xs:string*"/>
+    <xsl:variable name="next" select="distinct-values($fresh[. = $all] ! eo:reads(.)[not(eo:constant(.))])[not(. = $reached)]"/>
+    <xsl:sequence select="if (empty($next)) then $reached else eo:closure(($reached, $next), $next, $all)"/>
+  </xsl:function>
+  <!--
+  The symbols that read themselves, or read one that does, through the
+  symbols they read. Those that read only symbols out of the rest are taken
+  away, again and again, and what is left can never be computed first.
+  -->
+  <xsl:function name="eo:circular" as="xs:string*">
+    <xsl:param name="left" as="xs:string*"/>
+    <xsl:variable name="free" select="$left[every $read in eo:reads(.)[not(eo:constant(.))] satisfies not($read = $left)]"/>
+    <xsl:sequence select="if (empty($free)) then $left else eo:circular($left[not(. = $free)])"/>
   </xsl:function>
   <!--
   The symbols and constants the atom reads to compute a symbol. A joined
