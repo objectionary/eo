@@ -151,6 +151,8 @@
   <xsl:key name="eo:deferred" match="deferred | looped[@symbol]" use="@symbol"/>
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
   <xsl:key name="eo:aliased" match="answered | morphed | bound | shared" use="@meta"/>
+  <xsl:key name="eo:binding" match="bound" use="@meta"/>
+  <xsl:key name="eo:dataization" match="manufactured | dataized" use="@meta"/>
   <!-- The voids of this entry, by symbol, each as its path and its carrier. -->
   <xsl:variable name="eo:voids" as="map(xs:string, xs:string+)">
     <xsl:map>
@@ -704,7 +706,7 @@
   <!-- The symbols the message of a copy of "throw" is built from, where the copy is named by its meta. -->
   <xsl:function name="eo:carried" as="xs:string*">
     <xsl:param name="copy" as="xs:string"/>
-    <xsl:sequence select="eo:borne(normalize-space(($eo:doc//(applied | formed)[@meta = $copy]/*[@attr = 'x'])[1]))"/>
+    <xsl:sequence select="eo:borne(normalize-space((key('eo:recorded', $copy, $eo:doc)/*[@attr = 'x'])[1]))"/>
   </xsl:function>
   <!-- The code points of bytes read as text in UTF-8, with -1 where they are no such text. -->
   <xsl:function name="eo:text" as="xs:integer*">
@@ -993,11 +995,11 @@
   <xsl:function name="eo:reached" as="xs:string*">
     <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped)/@symbol, map:keys($eo:voids)))"/>
     <xsl:variable name="seeds" as="xs:string*" select="distinct-values((map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
-    <xsl:variable name="reached" select="eo:closure($seeds, $seeds, $all)"/>
+    <xsl:variable name="reached" select="map:keys(eo:closure(map:merge($seeds ! map:entry(string(.), true())), $seeds ! string(.), map:merge($all ! map:entry(string(.), true()))))"/>
     <xsl:for-each select="$reached[not(. = $all)][1]">
       <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' is read, while nothing defines it'))"/>
     </xsl:for-each>
-    <xsl:for-each select="sort(eo:circular($reached), (), eo:serial#1)[1]">
+    <xsl:for-each select="sort(eo:circular(map:merge($reached ! map:entry(string(.), true()))), (), eo:serial#1)[1]">
       <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' reads itself, through the symbols it reads'))"/>
     </xsl:for-each>
     <xsl:sequence select="sort($reached, (), eo:serial#1)"/>
@@ -1007,12 +1009,12 @@
   and again, until no new one comes. A symbol that nothing defines reads
   nothing.
   -->
-  <xsl:function name="eo:closure" as="xs:string*">
-    <xsl:param name="reached" as="xs:string*"/>
+  <xsl:function name="eo:closure" as="map(xs:string, xs:boolean)">
+    <xsl:param name="reached" as="map(xs:string, xs:boolean)"/>
     <xsl:param name="fresh" as="xs:string*"/>
-    <xsl:param name="all" as="xs:string*"/>
-    <xsl:variable name="next" select="distinct-values($fresh[. = $all] ! eo:reads(.)[not(eo:constant(.))])[not(. = $reached)]"/>
-    <xsl:sequence select="if (empty($next)) then $reached else eo:closure(($reached, $next), $next, $all)"/>
+    <xsl:param name="all" as="map(xs:string, xs:boolean)"/>
+    <xsl:variable name="next" select="distinct-values($fresh[map:contains($all, .)] ! eo:reads(.)[not(eo:constant(.))])[not(map:contains($reached, .))]"/>
+    <xsl:sequence select="if (empty($next)) then $reached else eo:closure(map:merge(($reached, $next ! map:entry(string(.), true()))), $next, $all)"/>
   </xsl:function>
   <!--
   The symbols that read themselves, or read one that does, through the
@@ -1020,9 +1022,9 @@
   away, again and again, and what is left can never be computed first.
   -->
   <xsl:function name="eo:circular" as="xs:string*">
-    <xsl:param name="left" as="xs:string*"/>
-    <xsl:variable name="free" select="$left[every $read in eo:reads(.)[not(eo:constant(.))] satisfies not($read = $left)]"/>
-    <xsl:sequence select="if (empty($free)) then $left else eo:circular($left[not(. = $free)])"/>
+    <xsl:param name="left" as="map(xs:string, xs:boolean)"/>
+    <xsl:variable name="free" select="map:keys($left)[every $read in eo:reads(.)[not(eo:constant(.))] satisfies not(map:contains($left, $read))]"/>
+    <xsl:sequence select="if (empty($free)) then map:keys($left) else eo:circular(map:remove($left, $free))"/>
   </xsl:function>
   <!--
   The symbols and constants the atom reads to compute a symbol. A joined
@@ -1031,7 +1033,7 @@
   the arguments it binds that are no voids, and a minted one its operands.
   A void reads nothing.
   -->
-  <xsl:function name="eo:reads" as="xs:string*">
+  <xsl:function name="eo:reads" as="xs:string*" cache="yes">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:choose>
       <xsl:when test="exists(key('eo:joined', $symbol, $eo:doc))">
@@ -1159,8 +1161,8 @@
   -->
   <xsl:function name="eo:condition" as="xs:string">
     <xsl:param name="joined" as="element()"/>
-    <xsl:variable name="bound" select="(root($joined)//bound[@meta = $joined/@on][. &lt;&lt; $joined])[last()]"/>
-    <xsl:sequence select="if (exists($bound)) then normalize-space((root($bound)//(manufactured | dataized)[@meta = normalize-space($bound)][. &lt;&lt; $bound])[last()]) else string($joined/@on)"/>
+    <xsl:variable name="bound" select="key('eo:binding', string($joined/@on), root($joined))[. &lt;&lt; $joined][last()]"/>
+    <xsl:sequence select="if (exists($bound)) then normalize-space(key('eo:dataization', normalize-space($bound), root($bound))[. &lt;&lt; $bound][last()]) else string($joined/@on)"/>
   </xsl:function>
   <!-- The symbol a joined symbol stands for on one side, left or right. -->
   <xsl:function name="eo:branch" as="xs:string">
