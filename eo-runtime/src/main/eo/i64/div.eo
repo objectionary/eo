@@ -161,8 +161,8 @@
     div.
       i64 80-00-00-00-00-00-00-00
       0.as-i64
-      seq * > [message]
-        message
+      seq * > [x]
+        x
         i64 00-00-00-00-00-00-00-2A
 
   eq. ++> can-recover-from-min-divided-by-minus-one
