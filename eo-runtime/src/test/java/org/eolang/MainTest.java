@@ -7,6 +7,7 @@ package org.eolang;
 import com.yegor256.Jaxec;
 import com.yegor256.Jhome;
 import com.yegor256.Result;
+import java.util.Optional;
 import java.util.logging.Logger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -72,6 +73,38 @@ final class MainTest {
                 "true",
                 String.format("%n")
             )
+        );
+    }
+
+    @Test
+    void reportsOnlyEventsDuringDataization() {
+        final Statistics stats = new StCounting();
+        stats.allocated();
+        stats.dispatched();
+        final Phi app = new PhDefault() {
+            @Override
+            public byte[] delta() {
+                stats.allocated();
+                stats.dispatched();
+                stats.dispatched();
+                return new byte[] {1};
+            }
+        };
+        for (int run = 0; run < 2; ++run) {
+            MatcherAssert.assertThat(
+                "Each dataization reports its own events",
+                Main.result(app, Optional.of(stats)),
+                Matchers.containsString("Object allocations: 1, dynamic dispatches: 2")
+            );
+        }
+    }
+
+    @Test
+    void omitsStatisticsFromDefaultCliOutput() {
+        MatcherAssert.assertThat(
+            "The CLI omits counters until its runtime objects supply statistics",
+            MainTest.stderr("true"),
+            Matchers.not(Matchers.containsString("dynamic dispatches"))
         );
     }
 

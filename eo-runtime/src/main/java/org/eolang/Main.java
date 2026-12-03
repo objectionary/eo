@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Formatter;
@@ -103,6 +104,33 @@ public final class Main {
             Main.report(opts, ex);
             System.exit(1);
         }
+    }
+
+    /**
+     * Dataize the object and format the result with optional evaluation statistics.
+     *
+     * @param app Object to dataize
+     * @param stats Counters for this evaluation, if collected
+     * @return Formatted dataization result
+     */
+    static String result(final Phi app, final Optional<Statistics> stats) {
+        final long objects = stats.map(Statistics::allocations).orElse(0L);
+        final long calls = stats.map(Statistics::dispatches).orElse(0L);
+        final long start = System.currentTimeMillis();
+        final byte[] ret = new Dataized(app).take();
+        return String.format(
+            "%n---%n%s%nFinished in %.02fs (%d bytes)%s",
+            new VerboseBytesAsString(ret).get(),
+            (System.currentTimeMillis() - start) / 1000.0,
+            ret.length,
+            stats.map(
+                counter -> String.format(
+                    "%nObject allocations: %d, dynamic dispatches: %d",
+                    counter.allocations() - objects,
+                    counter.dispatches() - calls
+                )
+            ).orElse("")
+        );
     }
 
     private static boolean isOption(final String arg) {
@@ -218,16 +246,7 @@ public final class Main {
             }
             app.put(0, args);
         }
-        final long start = System.currentTimeMillis();
-        final byte[] ret = new Dataized(app).take();
-        Main.LOGGER.info(
-            String.format(
-                "%n---%n%s%nFinished in %.02fs (%d bytes)",
-                new VerboseBytesAsString(ret).get(),
-                (System.currentTimeMillis() - start) / 1000.0,
-                ret.length
-            )
-        );
+        Main.LOGGER.info(Main.result(app, Optional.empty()));
     }
 
     private static String ver() throws IOException {
