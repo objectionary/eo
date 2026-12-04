@@ -153,7 +153,7 @@
   <xsl:key name="eo:number" match="dataized[@number] | symbolized[@number]" use="upper-case(normalize-space(.))"/>
   <xsl:key name="eo:deferred" match="deferred | looped[@symbol]" use="@symbol"/>
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
-  <xsl:key name="eo:aliased" match="answered | morphed | bound | shared" use="@meta"/>
+  <xsl:key name="eo:aliased" match="answered | morphed | bound | shared | evaluated | remembered[@meta]" use="@meta"/>
   <xsl:key name="eo:binding" match="bound" use="@meta"/>
   <xsl:key name="eo:dataization" match="manufactured | dataized" use="@meta"/>
   <!-- The voids of this entry, by symbol, each as its path and its carrier. -->
@@ -589,8 +589,11 @@
       <xsl:when test="eo:path($meta) != ''">
         <xsl:sequence select="eo:dispatched(eo:path($meta), $prefix)"/>
       </xsl:when>
-      <xsl:when test="empty($record/@of)">
+      <xsl:when test="empty($record)">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of ', $meta, ', which no record of the protocol spells out, so the atom cannot build it'))"/>
+      </xsl:when>
+      <xsl:when test="empty($record/@of)">
+        <xsl:sequence select="eo:taint(concat($prefix, ' is built of the formation ', $meta, ', which no object of the world declares, so the atom cannot build it'))"/>
       </xsl:when>
       <xsl:when test="$record/@of = 'Φ.bytes' and count($binds) = 1 and $binds[self::datum and @attr = 'φ']">
         <xsl:sequence select="eo:literal-of(normalize-space($binds), 'Phi')"/>
@@ -812,8 +815,9 @@
   </xsl:function>
   <!--
   The record of the protocol that spells out the object a meta names. A
-  meta that is only an answer, a morph, a binding or a share of another one stands
-  for the object that other one names.
+  meta that is only an answer, a morph, a binding, a share, an
+  evaluation or a memory of another one stands for the object that other
+  one names.
   -->
   <xsl:function name="eo:record" as="element()?">
     <xsl:param name="meta" as="xs:string"/>
@@ -822,7 +826,7 @@
     <xsl:sequence select="if (exists($record) or $alias = '' or contains($alias, '.')) then $record else eo:record($alias)"/>
   </xsl:function>
   <!--
-  The path a meta stands for, when the answer, morph or binding that names
+  The path a meta stands for, when the alias that names
   it, or the one that names that one in turn, is an attribute taken off
   another meta, or nothing when it stands for a record.
   -->
@@ -831,10 +835,15 @@
     <xsl:variable name="alias" select="eo:alias($meta)"/>
     <xsl:sequence select="if (exists(key('eo:recorded', $meta, $eo:doc)) or $alias = '') then '' else if (contains($alias, '.')) then $alias else eo:path($alias)"/>
   </xsl:function>
-  <!-- The meta or path an answer, a morph, a binding or a share gives another meta, or nothing. -->
+  <!--
+  The meta or path an alias gives another meta, or nothing: an answer, a
+  morph, a binding or a share, which names the object it holds; an
+  evaluation, which names what the λ of an object answered; or a memory,
+  which names the object phino remembers the meta to be, after "as".
+  -->
   <xsl:function name="eo:alias" as="xs:string">
     <xsl:param name="meta" as="xs:string"/>
-    <xsl:sequence select="normalize-space(key('eo:aliased', $meta, $eo:doc)[1])"/>
+    <xsl:sequence select="normalize-space(key('eo:aliased', $meta, $eo:doc)[1] ! (if (self::remembered) then @as else .))"/>
   </xsl:function>
   <!--
   Every symbol a record names, down to the bottom, so that the atom
