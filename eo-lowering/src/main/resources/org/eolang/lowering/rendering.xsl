@@ -567,10 +567,8 @@
   read the way a copy reads it, so a void arrives as the object it is and
   anything else as the value of its method. Bytes under "Φ.bytes" are
   written as "Data.ToPhi", which is "Φ.bytes" applied to them already, so
-  the hop through it is left out. A record that binds "ρ" to the formation
-  of the entry says only that its object is an attribute of the entry,
-  which every object the atom takes off itself already is, so that "ρ" is
-  left out too. A record that names the fork of an atom is the side of
+  the hop through it is left out. A "ρ" the record binds is left out
+  too, since its object has one already, as "eo:binds" explains. A record that names the fork of an atom is the side of
   that fork its condition takes, as "eo:forked" builds it. Anything else
   names an object this stage cannot build,
   since it never parses a phi-expression, so its entry is a taint, whose
@@ -606,18 +604,16 @@
     </xsl:choose>
   </xsl:function>
   <!--
-  The arguments a record of the protocol binds, without the "ρ" it binds
-  to the formation of the entry, which the atom leaves out. Any other "ρ"
-  is one the runtime never lets a copy rebind, so its entry is a taint.
+  The arguments a record of the protocol binds, without the "ρ" it binds,
+  which the atom leaves out. The object a record copies is taken off
+  another object, and the take gives it a "ρ" already, which the runtime
+  never lets a copy rebind, so a "ρ" bound to it again changes nothing.
   The "site🌵" the siting gives to every "if" is left out too, since it
   only tells phino where the "if" stands, and the program that runs has
   no such attribute.
   -->
   <xsl:function name="eo:binds" as="element()*">
     <xsl:param name="record" as="element()?"/>
-    <xsl:for-each select="$record/*[@attr = 'ρ' and not(self::meta and eo:entry(normalize-space(.)))][1]">
-      <xsl:sequence select="eo:taint(concat('The record ', $record/@meta, ' of the entry ', $number, ' binds ρ to ', normalize-space(.), ', which the runtime never lets a copy rebind'))"/>
-    </xsl:for-each>
     <xsl:sequence select="$record/*[not(@attr = ('ρ', 'site🌵'))]"/>
   </xsl:function>
   <!-- A record is the entry when it spells out the formation with the λ of the entry. -->
