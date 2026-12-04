@@ -81,15 +81,30 @@ java: |
           return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎3())).asNumber());
       }
 
+      private byte[] 𝜎1;
+
       private byte[] 𝜎1() {
-          return new Dataized(this.take("ρ").take("v🌵m")).take();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵m")).take();
       }
+
+      private byte[] 𝜎2;
 
       private byte[] 𝜎2() {
-          return new Dataized(this.take("ρ").take("v🌵n")).take();
+          if (this.𝜎2 != null) {
+              return this.𝜎2;
+          }
+          return this.𝜎2 = new Dataized(this.take("ρ").take("v🌵n")).take();
       }
 
+      private byte[] 𝜎3;
+
       private byte[] 𝜎3() {
-          return java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎1())).asNumber() + new Dataized(new Data.ToPhi(this.𝜎2())).asNumber()).array();
+          if (this.𝜎3 != null) {
+              return this.𝜎3;
+          }
+          return this.𝜎3 = java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎1())).asNumber() + new Dataized(new Data.ToPhi(this.𝜎2())).asNumber()).array();
       }
   }

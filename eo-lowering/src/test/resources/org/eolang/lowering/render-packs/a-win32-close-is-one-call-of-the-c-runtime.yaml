@@ -59,7 +59,12 @@ java: |
           return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎1())).asNumber());
       }
 
+      private byte[] 𝜎1;
+
       private byte[] 𝜎1() {
-          return java.nio.ByteBuffer.allocate(8).putDouble(org.eolang.sys.win32.Msvcrt.INSTANCE._close(new Int("descriptor", new Data.ToPhi(7.0d)).it())).array();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = java.nio.ByteBuffer.allocate(8).putDouble(org.eolang.sys.win32.Msvcrt.INSTANCE._close(new Int("descriptor", new Data.ToPhi(7.0d)).it())).array();
       }
   }

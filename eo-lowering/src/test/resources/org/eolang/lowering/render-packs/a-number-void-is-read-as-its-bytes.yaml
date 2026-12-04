@@ -64,11 +64,21 @@ java: |
           return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎128())).asNumber());
       }
 
+      private byte[] 𝜎27;
+
       private byte[] 𝜎27() {
-          return new Dataized(this.take("ρ").take("ρ")).take();
+          if (this.𝜎27 != null) {
+              return this.𝜎27;
+          }
+          return this.𝜎27 = new Dataized(this.take("ρ").take("ρ")).take();
       }
 
+      private byte[] 𝜎128;
+
       private byte[] 𝜎128() {
-          return java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎27().length).array();
+          if (this.𝜎128 != null) {
+              return this.𝜎128;
+          }
+          return this.𝜎128 = java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎27().length).array();
       }
   }

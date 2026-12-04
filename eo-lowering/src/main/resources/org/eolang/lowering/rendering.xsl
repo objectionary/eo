@@ -1667,6 +1667,10 @@
   λ of a row minted dataizes the object of the row, a symbol of a field of
   a record reads that field off the record its method takes, and a symbol
   any other λ minted is the operation of that λ over its operands.
+  The method keeps what it computed in a field of the same name, so that
+  every later reader gets it without computing it again, the way "AtOnce"
+  keeps an attribute of an object of the program. A method that takes a
+  record keeps nothing, since every record it is given makes its own.
   -->
   <xsl:function name="eo:method" as="xs:string">
     <xsl:param name="symbol" as="xs:string"/>
@@ -1698,7 +1702,16 @@
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
-    <xsl:sequence select="concat('    private ', $type, ' ', eo:name($symbol), '(', string-join(eo:params($symbol) ! ('final Phi ' || .), ', '), ') {&#10;', $body, '    }&#10;')"/>
+    <xsl:variable name="name" select="eo:name($symbol)"/>
+    <xsl:variable name="params" select="eo:params($symbol)"/>
+    <xsl:choose>
+      <xsl:when test="empty($params)">
+        <xsl:sequence select="concat('    private ', $type, ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', replace(string($body), '(^|&#10;)( +)return ', concat('$1$2return this.', $name, ' = ')), '    }&#10;')"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="concat('    private ', $type, ' ', $name, '(', string-join($params ! ('final Phi ' || .), ', '), ') {&#10;', $body, '    }&#10;')"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:function>
   <!--
   The Java types the operation of a minted symbol reads its operands as,

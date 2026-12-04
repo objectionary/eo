@@ -87,7 +87,12 @@ java: |
           return this.𝜎134();
       }
 
+      private Phi 𝜎134;
+
       private Phi 𝜎134() {
-          return new PhApplication(this.take("ρ").take("with-delimiter"), new Bind("acc", this.take("ρ").take("v🌵items").take("head")), new Bind("tup", this.take("ρ").take("v🌵items").take("tail")));
+          if (this.𝜎134 != null) {
+              return this.𝜎134;
+          }
+          return this.𝜎134 = new PhApplication(this.take("ρ").take("with-delimiter"), new Bind("acc", this.take("ρ").take("v🌵items").take("head")), new Bind("tup", this.take("ρ").take("v🌵items").take("tail")));
       }
   }

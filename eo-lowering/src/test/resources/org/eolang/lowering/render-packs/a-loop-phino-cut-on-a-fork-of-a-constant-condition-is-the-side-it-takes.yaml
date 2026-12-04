@@ -72,7 +72,12 @@ java: |
           return this.𝜎134();
       }
 
+      private Phi 𝜎134;
+
       private Phi 𝜎134() {
-          return new Data.ToPhi(new byte[] {(byte) 0x01});
+          if (this.𝜎134 != null) {
+              return this.𝜎134;
+          }
+          return this.𝜎134 = new Data.ToPhi(new byte[] {(byte) 0x01});
       }
   }

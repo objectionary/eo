@@ -61,7 +61,12 @@ java: |
           return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎1())).asNumber());
       }
 
+      private byte[] 𝜎1;
+
       private byte[] 𝜎1() {
-          return java.nio.ByteBuffer.allocate(8).putDouble(Heaps.INSTANCE.size(new Natural(new Expect<>("id", () -> new Data.ToPhi(3.0d))).it())).array();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = java.nio.ByteBuffer.allocate(8).putDouble(Heaps.INSTANCE.size(new Natural(new Expect<>("id", () -> new Data.ToPhi(3.0d))).it())).array();
       }
   }

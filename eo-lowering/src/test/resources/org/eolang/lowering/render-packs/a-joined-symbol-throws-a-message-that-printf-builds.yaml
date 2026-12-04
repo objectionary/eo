@@ -139,33 +139,68 @@ java: |
           return new Data.ToPhi(this.𝜎140());
       }
 
+      private byte[] 𝜎7;
+
       private byte[] 𝜎7() {
-          return new Dataized(this.take("ρ").take("ρ")).take();
+          if (this.𝜎7 != null) {
+              return this.𝜎7;
+          }
+          return this.𝜎7 = new Dataized(this.take("ρ").take("ρ")).take();
       }
+
+      private byte[] 𝜎8;
 
       private byte[] 𝜎8() {
-          return new Dataized(this.take("ρ").take("v🌵b")).take();
+          if (this.𝜎8 != null) {
+              return this.𝜎8;
+          }
+          return this.𝜎8 = new Dataized(this.take("ρ").take("v🌵b")).take();
       }
+
+      private byte[] 𝜎135;
 
       private byte[] 𝜎135() {
-          return java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎7().length).array();
+          if (this.𝜎135 != null) {
+              return this.𝜎135;
+          }
+          return this.𝜎135 = java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎7().length).array();
       }
+
+      private byte[] 𝜎136;
 
       private byte[] 𝜎136() {
-          return java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎8().length).array();
+          if (this.𝜎136 != null) {
+              return this.𝜎136;
+          }
+          return this.𝜎136 = java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎8().length).array();
       }
+
+      private byte[] 𝜎137;
 
       private byte[] 𝜎137() {
-          return new byte[] {(byte) (java.util.Arrays.equals(this.𝜎135(), this.𝜎136()) ? 0xFF : 0x00)};
+          if (this.𝜎137 != null) {
+              return this.𝜎137;
+          }
+          return this.𝜎137 = new byte[] {(byte) (java.util.Arrays.equals(this.𝜎135(), this.𝜎136()) ? 0xFF : 0x00)};
       }
+
+      private byte[] 𝜎138;
 
       private byte[] 𝜎138() {
-          return new BytesOf(this.𝜎7()).or(new BytesOf(this.𝜎8())).take();
+          if (this.𝜎138 != null) {
+              return this.𝜎138;
+          }
+          return this.𝜎138 = new BytesOf(this.𝜎7()).or(new BytesOf(this.𝜎8())).take();
       }
 
+      private byte[] 𝜎140;
+
       private byte[] 𝜎140() {
+          if (this.𝜎140 != null) {
+              return this.𝜎140;
+          }
           if (this.𝜎137()[0] == -1) {
-              return this.𝜎138();
+              return this.𝜎140 = this.𝜎138();
           } else {
               throw new ExFailure("%s", new Dataized(new PhApplication(new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(new byte[] {(byte) 0x62, (byte) 0x79, (byte) 0x74, (byte) 0x65, (byte) 0x73, (byte) 0x2E, (byte) 0x78, (byte) 0x6F, (byte) 0x72, (byte) 0x20, (byte) 0x25, (byte) 0x64, (byte) 0x20, (byte) 0x61, (byte) 0x6E, (byte) 0x64, (byte) 0x20, (byte) 0x25, (byte) 0x64})).take("printf"), "args", new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", Phi.Φ.take("tuple").take("empty")), new Bind("last", new PhApplication(Phi.Φ.take("bytes"), "φ", this.take("ρ").take("ρ")).take("size")), new Bind("count", new PhApplication(Phi.Φ.take("number"), "φ", new Data.ToPhi(new byte[] {(byte) 0x3F, (byte) 0xF0, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}))))), new Bind("last", new PhApplication(Phi.Φ.take("bytes"), "φ", this.take("ρ").take("v🌵b")).take("size")), new Bind("count", new PhApplication(Phi.Φ.take("number"), "φ", new Data.ToPhi(new byte[] {(byte) 0x40, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00})))))).asString());
           }

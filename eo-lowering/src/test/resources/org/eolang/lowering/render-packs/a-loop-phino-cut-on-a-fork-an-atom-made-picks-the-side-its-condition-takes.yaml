@@ -87,15 +87,30 @@ java: |
           return this.𝜎134();
       }
 
+      private byte[] 𝜎53;
+
       private byte[] 𝜎53() {
-          return new Dataized(this.take("ρ").take("v🌵items").take("length")).take();
+          if (this.𝜎53 != null) {
+              return this.𝜎53;
+          }
+          return this.𝜎53 = new Dataized(this.take("ρ").take("v🌵items").take("length")).take();
       }
+
+      private byte[] 𝜎133;
 
       private byte[] 𝜎133() {
-          return new byte[] {(byte) (java.util.Arrays.equals(this.𝜎53(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}) ? 0xFF : 0x00)};
+          if (this.𝜎133 != null) {
+              return this.𝜎133;
+          }
+          return this.𝜎133 = new byte[] {(byte) (java.util.Arrays.equals(this.𝜎53(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}) ? 0xFF : 0x00)};
       }
 
+      private Phi 𝜎134;
+
       private Phi 𝜎134() {
-          return new PhLazy(() -> this.𝜎133()[0] == -1 ? new Data.ToPhi(new byte[] {(byte) 0x01}) : this.take("ρ").take("v🌵items").take("head"));
+          if (this.𝜎134 != null) {
+              return this.𝜎134;
+          }
+          return this.𝜎134 = new PhLazy(() -> this.𝜎133()[0] == -1 ? new Data.ToPhi(new byte[] {(byte) 0x01}) : this.take("ρ").take("v🌵items").take("head"));
       }
   }
