@@ -245,22 +245,32 @@
     <xsl:variable name="calls" select="$f//o[@base = concat('ξ.ρ.', $f/@name)]"/>
     <xsl:variable name="tainted" select="eo:tainted($f, $calls)"/>
     <xsl:next-match/>
+    <xsl:variable name="twin" as="element()">
+      <xsl:copy>
+        <xsl:apply-templates select="@*"/>
+        <xsl:attribute name="name" select="eo:twin($f/@name)"/>
+        <xsl:apply-templates select="o[@base='∅']"/>
+        <o base="∅" name="{$eo:k}">
+          <xsl:copy-of select="@line|@pos"/>
+        </o>
+        <xsl:apply-templates select="o[not(@base='∅') and not(@name='φ')] except $tainted"/>
+        <xsl:apply-templates select="o[@name='φ']" mode="body">
+          <xsl:with-param name="f" select="$f"/>
+          <xsl:with-param name="depth" select="0"/>
+          <xsl:with-param name="slot" select="concat('α', count(o[@base='∅' and not(@name='ρ')]))"/>
+          <xsl:with-param name="calls" select="$calls"/>
+          <xsl:with-param name="done" select="()"/>
+          <xsl:with-param name="tainted" select="$tainted"/>
+        </xsl:apply-templates>
+      </xsl:copy>
+    </xsl:variable>
+    <xsl:apply-templates select="$twin" mode="unlocated"/>
+  </xsl:template>
+  <!-- A copy of the twin without the locators it took from the formation, so that set-locators.xsl gives it locators of its own -->
+  <xsl:template match="@loc" mode="unlocated"/>
+  <xsl:template match="node()|@*" mode="unlocated">
     <xsl:copy>
-      <xsl:apply-templates select="@*"/>
-      <xsl:attribute name="name" select="eo:twin($f/@name)"/>
-      <xsl:apply-templates select="o[@base='∅']"/>
-      <o base="∅" name="{$eo:k}">
-        <xsl:copy-of select="@line|@pos"/>
-      </o>
-      <xsl:apply-templates select="o[not(@base='∅') and not(@name='φ')] except $tainted"/>
-      <xsl:apply-templates select="o[@name='φ']" mode="body">
-        <xsl:with-param name="f" select="$f"/>
-        <xsl:with-param name="depth" select="0"/>
-        <xsl:with-param name="slot" select="concat('α', count(o[@base='∅' and not(@name='ρ')]))"/>
-        <xsl:with-param name="calls" select="$calls"/>
-        <xsl:with-param name="done" select="()"/>
-        <xsl:with-param name="tainted" select="$tainted"/>
-      </xsl:apply-templates>
+      <xsl:apply-templates select="node()|@*" mode="unlocated"/>
     </xsl:copy>
   </xsl:template>
   <!-- An application of a rewritten formation from outside: its twin, with the identity continuation -->
