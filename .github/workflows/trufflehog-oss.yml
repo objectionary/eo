@@ -25,6 +25,6 @@ jobs:
       - name: Fetch history of master
         run: git fetch --unshallow --no-tags origin +refs/heads/master:refs/remotes/origin/master
       - name: Secret Scanning
-        uses: trufflesecurity/trufflehog@23255461ddf3958c4d949d89925b03eaf263d838 # main
+        uses: trufflesecurity/trufflehog@02cfdef9d430f383b3bac8d7d68298db879b5b9f # main
         with:
           extra_args: --only-verified

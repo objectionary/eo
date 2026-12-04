@@ -114,7 +114,7 @@ jobs:
       # leg builds with lowering explicitly off, keeping the disabled path
       # of the goal continuously covered.
       - if: ${{ matrix.os == 'ubuntu-24.04' }}
-        uses: objectionary/phino@48400e3522d56006a8d0ff60c8426ae5a48ac6e7  # master
+        uses: objectionary/phino@be63b9c1f2247c5474271293db6228457415cde3  # master
         with:
           version: 0.0.170
       - if: ${{ matrix.os != 'ubuntu-24.04' }}
@@ -130,7 +130,7 @@ jobs:
       # nothing to swallow, so a test that fails is reported as a failure and
       # not as a skip.
       #
-      # `EOscanfDiagnosticTest` is hand-written and no `.eo` file names it, so
+      # `EOstring$EOscanfDiagnosticTest` is hand-written and no `.eo` file names it, so
       # the walk above never picks it up, while both guards abort it in an
       # ordinary run: one dataization of a twenty-digit `%d` takes longer than
       # `eo.deadline` and passes about 800M through the allocator. It is named
@@ -139,7 +139,7 @@ jobs:
       - env:
           CLASSES: ${{ steps.eo.outputs.classes }}
         run: |
-          tests='EOscanfDiagnosticTest'
+          tests='EOstring$EOscanfDiagnosticTest'
           if [ -n "${CLASSES}" ]; then
             tests="${tests},${CLASSES}"
           fi
