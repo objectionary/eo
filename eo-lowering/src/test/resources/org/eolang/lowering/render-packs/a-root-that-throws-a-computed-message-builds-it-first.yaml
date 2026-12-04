@@ -57,6 +57,15 @@ java: |
 
       @Override
       public Phi lambda() {
-          throw new ExFailure("%s", new Dataized(new PhApplication(Phi.Φ.take("string"), "φ", this.take("ρ").take("v🌵b"))).asString());
+          throw new ExFailure("%s", new Dataized(this.𝑛_1_3()).asString());
+      }
+
+      private Phi 𝑛_1_3;
+
+      private Phi 𝑛_1_3() {
+          if (this.𝑛_1_3 != null) {
+              return this.𝑛_1_3;
+          }
+          return this.𝑛_1_3 = new PhApplication(Phi.Φ.take("string"), "φ", this.take("ρ").take("v🌵b"));
       }
   }

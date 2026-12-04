@@ -65,7 +65,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          throw new ExFailure("%s", new Dataized(new PhApplication(Phi.Φ.take("string"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎2())))).asString());
+          throw new ExFailure("%s", new Dataized(this.𝑛_1_3()).asString());
       }
 
       private byte[] 𝜎1;
@@ -84,5 +84,14 @@ java: |
               return this.𝜎2;
           }
           return this.𝜎2 = java.nio.ByteBuffer.allocate(this.𝜎1().length + this.𝜎1().length).put(this.𝜎1()).put(this.𝜎1()).array();
+      }
+
+      private Phi 𝑛_1_3;
+
+      private Phi 𝑛_1_3() {
+          if (this.𝑛_1_3 != null) {
+              return this.𝑛_1_3;
+          }
+          return this.𝑛_1_3 = new PhApplication(Phi.Φ.take("string"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎2())));
       }
   }

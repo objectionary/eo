@@ -129,7 +129,7 @@ java: |
           if (this.𝜎137()[0] == -1) {
               return new Data.ToPhi(this.𝜎138());
           } else {
-              throw new ExFailure("%s", new Dataized(new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(new byte[] {(byte) 0xFF, (byte) 0xFE}))).asString());
+              throw new ExFailure("%s", new Dataized(this.𝑛_1_18()).asString());
           }
       }
 
@@ -185,5 +185,14 @@ java: |
               return this.𝜎138;
           }
           return this.𝜎138 = new BytesOf(this.𝜎7()).or(new BytesOf(this.𝜎8())).take();
+      }
+
+      private Phi 𝑛_1_18;
+
+      private Phi 𝑛_1_18() {
+          if (this.𝑛_1_18 != null) {
+              return this.𝑛_1_18;
+          }
+          return this.𝑛_1_18 = new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(new byte[] {(byte) 0xFF, (byte) 0xFE}));
       }
   }

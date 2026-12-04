@@ -7,7 +7,9 @@
 # to the arguments phino found it copied with, which the flow that comes to
 # it returns as the object it is. An argument is spelled out by the records
 # of the protocol, through the answers that only rename them, and a symbol
-# in it is computed only when the copy reads it.
+# in it is computed only when the copy reads it. The record 𝑒·3·1, which
+# both arguments read, is built by one method of its own, so the program
+# that runs computes it once.
 locator: Φ.joined
 number: 54
 eo:
@@ -134,6 +136,24 @@ java: |
           if (this.𝜎134 != null) {
               return this.𝜎134;
           }
-          return this.𝜎134 = new PhApplication(this.take("ρ").take("with-delimiter"), new Bind("acc", new PhApplication(Phi.Φ.take("number"), "φ", new PhApplication(Phi.Φ.take("bytes"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎133()))))), new Bind("tup", new PhApplication(Phi.Φ.take("bytes"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎133())))));
+          return this.𝜎134 = new PhApplication(this.take("ρ").take("with-delimiter"), new Bind("acc", this.𝑛_3_2()), new Bind("tup", this.𝑒_3_1()));
+      }
+
+      private Phi 𝑛_3_2;
+
+      private Phi 𝑛_3_2() {
+          if (this.𝑛_3_2 != null) {
+              return this.𝑛_3_2;
+          }
+          return this.𝑛_3_2 = new PhApplication(Phi.Φ.take("number"), "φ", this.𝑒_3_1());
+      }
+
+      private Phi 𝑒_3_1;
+
+      private Phi 𝑒_3_1() {
+          if (this.𝑒_3_1 != null) {
+              return this.𝑒_3_1;
+          }
+          return this.𝑒_3_1 = new PhApplication(Phi.Φ.take("bytes"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎133())));
       }
   }

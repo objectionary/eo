@@ -207,7 +207,9 @@
         <xsl:sequence select="eo:checked()"/>
         <xsl:variable name="reached" select="eo:reached()"/>
         <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
-          <xsl:value-of select="eo:java(eo:kept($reached) || eo:block((), 2), string-join($reached ! concat('&#10;', eo:method(.)), ''))"/>
+          <xsl:variable name="body" select="eo:kept($reached) || eo:block((), 2)"/>
+          <xsl:variable name="methods" select="string-join($reached ! concat('&#10;', eo:method(.)), '')"/>
+          <xsl:value-of select="eo:java($body, $methods || eo:records($body || $methods, ()))"/>
         </atom>
         <xsl:catch errors="eo:taint">
           <taint>
@@ -561,7 +563,8 @@
   <!--
   The Java that builds the object a record of the protocol names, so that
   the atom can dataize it: the object the record copies, applied to every
-  argument the record binds. The record copies an object of the world,
+  argument the record binds, which is the call of the method of the
+  record, as "eo:records" explains. The record copies an object of the world,
   outside the entry, or a dispatch on another record, and every argument
   is bytes, another record, a dispatch on one, or a symbol. A symbol is
   read the way a copy reads it, so a void arrives as the object it is and
@@ -601,12 +604,49 @@
       <xsl:when test="$record/@of = 'Φ.bytes' and count($binds) = 1 and $binds[self::datum and @attr = 'φ']">
         <xsl:sequence select="eo:literal-of(normalize-space($binds), 'Phi')"/>
       </xsl:when>
+      <xsl:when test="empty($binds)">
+        <xsl:sequence select="eo:dispatched(string($record/@of), $prefix)"/>
+      </xsl:when>
       <xsl:otherwise>
-        <xsl:variable name="object" select="eo:dispatched(string($record/@of), $prefix)"/>
-        <xsl:variable name="args" select="$binds ! concat('&quot;', eo:literal(eo:unveiled(@attr)), '&quot;, ', eo:bound(., $prefix))"/>
-        <xsl:sequence select="if (empty($args)) then $object else if (count($args) = 1) then 'new PhApplication(' || $object || ', ' || $args || ')' else 'new PhApplication(' || string-join(($object, $args ! ('new Bind(' || . || ')')), ', ') || ')'"/>
+        <xsl:sequence select="concat('this.', eo:slot(string($record/@meta)), '()')"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!--
+  The Java that applies the object a record copies to every argument the
+  record binds, which the method of the record runs once.
+  -->
+  <xsl:function name="eo:application" as="xs:string">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
+    <xsl:variable name="object" select="eo:dispatched(string($record/@of), $prefix)"/>
+    <xsl:variable name="args" select="eo:binds($record) ! concat('&quot;', eo:literal(eo:unveiled(@attr)), '&quot;, ', eo:bound(., $prefix))"/>
+    <xsl:sequence select="if (count($args) = 1) then 'new PhApplication(' || $object || ', ' || $args || ')' else 'new PhApplication(' || string-join(($object, $args ! ('new Bind(' || . || ')')), ', ') || ')'"/>
+  </xsl:function>
+  <!-- The name of the method and the field of the object a record applies, which is its meta, with no dot in it, since Java forbids one. -->
+  <xsl:function name="eo:slot" as="xs:string">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:sequence select="translate($meta, '·', '_')"/>
+  </xsl:function>
+  <!--
+  The methods of every record the Java calls, and of every record those
+  methods call in turn, each starting with an empty line, in the order the
+  calls are first met. A record is built by a method of its own, and not
+  in the place of every reader, since a record many readers share would
+  otherwise be built, and computed by the program, once for each of them.
+  -->
+  <xsl:function name="eo:records" as="xs:string">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="done" as="xs:string*"/>
+    <xsl:variable name="fresh" select="distinct-values(analyze-string($java, 'this\.([𝑛𝑒][0-9_]*)\(\)')//*:group[@nr = 1] ! string(.))[not(. = $done)]"/>
+    <xsl:variable name="methods" select="string-join($fresh ! eo:built(.), '')"/>
+    <xsl:sequence select="if (empty($fresh)) then '' else $methods || eo:records($methods, ($done, $fresh))"/>
+  </xsl:function>
+  <!-- The method that builds the object a record applies once, and keeps it in a field of the same name. -->
+  <xsl:function name="eo:built" as="xs:string">
+    <xsl:param name="slot" as="xs:string"/>
+    <xsl:sequence select="concat('&#10;    private Phi ', $slot, ';&#10;&#10;', '    private Phi ', $slot, '() {&#10;', '        if (this.', $slot, ' != null) {&#10;', '            return this.', $slot, ';&#10;', '        }&#10;', '        return this.', $slot, ' = ', eo:application(translate($slot, '_', '·')), ';&#10;', '    }&#10;')"/>
   </xsl:function>
   <!--
   The arguments a record of the protocol binds, without the "ρ" it binds,

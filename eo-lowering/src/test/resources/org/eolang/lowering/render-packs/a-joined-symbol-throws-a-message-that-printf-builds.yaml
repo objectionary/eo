@@ -202,7 +202,79 @@ java: |
           if (this.𝜎137()[0] == -1) {
               return this.𝜎140 = this.𝜎138();
           } else {
-              throw new ExFailure("%s", new Dataized(new PhApplication(new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(new byte[] {(byte) 0x62, (byte) 0x79, (byte) 0x74, (byte) 0x65, (byte) 0x73, (byte) 0x2E, (byte) 0x78, (byte) 0x6F, (byte) 0x72, (byte) 0x20, (byte) 0x25, (byte) 0x64, (byte) 0x20, (byte) 0x61, (byte) 0x6E, (byte) 0x64, (byte) 0x20, (byte) 0x25, (byte) 0x64})).take("printf"), "args", new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", Phi.Φ.take("tuple").take("empty")), new Bind("last", new PhApplication(Phi.Φ.take("bytes"), "φ", this.take("ρ").take("ρ")).take("size")), new Bind("count", new PhApplication(Phi.Φ.take("number"), "φ", new Data.ToPhi(new byte[] {(byte) 0x3F, (byte) 0xF0, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}))))), new Bind("last", new PhApplication(Phi.Φ.take("bytes"), "φ", this.take("ρ").take("v🌵b")).take("size")), new Bind("count", new PhApplication(Phi.Φ.take("number"), "φ", new Data.ToPhi(new byte[] {(byte) 0x40, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00})))))).asString());
+              throw new ExFailure("%s", new Dataized(this.𝑒_0_16()).asString());
           }
+      }
+
+      private Phi 𝑒_0_16;
+
+      private Phi 𝑒_0_16() {
+          if (this.𝑒_0_16 != null) {
+              return this.𝑒_0_16;
+          }
+          return this.𝑒_0_16 = new PhApplication(this.𝑒_0_9().take("printf"), "args", this.𝑒_0_15());
+      }
+
+      private Phi 𝑒_0_9;
+
+      private Phi 𝑒_0_9() {
+          if (this.𝑒_0_9 != null) {
+              return this.𝑒_0_9;
+          }
+          return this.𝑒_0_9 = new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(new byte[] {(byte) 0x62, (byte) 0x79, (byte) 0x74, (byte) 0x65, (byte) 0x73, (byte) 0x2E, (byte) 0x78, (byte) 0x6F, (byte) 0x72, (byte) 0x20, (byte) 0x25, (byte) 0x64, (byte) 0x20, (byte) 0x61, (byte) 0x6E, (byte) 0x64, (byte) 0x20, (byte) 0x25, (byte) 0x64}));
+      }
+
+      private Phi 𝑒_0_15;
+
+      private Phi 𝑒_0_15() {
+          if (this.𝑒_0_15 != null) {
+              return this.𝑒_0_15;
+          }
+          return this.𝑒_0_15 = new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", this.𝑒_0_12()), new Bind("last", this.𝑒_0_1().take("size")), new Bind("count", this.𝑒_0_14()));
+      }
+
+      private Phi 𝑒_0_12;
+
+      private Phi 𝑒_0_12() {
+          if (this.𝑒_0_12 != null) {
+              return this.𝑒_0_12;
+          }
+          return this.𝑒_0_12 = new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", Phi.Φ.take("tuple").take("empty")), new Bind("last", this.𝑛_1_1().take("size")), new Bind("count", this.𝑒_0_11()));
+      }
+
+      private Phi 𝑒_0_1;
+
+      private Phi 𝑒_0_1() {
+          if (this.𝑒_0_1 != null) {
+              return this.𝑒_0_1;
+          }
+          return this.𝑒_0_1 = new PhApplication(Phi.Φ.take("bytes"), "φ", this.take("ρ").take("v🌵b"));
+      }
+
+      private Phi 𝑒_0_14;
+
+      private Phi 𝑒_0_14() {
+          if (this.𝑒_0_14 != null) {
+              return this.𝑒_0_14;
+          }
+          return this.𝑒_0_14 = new PhApplication(Phi.Φ.take("number"), "φ", new Data.ToPhi(new byte[] {(byte) 0x40, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}));
+      }
+
+      private Phi 𝑛_1_1;
+
+      private Phi 𝑛_1_1() {
+          if (this.𝑛_1_1 != null) {
+              return this.𝑛_1_1;
+          }
+          return this.𝑛_1_1 = new PhApplication(Phi.Φ.take("bytes"), "φ", this.take("ρ").take("ρ"));
+      }
+
+      private Phi 𝑒_0_11;
+
+      private Phi 𝑒_0_11() {
+          if (this.𝑒_0_11 != null) {
+              return this.𝑒_0_11;
+          }
+          return this.𝑒_0_11 = new PhApplication(Phi.Φ.take("number"), "φ", new Data.ToPhi(new byte[] {(byte) 0x3F, (byte) 0xF0, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}));
       }
   }

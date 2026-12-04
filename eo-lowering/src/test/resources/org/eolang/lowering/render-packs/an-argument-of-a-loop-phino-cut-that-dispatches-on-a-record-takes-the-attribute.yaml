@@ -130,6 +130,15 @@ java: |
           if (this.𝜎134 != null) {
               return this.𝜎134;
           }
-          return this.𝜎134 = new PhApplication(this.take("ρ").take("with-delimiter"), new Bind("acc", new PhApplication(Phi.Φ.take("bytes"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎133()))).take("as-number")), new Bind("tup", new PhApplication(Phi.Φ.take("bytes"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎133())))));
+          return this.𝜎134 = new PhApplication(this.take("ρ").take("with-delimiter"), new Bind("acc", this.𝑒_3_1().take("as-number")), new Bind("tup", this.𝑒_3_1()));
+      }
+
+      private Phi 𝑒_3_1;
+
+      private Phi 𝑒_3_1() {
+          if (this.𝑒_3_1 != null) {
+              return this.𝑒_3_1;
+          }
+          return this.𝑒_3_1 = new PhApplication(Phi.Φ.take("bytes"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎133())));
       }
   }
