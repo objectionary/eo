@@ -13,11 +13,11 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 /**
- * Test case for {@link EOposix$EOgetenv}.
+ * Test case for {@link EOposix$EOenv}.
  *
  * @since 0.77.0
  */
-final class EOposixEOgetenvTest {
+final class EOposixEOenvTest {
 
     @Test
     void refusesNameWithNul() {
@@ -27,7 +27,7 @@ final class EOposixEOgetenvTest {
                 ExAbstract.class,
                 () -> new Dataized(
                     new PhApplication(
-                        new EOposix$EOgetenv(),
+                        new EOposix$EOenv(),
                         "name",
                         new Data.ToPhi(String.join(String.valueOf((char) 0), "PATH", "nope"))
                     ).take("code")
@@ -48,7 +48,7 @@ final class EOposixEOgetenvTest {
             "a variable that is set must put true into the code, but it didnt",
             new Dataized(
                 new PhApplication(
-                    new EOposix$EOgetenv(), "name", new Data.ToPhi("PATH")
+                    new EOposix$EOenv(), "name", new Data.ToPhi("PATH")
                 ).take("v🌵cde")
             ).asBool(),
             Matchers.is(true)
@@ -62,7 +62,7 @@ final class EOposixEOgetenvTest {
             "a variable that is not set must put false into the code, but it didnt",
             new Dataized(
                 new PhApplication(
-                    new EOposix$EOgetenv(),
+                    new EOposix$EOenv(),
                     "name",
                     new Data.ToPhi(
                         String.format("EO_UNSET_%d", new SecureRandom().nextInt(1_000_000))

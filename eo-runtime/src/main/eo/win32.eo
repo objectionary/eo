@@ -47,6 +47,14 @@
     nme > name
   17 > eexist
   10022 > einval
+  [] > env /Q.win32.env-return(Q.bool,Q.string)
+    ? > name /Q.string
+  [cde vle] > env-return
+    win32.env-return > called
+      cde
+      value
+    cde > code
+    vle > value
   2 > err
   [] > errno /Q.number
   1024 > exclusive
@@ -60,14 +68,6 @@
   [] > ftime64-s /Q.win32.time-return(Q.number,Q.number,Q.number)
   [] > get-file-attributes /Q.number
     ? > pathname /Q.string
-  [] > getenv /Q.win32.getenv-return(Q.bool,Q.string)
-    ? > name /Q.string
-  [cde vle] > getenv-return
-    win32.getenv-return > called
-      cde
-      value
-    cde > code
-    vle > value
   [] > getpid /Q.number
   0 > in
   2 > inet

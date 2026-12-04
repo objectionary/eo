@@ -47,19 +47,19 @@
   17 > eexist
   22 > einval
   2 > enoent
+  [] > env /Q.posix.env-return(Q.bool,Q.string)
+    ? > name /Q.string
+  [cde vle] > env-return
+    posix.env-return > called
+      cde
+      value
+    cde > code
+    vle > value
   2 > err
   [] > errno /Q.number
   os.is-macos.if > exclusive
     2048
     128
-  [] > getenv /Q.posix.getenv-return(Q.bool,Q.string)
-    ? > name /Q.string
-  [cde vle] > getenv-return
-    posix.getenv-return > called
-      cde
-      value
-    cde > code
-    vle > value
   [] > getpid /Q.number
   [] > gettimeofday /Q.posix.time-return(Q.number,Q.number,Q.number)
   0 > in

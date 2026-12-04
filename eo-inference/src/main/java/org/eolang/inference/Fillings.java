@@ -41,7 +41,7 @@ import java.util.Set;
  * <p>A void of an object Java makes from a type with no brackets may hold
  * the unknown only Java fills, and that is the decision of #9864, where the
  * puzzle stood. A filling only the walk can answer, as the {@code cde}
- * {@code getenv-return} in {@code posix.eo} hands on, cannot enter such a
+ * {@code env-return} in {@code posix.eo} hands on, cannot enter such a
  * copy: one copy per type, from {@code facts.xml} alone, serves every
  * caller, so a value found for one caller would make it depend on the order
  * the walk meets the files, the defect #9657 removed, and a second walk
@@ -51,7 +51,7 @@ import java.util.Set;
  * termination, and drops none of them; a call on any other formation it
  * cannot name, even where the facts fix it, stands as the unknown instead.
  * An atom that needs the voids of its result typed writes the brackets, as
- * {@code getenv /Q.posix.getenv-return(Q.bool,Q.string)} does in
+ * {@code env /Q.posix.env-return(Q.bool,Q.string)} does in
  * {@code posix.eo}; demanding them would make an open type a hard error for
  * programs that do not need the value. A place only the walk answers, an
  * error among them, reads as that unknown as well.</p>
