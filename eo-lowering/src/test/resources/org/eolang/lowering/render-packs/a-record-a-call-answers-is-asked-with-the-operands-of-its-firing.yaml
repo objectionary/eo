@@ -75,8 +75,13 @@ java: |
           return new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(this.𝜎3(𝜎2$record)));
       }
 
+      private byte[] 𝜎1;
+
       private byte[] 𝜎1() {
-          return new Dataized(this.take("ρ").take("v🌵name")).take();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵name")).take();
       }
 
       private byte[] 𝜎3(final Phi 𝜎2$record) {

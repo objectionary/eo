@@ -6,7 +6,7 @@ sheets:
   - /org/eolang/maven/transpile/recursion-to-cps.xsl
 asserts:
   - /object[not(errors)]
-  - //o[@name='f']/o[@name='φ' and @base='.if']/o[@as='α0' and @base='ξ.k🌵' and @again='true']/o[@as='α0' and @base='ξ.w.if']
+  - //o[@name='f🌵cps']/o[@name='φ' and @base='.if']/o[@as='α0' and @base='ξ.k🌵' and @again='true']/o[@as='α0' and @base='ξ.w.if']
 input: |
   [] > app
     f 2 > @
