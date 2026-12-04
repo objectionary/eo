@@ -10,10 +10,10 @@
 +version 0.0.0
 
 [^] > dead
-  [buffer] > write
+  [payload] > write
     [^sink] >> output-block
       true > @
-      block.sink.output-block > [^block buffer] > write
+      block.sink.output-block > [^block payload] > write
     | > @
 
   malloc.of ++> can-be-taken-off-any-output

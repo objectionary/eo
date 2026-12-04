@@ -34,7 +34,7 @@
 # when the body parses and applies the fallback to the construct the
 # parser choked on and to the character offset it sits at otherwise, worded
 # as `java.util.regex` words it, so `/a**/` is refused with "Dangling meta
-# character '*'" at offset 2 whatever the flags are.
+# character `*`" at offset 2 whatever the flags are.
 #
 # The parser walks the body as bytes, since every metacharacter is ASCII
 # and a multi-byte character is copied whole, and turns it once into a tree

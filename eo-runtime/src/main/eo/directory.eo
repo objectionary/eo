@@ -18,8 +18,8 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[file] > directory
-  file > @
+[node] > directory
+  node > @
   [dir time process fraction] > retried
     [^retry index] >> attempted
       if. > @
@@ -34,12 +34,12 @@
               * retry.dir status.message
         seq *
           retry.closed descriptor
-          path
+          chosen
+      retry.candidate index > chosen!
       status.code > descriptor
       os.is-windows.if win32.errno posix.errno > errno
-      retry.candidate index > path!
       called. > status
-        retry.opened path
+        retry.opened chosen
     | 0 > @
     [^retry index] > candidate
       path.separator.joined > @
@@ -68,11 +68,11 @@
           posix.exclusive
         posix.private
   folder.exists.if > [^folder] > tmpfile
-    Q.file
+    file
       string
         as-bytes.
           folder.retried
-            folder.path
+            folder.pathname
             clock.as-number
             os.is-windows.if win32.getpid posix.getpid
             os.is-windows.if
@@ -80,7 +80,7 @@
               posix.gettimeofday.micros.div 1000000
     T
       "Directory %s does not exist, can't create temporary file".printf
-        * folder.file
+        * folder.node
   [^folder glob] > walk
     folder.as-path >> base
     if. > [^folder from] >> closes
@@ -292,7 +292,7 @@
       owned
     os.is-windows.or > owned!
       eq.
-        mode. (posix.stat temp.path).called
+        mode. (posix.stat temp.pathname).called
         33152
     mktemp.tmpfile > temp
 
@@ -318,7 +318,7 @@
     mktemp.tmpfile > first
     mktemp.tmpfile > second
     not. > valid!
-      first.path.eq second.path
+      first.pathname.eq second.pathname
 
   ++> can-delete-a-created-tmpfile
     seq * > @
@@ -326,7 +326,7 @@
       deleted
       and.
         existed.and
-          deleted.path.eq temp.path
+          deleted.pathname.eq temp.pathname
         deleted.exists.not
     temp.deleted > deleted
     temp.exists > existed
@@ -341,18 +341,18 @@
     temp.exists.not.and > gone!
       not.
         exists.
-          Q.file
+          file
             path.separator.joined
               *
-                parent.path
+                parent.pathname
                 "%d-%d-%d-%f".printf
                   * 42 8 1 0.5
     mktemp.tmpfile.deleted.as-path.as-dir.made > parent
-    Q.file > temp
+    file > temp
       string
         as-bytes.
           parent.retried
-            parent.path
+            parent.pathname
             42
             8
             0.5
@@ -366,15 +366,15 @@
       collision.touched
       valid
       deleted.
-        Q.file
+        file
           string created.as-bytes
       collision.deleted
       parent.deleted
       valid
-    Q.file > collision
+    file > collision
       path.separator.joined
         *
-          parent.path
+          parent.pathname
           "%d-%d-%d-%f".printf
             *
               42
@@ -382,7 +382,7 @@
               0
               0.5
     parent.retried > created
-      parent.path
+      parent.pathname
       42
       7
       0.5
@@ -391,7 +391,7 @@
       as-bytes.
         path.separator.joined
           *
-            parent.path
+            parent.pathname
             "%d-%d-%d-%f".printf
               * 42 7 1 0.5
 
@@ -402,7 +402,7 @@
 
   is-directory. ++> can-tell-that-a-directory-is-a-directory
     directory
-      Q.file "."
+      file "."
     false > [x]
 
   not. ++> can-tell-that-a-regular-file-is-not-a-directory
@@ -768,7 +768,7 @@
 
   --> stops-on-a-permanent-open-failure
     parent.retried > @
-      parent.path
+      parent.pathname
       42
       9
       0.5
@@ -786,7 +786,7 @@
 
   walk. --> stops-on-walking-a-path-with-a-nul-character
     directory
-      Q.file "\u0000"
+      file "\u0000"
     "*"
 
   walk. --> stops-on-walking-an-absent-directory

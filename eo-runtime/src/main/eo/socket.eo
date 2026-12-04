@@ -167,13 +167,13 @@
             received.data
           called. > received
             inlet.peer.sys.recv inlet.descriptor size 0
-        [^outlet buffer cant-send] > send
+        [^outlet payload cant-send] > send
           if. > @
             eq.
               number >> sent
                 outlet.peer.sys.send >>!
                   outlet.descriptor
-                  buffer >> buff!
+                  payload >> buff!
                   buff.size
                   0
               -1
@@ -182,7 +182,7 @@
                 * outlet.descriptor outlet.peer.sys.message
             sent
       as-number. > sd
-        sys.socket >>!
+        sys.sock >>!
           sys.inet
           sys.stream
           sys.tcp
@@ -214,7 +214,7 @@
           * win32.wsa-get-last-error
         win32.recv > recv
         win32.send > send
-        win32.socket > socket
+        win32.sock > sock
         as-number. > startup
           win32.wsa-startup win32.version >>!
     impl
@@ -229,36 +229,36 @@
         posix.strerror posix.errno > message
         posix.recv > recv
         posix.send > send
-        posix.socket > socket
+        posix.sock > sock
         0 > startup
   [recv] > as-input
     [^stream size] > read
       read. > @
         input-block --
         size
-      [^block buffer] > input-block
-        buffer > @
+      [^block content] > input-block
+        content > @
         [^cursor size] > read
           seq * > @
-            as-bytes. >> chunk
+            as-bytes. >> portion
               cursor.block.stream.recv size
-            cursor.block.input-block chunk
+            cursor.block.input-block portion
   [send] > as-output
-    [^sink buffer] > write
-      output-block.write buffer > @
+    [^sink payload] > write
+      output-block.write payload > @
       [^block] > output-block
         true > @
-        [^tail buffer] > write
+        [^tail payload] > write
           seq * > @
             sent
             if.
               lt.
-                tail.block.sink.send buffer >> sent
-                buffer.size
+                tail.block.sink.send payload >> sent
+                payload.size
               tail.block.output-block.write
-                buffer.slice
+                payload.slice
                   sent
-                  buffer.size.minus sent
+                  payload.size.minus sent
               tail.block.output-block
   endpoint.port.is-integer.not.if > [^endpoint] > checked-port
     T
@@ -398,10 +398,10 @@
                 partial-send c
               01-02
             c.get
-          seq * > [acc buffer] > partial-send
+          seq * > [acc payload] > partial-send
             acc.write
-              2.minus buffer.size
-              buffer.slice 0 1
+              2.minus payload.size
+              payload.slice 0 1
             1
       01-02
 

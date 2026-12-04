@@ -66,7 +66,7 @@
       same
       temp.deleted
       same
-    temp.as-path.dirname.eq mktemp.path > same!
+    temp.as-path.dirname.eq mktemp.pathname > same!
     mktemp.tmpfile > temp
 
   ++> can-create-tmpfiles-with-distinct-paths-across-calls
@@ -76,7 +76,7 @@
       second.deleted
       different
     not. > different!
-      first.path.eq second.path
+      first.pathname.eq second.pathname
     mktemp.tmpfile > first
     mktemp.tmpfile > second
 
@@ -97,7 +97,7 @@
   eq. ++> can-resolve-a-child-path-under-the-temp-directory
     mktemp.as-path.resolved "eo-mktemp-child"
     path.joined
-      * mktemp.path "eo-mktemp-child"
+      * mktemp.pathname "eo-mktemp-child"
 
   ++> can-return-a-tmpfile-whose-path-differs-from-the-temp-directory-path
     seq * > @
@@ -105,7 +105,7 @@
       temp.deleted
       different
     not. > different!
-      temp.path.eq mktemp.path
+      temp.pathname.eq mktemp.pathname
     mktemp.tmpfile > temp
 
   ++> can-return-a-tmpfile-with-a-non-empty-basename
@@ -117,9 +117,9 @@
     mktemp.tmpfile > temp
 
   mktemp.as-path.eq ++> can-return-the-same-path-through-as-path-and-path
-    mktemp.path
+    mktemp.pathname
 
-  mktemp.path.eq mktemp.path ++> can-return-the-same-temp-directory
+  mktemp.pathname.eq mktemp.pathname ++> can-return-the-same-temp-directory
 
   ++> can-tell-that-a-fresh-tmpfile-is-not-a-directory
     seq * > @

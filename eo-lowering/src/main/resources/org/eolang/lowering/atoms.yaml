@@ -112,27 +112,27 @@
       v🌵scnds ↦ Φ.number( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) ),
       v🌵mcrs ↦ Φ.number( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )
     )
-- λ: L_posix_getenv
+- λ: L_posix_env
   dataize:
     𝛿1: $.v🌵name
   𝑛: >-
-    Φ.posix.getenv-return(
+    Φ.posix.env-return(
       v🌵cde ↦ ⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅,
       on🌵 ↦ ⟦ λ ⤍ 𝜎 ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧,
       v🌵vle ↦ Φ.string( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )
     )
-- λ: L_win32_getenv
+- λ: L_win32_env
   dataize:
     𝛿1: $.v🌵name
   𝑛: >-
-    Φ.win32.getenv-return(
+    Φ.win32.env-return(
       v🌵cde ↦ ⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅,
       on🌵 ↦ ⟦ λ ⤍ 𝜎 ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧,
       v🌵vle ↦ Φ.string( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )
     )
 - λ: L_posix_open
   dataize:
-    𝛿1: $.v🌵path
+    𝛿1: $.v🌵pathname
     𝛿2: $.v🌵flags
     𝛿3: $.v🌵mode
   𝑛: >-
@@ -142,7 +142,7 @@
     )
 - λ: L_win32_open
   dataize:
-    𝛿1: $.v🌵path
+    𝛿1: $.v🌵pathname
     𝛿2: $.v🌵flags
     𝛿3: $.v🌵mode
   𝑛: >-
