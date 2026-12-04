@@ -173,12 +173,15 @@ final class UnplacingTest {
         };
         final Logger logger = Logger.getLogger(Unplacing.class);
         final Level level = logger.getLevel();
+        final boolean additive = logger.getAdditivity();
         logger.setLevel(Level.INFO);
+        logger.setAdditivity(false);
         logger.addAppender(appender);
         try {
             unplacing.exec();
         } finally {
             logger.removeAppender(appender);
+            logger.setAdditivity(additive);
             logger.setLevel(level);
         }
         return messages;

@@ -452,7 +452,9 @@ final class MjParseTest {
         };
         final Logger logger = Logger.getLogger(Parsing.class);
         final Level level = logger.getLevel();
+        final boolean additive = logger.getAdditivity();
         logger.setLevel(Level.ALL);
+        logger.setAdditivity(false);
         logger.addAppender(appender);
         try {
             new FakeMaven(temp).withProgram(
@@ -466,6 +468,7 @@ final class MjParseTest {
             ).execute(new PpParse());
         } finally {
             logger.removeAppender(appender);
+            logger.setAdditivity(additive);
             logger.setLevel(level);
         }
         MatcherAssert.assertThat(

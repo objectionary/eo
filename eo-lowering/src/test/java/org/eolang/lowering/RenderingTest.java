@@ -405,12 +405,15 @@ final class RenderingTest {
         };
         final Logger logger = Logger.getLogger(Rendering.class);
         final Level level = logger.getLevel();
+        final boolean additive = logger.getAdditivity();
         logger.setLevel(Level.INFO);
+        logger.setAdditivity(false);
         logger.addAppender(appender);
         try {
             rendering.exec(home);
         } finally {
             logger.removeAppender(appender);
+            logger.setAdditivity(additive);
             logger.setLevel(level);
         }
         return messages;
