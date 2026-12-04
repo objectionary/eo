@@ -78,8 +78,8 @@
     u64 00-00-00-00-00-00-00-2A
     FF-FF-FF-FF-FF-FF-FF-FF.as-u64.div
       00-00-00-00-00-00-00-00.as-u64
-      seq * > [message]
-        message
+      seq * > [x]
+        x
         u64 00-00-00-00-00-00-00-2A
 
   div. --> stops-on-division-by-zero
