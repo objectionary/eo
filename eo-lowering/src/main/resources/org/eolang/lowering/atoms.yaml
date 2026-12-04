@@ -195,13 +195,13 @@
       rules: &bool
         - name: true-literal
           pattern: >-
-            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ ρ ↦ ∅, 𝜏1 ↦ ∅, 𝜏2 ↦ ∅, site🌵 ↦ ∅, φ ↦ ξ.𝜏1 ⟧ ) ⟧
+            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ ρ ↦ ∅, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅, φ ↦ ξ.v🌵left ⟧ ) ⟧
           result: >-
             ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅,
             on🌵 ↦ ⟦ Δ ⤍ FF- ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧
         - name: false-literal
           pattern: >-
-            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ ρ ↦ ∅, 𝜏1 ↦ ∅, 𝜏2 ↦ ∅, site🌵 ↦ ∅, φ ↦ ξ.𝜏2 ⟧ ) ⟧
+            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ ρ ↦ ∅, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅, φ ↦ ξ.v🌵right ⟧ ) ⟧
           result: >-
             ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅,
             on🌵 ↦ ⟦ Δ ⤍ 00- ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧
