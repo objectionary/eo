@@ -17,14 +17,14 @@ import org.eolang.sys.win32.Winsock;
  * @checkstyle IllegalIdentifierNameCheck (6 lines)
  * @checkstyle TypeNameCheck (5 lines)
  */
-@XmirObject(oname = "win32.socket")
+@XmirObject(oname = "win32.sock")
 @SuppressWarnings("PMD.AvoidDollarSigns")
-public final class EOwin32$EOsocket extends PhDefault implements Atom {
+public final class EOwin32$EOsock extends PhDefault implements Atom {
 
     /**
      * Ctor.
      */
-    public EOwin32$EOsocket() {
+    public EOwin32$EOsock() {
         super(
             new Attrs(
                 new Attr("domain"),

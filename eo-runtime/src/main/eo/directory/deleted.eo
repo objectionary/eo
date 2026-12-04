@@ -123,5 +123,5 @@
     as-dir. (directory mktemp.tmpfile.deleted).made.as-path > parent
 
   ++> can-return-itself-after-deleting-a-directory
-    dir.deleted.path.eq dir.path > @
+    dir.deleted.pathname.eq dir.pathname > @
     as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir

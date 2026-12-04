@@ -20,14 +20,14 @@
 +version 0.0.0
 
 [^regex body flags] > pattern
-  e.preset.if > [^regex e items] >> added
+  item.preset.if > [^regex item items] >> added
     cluster
-      e.letter
-      e.negated
+      item.letter
+      item.negated
       items
-    range
-      regex.beyond e.to
-      key e.from
+    interval
+      regex.beyond item.to
+      key item.from
       items
   or. > [^regex c] >> alnum
     regex.numeric c
@@ -161,11 +161,11 @@
           index.plus -1
         text
       index
-  if. > [^regex index e] > barred
+  if. > [^regex index unit] > barred
     or.
-      e.eq 6B-
+      unit.eq 6B-
       gt.
-        digit e
+        digit unit
         0
     no
       number
@@ -173,24 +173,24 @@
       "Back references are not supported"
     if.
       or.
-        e.eq 47-
+        unit.eq 47-
         or.
-          e.eq 52-
+          unit.eq 52-
           or.
             or.
-              e.eq 48-
-              e.eq 68-
+              unit.eq 48-
+              unit.eq 68-
             or.
-              e.eq 76-
+              unit.eq 76-
               or.
-                e.eq 58-
-                e.eq 4E-
+                unit.eq 58-
+                unit.eq 4E-
       no
         number
           index.plus -1
         string
           concat.
-            "The escape sequence '\\".as-bytes.concat e
+            "The escape sequence '\\".as-bytes.concat unit
             "' is not supported".as-bytes
       no index "Illegal/unsupported escape sequence"
   [^regex multiline unix] > begin
@@ -483,29 +483,29 @@
             at
   if. > [^regex letter rest] > chain
     letter.eq 64-
-    range
+    interval
       26
       16
       rest
     if.
       letter.eq 73-
-      range
+      interval
         3.75
         3.125
-        range
+        interval
           8.5
           8
           rest
-      range
+      interval
         26
         16
-        range
+        interval
           108
           34
-          range
+          interval
             128
             124
-            range 432 136 rest
+            interval 432 136 rest
   parsed.ok.if > [^regex cant-check] > checked
     regex
     cant-check
@@ -529,11 +529,11 @@
   [^regex index mode] > classed
     if. > @
       eq.
-        byte index >> e
+        byte index >> unit
         --
       no index "Unescaped trailing backslash"
       if.
-        e.eq 78-
+        unit.eq 78-
         h.ok.if
           span
             number
@@ -545,25 +545,25 @@
             h.text
           h
         if.
-          e.eq 51-
+          unit.eq 51-
           no
             number
               index.plus -1
             "Quoting inside a character class is not supported"
           if.
             shorthand
-              e.or 20- >> l
+              unit.or 20- >> l
             regex.named
               number
                 index.plus 1
               l
               00-.eq
-                e.and 20-
+                unit.and 20-
             if.
               eq.
-                glyph e >> g
+                glyph unit >> g
                 --
-              refused index e
+              refused index unit
               span
                 number
                   index.plus 1
@@ -624,23 +624,23 @@
   regex.checked > compiled
     T > [^regex reason offset] >>
       regex.regex.worded offset reason
-  if. > [e] > control
-    e.eq 74-
+  if. > [unit] > control
+    unit.eq 74-
     09-
     if.
-      e.eq 6E-
+      unit.eq 6E-
       0A-
       if.
-        e.eq 72-
+        unit.eq 72-
         0D-
         if.
-          e.eq 66-
+          unit.eq 66-
           0C-
           if.
-            e.eq 61-
+            unit.eq 61-
             07-
             if.
-              e.eq 65-
+              unit.eq 65-
               1B-
               --
   [^regex acc index] >> counted
@@ -761,7 +761,7 @@
   [^regex index opened bits] > escaped
     if. > @
       shorthand
-        e.or 20- >> l
+        unit.or 20- >> l
       yes
         number
           index.plus 1
@@ -773,14 +773,14 @@
             l
             00-.eq
               and.
-                byte index >> e
+                byte index >> unit
                 20-
             none
           false
           false
         --
       if.
-        e.eq 62-
+        unit.eq 62-
         yes
           number
             index.plus 1
@@ -789,7 +789,7 @@
           regex.border false
           --
         if.
-          e.eq 42-
+          unit.eq 42-
           yes
             number
               index.plus 1
@@ -798,7 +798,7 @@
             regex.border true
             --
           if.
-            e.eq 41-
+            unit.eq 41-
             yes
               number
                 index.plus 1
@@ -807,7 +807,7 @@
               regex.begin false false
               --
             if.
-              e.eq 7A-
+              unit.eq 7A-
               yes
                 number
                   index.plus 1
@@ -820,7 +820,7 @@
                     k at caps
                 --
               if.
-                e.eq 5A-
+                unit.eq 5A-
                 yes
                   number
                     index.plus 1
@@ -830,23 +830,23 @@
                     false
                     flagged 01- bits
                   --
-                refused index e
+                refused index unit
   [inner rest] > except
-    if. > [^set code] > has
-      set.inner.has code
-      set.rest.has code
+    if. > [^cover code] > has
+      cover.inner.has code
+      cover.rest.has code
       true
   [^regex index opened bits negated] > first
-    e.ok.if > @
+    item.ok.if > @
       members
         number
           at.
-            element index bits >> e
+            element index bits >> item
         opened
         bits
-        added e none
+        added item none
         negated
-      e
+      item
   bit.eq > [bit mode] >> flagged
     mode.and bit
   unicode.if > [^regex c unicode] >> fold
@@ -881,10 +881,10 @@
     caps > marks
   size. >> fsize
     flags.as-bytes >> fraw
-  if. > [^regex e] >> glyph
-    alnum e
-    regex.control e
-    e
+  if. > [^regex unit] >> glyph
+    alnum unit
+    regex.control unit
+    unit
   [^regex child least most] > greedy
     [^node s at caps k] > run
       [^rep n at caps] >> step
@@ -1046,6 +1046,14 @@
             width b >> w
           raw.slice index w
           true
+  [high low rest] >> interval
+    if. > [^cover code] > has
+      cover.low.gt code
+      cover.rest.has code
+      if.
+        cover.high.gt code
+        true
+        cover.rest.has code
   number > [c] >> key
     slice.
       concat.
@@ -1100,7 +1108,7 @@
         b.eq 5C-
         if.
           eq.
-            byte >> e
+            byte >> unit
               number
                 index.plus 1
             --
@@ -1109,14 +1117,14 @@
               index.plus 1
             "Unescaped trailing backslash"
           if.
-            e.eq 51-
+            unit.eq 51-
             moved
               number
                 index.plus 2
               --
               true
             if.
-              e.eq 78-
+              unit.eq 78-
               h.ok.if
                 moved
                   number
@@ -1128,7 +1136,7 @@
                 h
               if.
                 eq.
-                  glyph e >> g
+                  glyph unit >> g
                   --
                 halted
                 moved
@@ -1488,16 +1496,16 @@
           negated
           flagged 10- bits
         --
-      e.ok.if
+      item.ok.if
         regex.members
           number
             at.
-              element index bits >> e
+              element index bits >> item
           opened
           bits
-          added e items
+          added item items
           negated
-        e
+        item
   or. > [b] > metachar
     b.eq 2A-
     or.
@@ -1894,14 +1902,6 @@
         b.eq BF-
         C5-B8
         c
-  [high low rest] >> range
-    if. > [^set code] > has
-      set.low.gt code
-      set.rest.has code
-      if.
-        set.high.gt code
-        true
-        set.rest.has code
   [^regex low mode] > ranged
     u.ok.if > @
       if.
@@ -1938,33 +1938,33 @@
     T > reason
     content > text
     T > to
-  if. > [^regex index e] >> refused
+  if. > [^regex index unit] >> refused
     or.
-      e.eq 70-
-      e.eq 50-
+      unit.eq 70-
+      unit.eq 50-
     no
       number
         index.plus -1
       "Unicode property classes are not supported"
     if.
-      e.eq 75-
+      unit.eq 75-
       no
         number
           index.plus -1
         "Unicode escapes are not supported"
       if.
-        e.eq 63-
+        unit.eq 63-
         no
           number
             index.plus -1
           "Control escapes are not supported"
         if.
-          e.eq 30-
+          unit.eq 30-
           no
             number
               index.plus -1
             "Octal escapes are not supported"
-          regex.barred index e
+          regex.barred index unit
   plain > [^regex mode text cut] > remnant
     mode
     text.slice
@@ -2001,12 +2001,12 @@
           s.quoting
       s
   [left right] >> sequence
-    [^seq s at caps k] > run
-      seq.left.run > @
+    [^pair s at caps k] > run
+      pair.left.run > @
         s
         at
         caps
-        cont.seq.right.run > [^cont at caps] >>
+        cont.pair.right.run > [^cont at caps] >>
           cont.s
           at
           caps

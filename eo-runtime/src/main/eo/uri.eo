@@ -1,12 +1,12 @@
 # Parses an RFC 3986 generic URI `text` and exposes its components as
 # read-only attributes: `scheme`, `authority` (together with `userinfo`,
-# `host` and `port` parsed out of it), `path`, `query` and `fragment`.
+# `host` and `port` parsed out of it), `pathname`, `query` and `fragment`.
 #
 # Usage, without an authority:
 # ```
 # uri "pgsql:localhost:899" > x
 # x.scheme > s   # pgsql
-# x.path > p     # localhost:899
+# x.pathname > p    # localhost:899
 # ```
 # With a "//" authority:
 # ```
@@ -89,7 +89,7 @@
       0
       separator
     endpoint
-  if. > path
+  if. > pathname
     hierarchy.starts-with "//" >> slashed
     if. > [s idx] >> from
       idx.eq -1
@@ -203,7 +203,7 @@
     "host"
 
   eq. ++> can-parse-a-path-alongside-a-userinfo-authority
-    path.
+    pathname.
       uri "http://user:pass@host:80/some/path"
     "/some/path"
 
@@ -293,7 +293,7 @@
     ""
 
   eq. ++> can-parse-the-empty-path-of-an-authority-only-uri
-    path.
+    pathname.
       uri "pgsql://localhost:899"
     ""
 
@@ -323,27 +323,27 @@
     "localhost"
 
   eq. ++> can-parse-the-path-of-a-bare-scheme-uri
-    path.
+    pathname.
       uri "pgsql:localhost:899"
     "localhost:899"
 
   eq. ++> can-parse-the-path-of-a-relative-uri-without-a-scheme
-    path.
+    pathname.
       uri "foo/bar"
     "foo/bar"
 
   eq. ++> can-parse-the-path-of-a-scheme-only-uri-with-an-at-sign
-    path.
+    pathname.
       uri "mailto:user@example.com"
     "user@example.com"
 
   eq. ++> can-parse-the-path-of-a-triple-slash-uri
-    path.
+    pathname.
       uri "file:///etc/passwd"
     "/etc/passwd"
 
   eq. ++> can-parse-the-path-of-an-authority-with-a-trailing-slash
-    path.
+    pathname.
       uri "http://host/"
     "/"
 

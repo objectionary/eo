@@ -19,20 +19,20 @@ final class EOposixEOopendirTest {
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'path' attribute of posix.opendir carrying a NUL must be refused, but it wasnt",
+            "the 'pathname' attribute of posix.opendir carrying a NUL must be refused, but it wasnt",
             Assertions.assertThrows(
                 ExAbstract.class,
                 () -> new Dataized(
                     new PhApplication(
                         new EOposix$EOopendir(),
-                        "path",
+                        "pathname",
                         new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
                     ).take("code")
                 ).take(),
-                "a 'path' attribute of posix.opendir with a NUL was expected to fail"
+                "a 'pathname' attribute of posix.opendir with a NUL was expected to fail"
             ).getMessage(),
             Matchers.allOf(
-                Matchers.containsString("'path' attribute"),
+                Matchers.containsString("'pathname' attribute"),
                 Matchers.containsString("NUL")
             )
         );

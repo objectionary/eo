@@ -20,8 +20,8 @@
   if. > @
     eq.
       os.is-windows.if
-        win32.access entry.path 0
-        posix.access entry.path 0
+        win32.access entry.pathname 0
+        posix.access entry.pathname 0
       0
     entry
     if.
@@ -42,25 +42,25 @@
             win32.close
               code.
                 called. >> opened
-                  os.is-windows.if > [path linked] >> opening
+                  os.is-windows.if > [target linked] >> opening
                     win32.open
-                      path
+                      target
                       plus. (win32.creat.plus win32.exclusive) win32.wronly
                       win32.mode
                     posix.open
-                      path
+                      target
                       plus.
                         posix.creat.plus
                           linked.not.if posix.exclusive 0
                         posix.wronly
                       posix.mode
-                  | entry.path linked
+                  | entry.pathname linked
             posix.close opened.code
           0
         entry
       T
         "Can't touch the file '%s': %s".printf
-          * entry.path opened.message
+          * entry.pathname opened.message
 
   ++> can-keep-the-symlink-path-after-touching-a-dangling-symlink
     os.is-windows.or > @
@@ -69,7 +69,7 @@
           posix.symlink
             d.resolved "missing-target-2"
             link
-        link.as-file.touched.path.eq link
+        link.as-file.touched.pathname.eq link
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
     d.resolved "broken-link-2" > link
 
@@ -82,7 +82,7 @@
           x.write "Hello, world!" > [^ x]
 
   ++> can-return-itself-after-touching
-    temp.deleted.touched.path.eq temp.path > @
+    temp.deleted.touched.pathname.eq temp.pathname > @
     mktemp.tmpfile > temp
 
   ++> can-touch-a-dangling-symlink

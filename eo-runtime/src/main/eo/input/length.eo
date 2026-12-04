@@ -12,15 +12,15 @@
 +version 0.0.0
 
 [^source] > length
-  [^source input length] >> rec-read
+  [^source origin length] >> rec-read
     if. > @
-      chunk.size.eq 0
+      portion.size.eq 0
       length
       source.rec-read
-        chunk
+        portion
         length.plus
           size.
-            ^. (input.read 1048576).read >> chunk
+            ^. (origin.read 1048576).read >> portion
   | > @
     source
     0
