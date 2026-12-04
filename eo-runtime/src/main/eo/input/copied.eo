@@ -1,4 +1,4 @@
-# Copies all bytes from an input to the provided `output` and returns the
+# Copies all bytes from an input to the provided `sink` and returns the
 # total number of bytes copied. It is a method of `input`, and `input` is the
 # one it is taken off.
 #
@@ -18,10 +18,10 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^source output] > copied
+[^source sink] > copied
   length. > @
     input
-      source.tee output
+      source.tee sink
 
   eq. ++> can-copy-all-bytes-and-return-the-length
     malloc.of
@@ -39,7 +39,7 @@
       copied. > [m]
         input (input 01-02-03.as-input).dead
         dead.
-          Q.output m.to-output
+          output m.to-output
     0
 
   eq. ++> can-handle-an-empty-input

@@ -182,7 +182,7 @@
                 * outlet.descriptor outlet.peer.sys.message
             sent
       as-number. > sd
-        sys.socket >>!
+        sys.sock >>!
           sys.inet
           sys.stream
           sys.tcp
@@ -214,7 +214,7 @@
           * win32.wsa-get-last-error
         win32.recv > recv
         win32.send > send
-        win32.sock > socket
+        win32.sock > sock
         as-number. > startup
           win32.wsa-startup win32.version >>!
     impl
@@ -229,7 +229,7 @@
         posix.strerror posix.errno > message
         posix.recv > recv
         posix.send > send
-        posix.sock > socket
+        posix.sock > sock
         0 > startup
   [recv] > as-input
     [^stream size] > read

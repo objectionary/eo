@@ -7,13 +7,13 @@
 +version 0.0.0
 
 [location] > file
-  path > @
-  Q.path path > as-path
+  pathname > @
+  path pathname > as-path
   or. > [^entry] > exists
     eq.
       os.is-windows.if
-        win32.access entry.path 0
-        posix.access entry.path 0
+        win32.access entry.pathname 0
+        posix.access entry.pathname 0
       0
     entry.is-symlink false
   [^entry cant-check] > is-directory
@@ -26,17 +26,17 @@
       cant-check
         "Can't check whether '%s' is a directory: %s".printf
           *
-            entry.path
+            entry.pathname
             message.
               called. >> info
                 os.is-windows.if
-                  win32.stat64 entry.path
-                  posix.stat entry.path
+                  win32.stat64 entry.pathname
+                  posix.stat entry.pathname
   [^entry cant-check] > is-symlink
     os.is-windows.if > @
       if.
         eq.
-          win32.get-file-attributes entry.path >> attributes
+          win32.get-file-attributes entry.pathname >> attributes
           win32.invalid
         cant-check
         not.
@@ -47,7 +47,7 @@
         eq.
           code.
             called. >> info
-              posix.lstat entry.path
+              posix.lstat entry.pathname
           0
         eq.
           floor.
@@ -89,11 +89,11 @@
                   req.pick.cant-open
                     "Couldn't open file '%s': %s".printf
                       *
-                        req.pick.entry.path
+                        req.pick.entry.pathname
                         message.
                           called. >> opened
                             syscall.open
-                              req.pick.entry.path
+                              req.pick.entry.pathname
                               plus.
                                 plus.
                                   plus.
@@ -190,7 +190,7 @@
     not. >> writable
       as-bool.
         mode.eq "r"
-  location > path
+  location > pathname
 
   eq. ++> can-append-data-to-a-file
     size.
@@ -293,7 +293,7 @@
   eq. ++> can-open-a-file-with-a-terminator-for-the-error
     size.
       open.
-        file mktemp.tmpfile.path
+        file mktemp.tmpfile.pathname
         "w"
         x.write "Hello, world" > [x]
         T
@@ -344,7 +344,7 @@
           [^ m] >>
             seq * > @
               open.
-                file ^.temp.path
+                file ^.temp.pathname
                 "r"
                 ^.m.put > [^ x] >>
                   x.read 13
@@ -372,7 +372,7 @@
   ++> can-resolve-a-path-and-touch-it
     resolved.as-dir.made.tmpfile.exists.and > @
       resolved.contains
-        Q.path.separator.joined
+        path.separator.joined
           * "foo" "bar"
     mktemp.as-path.resolved "foo/bar" > resolved
 
@@ -526,7 +526,7 @@
                   x.read 14
               m
         "Shrek is love!"
-    temp.path > source
+    temp.pathname > source
     mktemp.tmpfile > temp
 
   mktemp.tmpfile.deleted.is-directory --> stops-on-checking-the-directory-of-an-absent-file

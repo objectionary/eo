@@ -79,7 +79,7 @@
                   T "Failed to read from standard input"
                   data.
                     called. >> received
-                      block.source.device.sys.input.read block.source.device.sys.input.descriptor size
+                      block.source.device.sys.in.read block.source.device.sys.in.descriptor size
                 received
                 block.source.input-block portion
           | --
@@ -97,7 +97,7 @@
                 code
                 if.
                   lt.
-                    number (block.sink.device.sys.output.write block.sink.device.sys.output.descriptor payload payload.size)! >> code
+                    number (block.sink.device.sys.out.write block.sink.device.sys.out.descriptor payload payload.size)! >> code
                     payload.size
                   block.sink.output-block.write
                     payload.slice code (payload.size.minus code)
@@ -105,18 +105,18 @@
           payload
     |
       []
-        [] > input
+        [] > in
           win32.in > descriptor
           win32.read > read
-        [] > output
+        [] > out
           win32.out > descriptor
           win32.write > write
     impl
       []
-        [] > input
+        [] > in
           posix.in > descriptor
           posix.read > read
-        [] > output
+        [] > out
           posix.out > descriptor
           posix.write > write
 
