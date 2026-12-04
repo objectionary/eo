@@ -30,7 +30,7 @@ final class EOwin32EOaccessTest {
             new Dataized(
                 new PhApplication(
                     new EOwin32$EOaccess(),
-                    new Bind("path", new Data.ToPhi(file.toString())),
+                    new Bind("pathname", new Data.ToPhi(file.toString())),
                     new Bind("mode", new Data.ToPhi(0L))
                 )
             ).asNumber().intValue(),

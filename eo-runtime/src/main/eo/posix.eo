@@ -18,7 +18,7 @@
     ? > sockaddr /Q.posix.sockaddr-in
     ? > length /Q.number
   [] > access /Q.number
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > mode /Q.number
   os.is-macos.if > append
     8
@@ -68,18 +68,18 @@
     ? > descriptor /Q.number
     ? > backlog /Q.number
   [] > lstat /Q.posix.stat-return(Q.number,Q.string,Q.number,Q.number)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [] > mkdir /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > mode /Q.number
   420 > mode
   -1 > none
   [] > open /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > flags /Q.number
     ? > mode /Q.number
   [] > opendir /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   511 > permissions
   384 > private
   0 > rdonly
@@ -104,10 +104,10 @@
     ? > from /Q.string
     ? > to /Q.string
   [] > rmdir /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [] > send /Q.number
     ? > descriptor /Q.number
-    ? > buffer
+    ? > payload
     ? > size /Q.number
     ? > flags /Q.number
   [domain service host] > sockaddr-in
@@ -125,7 +125,7 @@
     ? > type /Q.number
     ? > protocol /Q.number
   [] > stat /Q.posix.stat-return(Q.number,Q.string,Q.number,Q.number)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [cde msg mde sze] > stat-return
     posix.stat-return > called
       code
@@ -150,7 +150,7 @@
     ? > errno /Q.number
   [] > symlink /Q.posix.status-return(Q.number,Q.string)
     ? > target /Q.string
-    ? > path /Q.string
+    ? > linkpath /Q.string
   6 > tcp
   [cde scnds mcrs] > time-return
     posix.time-return > called
@@ -164,11 +164,11 @@
     1024
     512
   [] > unlink /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   4294967295 > unresolved
   [] > write /Q.number
     ? > descriptor /Q.number
-    ? > buffer
+    ? > payload
     ? > size /Q.number
   1 > wronly
 

@@ -23,7 +23,7 @@
     ? > sockaddr /Q.win32.sockaddr-in
     ? > length /Q.number
   [] > access /Q.number
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > mode /Q.number
   8 > append
   [] > bind /Q.number
@@ -58,7 +58,7 @@
     ? > search /Q.number
   [] > ftime64-s /Q.win32.time-return(Q.number,Q.number,Q.number)
   [] > get-file-attributes /Q.number
-    ? > path /Q.string
+    ? > pathname /Q.string
   [] > getenv /Q.win32.getenv-return(Q.bool,Q.string)
     ? > name /Q.string
   [cde vle] > getenv-return
@@ -76,11 +76,11 @@
     ? > descriptor /Q.number
     ? > backlog /Q.number
   [] > mkdir /Q.win32.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   384 > mode
   -1 > none
   [] > open /Q.win32.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > flags /Q.number
     ? > mode /Q.number
   32768 > rdonly
@@ -104,7 +104,7 @@
     ? > to /Q.string
   00-00-00-00-00-00-04-00 > reparse
   [] > rmdir /Q.win32.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [cde nme msg] > search-return
     win32.search-return > called
       code
@@ -115,7 +115,7 @@
     nme > name
   [] > send /Q.number
     ? > descriptor /Q.number
-    ? > buffer
+    ? > payload
     ? > size /Q.number
     ? > flags /Q.number
   [domain service host] > sockaddr-in
@@ -143,7 +143,7 @@
     mde > mode
     sze > size
   [] > stat64 /Q.win32.stat-return(Q.number,Q.string,Q.number,Q.number)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [cde msg] > status-return
     win32.status-return > called
       code
@@ -165,12 +165,12 @@
     scnds > seconds
   512 > trunc
   [] > unlink /Q.win32.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   4294967295 > unresolved
   02-02 > version
   [] > write /Q.number
     ? > descriptor /Q.number
-    ? > buffer
+    ? > payload
     ? > size /Q.number
   32769 > wronly
   [] > wsa-cleanup /Q.number

@@ -132,7 +132,7 @@
     )
 - λ: L_posix_open
   dataize:
-    𝛿1: $.v🌵path
+    𝛿1: $.v🌵pathname
     𝛿2: $.v🌵flags
     𝛿3: $.v🌵mode
   𝑛: >-
@@ -142,7 +142,7 @@
     )
 - λ: L_win32_open
   dataize:
-    𝛿1: $.v🌵path
+    𝛿1: $.v🌵pathname
     𝛿2: $.v🌵flags
     𝛿3: $.v🌵mode
   𝑛: >-
