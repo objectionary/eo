@@ -568,7 +568,9 @@
   anything else as the value of its method. Bytes under "Φ.bytes" are
   written as "Data.ToPhi", which is "Φ.bytes" applied to them already, so
   the hop through it is left out. A "ρ" the record binds is left out
-  too, since its object has one already, as "eo:binds" explains. A record that names the fork of an atom is the side of
+  too, since its object has one already, as "eo:binds" explains. A record
+  that spells out the formation of the entry is the "ρ" of the atom,
+  since the atom is the "φ" of that formation. A record that names the fork of an atom is the side of
   that fork its condition takes, as "eo:forked" builds it. Anything else
   names an object this stage cannot build,
   since it never parses a phi-expression, so its entry is a taint, whose
@@ -586,6 +588,9 @@
       </xsl:when>
       <xsl:when test="eo:path($meta) != ''">
         <xsl:sequence select="eo:dispatched(eo:path($meta), $prefix)"/>
+      </xsl:when>
+      <xsl:when test="exists($record) and eo:entry(string($record/@meta))">
+        <xsl:sequence select="'this.take(&quot;ρ&quot;)'"/>
       </xsl:when>
       <xsl:when test="empty($record)">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of ', $meta, ', which no record of the protocol spells out, so the atom cannot build it'))"/>
