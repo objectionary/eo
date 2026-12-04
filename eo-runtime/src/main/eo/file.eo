@@ -146,22 +146,22 @@
     [^desc syscall descriptor] > stream
       [^chan size] > read
         read. > @
-          [^piece buffer] >> input-block
-            buffer > @
+          [^piece content] >> input-block
+            content > @
             [^slot size] > read
               readable.not.if > @
                 T
                   "Can't read from file with provided access mode '%s'".printf
                     * access
                 seq *
-                  if. >> chunk!
+                  if. >> portion!
                     received.code.eq -1
                     T "Failed to read from file"
                     data.
                       called. >> received
                         slot.piece.chan.syscall.read slot.piece.chan.descriptor size
                   received
-                  slot.piece.input-block chunk
+                  slot.piece.input-block portion
           | --
           size
       [^flow buffer] > write

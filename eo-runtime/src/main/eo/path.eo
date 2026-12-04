@@ -13,11 +13,11 @@
       string uri.as-bytes
     posix
       string uri.as-bytes
-  [^location sys uri] >> impl
-    uri > @
+  [^location sys address] >> impl
+    address > @
     directory > as-dir
-      file uri
-    file uri > as-file
+      file address
+    file address > as-file
     basename >> base!
     [^location] > basename
       string > @
@@ -81,13 +81,13 @@
                         string (location.stripped location.driveless)! >> text
                         0
                         len
-    sys.drive uri > drive
+    sys.drive address > drive
     if. > driveless
       drive.size.eq 0
-      uri
-      uri.slice
+      address
+      address.slice
         drive.length
-        uri.length.minus drive.length
+        address.length.minus drive.length
     [^location] > extname
       if. > @
         or.
@@ -188,7 +188,7 @@
           string
             if. > [^owner valid] >> rebased
               valid.size.eq 0
-              owner.location.uri.as-bytes
+              owner.location.address.as-bytes
               if.
                 gt. (owner.location.sys.drive valid).size 0
                 valid.as-bytes
@@ -206,10 +206,10 @@
                       owner.location.share.concat valid
                       owner.location.drive.concat valid
                     if.
-                      owner.location.uri.size.eq 0
+                      owner.location.address.size.eq 0
                       valid.as-bytes
                       concat.
-                        owner.location.uri.concat owner.location.separator
+                        owner.location.address.concat owner.location.separator
                         valid
             | (string (location.sys.sanitized other)!)
     sys.separator > separator
@@ -221,7 +221,7 @@
           chunks.at 2
         separator.concat
           chunks.at 3
-      uri.as-bytes
+      address.as-bytes
     if. > [^location tail] > stripped
       or.
         tail.size.eq 0
@@ -236,7 +236,7 @@
                 0
                 tail.length.minus location.separator.length
         tail
-    uri >> ubts!
+    address >> ubts!
     and. > unc
       separator.eq "\\"
       and.

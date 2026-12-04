@@ -20,7 +20,7 @@
 +version 0.0.0
 
 [^block] > to-output
-  [^output buffer] > write
+  [^outlet buffer] > write
     write. > @
       [^sink offset] >> output-block
         true > @
@@ -28,13 +28,13 @@
           if.
             gt.
               block.offset.plus buffer.size
-              block.sink.output.block.size
+              block.sink.outlet.block.size
             write.
-              block.sink.output.block.resized
+              block.sink.outlet.block.resized
                 block.offset.plus buffer.size
               block.offset
               buffer
-            block.sink.output.block.write block.offset buffer
+            block.sink.outlet.block.write block.offset buffer
           block.sink.output-block
             block.offset.plus buffer.size
       | 0

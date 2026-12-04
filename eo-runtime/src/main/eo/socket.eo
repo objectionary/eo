@@ -240,9 +240,9 @@
         buffer > @
         [^cursor size] > read
           seq * > @
-            as-bytes. >> chunk
+            as-bytes. >> portion
               cursor.block.stream.recv size
-            cursor.block.input-block chunk
+            cursor.block.input-block portion
   [send] > as-output
     [^sink buffer] > write
       output-block.write buffer > @

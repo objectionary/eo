@@ -34,12 +34,12 @@
       buffer > @
       [^block size] > read
         seq * > @
-          ^. (block.output.write chunk).write >> written
+          ^. (block.output.write portion).write >> written
           block.op.input-block
-            chunk
+            portion
             written
             as-bytes.
-              ^. (block.input.read size).read >> chunk
+              ^. (block.input.read size).read >> portion
 
   eq. ++> can-read-from-bytes-and-write-to-memory
     malloc.of

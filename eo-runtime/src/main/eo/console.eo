@@ -70,18 +70,18 @@
     [sys] >> impl
       [^device size] > read
         read. > @
-          [^source buffer] >> input-block
-            buffer > @
+          [^source content] >> input-block
+            content > @
             [^block size] > read
               seq * > @
-                if. >> chunk!
+                if. >> portion!
                   received.code.eq -1
                   T "Failed to read from standard input"
                   data.
                     called. >> received
                       block.source.device.sys.input.read block.source.device.sys.input.descriptor size
                 received
-                block.source.input-block chunk
+                block.source.input-block portion
           | --
           size
       [^device buffer] > write

@@ -42,13 +42,13 @@
             win32.close
               code.
                 called. >> opened
-                  os.is-windows.if > [path linked] >> opening
+                  os.is-windows.if > [target linked] >> opening
                     win32.open
-                      path
+                      target
                       plus. (win32.creat.plus win32.exclusive) win32.wronly
                       win32.mode
                     posix.open
-                      path
+                      target
                       plus.
                         posix.creat.plus
                           linked.not.if posix.exclusive 0
