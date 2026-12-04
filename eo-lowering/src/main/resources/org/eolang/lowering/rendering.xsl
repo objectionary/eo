@@ -1373,11 +1373,16 @@
   voids of the fork, so they are no arguments of that side. The "φ"
   phino took off the end of the copy, as it does on its way down to the
   data of an object, is left out, since an object is what its "φ" is for
-  any reader, while the "φ" of data is no object at all.
+  any reader, while the "φ" of data is no object at all. A cut that
+  names no object is a taint, since the earlier object phino took it
+  for a repeat of has only its shape, not its arguments.
   -->
   <xsl:function name="eo:copied" as="xs:string">
     <xsl:param name="deferred" as="element()"/>
-    <xsl:variable name="raw" select="string(($deferred/@object, $deferred/@of)[1])"/>
+    <xsl:if test="$deferred[self::looped][empty(@object)]">
+      <xsl:sequence select="eo:taint(concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number, ' stands for a cut phino names no object of'))"/>
+    </xsl:if>
+    <xsl:variable name="raw" select="string(($deferred/@object, $deferred[self::deferred]/@of)[1])"/>
     <xsl:variable name="of" select="eo:unrowed($raw)"/>
     <xsl:variable name="names" select="tokenize(substring-after($of, concat($locator, '.')), '\.')"/>
     <xsl:variable name="subject" select="concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
