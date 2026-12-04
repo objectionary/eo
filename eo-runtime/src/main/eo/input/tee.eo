@@ -30,8 +30,8 @@
         tee.output
         --
       size
-    [^op input output buffer] > input-block
-      buffer > @
+    [^op input output content] > input-block
+      content > @
       [^block size] > read
         seq * > @
           ^. (block.output.write portion).write >> written

@@ -167,13 +167,13 @@
             received.data
           called. > received
             inlet.peer.sys.recv inlet.descriptor size 0
-        [^outlet buffer cant-send] > send
+        [^outlet payload cant-send] > send
           if. > @
             eq.
               number >> sent
                 outlet.peer.sys.send >>!
                   outlet.descriptor
-                  buffer >> buff!
+                  payload >> buff!
                   buff.size
                   0
               -1
@@ -236,29 +236,29 @@
       read. > @
         input-block --
         size
-      [^block buffer] > input-block
-        buffer > @
+      [^block content] > input-block
+        content > @
         [^cursor size] > read
           seq * > @
             as-bytes. >> portion
               cursor.block.stream.recv size
             cursor.block.input-block portion
   [send] > as-output
-    [^sink buffer] > write
-      output-block.write buffer > @
+    [^sink payload] > write
+      output-block.write payload > @
       [^block] > output-block
         true > @
-        [^tail buffer] > write
+        [^tail payload] > write
           seq * > @
             sent
             if.
               lt.
-                tail.block.sink.send buffer >> sent
-                buffer.size
+                tail.block.sink.send payload >> sent
+                payload.size
               tail.block.output-block.write
-                buffer.slice
+                payload.slice
                   sent
-                  buffer.size.minus sent
+                  payload.size.minus sent
               tail.block.output-block
   endpoint.port.is-integer.not.if > [^endpoint] > checked-port
     T
@@ -398,10 +398,10 @@
                 partial-send c
               01-02
             c.get
-          seq * > [acc buffer] > partial-send
+          seq * > [acc payload] > partial-send
             acc.write
-              2.minus buffer.size
-              buffer.slice 0 1
+              2.minus payload.size
+              payload.slice 0 1
             1
       01-02
 

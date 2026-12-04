@@ -164,11 +164,11 @@
                   slot.piece.input-block portion
           | --
           size
-      [^flow buffer] > write
+      [^flow payload] > write
         write. > @
           [^sink] >> output-block
             true > @
-            [^spot buffer] > write
+            [^spot payload] > write
               writable.not.if > @
                 T
                   "Can't write to file with provided access mode '%s'".printf
@@ -181,12 +181,12 @@
                   code
                   if.
                     lt.
-                      number (spot.sink.flow.syscall.write spot.sink.flow.descriptor buffer buffer.size)! >> code
-                      buffer.size
+                      number (spot.sink.flow.syscall.write spot.sink.flow.descriptor payload payload.size)! >> code
+                      payload.size
                     spot.sink.output-block.write
-                      buffer.slice code (buffer.size.minus code)
+                      payload.slice code (payload.size.minus code)
                     spot.sink.output-block
-          buffer
+          payload
     not. >> writable
       as-bool.
         mode.eq "r"
