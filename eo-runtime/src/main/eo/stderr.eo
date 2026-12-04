@@ -44,11 +44,11 @@
               buffer
         |
           []
-            win32.stderr > descriptor
+            win32.err > descriptor
             win32.write > write
         impl
           []
-            posix.stderr > descriptor
+            posix.err > descriptor
             posix.write > write
       text
     true

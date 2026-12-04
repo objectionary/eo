@@ -47,6 +47,7 @@
     nme > name
   17 > eexist
   10022 > einval
+  2 > err
   [] > errno /Q.number
   1024 > exclusive
   -1 > failure
@@ -68,6 +69,7 @@
     cde > code
     vle > value
   [] > getpid /Q.number
+  0 > in
   2 > inet
   [] > inet-addr /Q.number
     ? > address /Q.string
@@ -83,6 +85,7 @@
     ? > pathname /Q.string
     ? > flags /Q.number
     ? > mode /Q.number
+  1 > out
   32768 > rdonly
   32770 > rdwr
   [] > read /Q.win32.read-return(Q.number,Q.bytes)
@@ -118,6 +121,10 @@
     ? > payload
     ? > size /Q.number
     ? > flags /Q.number
+  [] > sock /Q.number
+    ? > domain /Q.number
+    ? > type /Q.number
+    ? > protocol /Q.number
   [domain service host] > sockaddr-in
     host > address
     domain > family
@@ -128,10 +135,6 @@
         domain.size.plus service.size
         host.size
       padding.size
-  [] > socket /Q.number
-    ? > domain /Q.number
-    ? > type /Q.number
-    ? > protocol /Q.number
   [cde msg mde sze] > stat-return
     win32.stat-return > called
       code
@@ -150,9 +153,6 @@
       message
     cde > code
     msg > message
-  2 > stderr
-  0 > stdin
-  1 > stdout
   1 > stream
   6 > tcp
   [cde scnds mcrs] > time-return
@@ -192,7 +192,7 @@
             win32.closesocket sd
             -1
     as-number. > sd
-      win32.socket >>!
+      win32.sock >>!
         win32.inet
         win32.stream
         win32.tcp
@@ -233,7 +233,7 @@
         win32.closesocket sd
         sd.gt 0
     as-number. > sd
-      win32.socket >>!
+      win32.sock >>!
         win32.inet
         win32.stream
         win32.tcp
@@ -306,11 +306,11 @@
     0
 
   win32.write --> stops-on-write-size-being-negative
-    win32.stdout
+    win32.out
     "ab"
     -1
 
   win32.write --> stops-on-write-size-exceeding-buffer-length
-    win32.stdout
+    win32.out
     "ab"
     4096

@@ -106,18 +106,18 @@
     |
       []
         [] > input
-          win32.stdin > descriptor
+          win32.in > descriptor
           win32.read > read
         [] > output
-          win32.stdout > descriptor
+          win32.out > descriptor
           win32.write > write
     impl
       []
         [] > input
-          posix.stdin > descriptor
+          posix.in > descriptor
           posix.read > read
         [] > output
-          posix.stdout > descriptor
+          posix.out > descriptor
           posix.write > write
 
   ++> can-chain-writes-across-output-blocks
