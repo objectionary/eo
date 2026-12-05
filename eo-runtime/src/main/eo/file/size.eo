@@ -18,11 +18,11 @@
     size.
       called. >> info
         os.is-windows.if
-          win32.stat64 entry.path
-          posix.stat entry.path
+          win32.stat64 entry.pathname
+          posix.stat entry.pathname
     cant-measure
       "Can't measure the file '%s': %s".printf
-        * entry.path info.message
+        * entry.pathname info.message
 
   eq. ++> can-ignore-the-fallback-when-a-file-exists
     0
@@ -79,7 +79,7 @@
     starts-with. > @
       f.size I
       "Can't measure the file '%s': ".printf
-        * f.path
+        * f.pathname
     mktemp.tmpfile.deleted > f
 
   eq. ++> can-recover-from-sizing-an-absent-file

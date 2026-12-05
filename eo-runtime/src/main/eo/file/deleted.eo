@@ -18,20 +18,20 @@
       T
         "Can't delete the file '%s': %s".printf
           *
-            entry.path
+            entry.pathname
             message.
               called. >> removed
                 os.is-windows.if
                   entry.is-symlink.if
-                    win32.unlink entry.path
+                    win32.unlink entry.pathname
                     entry.is-directory.if
-                      win32.rmdir entry.path
-                      win32.unlink entry.path
+                      win32.rmdir entry.pathname
+                      win32.unlink entry.pathname
                   entry.is-symlink.if
-                    posix.unlink entry.path
+                    posix.unlink entry.pathname
                     entry.is-directory.if
-                      posix.rmdir entry.path
-                      posix.unlink entry.path
+                      posix.rmdir entry.pathname
+                      posix.unlink entry.pathname
     entry
 
   ++> can-delete-a-dangling-symlink
@@ -74,11 +74,11 @@
     mktemp.tmpfile.deleted.as-path > link
 
   ++> can-return-itself-after-deleting
-    temp.deleted.path.eq temp.path > @
+    temp.deleted.pathname.eq temp.pathname > @
     mktemp.tmpfile > temp
 
   ++> can-return-itself-after-deleting-a-directory
-    temp.deleted.path.eq temp.path > @
+    temp.deleted.pathname.eq temp.pathname > @
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path.as-file > temp
 
   mktemp.tmpfile.deleted.exists.not ++> can-tell-that-a-file-is-gone-after-deleting

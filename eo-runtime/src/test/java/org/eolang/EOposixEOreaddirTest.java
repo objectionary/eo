@@ -123,7 +123,7 @@ final class EOposixEOreaddirTest {
         return new Data.ToPhi(
             new Dataized(
                 new PhApplication(
-                    new EOposix$EOopendir(), "path", new Data.ToPhi(path.toString())
+                    new EOposix$EOopendir(), "pathname", new Data.ToPhi(path.toString())
                 ).take("code")
             ).asNumber().intValue()
         );

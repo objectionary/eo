@@ -46,17 +46,17 @@
 [] > stdin
   all-lines > @
   [^stream] > all-lines
-    [^stream scan buffer is-first] >> rec-read
+    [^stream scan text is-first] >> rec-read
       scan.eof.if > @
-        string buffer
+        string text
         seq *
           scan.line
           stream.rec-read
             stdin.line-or-eof
             is-first.if
-              buffer.concat scan.line
+              text.concat scan.line
               concat.
-                buffer.concat eol!
+                text.concat eol!
                 scan.line
             false
     | > @
@@ -68,7 +68,7 @@
     console.read 1 > first
     eof.if > line
       ""
-      [^probe input buffer] >> rec-read
+      [^probe source text] >> rec-read
         if. > @
           or.
             char.eq --
@@ -77,11 +77,11 @@
                 char.eq "\r"
                 next.as-bytes.eq "\n"
               char.eq "\n"
-          string buffer
+          string text
           probe.rec-read
             next
-            buffer.concat char
-        input.as-bytes > char
-        input.read 1 > next
+            text.concat char
+        source.as-bytes > char
+        source.read 1 > next
       | first --
   stream.line-or-eof.line > [^stream] > next-line

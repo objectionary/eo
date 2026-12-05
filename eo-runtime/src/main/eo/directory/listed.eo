@@ -30,14 +30,14 @@
     T
       "Can't list the directory '%s': %s".printf
         *
-          folder.path
+          folder.pathname
           message.
             called. >> opened
               os.is-windows.if
                 win32.find-first-file
                   folder.as-path.separator.joined
-                    * folder.path "*"
-                posix.opendir folder.path
+                    * folder.pathname "*"
+                posix.opendir folder.pathname
     seq *
       entries.is-empty
       eq.
