@@ -9,9 +9,9 @@
       <pattern>%highlight(%-5level) %logger{15} - %msg%n</pattern>
     </encoder>
   </appender>
-  <root level="INFO">
+  <root level="WARN">
     <appender-ref ref="STDOUT"/>
   </root>
-  <logger name="org.eolang.Dataized" level="FINE"/>
-  <logger name="org.eolang.PhDefault" level="FINE"/>
+  <logger name="org.eolang" level="OFF"/>
+  <logger name="com.jcabi.log.VerboseProcess" level="OFF"/>
 </configuration>

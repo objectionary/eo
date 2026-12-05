@@ -30,14 +30,14 @@
     T
       "Can't list the directory '%s': %s".printf
         *
-          folder.path
+          folder.pathname
           message.
             called. >> opened
               os.is-windows.if
                 win32.find-first-file
                   folder.as-path.separator.joined
-                    * folder.path "*"
-                posix.opendir folder.path
+                    * folder.pathname "*"
+                posix.opendir folder.pathname
     seq *
       entries.is-empty
       eq.
@@ -121,11 +121,9 @@
           opened.name
         *
 
-  ++> can-list-an-empty-directory
-    d.as-dir.listed.length.eq 0 > @
-    as-path. > d
-      made.
-        directory mktemp.tmpfile.deleted
+  eq. ++> can-list-an-empty-directory
+    length. (directory mktemp.tmpfile.deleted).made.as-path.as-dir.listed
+    0
 
   ++> can-list-names-in-the-order-of-their-bytes
     seq * > @

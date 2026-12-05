@@ -14,11 +14,11 @@
     cant-min "cannot get the minimum number from an empty sequence"
     list.reduced
       pinf
-      if. > [min item]
-        item.as-number.is-nan.or
-          min.gt item.as-number
-        item
-        min
+      if. > [a x]
+        x.as-number.is-nan.or
+          a.gt x.as-number
+        x
+        a
 
   is-nan. ++> can-be-nan-when-taking-the-minimum-of-a-lone-nan
     minimum.
@@ -34,7 +34,7 @@
   eq. ++> can-recover-from-an-empty-list-when-taking-the-minimum
     42
     tuple.empty.minimum
-      42 > [msg]
+      42 > [x]
 
   eq. ++> can-take-a-minimum-of-one-item
     minimum.
@@ -64,5 +64,14 @@
         25
         -2
     -2
+
+  eq. ++> can-take-a-minimum-with-a-terminator-for-the-error
+    -2
+    minimum.
+      *
+        12
+        -2
+        25
+      T
 
   tuple.empty.minimum --> stops-on-an-empty-list-when-taking-the-minimum

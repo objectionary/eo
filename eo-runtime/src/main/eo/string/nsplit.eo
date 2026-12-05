@@ -24,7 +24,7 @@
         limit.is-integer.not
     cant-split
       if.
-        size.eq 0
+        delimiter.size.eq 0
         "The delimiter must not be empty"
         limit.is-finite.if
           "Invalid limit %f for nsplit, must be at least 1".printf
@@ -83,6 +83,15 @@
         0
   text.as-bytes >> bts!
 
+  eq. ++> can-nsplit-a-string-with-a-terminator-for-the-error
+    "a-b-c-d".nsplit
+      "-"
+      2
+      T
+    *
+      "a"
+      "b-c-d"
+
   eq. ++> can-nsplit-an-empty-text-into-one-empty-string
     "".nsplit
       "-"
@@ -94,7 +103,7 @@
     "a-b-c".nsplit
       "-"
       1.5
-      * > [message]
+      * > [x]
         "recovered"
 
   eq. ++> can-recover-from-an-empty-delimiter-when-nsplitting
@@ -102,7 +111,7 @@
     "abc".nsplit
       ""
       3
-      * > [message]
+      * > [x]
         "recovered"
 
   eq. ++> can-recover-from-an-infinite-limit-when-splitting
@@ -110,7 +119,7 @@
     "a-b-c".nsplit
       "-"
       pinf
-      * > [message]
+      * > [x]
         "recovered"
 
   eq. ++> can-recover-from-an-invalid-limit
@@ -118,7 +127,7 @@
     "text".nsplit
       "-"
       0
-      * > [message]
+      * > [x]
         "fallback"
 
   eq. ++> can-split-into-empty-strings

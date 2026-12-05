@@ -14,11 +14,11 @@
     cant-max "cannot get the maximum number from an empty sequence"
     list.reduced
       ninf
-      if. > [max item]
-        item.as-number.is-nan.or
-          item.as-number.gt max
-        item
-        max
+      if. > [a x]
+        x.as-number.is-nan.or
+          x.as-number.gt a
+        x
+        a
 
   is-nan. ++> can-be-nan-when-taking-the-maximum-of-a-lone-nan
     maximum.
@@ -34,7 +34,7 @@
   eq. ++> can-recover-from-an-empty-list-when-taking-the-maximum
     42
     tuple.empty.maximum
-      42 > [msg]
+      42 > [x]
 
   eq. ++> can-take-a-maximum-of-one-item
     maximum.
@@ -64,5 +64,14 @@
         -2
         25
     25
+
+  eq. ++> can-take-a-maximum-with-a-terminator-for-the-error
+    25
+    maximum.
+      *
+        12
+        25
+        -2
+      T
 
   tuple.empty.maximum --> stops-on-an-empty-list-when-taking-the-maximum

@@ -10,7 +10,11 @@
       <pattern>%highlight(%-5level) %logger{15} - %msg%n</pattern>
     </encoder>
   </appender>
-  <root level="INFO">
+  <root level="WARN">
     <appender-ref ref="STDOUT"/>
   </root>
+  <logger name="org.eolang" level="OFF"/>
+  <logger name="com.jcabi.log.VerboseProcess" level="OFF"/>
+  <logger name="com.yegor256.MayBeSlow" level="OFF"/>
+  <logger name="com.yegor256.farea" level="OFF"/>
 </configuration>

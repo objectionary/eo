@@ -19,7 +19,8 @@ eo:
       ^.plus > @
         ^.plus ^ >> half!
       [] >> inner
-        ^.^.plus ^.^ > @
+        ^.^.plus ^.^ >> half!
+        half > @
   number.eo: |
     [@] > number
       [] > plus /Q.number
@@ -32,6 +33,8 @@ copies:
   - "//o[@loc='Φ.number.twice'][not(o[@name='a🌵half'])]"
   - "//o[@loc='Φ.number.twice']/o[@name='body🌵']//o[@base='ξ.a🌵half🌵']"
   - "//o[@loc='Φ.number.twice']/o[@name='body🌵'][not(.//o[@base='ξ.a🌵half'])]"
+  - "//o[@loc='Φ.number.twice.a🌵inner']/o[@name='a🌵half']"
+  - "//o[@loc='Φ.number.twice.a🌵inner']/o[@name='φ' and @base='ξ.a🌵half']"
 voids:
   - "𝜎1\t1\tρ\tnumber"
 entries:

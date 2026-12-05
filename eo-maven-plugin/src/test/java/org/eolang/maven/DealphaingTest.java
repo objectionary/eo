@@ -12,9 +12,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.stream.IntStream;
 import org.apache.log4j.Appender;
 import org.apache.log4j.AppenderSkeleton;
 import org.apache.log4j.Level;
@@ -60,7 +61,7 @@ final class DealphaingTest {
             "the log must count every argument of the application that found no void, but it doesnt",
             DealphaingTest.logged(temp),
             Matchers.hasItem(
-                "Named 0 of 2 positional argument(s) in 1 XMIR(s), 0 are messages of ⊥, 2 found no void to be named after"
+                "Named 0 of 2 positional argument(s) in 1 XMIR(s), 2 found no void to be named after"
             )
         );
     }
@@ -79,15 +80,13 @@ final class DealphaingTest {
     }
 
     @Test
-    void keepsAlphaOfBottomMessage(@Mktmp final Path temp) throws IOException {
+    void namesMessageOfBottom(@Mktmp final Path temp) throws IOException {
         MatcherAssert.assertThat(
-            "the message of ⊥ must keep its αN without failing the build, but it doesnt",
+            "the argument of ⊥ must be named 'x' without failing the build, but it isnt",
             new XMLDocument(
-                DealphaingTest.dealphaed(
-                    temp, true, DealphaingTest.bottom(), LandingsTest.grounded("Φ.k.φ.α0")
-                )
+                DealphaingTest.dealphaed(temp, true, DealphaingTest.bottom(), Map.of())
             ),
-            XhtmlMatchers.hasXPath("/object/o[@base='⊥']/o[@as='α0']")
+            XhtmlMatchers.hasXPath("/object/o[@base='⊥']/o[@as='x']")
         );
     }
 
@@ -100,28 +99,27 @@ final class DealphaingTest {
                     temp,
                     true,
                     "<object><o base='⊥' loc='Φ.k.φ'><o base='.printf' loc='Φ.k.φ.α0' as='α0'><o/><o loc='Φ.k.φ.α0.α1' as='α1'/></o></o></object>",
-                    LandingsTest.grounded("Φ.k.φ.α0", "Φ.k.φ.α0.α1"),
-                    "<o loc='Φ.k.φ.α0.α1' copies='1' lands='args'><data/></o>"
+                    Map.of("Φ.k.φ.α0.α1", "args")
                 )
             ),
             XhtmlMatchers.hasXPaths(
-                "/object/o[@base='⊥']/o[@as='α0']",
+                "/object/o[@base='⊥']/o[@as='x']",
                 "/object/o/o[@base='.printf']/o[@as='args']"
             )
         );
     }
 
     @Test
-    void countsBottomMessageApart(@Mktmp final Path temp) throws IOException {
+    void countsMessageOfBottomAsNamed(@Mktmp final Path temp) {
         MatcherAssert.assertThat(
-            "the log must count the message of ⊥ apart from the lost ones, but it doesnt",
+            "the log must count the argument of ⊥ as named, but it doesnt",
             DealphaingTest.logged(
                 () -> DealphaingTest.dealphaed(
-                    temp, true, DealphaingTest.bottom(), LandingsTest.grounded("Φ.k.φ.α0")
+                    temp, true, DealphaingTest.bottom(), Map.of()
                 )
             ),
             Matchers.hasItem(
-                "Named 0 of 1 positional argument(s) in 1 XMIR(s), 1 are messages of ⊥, 0 found no void to be named after"
+                "Named 1 of 1 positional argument(s) in 1 XMIR(s), 0 found no void to be named after"
             )
         );
     }
@@ -154,12 +152,15 @@ final class DealphaingTest {
         };
         final Logger logger = Logger.getLogger(Dealphaing.class);
         final Level level = logger.getLevel();
+        final boolean additive = logger.getAdditivity();
         logger.setLevel(Level.INFO);
+        logger.setAdditivity(false);
         logger.addAppender(appender);
         try {
             new Unchecked<>(run).value();
         } finally {
             logger.removeAppender(appender);
+            logger.setAdditivity(additive);
             logger.setLevel(level);
         }
         return messages;
@@ -169,6 +170,12 @@ final class DealphaingTest {
         final Path temp, final boolean strict, final String... lands
     ) throws IOException {
         final String call = "Φ.k.φ";
+        final Map<String, String> names = new HashMap<>(lands.length);
+        for (int idx = 0; idx < lands.length; ++idx) {
+            if (!lands[idx].isEmpty()) {
+                names.put(String.format("%s.α%d", call, idx), lands[idx]);
+            }
+        }
         return DealphaingTest.dealphaed(
             temp,
             strict,
@@ -176,40 +183,20 @@ final class DealphaingTest {
                 "<object><o loc='%1$s'><o loc='%1$s.α0' as='α0'/><o loc='%1$s.α1' as='α1'/></o></object>",
                 call
             ),
-            LandingsTest.grounded(call, "Φ.k.φ.α0", "Φ.k.φ.α1"),
-            IntStream.range(0, lands.length).mapToObj(
-                idx -> DealphaingTest.row(call, idx, lands[idx])
-            ).toArray(String[]::new)
+            names
         );
     }
 
     private static Path dealphaed(
         final Path temp, final boolean strict, final String program,
-        final String facts, final String... rows
+        final Map<String, String> names
     ) throws IOException {
         final Path xmir = temp.resolve("app.xmir");
         Files.write(xmir, program.getBytes(StandardCharsets.UTF_8));
         try (TjsForeign tojos = new TjsForeign()) {
             final TjForeign tojo = tojos.add("app").withXmir(xmir);
-            new Dealphaing(
-                List.of(tojo),
-                new Landings(LandingsTest.tables(temp, facts, rows)),
-                temp.resolve("target"),
-                strict
-            ).exec();
+            new Dealphaing(List.of(tojo), names, temp.resolve("target"), strict).exec();
             return tojo.xmir();
         }
-    }
-
-    private static String row(final String call, final int idx, final String lands) {
-        final String named;
-        if (lands.isEmpty()) {
-            named = "";
-        } else {
-            named = String.format(" lands='%s'", lands);
-        }
-        return String.format(
-            "<o loc='%s.α%d' copies='1'%s><data/></o>", call, idx, named
-        );
     }
 }

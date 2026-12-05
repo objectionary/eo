@@ -48,6 +48,88 @@ import org.junit.jupiter.params.ParameterizedTest;
 final class XmirTest {
 
     @Test
+    void restoresOnlyTheReferencedRecursiveHandle() {
+        MatcherAssert.assertThat(
+            "restore unambiguous handles and keep the inner reference on its own binding",
+            new Xsline(
+                new StClasspath("/org/eolang/printer/print/restore-local-names.xsl")
+            ).pass(
+                new XMLDocument(
+                    String.join(
+                        "",
+                        "<object><o name='app'><o name='a🌵rec' local='rec'>",
+                        "<o base='ξ.ρ.a🌵rec' name='φ'/></o>",
+                        "<o base='ξ.a🌵rec.a🌵rec' name='outer-repeat'/>",
+                        "<o name='inner'><o base='Φ.number' name='a🌵rec' local='rec'>42</o>",
+                        "<o base='ξ.a🌵rec' name='result'/>",
+                        "<o base='ξ.a🌵rec.a🌵kept' name='mixed'/></o>",
+                        "<o name='receiver'><o base='Φ.number' name='a🌵kept' local='kept' pipe=''>42</o>",
+                        "<o base='ξ.a🌵kept.a🌵kept' name='own-repeat'/></o>",
+                        "<o base='ξ.receiver.a🌵kept' name='single'/>",
+                        "<o base='ξ.receiver.a🌵kept.a🌵kept' name='repeat'/></o></object>"
+                    )
+                )
+            ),
+            XhtmlMatchers.hasXPaths(
+                "/object/o[@name='app']/o[@name='rec']/o[@base='ξ.ρ.rec']",
+                "/object/o/o[@name='outer-repeat' and @base='ξ.rec.a🌵rec']",
+                "/object/o[@name='app']/o[@name='inner']/o[@name='result' and @base='ξ.a🌵rec']",
+                "/object/o/o[@name='inner']/o[@name='mixed' and @base='ξ.a🌵rec.kept']",
+                "/object/o/o[@name='receiver']/o[@name='own-repeat' and @base='ξ.kept.kept']",
+                "/object/o/o[@name='single' and @base='ξ.receiver.kept']",
+                "/object/o/o[@name='repeat' and @base='ξ.receiver.kept.kept']"
+            )
+        );
+    }
+
+    @Test
+    void inlinesTheDeclarationOfTheReferencedOwner() {
+        MatcherAssert.assertThat(
+            "each same-named cactus reference must inline its own declaration",
+            new Xsline(
+                new StClasspath("/org/eolang/printer/print/inline-cactoos.xsl")
+            ).pass(
+                new XMLDocument(
+                    String.join(
+                        "",
+                        "<object><o name='app'><o base='Φ.number' name='a🌵same'>42</o>",
+                        "<o base='ξ.a🌵same' name='outer-result'/>",
+                        "<o name='inner'><o base='Φ.number' name='a🌵same'>43</o>",
+                        "<o base='ξ.a🌵same' name='inner-result'/></o></o></object>"
+                    )
+                )
+            ),
+            XhtmlMatchers.hasXPaths(
+                "/object/o/o[@name='outer-result' and @base='Φ.number' and text()='42']",
+                "/object/o/o[@name='inner']/o[@name='inner-result' and @base='Φ.number' and text()='43']"
+            )
+        );
+    }
+
+    @Test
+    void doesNotInlineAReceiverInsteadOfACactusCandidate() {
+        MatcherAssert.assertThat(
+            "the receiver segment is not a cactus declaration",
+            new Xsline(
+                new StClasspath("/org/eolang/printer/print/inline-cactoos.xsl")
+            ).pass(
+                new XMLDocument(
+                    String.join(
+                        "",
+                        "<object><o name='app'><o base='Φ.number' name='a🌵same'>42</o>",
+                        "<o name='inner'><o base='Φ.string' name='receiver'>R</o>",
+                        "<o base='Φ.number' name='a🌵same'>43</o>",
+                        "<o base='ξ.receiver.a🌵same' name='result'/></o></o></object>"
+                    )
+                )
+            ),
+            XhtmlMatchers.hasXPath(
+                "/object/o/o[@name='inner']/o[@name='result' and @base='Φ.number']"
+            )
+        );
+    }
+
+    @Test
     void preservesNestedHandleOwnersOnRoundTrip() throws IOException {
         MatcherAssert.assertThat(
             "nested handles keep their owners across a print",
@@ -58,11 +140,12 @@ final class XmirTest {
                             System.lineSeparator(),
                             "[^app] > app",
                             "  [n] >> rec",
+                            "    rec n > @",
                             "  [^in] > inner",
                             "    [n] >> rec",
                             "      rec n > @",
                             "    rec > local",
-                            "    ^.rec > outer",
+                            "    in.rec > outer",
                             "  42 >>! value",
                             "  [^d] > deeper",
                             "    43 >>! value",
@@ -73,7 +156,10 @@ final class XmirTest {
                             "  foo > x",
                             "    [n] >> peg-1",
                             "      n > @",
-                            "  peg-1 > y"
+                            "  peg-1 > y",
+                            "  [] > nonrec",
+                            "    42 >> rec",
+                            "    rec > result"
                         )
                     ).parsed()
                 ).toEO()
@@ -84,7 +170,9 @@ final class XmirTest {
                 "//o[@name='own' and @base='ξ.a🌵value']",
                 "//o[@name='other' and @base='ξ.ρ.a🌵value']",
                 "//o[@name='app' and count(o[@name='a🌵peg-1'])=1]",
-                "//o[@name='y' and @base='ξ.a🌵peg-1']"
+                "//o[@name='y' and @base='ξ.a🌵peg-1']",
+                "//o[@name='nonrec']/o[@name='result' and @base='Φ.number']",
+                "//o[@name='nonrec']/o[@name='result']//o[text()='40-45-00-00-00-00-00-00']"
             )
         );
     }
@@ -176,6 +264,70 @@ final class XmirTest {
                 new TrDefault<>()
             ).parsed(),
             Matchers.not(XhtmlMatchers.hasXPath("//errors/error"))
+        );
+    }
+
+    @Test
+    void parsesPrintedDataizedReceiverWithoutErrors() throws IOException {
+        MatcherAssert.assertThat(
+            "a dataized const receiver must still parse after printing",
+            new EoSyntax(new InputOf(this.printedReceiver())).parsed(),
+            Matchers.not(XhtmlMatchers.hasXPath("//errors/error"))
+        );
+    }
+
+    @Test
+    void keepsOneConstAndOnePayload() throws IOException {
+        final XML xml = new Xsline(
+            new StClasspath("/org/eolang/printer/print/dataized-to-const.xsl")
+        ).pass(new EoSyntax(new InputOf(this.printedReceiver())).parsed());
+        MatcherAssert.assertThat(
+            "the round trip must keep one const and one payload",
+            List.of(
+                xml.xpath("count(//o[@base='Φ.number' and @const])"),
+                xml.xpath(
+                    "count(//o[@base='Φ.number' and @const]/o[@base='Φ.bytes']/o)"
+                )
+            ),
+            Matchers.everyItem(Matchers.equalTo(List.of("1")))
+        );
+    }
+
+    @Test
+    void reprintsDataizedReceiverUnchanged() throws IOException {
+        final String printed = this.printedReceiver();
+        MatcherAssert.assertThat(
+            "printing the reparsed receiver again must reproduce the first print",
+            new Xmir(new EoSyntax(new InputOf(printed)).parsed()).toEO(),
+            Matchers.equalTo(printed)
+        );
+    }
+
+    @Test
+    void keepsHeadWhenPipeChainHasNoTerminalHost() {
+        MatcherAssert.assertThat(
+            "the head remains in the incomplete chain",
+            new Xsline(
+                new StClasspath("/org/eolang/printer/print/merge-monikers.xsl")
+            ).pass(
+                new XMLDocument(
+                    String.join(
+                        "",
+                        "<object><o name='app'><o base='Φ.foo' name='φ'/>",
+                        "<o name='a🌵1'><o name='φ'/><o name='q'/></o>",
+                        "<o base='ξ.a🌵1' name='a🌵2' pipe=''><o base='Φ.number'>40-00-00-00-00-00-00-00</o></o>",
+                        "<o base='ξ.a🌵2' name='a🌵3' pipe=''><o base='Φ.number'>40-08-00-00-00-00-00-00</o></o>",
+                        "<o base='Φ.number' name='a🌵4' const='' local='root'>42</o>",
+                        "<o base='ξ.a🌵4' name='a🌵5' pipe=''><o base='Φ.number'>40-10-00-00-00-00-00-00</o></o>",
+                        "<o base='Φ.foo' name='ρ'><o as='α0' base='ξ.a🌵5' pipe=''><o base='Φ.number'>40-18-00-00-00-00-00-00</o></o></o>",
+                        "</o></object>"
+                    )
+                )
+            ),
+            XhtmlMatchers.hasXPaths(
+                "/object/o[@name='app']/o[@name='a🌵1']",
+                "/object/o[@name='app']/o[@name='a🌵5' and @pipe]"
+            )
         );
     }
 
@@ -436,6 +588,76 @@ final class XmirTest {
         );
     }
 
+    @Test
+    void preservesNestedConstHandleFromRuntime() throws IOException {
+        MatcherAssert.assertThat(
+            "the const handle must survive printing from a nested formation",
+            new Xmir(
+                new EoSyntax(
+                    String.join(
+                    System.lineSeparator(),
+                    "[^list index] > back",
+                    "  index.is-integer.if > @",
+                    "    if.",
+                    "      0.gt",
+                    "        number (list.length.minus index)! >> start",
+                    "      list",
+                    "      list.reducedi",
+                    "        *",
+                    "        if. > [^list accum item idx] >>",
+                    "          idx.gte start",
+                    "          accum.with item",
+                    "          accum",
+                    "    T \"Given index must be an integer\""
+                    )
+                ).parsed()
+            ).toEO(),
+            Matchers.allOf(
+                Matchers.containsString("! >> start"),
+                Matchers.containsString("idx.gte start")
+            )
+        );
+    }
+
+    @Test
+    void keepsConstReferenceOfItsOwner() {
+        MatcherAssert.assertThat(
+            "the outer const handle owns the explicit outer reference",
+            XmirTest.ownedMonikers(),
+            XhtmlMatchers.hasXPath("/targets[@const='outer-const']")
+        );
+    }
+
+    @Test
+    void keepsLocalReferenceOfItsOwner() {
+        MatcherAssert.assertThat(
+            "the outer local handle owns the explicit outer reference",
+            XmirTest.ownedMonikers(),
+            XhtmlMatchers.hasXPath("/targets[@local='outer-local']")
+        );
+    }
+
+    private static XML ownedMonikers() {
+        return new Xsline(
+            new StClasspath("/org/eolang/printer/print/owned-monikers.xsl")
+        ).pass(
+            new XMLDocument(
+                String.join(
+                    "",
+                    "<object><o name='outer'>",
+                    "<o base='Φ.number' name='a🌵const' local='outer-const' const='' pipe=''>42</o>",
+                    "<o base='Φ.number' name='a🌵local' local='outer-local' pipe=''>42</o>",
+                    "<o name='inner'>",
+                    "<o base='Φ.number' name='a🌵const' local='inner-const' const='' pipe=''>43</o>",
+                    "<o base='Φ.number' name='a🌵local' local='inner-local' pipe=''>43</o>",
+                    "<o base='ξ.ρ.a🌵const' name='constref'/>",
+                    "<o base='ξ.ρ.a🌵local' name='localref'/>",
+                    "</o></o></object>"
+                )
+            )
+        );
+    }
+
     private String printed(final Xtory xtory) {
         final String origin = (String) xtory.map().get("origin");
         final String expected;
@@ -495,5 +717,23 @@ final class XmirTest {
             );
         }
         return weights;
+    }
+
+    private String printedReceiver() throws IOException {
+        return new Xmir(
+            new EoSyntax(
+                new InputOf(
+                    String.join(
+                        String.valueOf('\n'),
+                        "[] > foo",
+                        "",
+                        "  eq. ++> can-x",
+                        "    as-bytes.",
+                        "      dataized 5",
+                        "    40-14-00-00-00-00-00-00"
+                    )
+                )
+            ).parsed()
+        ).toEO();
     }
 }

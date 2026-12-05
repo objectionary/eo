@@ -25,7 +25,7 @@
               start.plus list.length
               0
         number
-          if. >> e!
+          if. >> stop!
             end.gte 0
             if.
               end.gte list.length
@@ -38,14 +38,14 @@
       *
       list.reducedi
         *
-        if. > [^list accum item index] >>
+        if. > [^list a x i] >>
           and.
-            index.gte
+            i.gte
               number s
-            index.lt
-              number e
-          accum.with item
-          accum
+            i.lt
+              number stop
+          a.with x
+          a
     T "Given slice start and end must both be integers"
 
   eq. ++> can-slice-a-list

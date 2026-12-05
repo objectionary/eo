@@ -5,7 +5,6 @@
 +home https://github.com/objectionary/eo
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
-+unlint invalid-name-notation
 +version 0.0.0
 
 [bts] > i16
@@ -97,11 +96,20 @@
     50.as-i64.as-i32.as-i16
     50.as-i64.as-i32.as-i16
 
+  42.as-i16.as-number.eq 42 ++> can-convert-to-a-number
+
   ++> can-divide-by-one
     eq. > @
       dividend.div 1.as-i64.as-i32.as-i16
       dividend
     -32768.as-i64.as-i32.as-i16 > dividend
+
+  eq. ++> can-divide-i16-with-a-terminator-for-the-error
+    div.
+      i16 00-0D
+      i16 FF-FB
+      T
+    i16 FF-FE
 
   lt. ++> can-divide-into-less-than-one
     1.as-i64.as-i32.as-i16.div 5.as-i64.as-i32.as-i16
@@ -129,18 +137,20 @@
     32767.as-i64.as-i32.as-i16.times 2.as-i64.as-i32.as-i16
     -2.as-i64.as-i32.as-i16
 
+  42.as-i16.neg.eq -42.as-i16 ++> can-negate-itself
+
   eq. ++> can-recover-from-division-by-zero
     i16 00-2A
     2.as-i64.as-i32.as-i16.div
       0.as-i64.as-i32.as-i16
-      i16 00-2A > [message]
+      i16 00-2A > [x]
 
   eq. ++> can-recover-from-min-divided-by-minus-one
     i16 00-2A
     div.
       i16 80-00
       i16 FF-FF
-      i16 00-2A > [message]
+      i16 00-2A > [x]
 
   eq. ++> can-subtract-one-from-one
     1.as-i64.as-i32.as-i16.minus 1.as-i64.as-i32.as-i16

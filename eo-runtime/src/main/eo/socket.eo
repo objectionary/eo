@@ -47,7 +47,6 @@
 +home https://github.com/objectionary/eo
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
-+unlint redundant-attachment
 +version 0.0.0
 
 [address port] > socket
@@ -56,11 +55,6 @@
       as-number. > addr
         sys.inet-addr >>!
           sock.address
-      as-i32. > addrint
-        if.
-          addr.gt 2147483647
-          addr.minus 4294967296
-          addr
       if. > [^sock descriptor] > closed-socket
         eq.
           sock.sys.close descriptor
@@ -125,16 +119,17 @@
                     ready.setup.host.sock.scoped-socket ready.setup.host.sock.sd > @
                     [^incoming scope cant-accept] > accept
                       if. > @
-                        eq.
-                          number (incoming.ready.setup.host.sock.sys.accept incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.sockaddr incoming.ready.setup.host.sock.sockaddr.size)! >> client
-                          -1
-                        cant-accept
-                          "Failed to accept a connection on the socket #%d because %s".printf
-                            * incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.sys.message
+                        not.
+                          eq.
+                            number (incoming.ready.setup.host.sock.sys.accept incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.sockaddr incoming.ready.setup.host.sock.sockaddr.size)! >> client
+                            -1
                         incoming.ready.setup.host.sock.guarded
                           scope
                             incoming.ready.setup.host.sock.scoped-socket client
                           incoming.ready.setup.host.sock.closed-socket client
+                        cant-accept
+                          "Failed to accept a connection on the socket #%d because %s".printf
+                            * incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.sys.message
           cant-listen
       if. > [^prep scope cant] > safe-socket
         not.
@@ -172,13 +167,13 @@
             received.data
           called. > received
             inlet.peer.sys.recv inlet.descriptor size 0
-        [^outlet buffer cant-send] > send
+        [^outlet payload cant-send] > send
           if. > @
             eq.
               number >> sent
                 outlet.peer.sys.send >>!
                   outlet.descriptor
-                  buffer >> buff!
+                  payload >> buff!
                   buff.size
                   0
               -1
@@ -187,18 +182,22 @@
                 * outlet.descriptor outlet.peer.sys.message
             sent
       as-number. > sd
-        sys.socket >>!
+        sys.sock >>!
           sys.inet
           sys.stream
           sys.tcp
       sys.sockaddr-in > sockaddr
         sys.inet.as-i16
         sock.htons sock.checked-port
-        addrint
+        as-i32.
+          if.
+            addr.gt 2147483647
+            addr.minus 4294967296
+            addr
       kernel > sys
     |
       []
-        raw > @
+        win32 > @
         win32.accept > accept
         win32.bind > bind
         if. > cleanup
@@ -213,15 +212,14 @@
         win32.listen > listen
         "WSA error code %d".printf > message
           * win32.wsa-get-last-error
-        win32 > raw
         win32.recv > recv
         win32.send > send
-        win32.socket > socket
+        win32.sock > sock
         as-number. > startup
           win32.wsa-startup win32.version >>!
     impl
       []
-        raw > @
+        posix > @
         posix.accept > accept
         posix.bind > bind
         true > cleanup
@@ -229,41 +227,38 @@
         posix.connect > connect
         posix.listen > listen
         posix.strerror posix.errno > message
-        posix > raw
         posix.recv > recv
         posix.send > send
-        posix.socket > socket
+        posix.sock > sock
         0 > startup
   [recv] > as-input
     [^stream size] > read
-      @. > @
-        read.
-          input-block --
-          size
-      [^block buffer] > input-block
-        buffer > @
+      read. > @
+        input-block --
+        size
+      [^block content] > input-block
+        content > @
         [^cursor size] > read
           seq * > @
-            as-bytes. >> chunk
+            as-bytes. >> portion
               cursor.block.stream.recv size
-            cursor.block.input-block chunk
+            cursor.block.input-block portion
   [send] > as-output
-    [^sink buffer] > write
-      @. > @
-        output-block.write buffer
+    [^sink payload] > write
+      output-block.write payload > @
       [^block] > output-block
         true > @
-        [^tail buffer] > write
+        [^tail payload] > write
           seq * > @
             sent
             if.
               lt.
-                tail.block.sink.send buffer >> sent
-                buffer.size
+                tail.block.sink.send payload >> sent
+                payload.size
               tail.block.output-block.write
-                buffer.slice
+                payload.slice
                   sent
-                  buffer.size.minus sent
+                  payload.size.minus sent
               tail.block.output-block
   endpoint.port.is-integer.not.if > [^endpoint] > checked-port
     T
@@ -300,13 +295,36 @@
           b.right 8
           00-FF
 
+  ++> can-accept-a-connection-and-receive-what-it-sent
+    os.is-windows.or > @
+      eq.
+        listen.
+          socket "127.0.0.1" 47231
+          serving
+          taken
+        01-02-03
+    00- > [x] > failed
+    x.recv > [^ x] > receiving
+      3
+      ^.failed
+    x.send > [^ x] > sending
+      01-02-03
+      ^.failed
+    seq * > [^ x] > serving
+      connect.
+        socket "127.0.0.1" 47231
+        ^.sending
+        ^.failed
+      x.accept ^.receiving ^.failed
+    01-02-03 > [x] > taken
+
   ++> can-bind-and-listen-on-an-ephemeral-loopback-port
     os.is-windows.or > @
       as-bool.
         listen.
           socket "127.0.0.1" 0
           accepting
-    true > [client] > accepting
+    true > [x] > accepting
 
   eq. ++> can-convert-a-port-above-the-signed-short-limit-in-htons
     40-9C
@@ -315,12 +333,12 @@
   eq. ++> can-dataize-a-guarded-scope-once
     malloc.for
       0
-      seq * > [m]
+      seq * > [x]
         socket.guarded
-          m.put
-            m.as-number.plus 1
+          x.put
+            x.as-number.plus 1
           true
-        m.as-number
+        x.as-number
     1
 
   eq. ++> can-guard-a-scope-and-behave-as-it
@@ -329,6 +347,15 @@
       true
     42
 
+  eq. ++> can-read-what-the-receiver-gives
+    as-bytes.
+      read.
+        as-input.
+          socket "127.0.0.1" 0
+          "hello".as-bytes > [size]
+        5
+    "hello".as-bytes
+
   ++> can-recover-from-binding-to-an-address-of-another-host
     os.is-windows.or > @
       as-bool.
@@ -336,8 +363,8 @@
           socket "203.0.113.7" 0
           serving
           unbound
-    false > [server] > serving
-    true > [message] > unbound
+    false > [x] > serving
+    true > [x] > unbound
 
   ++> can-recover-from-receiving-on-a-socket-that-only-listens
     os.is-windows.or > @
@@ -346,9 +373,9 @@
           socket "127.0.0.1" 0
           receiving
         6D-0E-B3
-    server.recv > [server] > receiving
+    x.recv > [x] > receiving
       9
-      6D-0E-B3 > [message]
+      6D-0E-B3 > [x]
 
   ++> can-report-a-connection-nobody-accepts
     os.is-windows.or > @
@@ -357,8 +384,8 @@
           socket "127.0.0.1" 1
           talking
           refused
-    true > [message] > refused
-    false > [client] > talking
+    true > [x] > refused
+    false > [x] > talking
 
   ++> can-resend-the-remaining-bytes-after-a-short-send
     eq. > @
@@ -371,35 +398,35 @@
                 partial-send c
               01-02
             c.get
-          seq * > [acc buffer] > partial-send
+          seq * > [acc payload] > partial-send
             acc.write
-              2.minus buffer.size
-              buffer.slice 0 1
+              2.minus payload.size
+              payload.slice 0 1
             1
       01-02
 
   eq. ++> can-run-a-guard-cleanup-after-a-successful-scope
     malloc.for
       0
-      seq * > [m]
+      seq * > [x]
         socket.guarded
           42
-          m.put
-            m.as-number.plus 1
-        m.as-number
+          x.put
+            x.as-number.plus 1
+        x.as-number
     1
 
   eq. ++> can-run-a-guard-cleanup-after-a-terminated-scope
     malloc.for
       0
-      seq * > [m]
+      seq * > [x]
         recovered
           socket.guarded
             2.as-i64.div 0.as-i64
-            m.put
-              m.as-number.plus 1
+            x.put
+              x.as-number.plus 1
           true
-        m.as-number
+        x.as-number
     1
 
   checked-port. --> rejects-a-fractional-port

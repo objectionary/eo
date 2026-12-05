@@ -18,24 +18,22 @@
     size.
       called. >> info
         os.is-windows.if
-          win32.stat64 entry.path
-          posix.stat entry.path
+          win32.stat64 entry.pathname
+          posix.stat entry.pathname
     cant-measure
       "Can't measure the file '%s': %s".printf
-        * entry.path info.message
+        * entry.pathname info.message
 
   eq. ++> can-ignore-the-fallback-when-a-file-exists
     0
     mktemp.tmpfile.touched.size
-      -1 > [message]
+      -1 > [x]
 
-  ++> can-measure-a-directory-without-falling-back
-    not. > @
-      eq.
-        d.as-file.size
-          -1 > [message]
-        -1
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
+  not. ++> can-measure-a-directory-without-falling-back
+    eq.
+      mktemp.tmpfile.deleted.as-path.as-dir.made.as-path.as-file.size
+        -1 > [x]
+      -1
 
   eq. ++> can-measure-a-file-after-appending-more-data
     12
@@ -43,9 +41,9 @@
       open.
         mktemp.tmpfile.open
           "w"
-          f.write "Hello" > [^ f]
+          x.write "Hello" > [^ x]
         "a"
-        f.write ", world" > [^ f]
+        x.write ", world" > [^ x]
 
   eq. ++> can-measure-a-file-after-truncating-it
     0
@@ -53,16 +51,16 @@
       open.
         mktemp.tmpfile.open
           "w"
-          f.write "Hello, world" > [^ f]
+          x.write "Hello, world" > [^ x]
         "w"
-        true > [^ f]
+        true > [^ x]
 
   eq. ++> can-measure-a-file-with-content
     12
     size.
       mktemp.tmpfile.open
         "w"
-        f.write "Hello, world" > [^ f]
+        x.write "Hello, world" > [^ x]
 
   ++> can-measure-a-symbolic-link-by-its-target-size
     os.is-windows.or > @
@@ -70,8 +68,8 @@
         code.
           posix.symlink target link
         link.as-file.size.eq target.as-file.size
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
-    d.resolved "link-to-file" > link
+    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path.resolved > link
+      "link-to-file"
     mktemp.tmpfile.touched.as-path > target
 
   mktemp.tmpfile.deleted.touched.size.eq ++> can-measure-an-empty-file-after-touching
@@ -81,12 +79,12 @@
     starts-with. > @
       f.size I
       "Can't measure the file '%s': ".printf
-        * f.path
+        * f.pathname
     mktemp.tmpfile.deleted > f
 
   eq. ++> can-recover-from-sizing-an-absent-file
     -1
     mktemp.tmpfile.deleted.size
-      -1 > [message]
+      -1 > [x]
 
   mktemp.tmpfile.deleted.size --> stops-on-sizing-an-absent-file

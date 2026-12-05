@@ -68,6 +68,16 @@
     <xsl:variable name="text" as="xs:string" select="string($base)"/>
     <xsl:sequence select="substring-after($text, substring-before($text, $auto))"/>
   </xsl:function>
+  <!-- Select an owned candidate only when cactus names collide. -->
+  <xsl:function name="eo:owned-target" as="element(o)?">
+    <xsl:param name="ref" as="element(o)"/>
+    <xsl:variable name="name" select="eo:resolved-name($ref/@base)"/>
+    <xsl:variable name="candidates" select="$ref/ancestor::o/o[@name=$name]"/>
+    <xsl:variable name="owner" select="eo:own-formation($ref)"/>
+    <xsl:variable name="owned-name" select="eo:own-name($ref)"/>
+    <xsl:variable name="owned" select="$candidates[.. is $owner][@name=$owned-name]"/>
+    <xsl:sequence select="(if (count($candidates) gt 1 and exists($owned)) then $owned else $candidates)[1]"/>
+  </xsl:function>
   <!--
   The based `&gt;&gt; name` handle that `$target` ultimately denotes, chasing a
   chain of bare-reference aliases to its end. A handle whose value is a plain
@@ -90,8 +100,7 @@
   <xsl:function name="eo:alias-target" as="element()">
     <xsl:param name="target" as="element()"/>
     <xsl:param name="seen" as="element()*"/>
-    <xsl:variable name="owner" select="eo:own-formation($target)"/>
-    <xsl:variable name="inner" select="(if (exists($owner)) then $owner/o[@name=eo:resolved-name($target/@base)] else $target/ancestor::o/o[@name=eo:resolved-name($target/@base)])[1]"/>
+    <xsl:variable name="inner" select="eo:owned-target($target)"/>
     <xsl:sequence select="if (contains($target/@base, $auto-dot) and not($target/o) and exists($inner) and not(eo:abstract($inner)) and (every $node in $seen satisfies not($inner is $node))) then eo:alias-target($inner, ($seen, $target)) else $target"/>
   </xsl:function>
   <!--
@@ -138,11 +147,10 @@
   -->
   <xsl:template match="o[contains(@base, $auto-dot)]" priority="0">
     <xsl:variable name="name" select="eo:resolved-name(@base)"/>
-    <xsl:variable name="owner" select="eo:own-formation(.)"/>
-    <xsl:variable name="target" select="(if (exists($owner)) then $owner/o[@name=$name] else ancestor::o/o[@name=$name])[1]"/>
+    <xsl:variable name="target" select="eo:owned-target(.)"/>
     <xsl:variable name="keep-name" as="xs:boolean" select="exists($target) and (eo:abstract($target) or ($target/@base = '.as-bytes' and $target/o[1]/@base = 'Φ.dataized' and eo:abstract($target/o[1]/o[1])))"/>
     <xsl:choose>
-      <xsl:when test="exists($target) and not(eo:recursive($target, $name)) and not(eo:vertical-const($target)) and not(eo:nested-const($target, $name)) and not(eo:multi-referenced($target, $name) and eo:rebuilt($target)) and not(eo:reapplied($target, $name))">
+      <xsl:when test="exists($target) and not(eo:recursive($target, $name)) and not(eo:vertical-const($target)) and not(eo:nested-const($target, $name)) and not(eo:multi-referenced($target, $name) and eo:rebuilt($target)) and not(eo:reapplied($target, $name)) and not(eo:too-deep($target, $name))">
         <xsl:choose>
           <!--
           The reference is the base of an application — it carries its own
@@ -435,8 +443,7 @@
       and is handled by the ordinary reference path instead.
       -->
       <xsl:variable name="ref-name" select="if (contains(@base, $auto-dot)) then eo:resolved-name(@base) else ()"/>
-      <xsl:variable name="owner" select="eo:own-formation(.)"/>
-      <xsl:variable name="ref-target" select="if (empty($ref-name)) then () else (if (exists($owner)) then $owner/o[@name=$ref-name] else ancestor::o/o[@name=$ref-name])[1]"/>
+      <xsl:variable name="ref-target" select="if (exists($ref-name)) then eo:owned-target(.) else ()"/>
       <xsl:choose>
         <xsl:when test="exists($ref-target) and not(eo:abstract($ref-target)) and not(eo:kept-binding($ref-target, $ref-name))">
           <xsl:variable name="alias" select="eo:alias-target($ref-target, ())"/>
@@ -458,6 +465,36 @@
             <xsl:if test="not($alias/o)">
               <xsl:apply-templates select="o"/>
             </xsl:if>
+          </xsl:copy>
+        </xsl:when>
+        <!--
+        This handle applies a helper formation that stands apart from it and
+        that nothing else reads (see `eo:pipe-helper`): the helper moves here,
+        right above the handle, which becomes its `|` pipe (#10091).
+        -->
+        <xsl:when test="exists(eo:pipe-helper(.))">
+          <xsl:for-each select="eo:pipe-helper(.)">
+            <xsl:copy>
+              <xsl:apply-templates select="node()|@*"/>
+            </xsl:copy>
+          </xsl:for-each>
+          <xsl:copy>
+            <xsl:if test="not(@pipe)">
+              <xsl:attribute name="pipe"/>
+            </xsl:if>
+            <xsl:apply-templates select="node()|@*"/>
+          </xsl:copy>
+        </xsl:when>
+        <!--
+        This handle names a helper formation that stands apart from it and
+        that nothing else reads, with no arguments of its own (see
+        `eo:landed-helper`): the helper lands here, under the name of the
+        handle, as `[] &gt;&gt; found` (#10093).
+        -->
+        <xsl:when test="exists(eo:landed-helper(.))">
+          <xsl:copy>
+            <xsl:apply-templates select="@*[name() != 'base']"/>
+            <xsl:apply-templates select="eo:landed-helper(.)/node()"/>
           </xsl:copy>
         </xsl:when>
         <xsl:otherwise>
@@ -537,6 +574,46 @@
     <xsl:sequence select="eo:dataized-const($target) and (some $ref in eo:references($target, $name) satisfies eo:host-drop($target, $ref) &gt; 0)"/>
   </xsl:function>
   <!--
+  The formation helper that the kept auto-named handle "$handle" applies and
+  that nothing else reads, when the two stand apart, or the empty sequence.
+  The parser hoists a handle written inside another binding
+  (`colon-in host-port 1 &gt;&gt; port-colon-idx` inside `not. &gt;&gt; has-port`)
+  out to its own binding, so the helper (`[hp start] &gt;&gt; colon-in`) and
+  the handle are no longer neighbours. A handle that keeps its readable name
+  (`@local`, read through a dispatch such as `port-colon-idx.eq -1`) is never
+  folded, so nothing relocated the helper: it was kept as the anonymous
+  `[hp start] &gt;&gt;` that only a `|` right below it can apply, and the
+  handle printed its use of it as a "vL_P" that nothing declares (#10091).
+  The drop template below moves the helper right above the handle instead
+  and makes the handle that `|` pipe, so it prints `| host-port 1 &gt;&gt;
+  port-colon-idx`, the spelling the printer reads back unchanged. A handle
+  without a readable name lands on its use and takes the helper with it in
+  "merge-monikers" (see `eo:spent-helper` there).
+  -->
+  <xsl:function name="eo:pipe-helper" as="element()?">
+    <xsl:param name="handle" as="element()"/>
+    <xsl:variable name="name" select="if (exists($handle/@local) and exists($handle/o) and empty($handle/@const) and contains($handle/@base, $auto-dot) and not(contains(substring-after($handle/@base, $auto-dot), '.'))) then eo:resolved-name($handle/@base) else ''"/>
+    <xsl:variable name="helper" select="if ($name != '') then $handle/../o[@name = $name][1] else ()"/>
+    <xsl:sequence select="if (exists($helper) and eo:abstract($helper) and not($helper/following-sibling::o[1] is $handle) and not(eo:recursive($helper, $name)) and empty(eo:references($helper, $name)[not(. is $handle)]) and eo:kept-binding($handle, string($handle/@name))) then $helper else ()"/>
+  </xsl:function>
+  <!--
+  The formation helper that the kept auto-named handle "$handle" names
+  without applying it, when the two stand apart and nothing else reads the
+  helper, or the empty sequence. A bare handle (`scan &gt;&gt; found`, no
+  arguments) has nothing to put after a `|`, so `eo:pipe-helper` skips it,
+  and the helper was kept as the anonymous `[] &gt;&gt;` for a pipe that
+  never came, while the handle printed its use of it as a "vL_P" that
+  nothing declares (#10093). Such a handle is the helper under another name,
+  so the drop template above lands the helper's body on the handle, which
+  keeps its own name: `[] &gt;&gt; found`.
+  -->
+  <xsl:function name="eo:landed-helper" as="element()?">
+    <xsl:param name="handle" as="element()"/>
+    <xsl:variable name="name" select="if (exists($handle/@local) and empty($handle/o) and empty($handle/@const) and contains($handle/@base, $auto-dot) and not(contains(substring-after($handle/@base, $auto-dot), '.'))) then eo:resolved-name($handle/@base) else ''"/>
+    <xsl:variable name="helper" select="if ($name != '') then $handle/../o[@name = $name][1] else ()"/>
+    <xsl:sequence select="if (exists($helper) and eo:abstract($helper) and not($helper/following-sibling::o[1] is $handle) and not(eo:recursive($helper, $name)) and empty(eo:references($helper, $name)[not(. is $handle)]) and eo:kept-binding($handle, string($handle/@name))) then $helper else ()"/>
+  </xsl:function>
+  <!--
   Whether the auto-named abstract formation `$target` is immediately followed
   by a reference that uses it as the base of an application — a sibling
   resolving to `$name` that carries its own argument children or a
@@ -549,12 +626,21 @@
   is deliberately not matched here: the inlining template relocates a fresh
   copy of the formation down to the reference's site, so the original binding
   is dropped by the drop template above rather than kept in place.
+  That relocation only runs for a reference the inlining template visits. A
+  reference that is itself an auto-named `&gt;&gt;` handle (`scan t &gt;&gt;
+  found`) is never visited there: the drop template above matches it first and
+  folds it into its own use site. When such a handle is not the formation's
+  immediate next sibling (another hoisted handle, such as `rest`, stands
+  between them), nothing relocates the formation, so it is kept here as well.
+  Otherwise the formation is dropped and the folded handle keeps a base that
+  points at nothing, printed as a dangling "vL_P" (#10088).
   -->
   <xsl:function name="eo:piped" as="xs:boolean">
     <xsl:param name="target" as="element()"/>
     <xsl:param name="name" as="xs:string"/>
     <xsl:variable name="next" select="$target/following-sibling::o[1]"/>
-    <xsl:sequence select="eo:abstract($target) and exists($next) and contains($next/@base, $auto-dot) and eo:resolved-name($next/@base) = $name and ($next/o or $next/@name)"/>
+    <xsl:variable name="handle" select="$target/following-sibling::o[starts-with(@name, $auto) and contains(@base, $auto-dot) and eo:resolved-name(@base) = $name][1][empty(eo:pipe-helper(.)) and empty(eo:landed-helper(.))]"/>
+    <xsl:sequence select="eo:abstract($target) and ((exists($next) and contains($next/@base, $auto-dot) and eo:resolved-name($next/@base) = $name and ($next/o or $next/@name)) or exists($handle))"/>
   </xsl:function>
   <!--
   Whether the single-use auto-named abstract formation `$target` is applied by a
@@ -636,7 +722,27 @@
   <xsl:function name="eo:kept-binding" as="xs:boolean">
     <xsl:param name="target" as="element()"/>
     <xsl:param name="name" as="xs:string"/>
-    <xsl:sequence select="eo:recursive($target, $name) or eo:dispatched($target, $name) or eo:vertical-const($target) or eo:nested-const($target, $name) or eo:unreferenced($target, $name) or (eo:multi-referenced($target, $name) and eo:rebuilt($target)) or eo:piped($target, $name) or eo:arg-applied($target, $name) or eo:nested-applied($target, $name) or eo:reapplied($target, $name)"/>
+    <xsl:sequence select="eo:recursive($target, $name) or eo:dispatched($target, $name) or eo:vertical-const($target) or eo:nested-const($target, $name) or eo:unreferenced($target, $name) or (eo:multi-referenced($target, $name) and eo:rebuilt($target)) or eo:piped($target, $name) or eo:arg-applied($target, $name) or eo:nested-applied($target, $name) or eo:reapplied($target, $name) or eo:too-deep($target, $name)"/>
+  </xsl:function>
+  <!--
+  Whether folding the based binding `$target` into one of its bare references
+  would put some object of its body deeper than the `too-deep-object` lint
+  accepts (`eo:depth-limit`). Such a fold drops the handle and lands the value
+  as an anonymous argument, which the parser leaves where it is written, so the
+  body sits as deep below the reference as it sits below the binding now. A
+  value written with its `&gt;&gt; name` instead is hoisted back to its owner by
+  the parser wherever it stands, so the binding is kept here, "restore-local-names"
+  keeps its readable handle, and "merge-monikers" hosts it at the reference with
+  that name: a spelling the lint accepts (#9891). An abstract formation keeps its
+  name when folded (see "keep-name" above) and is never too deep for that reason.
+  The body measured is the one that lands, at the end of the alias chain (see
+  `eo:alias-target`): a bare alias `p &gt;&gt; r` has no body of its own, yet
+  folding it lands the whole value of `p`.
+  -->
+  <xsl:function name="eo:too-deep" as="xs:boolean">
+    <xsl:param name="target" as="element()"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:sequence select="not(eo:abstract($target)) and (let $height := eo:lint-height(eo:alias-target($target, ())) return some $ref in eo:references($target, $name)[eo:resolved-name(@base) = $name] satisfies eo:lint-depth($ref) + $height gt $eo:depth-limit)"/>
   </xsl:function>
   <!--
   The references in the binding's owner that reach the auto-name `$name`

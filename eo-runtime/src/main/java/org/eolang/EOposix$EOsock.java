@@ -13,14 +13,14 @@ import org.eolang.posix.CStdLib;
  * @checkstyle IllegalIdentifierNameCheck (6 lines)
  * @checkstyle TypeNameCheck (5 lines)
  */
-@XmirObject(oname = "posix.socket")
+@XmirObject(oname = "posix.sock")
 @SuppressWarnings("PMD.AvoidDollarSigns")
-public final class EOposix$EOsocket extends PhDefault implements Atom {
+public final class EOposix$EOsock extends PhDefault implements Atom {
 
     /**
      * Ctor.
      */
-    public EOposix$EOsocket() {
+    public EOposix$EOsock() {
         super(
             new Attrs(
                 new Attr("domain"),

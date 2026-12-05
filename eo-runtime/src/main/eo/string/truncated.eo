@@ -52,19 +52,19 @@
     "recovered"
     "Jeff".truncated
       -3
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-a-non-integer-limit
     "recovered"
     "Jeff".truncated
       1.75
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-an-infinite-limit-when-truncating
     "recovered"
     "Jeff".truncated
       pinf
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-return-a-shorter-text-unchanged
     "hi"
@@ -73,6 +73,12 @@
   eq. ++> can-return-a-text-of-the-exact-limit-unchanged
     "hey"
     "hey".truncated 3
+
+  eq. ++> can-truncate-a-text-with-a-terminator-for-the-error
+    "Je"
+    "Jeff".truncated
+      2
+      T
 
   eq. ++> can-truncate-to-an-empty-text
     ""

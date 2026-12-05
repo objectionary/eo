@@ -3,6 +3,8 @@
 # sees a negative operand, and the quotient is corrected back afterwards.
 # When `b` is zero, `cant-divide` takes an error message.
 # When unbound, it terminates with that message.
+# The diagnostic spells the dividend as hexadecimal bytes, preserving
+# its exact value throughout the unsigned range.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -15,8 +17,8 @@
   if. > @
     d.as-bytes.eq 00-00-00-00-00-00-00-00
     cant-divide
-      "Can't divide %d by u64 zero".printf
-        * num.as-number
+      "Can't divide %x by u64 zero".printf
+        * num.as-bytes
     if.
       eq.
         d.as-bytes.and 80-00-00-00-00-00-00-00
@@ -25,25 +27,26 @@
         num.gte b.as-u64
         u64 00-00-00-00-00-00-00-01
         u64 00-00-00-00-00-00-00-00
-      if.
-        gte.
-          num.minus
-            times.
-              u64
-                left. >> q0
+      plus.
+        u64
+          left. >> q0
+            as-bytes.
+              div.
+                i64
+                  num.as-bytes.right 1
+                i64
                   as-bytes.
-                    div.
-                      i64 (num.as-bytes.right 1)
-                      i64
-                        as-bytes.
-                          b.as-u64 >> d
-                  1
-              b.as-u64
-          b.as-u64
-        plus.
-          u64 q0
+                    b.as-u64 >> d
+            1
+        if.
+          gte.
+            num.minus
+              times.
+                u64 q0
+                b.as-u64
+            b.as-u64
           u64 00-00-00-00-00-00-00-01
-        u64 q0
+          u64 00-00-00-00-00-00-00-00
 
   eq. ++> can-divide-a-small-value-by-a-larger-divisor
     00-00-00-00-00-00-00-0A.as-u64.div 80-00-00-00-00-00-00-00.as-u64
@@ -69,7 +72,15 @@
     u64 00-00-00-00-00-00-00-2A
     00-00-00-00-00-00-00-02.as-u64.div
       00-00-00-00-00-00-00-00.as-u64
-      u64 00-00-00-00-00-00-00-2A > [message]
+      u64 00-00-00-00-00-00-00-2A > [x]
+
+  eq. ++> can-recover-from-division-by-zero-after-reading-the-message
+    u64 00-00-00-00-00-00-00-2A
+    FF-FF-FF-FF-FF-FF-FF-FF.as-u64.div
+      00-00-00-00-00-00-00-00.as-u64
+      seq * > [x]
+        x
+        u64 00-00-00-00-00-00-00-2A
 
   div. --> stops-on-division-by-zero
     00-00-00-00-00-00-00-02.as-u64

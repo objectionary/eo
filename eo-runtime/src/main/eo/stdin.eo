@@ -39,23 +39,24 @@
 +home https://github.com/objectionary/eo
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
++unlint no-attribute-formation
 +unlint unit-test-missing
 +version 0.0.0
 
 [] > stdin
   all-lines > @
   [^stream] > all-lines
-    [^stream scan buffer is-first] >> rec-read
+    [^stream scan text is-first] >> rec-read
       scan.eof.if > @
-        string buffer
+        string text
         seq *
           scan.line
           stream.rec-read
             stdin.line-or-eof
             is-first.if
-              buffer.concat scan.line
+              text.concat scan.line
               concat.
-                buffer.concat eol!
+                text.concat eol!
                 scan.line
             false
     | > @
@@ -64,11 +65,10 @@
       true
   [] > line-or-eof
     first.as-bytes.size.eq 0 > eof
-    @. > first
-      console.read 1
+    console.read 1 > first
     eof.if > line
       ""
-      [^probe input buffer] >> rec-read
+      [^probe source text] >> rec-read
         if. > @
           or.
             char.eq --
@@ -77,12 +77,11 @@
                 char.eq "\r"
                 next.as-bytes.eq "\n"
               char.eq "\n"
-          string buffer
+          string text
           probe.rec-read
             next
-            buffer.concat char
-        input.as-bytes > char
-        @. > next
-          input.read 1
+            text.concat char
+        source.as-bytes > char
+        source.read 1 > next
       | first --
   stream.line-or-eof.line > [^stream] > next-line

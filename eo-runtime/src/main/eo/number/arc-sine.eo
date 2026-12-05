@@ -1,7 +1,7 @@
 # Arc sine of `num` as `number`, the angle in radians whose sine is
 # `num`. An argument above one half is folded toward zero through the identity
 # asin(x) equals pi/2 minus twice asin(sqrt((1 minus x) div 2)), so the Taylor
-# series always runs in its fast region, while arguments outside [-1, 1] and
+# series always runs in its fast region, while arguments outside `[-1, 1]` and
 # non-finite ones collapse to nan.
 
 +architect yegor256@gmail.com
@@ -27,8 +27,6 @@
             2.times
               [point] >> series
                 times. > @
-                  number
-                    point >> bts!
                   if. > [^point depth] >> poly
                     depth.gt 30
                     1
@@ -45,6 +43,8 @@
                             plus. (depth.times 2) 1
                         point.poly (depth.plus 1)
                   | 1
+                  number
+                    point >> bts!
                 times. >> squared!
                   number bts
                   number bts

@@ -22,45 +22,36 @@
 +home https://github.com/objectionary/eo
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
-+unlint invalid-name-notation
 +version 0.0.0
 
 [cases fallback] > switch
   if. > @
     cases.length.eq 0
     fallback "Switch cases are empty"
-    [^switch rest] >> rec-case
+    [^selector rest] >> rec-case
       if. > @
         rest.length.eq 0
-        switch.fallback "No switch case matched"
+        selector.fallback "No switch case matched"
         if.
           true.eq rest.head.tail.head!
           rest.head.head
-          switch.rec-case rest.tail
+          selector.rec-case rest.tail
     | cases.reversed
 
   eq. ++> can-recover-from-an-empty-switch
     "recovered"
     switch
       *
-      "recovered" > [message]
+      "recovered" > [x]
 
-  ++> can-switch-on-a-complex-case
-    eq. > @
-      switch *
-        *
-          ^.c1 > [^] >>
-          22
-        *
-          ^.c2 > [^] >>
-          0
-        *
-          ^.c3 > [^] >>
-          "true case"
-      "true case"
-    false > c1
-    "1".eq "2" > c2
-    true > c3
+  eq. ++> can-switch-on-a-complex-case
+    switch *
+      * false 22
+      *
+        "1".eq "2"
+        0
+      * true "true case"
+    "true case"
 
   eq. ++> can-switch-on-a-simple-case
     switch *
@@ -74,7 +65,7 @@
       *
         * false "false1"
         * false "false2"
-      "fallback" > [message]
+      "fallback" > [x]
 
   ++> can-switch-on-strings
     eq. > @
@@ -95,6 +86,14 @@
       * false "FALSE"
       * true "TRUE2"
     "TRUE1"
+
+  eq. ++> can-switch-with-a-terminator-for-the-fallback
+    "2"
+    switch
+      *
+        * false "1"
+        * true "2"
+      T
 
   switch * --> stops-on-all-false-cases-without-fallback
     *

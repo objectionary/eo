@@ -62,64 +62,62 @@
 +home https://github.com/objectionary/eo
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
-+unlint invalid-name-notation
++unlint no-attribute-formation
 +version 0.0.0
 
 [] > console
   os.is-windows.if > @
     [sys] >> impl
       [^device size] > read
-        @. > @
-          read.
-            [^source buffer] >> input-block
-              buffer > @
-              [^block size] > read
-                seq * > @
-                  if. >> chunk!
-                    received.code.eq -1
-                    T "Failed to read from standard input"
-                    data.
-                      called. >> received
-                        block.source.device.sys.input.read block.source.device.sys.input.descriptor size
-                  received
-                  block.source.input-block chunk
-            | --
-            size
-      [^device buffer] > write
-        @. > @
-          write.
-            [^sink] >> output-block
-              true > @
-              [^block buffer] > write
-                seq * > @
-                  if. >>!
-                    code.eq -1
-                    T "Failed to write to standard output"
-                    block.sink.output-block
-                  code
-                  if.
-                    lt.
-                      number (block.sink.device.sys.output.write block.sink.device.sys.output.descriptor buffer buffer.size)! >> code
-                      buffer.size
-                    block.sink.output-block.write
-                      buffer.slice code (buffer.size.minus code)
-                    block.sink.output-block
-            buffer
+        read. > @
+          [^source content] >> input-block
+            content > @
+            [^block size] > read
+              seq * > @
+                if. >> portion!
+                  received.code.eq -1
+                  T "Failed to read from standard input"
+                  data.
+                    called. >> received
+                      block.source.device.sys.in.read block.source.device.sys.in.descriptor size
+                received
+                block.source.input-block portion
+          | --
+          size
+      [^device payload] > write
+        write. > @
+          [^sink] >> output-block
+            true > @
+            [^block payload] > write
+              seq * > @
+                if. >>!
+                  code.eq -1
+                  T "Failed to write to standard output"
+                  block.sink.output-block
+                code
+                if.
+                  lt.
+                    number (block.sink.device.sys.out.write block.sink.device.sys.out.descriptor payload payload.size)! >> code
+                    payload.size
+                  block.sink.output-block.write
+                    payload.slice code (payload.size.minus code)
+                  block.sink.output-block
+          payload
     |
       []
-        [] > input
-          win32.stdin > descriptor
+        [] > in
+          win32.in > descriptor
           win32.read > read
-        [] > output
-          win32.stdout > descriptor
+        [] > out
+          win32.out > descriptor
           win32.write > write
     impl
       []
-        [] > input
-          posix.stdin > descriptor
+        [] > in
+          posix.in > descriptor
           posix.read > read
-        [] > output
-          posix.stdout > descriptor
+        [] > out
+          posix.out > descriptor
           posix.write > write
 
   ++> can-chain-writes-across-output-blocks

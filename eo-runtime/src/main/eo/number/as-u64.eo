@@ -9,7 +9,6 @@
 +package number
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
-+unlint invalid-name-notation
 +version 0.0.0
 
 [^num cant-convert] > as-u64
@@ -40,6 +39,11 @@
 
   1.as-u64.as-number.eq 1 ++> can-convert-one-to-u64-and-back
 
+  eq. ++> can-convert-one-to-u64-with-a-terminator-for-the-error
+    as-bytes.
+      1.as-u64 T
+    00-00-00-00-00-00-00-01
+
   eq. ++> can-convert-the-largest-u64
     1.844674407370955e19.as-u64.as-bytes
     FF-FF-FF-FF-FF-FF-F8-00
@@ -57,7 +61,7 @@
   eq. ++> can-recover-from-an-out-of-range-number
     u64 00-00-00-00-00-00-00-2A
     1.0e30.as-u64
-      u64 00-00-00-00-00-00-00-2A > [message]
+      u64 00-00-00-00-00-00-00-2A > [x]
 
   eq. ++> can-truncate-a-positive-toward-zero
     3.7.as-u64.as-bytes

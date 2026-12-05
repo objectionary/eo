@@ -65,6 +65,13 @@
       10
       " "
 
+  eq. ++> can-pad-right-with-a-terminator-for-the-error
+    "x  "
+    "x".padded-right
+      3
+      " "
+      T
+
   eq. ++> can-pad-with-trailing-zeros-when-padding-right
     "4200"
     "42".padded-right
@@ -76,28 +83,28 @@
     "y".padded-right
       5
       "ab"
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-a-negative-width-when-padding-right
     "recovered"
     "y".padded-right
       -1
       "x"
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-a-non-integer-width-when-padding-right
     "recovered"
     "y".padded-right
       2.5
       "x"
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-an-infinite-width-when-padding-right
     "recovered"
     "y".padded-right
       pinf
       "x"
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-return-a-longer-text-unchanged-when-padding-right
     "hello"

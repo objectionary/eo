@@ -61,7 +61,8 @@
     <xsl:variable name="segments" select="tokenize(string($o/@base), '\.')"/>
     <xsl:choose>
       <xsl:when test="$segments[1] = $eo:xi">
-        <xsl:sequence select="eo:climbed(reverse($o/ancestor::o[eo:abstract(.)]), $segments, 1)"/>
+        <xsl:variable name="scopes" select="reverse($o/ancestor::o[eo:abstract(.)])"/>
+        <xsl:sequence select="$scopes[eo:climbed($scopes, $segments, 1)]"/>
       </xsl:when>
       <xsl:when test="$segments[1] = '' and count($segments) = 2">
         <xsl:sequence select="eo:landing($o/o[1])"/>
@@ -78,7 +79,8 @@
   -->
   <xsl:function name="eo:own-name" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:sequence select="string(tokenize(string($o/@base), '\.')[. != $eo:rho][2])"/>
+    <xsl:variable name="segments" select="tokenize(string($o/@base), '\.')"/>
+    <xsl:sequence select="if ($segments[1] = $eo:xi) then string($segments[eo:climbed(reverse($o/ancestor::o[eo:abstract(.)]), $segments, 1) + 1]) else string($segments[. != $eo:rho][2])"/>
   </xsl:function>
   <!-- A "ρ", or a receiver handle that is not also an attribute here. -->
   <xsl:function name="eo:hop" as="xs:boolean">
@@ -87,13 +89,13 @@
     <xsl:variable name="handle" select="string($scope/o[@name=$eo:rho][@base=$eo:empty][1]/@local)"/>
     <xsl:sequence select="exists($scope) and ($step = $eo:rho or ($handle != '' and $step = $handle and empty($scope/o[@name=$step])))"/>
   </xsl:function>
-  <!-- The formation that owns the name, nearest scope first in "$scopes". -->
-  <xsl:function name="eo:climbed" as="element(o)?">
+  <!-- The index of the owning formation, nearest scope first in "$scopes". -->
+  <xsl:function name="eo:climbed" as="xs:integer?">
     <xsl:param name="scopes" as="element(o)*"/>
     <xsl:param name="segments" as="xs:string*"/>
     <xsl:param name="depth" as="xs:integer"/>
     <xsl:variable name="step" select="string($segments[$depth + 1])"/>
-    <xsl:sequence select="if ($step = '') then () else if (eo:hop($scopes[$depth], $step)) then eo:climbed($scopes, $segments, $depth + 1) else $scopes[$depth]"/>
+    <xsl:sequence select="if ($step = '') then () else if (eo:hop($scopes[$depth], $step)) then eo:climbed($scopes, $segments, $depth + 1) else $depth"/>
   </xsl:function>
   <!-- BYTES TO STRING -->
   <xsl:function name="eo:bytes-to-string" as="xs:string">
@@ -188,6 +190,34 @@
     <xsl:variable name="hex-digits" select="string-to-codepoints('0123456789ABCDEF')"/>
     <xsl:variable name="decimal" select="sum(for $i in 1 to $length return (index-of($hex-digits, string-to-codepoints(substring($hex-upper, $i, 1))) - 1) * math:pow(16, $length - $i))"/>
     <xsl:value-of select="xs:int($decimal)"/>
+  </xsl:function>
+  <!--
+  The deepest nesting the `too-deep-object` lint accepts: an object with more
+  ancestors than this, counted the way `eo:lint-depth` counts them, is reported.
+  The printer folds a helper into the place that reads it, so a helper read deep
+  inside an expression can land past this limit; it asks these functions whether
+  it would, and leaves the helper standing when it would, since a formatter that
+  writes a file its own linter refuses leaves no spelling to keep (#9891).
+  -->
+  <xsl:variable name="eo:depth-limit" as="xs:integer" select="12"/>
+  <!--
+  The nesting depth of `$o` as the `too-deep-object` lint measures it: its
+  ancestors, without the literal wrappers ("Φ.tuple", "Φ.bytes", "Φ.number",
+  "Φ.string"), which the lint does not count either.
+  -->
+  <xsl:function name="eo:lint-depth" as="xs:integer">
+    <xsl:param name="o" as="element()"/>
+    <xsl:sequence select="count($o/ancestor::o[not(@base = ('Φ.tuple', 'Φ.bytes', 'Φ.number', 'Φ.string'))])"/>
+  </xsl:function>
+  <!--
+  How many levels the body of `$o` reaches below `$o` itself, as the lint counts
+  them: zero for an object with no children. The data of a literal is not an
+  object the lint reports, so it does not count.
+  -->
+  <xsl:function name="eo:lint-height" as="xs:integer" cache="yes">
+    <xsl:param name="o" as="element()"/>
+    <xsl:variable name="top" select="eo:lint-depth($o)"/>
+    <xsl:sequence select="max((0, for $n in $o//o[not(empty(@base) and parent::o/@base = 'Φ.bytes') and not(@base = 'Φ.bytes' and parent::o/@base = ('Φ.number', 'Φ.string'))] return eo:lint-depth($n) - $top))"/>
   </xsl:function>
   <!-- Strip the test marker prefix out of a name or of a locator. -->
   <xsl:function name="eo:unmarked" as="xs:string">
