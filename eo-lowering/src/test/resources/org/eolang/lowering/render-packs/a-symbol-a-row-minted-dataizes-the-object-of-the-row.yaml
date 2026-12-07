@@ -188,7 +188,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎7())).asNumber());
+          return new Data.ToPhi(new BytesOf(this.𝜎7()).asNumber());
       }
 
       private byte[] 𝜎2;
@@ -215,7 +215,7 @@ java: |
           if (this.𝜎5 != null) {
               return this.𝜎5;
           }
-          return this.𝜎5 = new Dataized(new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎2())).asNumber()).take("twice")).take();
+          return this.𝜎5 = new Dataized(new Data.ToPhi(new BytesOf(this.𝜎2()).asNumber()).take("twice")).take();
       }
 
       private byte[] 𝜎6;
@@ -224,7 +224,7 @@ java: |
           if (this.𝜎6 != null) {
               return this.𝜎6;
           }
-          return this.𝜎6 = new Dataized(new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎3())).asNumber()).take("twice")).take();
+          return this.𝜎6 = new Dataized(new Data.ToPhi(new BytesOf(this.𝜎3()).asNumber()).take("twice")).take();
       }
 
       private byte[] 𝜎7;
@@ -233,6 +233,6 @@ java: |
           if (this.𝜎7 != null) {
               return this.𝜎7;
           }
-          return this.𝜎7 = java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎5())).asNumber() + new Dataized(new Data.ToPhi(this.𝜎6())).asNumber()).array();
+          return this.𝜎7 = java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎5()).asNumber() + new BytesOf(this.𝜎6()).asNumber()).array();
       }
   }

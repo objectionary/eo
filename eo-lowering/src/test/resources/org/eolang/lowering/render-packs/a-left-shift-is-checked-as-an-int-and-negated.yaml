@@ -109,6 +109,6 @@ java: |
           if (this.𝜎5 != null) {
               return this.𝜎5;
           }
-          return this.𝜎5 = new BytesOf(this.𝜎3()).shift(-new Int("b", new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎4())).asNumber())).it()).take();
+          return this.𝜎5 = new BytesOf(this.𝜎3()).shift(-new Int("b", new Data.ToPhi(new BytesOf(this.𝜎4()).asNumber())).it()).take();
       }
   }

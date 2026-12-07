@@ -147,15 +147,15 @@ java: |
       public Phi lambda() {
           if (this.𝜎5()[0] == -1) {
               if (this.𝜎6()[0] == -1) {
-                  return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎7())).asNumber());
+                  return new Data.ToPhi(new BytesOf(this.𝜎7()).asNumber());
               } else {
-                  return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎9())).asNumber());
+                  return new Data.ToPhi(new BytesOf(this.𝜎9()).asNumber());
               }
           } else {
               if (this.𝜎6()[0] == -1) {
-                  return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎8())).asNumber());
+                  return new Data.ToPhi(new BytesOf(this.𝜎8()).asNumber());
               } else {
-                  return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎10())).asNumber());
+                  return new Data.ToPhi(new BytesOf(this.𝜎10()).asNumber());
               }
           }
       }
@@ -202,7 +202,7 @@ java: |
           if (this.𝜎5 != null) {
               return this.𝜎5;
           }
-          return this.𝜎5 = new byte[] {(byte) (new Dataized(new Data.ToPhi(this.𝜎1())).asNumber() > Double.longBitsToDouble(0x0000000000000000L) ? 0xFF : 0x00)};
+          return this.𝜎5 = new byte[] {(byte) (new BytesOf(this.𝜎1()).asNumber() > Double.longBitsToDouble(0x0000000000000000L) ? 0xFF : 0x00)};
       }
 
       private byte[] 𝜎6;
@@ -211,7 +211,7 @@ java: |
           if (this.𝜎6 != null) {
               return this.𝜎6;
           }
-          return this.𝜎6 = new byte[] {(byte) (new Dataized(new Data.ToPhi(this.𝜎3())).asNumber() > Double.longBitsToDouble(0x0000000000000000L) ? 0xFF : 0x00)};
+          return this.𝜎6 = new byte[] {(byte) (new BytesOf(this.𝜎3()).asNumber() > Double.longBitsToDouble(0x0000000000000000L) ? 0xFF : 0x00)};
       }
 
       private byte[] 𝜎7;
@@ -220,7 +220,7 @@ java: |
           if (this.𝜎7 != null) {
               return this.𝜎7;
           }
-          return this.𝜎7 = java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎1())).asNumber() + new Dataized(new Data.ToPhi(this.𝜎3())).asNumber()).array();
+          return this.𝜎7 = java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎1()).asNumber() + new BytesOf(this.𝜎3()).asNumber()).array();
       }
 
       private byte[] 𝜎8;
@@ -229,7 +229,7 @@ java: |
           if (this.𝜎8 != null) {
               return this.𝜎8;
           }
-          return this.𝜎8 = java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎2())).asNumber() + new Dataized(new Data.ToPhi(this.𝜎3())).asNumber()).array();
+          return this.𝜎8 = java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎2()).asNumber() + new BytesOf(this.𝜎3()).asNumber()).array();
       }
 
       private byte[] 𝜎9;
@@ -238,7 +238,7 @@ java: |
           if (this.𝜎9 != null) {
               return this.𝜎9;
           }
-          return this.𝜎9 = java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎1())).asNumber() + new Dataized(new Data.ToPhi(this.𝜎4())).asNumber()).array();
+          return this.𝜎9 = java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎1()).asNumber() + new BytesOf(this.𝜎4()).asNumber()).array();
       }
 
       private byte[] 𝜎10;
@@ -247,6 +247,6 @@ java: |
           if (this.𝜎10 != null) {
               return this.𝜎10;
           }
-          return this.𝜎10 = java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎2())).asNumber() + new Dataized(new Data.ToPhi(this.𝜎4())).asNumber()).array();
+          return this.𝜎10 = java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎2()).asNumber() + new BytesOf(this.𝜎4()).asNumber()).array();
       }
   }

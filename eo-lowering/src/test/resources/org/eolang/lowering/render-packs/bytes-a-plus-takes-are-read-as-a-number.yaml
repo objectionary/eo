@@ -3,7 +3,8 @@
 ---
 # yamllint disable rule:line-length
 # dataized answers bytes, and plus reads a number, so the bytes are read as
-# a number where plus takes them, the way Dataized reads them.
+# a number where plus takes them, the way Dataized reads them, though with
+# no EO object built around them first.
 locator: Φ.sum
 number: 5
 eo:
@@ -59,7 +60,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎3())).asNumber());
+          return new Data.ToPhi(new BytesOf(this.𝜎3()).asNumber());
       }
 
       private byte[] 𝜎1;
@@ -86,6 +87,6 @@ java: |
           if (this.𝜎3 != null) {
               return this.𝜎3;
           }
-          return this.𝜎3 = java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎2())).asNumber() + new Dataized(new Data.ToPhi(this.𝜎2())).asNumber()).array();
+          return this.𝜎3 = java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎2()).asNumber() + new BytesOf(this.𝜎2()).asNumber()).array();
       }
   }

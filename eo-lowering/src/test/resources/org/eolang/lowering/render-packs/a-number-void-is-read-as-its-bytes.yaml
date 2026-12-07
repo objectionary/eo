@@ -61,7 +61,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎128())).asNumber());
+          return new Data.ToPhi(new BytesOf(this.𝜎128()).asNumber());
       }
 
       private byte[] 𝜎27;

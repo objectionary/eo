@@ -85,6 +85,6 @@ java: |
           if (this.𝜎2 != null) {
               return this.𝜎2;
           }
-          return this.𝜎2 = new byte[] {(byte) (Double.isFinite(new Dataized(new Data.ToPhi(this.𝜎1())).asNumber()) ? 0xFF : 0x00)};
+          return this.𝜎2 = new byte[] {(byte) (Double.isFinite(new BytesOf(this.𝜎1()).asNumber()) ? 0xFF : 0x00)};
       }
   }

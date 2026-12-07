@@ -163,7 +163,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎6())).asNumber());
+          return new Data.ToPhi(new BytesOf(this.𝜎6()).asNumber());
       }
 
       private byte[] 𝜎4;
@@ -190,6 +190,6 @@ java: |
           if (this.𝜎6 != null) {
               return this.𝜎6;
           }
-          return this.𝜎6 = java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎5())).asNumber() + 1.0d).array();
+          return this.𝜎6 = java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎5()).asNumber() + 1.0d).array();
       }
   }
