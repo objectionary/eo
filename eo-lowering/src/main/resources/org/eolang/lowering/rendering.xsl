@@ -172,6 +172,7 @@
   <xsl:key name="eo:aliased" match="answered | morphed | bound | shared | evaluated | remembered[@meta]" use="@meta"/>
   <xsl:key name="eo:binding" match="bound" use="@meta"/>
   <xsl:key name="eo:dataization" match="manufactured | dataized" use="@meta"/>
+  <xsl:key name="eo:memoized" match="memoized" use="key('eo:recorded', @of)[1][self::formed][@of] ! eo:copy(.)"/>
   <!-- The voids of this entry, by symbol, each as its path and its carrier. -->
   <xsl:variable name="eo:voids" as="map(xs:string, xs:string+)">
     <xsl:map>
@@ -874,13 +875,27 @@
   The record of the protocol that spells out the object a meta names. A
   meta that is only an answer, a morph, a binding, a share, an
   evaluation or a memory of another one stands for the object that other
-  one names.
+  one names. A record that copies the object a copy phino memoized
+  copies, with the same arguments, stands for the bytes phino memoized
+  that copy as, when they are a symbol or a datum, since the λ of that
+  copy answers them, and the atom has them computed already, while the
+  copy would make the program compute them once again.
   -->
   <xsl:function name="eo:record" as="element()?">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="key('eo:recorded', $meta, $eo:doc)[1]"/>
     <xsl:variable name="alias" select="eo:alias($meta)"/>
-    <xsl:sequence select="if (exists($record) or $alias = '' or contains($alias, '.')) then $record else eo:record($alias)"/>
+    <xsl:variable name="memo" select="($record[@of] ! key('eo:memoized', eo:copy(.), $eo:doc) ! eo:record(string(@as))[@of = 'Φ.bytes' and count(*) = 1 and (symbol | datum)[@attr = 'φ']])[1]"/>
+    <xsl:sequence select="if (exists($memo)) then $memo else if (exists($record) or $alias = '' or contains($alias, '.')) then $record else eo:record($alias)"/>
+  </xsl:function>
+  <!--
+  The object a record copies and every argument it binds, in one line,
+  which two records share only when they copy one object with the same
+  arguments.
+  -->
+  <xsl:function name="eo:copy" as="xs:string">
+    <xsl:param name="record" as="element()"/>
+    <xsl:sequence select="string-join(($record/@of, $record/* ! concat(name(), ' ', @attr, ' ', normalize-space(.))), ' | ')"/>
   </xsl:function>
   <!--
   The path a meta stands for, when the alias that names
