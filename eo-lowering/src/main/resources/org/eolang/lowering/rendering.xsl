@@ -1277,8 +1277,9 @@
   the symbols the message it throws is built from. A deferred symbol reads
   the arguments it binds that are no voids, and the symbols of the record
   it copies, when phino names the object by a meta, or, when that record
-  is the fork of an atom, the condition of the fork and the sides it may
-  take. A minted symbol reads its operands. A void reads nothing.
+  is the fork of an atom, the condition of the fork, even a void, since
+  the atom forks on its bytes, and the sides it may take. A minted symbol
+  reads its operands. A void reads nothing.
   -->
   <xsl:function name="eo:reads" as="xs:string*" cache="yes">
     <xsl:param name="symbol" as="xs:string"/>
@@ -1292,7 +1293,8 @@
         <xsl:variable name="raw" select="string(($copy/@object, $copy/@of)[1])"/>
         <xsl:variable name="head" select="tokenize($raw, '\.')[1][. != 'Φ']"/>
         <xsl:variable name="sides" select="if (exists($head)) then eo:sides($raw) else ()"/>
-        <xsl:sequence select="(if (exists($sides)) then eo:branching(($sides, eo:arguments($copy))) else (eo:origins(eo:arguments($copy)), $head ! eo:borne(.)))[not(map:contains($eo:voids, .))]"/>
+        <xsl:variable name="forks" select="if (exists($sides)) then ($sides, eo:arguments($copy)) else ()"/>
+        <xsl:sequence select="($forks[@attr = 'on🌵'][last()][self::symbol] ! normalize-space(.), (if (exists($forks)) then eo:branching($forks) else (eo:origins(eo:arguments($copy)), $head ! eo:borne(.)))[not(map:contains($eo:voids, .))])"/>
       </xsl:when>
       <xsl:when test="map:contains($eo:voids, $symbol)"/>
       <xsl:otherwise>
