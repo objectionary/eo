@@ -873,20 +873,29 @@
   </xsl:function>
   <!--
   The record of the protocol that spells out the object a meta names. A
-  meta that is only an answer, a morph, a binding, a share, an
-  evaluation or a memory of another one stands for the object that other
-  one names. A record that copies the object a copy phino memoized
-  copies, with the same arguments, stands for the bytes phino memoized
-  that copy as, when they are a symbol or a datum, since the λ of that
-  copy answers them, and the atom has them computed already, while the
-  copy would make the program compute them once again.
+  record that copies the object a copy phino memoized copies, with the
+  same arguments, stands for the bytes phino memoized that copy as, when
+  they are a symbol or a datum, since the λ of that copy answers them,
+  and the atom has them computed already, while the copy would make the
+  program compute them once again. The answer of a memo is spelled out
+  with no memo asked, since phino may memoize a copy as that very copy.
   -->
   <xsl:function name="eo:record" as="element()?">
     <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="eo:spelling($meta)"/>
+    <xsl:sequence select="($record[@of] ! key('eo:memoized', eo:copy(.), $eo:doc) ! eo:spelling(string(@as))[@of = 'Φ.bytes' and count(*) = 1 and (symbol | datum)[@attr = 'φ']], $record)[1]"/>
+  </xsl:function>
+  <!--
+  The record of the protocol that spells out the object a meta names, as
+  the protocol writes it. A meta that is only an answer, a morph, a
+  binding, a share, an evaluation or a memory of another one stands for
+  the object that other one names.
+  -->
+  <xsl:function name="eo:spelling" as="element()?">
+    <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="key('eo:recorded', $meta, $eo:doc)[1]"/>
     <xsl:variable name="alias" select="eo:alias($meta)"/>
-    <xsl:variable name="memo" select="($record[@of] ! key('eo:memoized', eo:copy(.), $eo:doc) ! eo:record(string(@as))[@of = 'Φ.bytes' and count(*) = 1 and (symbol | datum)[@attr = 'φ']])[1]"/>
-    <xsl:sequence select="if (exists($memo)) then $memo else if (exists($record) or $alias = '' or contains($alias, '.')) then $record else eo:record($alias)"/>
+    <xsl:sequence select="if (exists($record) or $alias = '' or contains($alias, '.')) then $record else eo:spelling($alias)"/>
   </xsl:function>
   <!--
   The object a record copies and every argument it binds, in one line,
