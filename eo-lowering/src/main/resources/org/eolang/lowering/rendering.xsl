@@ -117,12 +117,28 @@
   computes the whole record as an object, by calling the atom of eo-runtime
   that makes it. The atom keeps that object, so that the system is called
   once for all the fields, and each symbol reads its own field off it.
+  The λ of a row is here too when Java computes the bits its formation
+  computes in EO, so that its symbol is computed with no object built and
+  no attribute dispatched, as it would be when the atom dataized the row.
+  So "neg" is the number times minus one, as "neg.eo" has it, and not the
+  number negated, since EO keeps the bits of a NaN it negates, while Java
+  flips its sign; and "and" and "or" read their second bool only when the
+  first does not decide, as "bool.eo" reads "x". Only a NaN with a payload
+  comes out with other bits than in EO, the way it does out of "plus".
   -->
   <xsl:variable name="eo:operations" as="element()*">
     <op λ="L_number_plus" type="double" args="double double">⟨1⟩ + ⟨2⟩</op>
     <op λ="L_number_times" type="double" args="double double">⟨1⟩ * ⟨2⟩</op>
     <op λ="L_number_div" type="double" args="double double">⟨1⟩ / ⟨2⟩</op>
     <op λ="L_number_gt" type="boolean" args="double double">⟨1⟩ &gt; ⟨2⟩</op>
+    <op λ="L_number_neg" type="double" args="double">⟨1⟩ * -1.0d</op>
+    <op λ="L_number_abs" type="double" args="double">Math.abs(⟨1⟩)</op>
+    <op λ="L_number_floor" type="double" args="double">Math.floor(⟨1⟩)</op>
+    <op λ="L_number_is_nan" type="boolean" args="double">Double.isNaN(⟨1⟩)</op>
+    <op λ="L_number_is_finite" type="boolean" args="double">Double.isFinite(⟨1⟩)</op>
+    <op λ="L_bool_and" type="boolean" args="boolean boolean">⟨1⟩ &amp;&amp; ⟨2⟩</op>
+    <op λ="L_bool_or" type="boolean" args="boolean boolean">⟨1⟩ || ⟨2⟩</op>
+    <op λ="L_bytes_as_bytes" type="byte[]" args="byte[]">⟨1⟩</op>
     <op λ="L_bytes_size" type="double" args="byte[]">⟨1⟩.length</op>
     <op λ="L_bytes_eq" type="boolean" args="byte[] byte[]">java.util.Arrays.equals(⟨1⟩, ⟨2⟩)</op>
     <op λ="L_bytes_and" type="byte[]" args="byte[] byte[]">new BytesOf(⟨1⟩).and(new BytesOf(⟨2⟩)).take()</op>
@@ -1704,7 +1720,8 @@
   calls it, so that a symbol only one side of an if reads is computed on
   that side alone. A joined symbol asks its condition and computes the
   branch of the side it takes, and nothing of the other side. A symbol the
-  λ of a row minted dataizes the object of the row, a symbol of a field of
+  λ of a row minted dataizes the object of the row, unless the table of
+  operations spells that λ, a symbol of a field of
   a record reads that field off the record its method takes, and a symbol
   any other λ minted is the operation of that λ over its operands.
   The method keeps what it computed in a field of the same name, so that
@@ -1727,7 +1744,7 @@
         <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc))">
           <xsl:sequence select="concat('        return ', eo:copied(key('eo:deferred', $symbol, $eo:doc)[1]), ';&#10;')"/>
         </xsl:when>
-        <xsl:when test="map:contains($eo:rows, eo:lambda($symbol))">
+        <xsl:when test="map:contains($eo:rows, eo:lambda($symbol)) and empty($eo:operations[@λ = eo:lambda($symbol)])">
           <xsl:sequence select="concat('        return new Dataized(', eo:rowed($symbol), ').take();&#10;')"/>
         </xsl:when>
         <xsl:when test="exists(eo:recorded($symbol))">
