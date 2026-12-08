@@ -230,7 +230,7 @@ java: |
           if (this.𝑒_0_15 != null) {
               return this.𝑒_0_15;
           }
-          return this.𝑒_0_15 = new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", this.𝑒_0_12()), new Bind("last", this.𝑒_0_1().take("size")), new Bind("count", this.𝑒_0_14()));
+          return this.𝑒_0_15 = new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", this.𝑒_0_12()), new Bind("last", this.take("ρ").take("v🌵b").take("size")), new Bind("count", this.𝑒_0_14()));
       }
 
       private Phi 𝑒_0_12;
@@ -239,16 +239,7 @@ java: |
           if (this.𝑒_0_12 != null) {
               return this.𝑒_0_12;
           }
-          return this.𝑒_0_12 = new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", Phi.Φ.take("tuple").take("empty")), new Bind("last", this.𝑛_1_1().take("size")), new Bind("count", this.𝑒_0_11()));
-      }
-
-      private Phi 𝑒_0_1;
-
-      private Phi 𝑒_0_1() {
-          if (this.𝑒_0_1 != null) {
-              return this.𝑒_0_1;
-          }
-          return this.𝑒_0_1 = new PhApplication(Phi.Φ.take("bytes"), "φ", this.take("ρ").take("v🌵b"));
+          return this.𝑒_0_12 = new PhApplication(Phi.Φ.take("tuple"), new Bind("prior", Phi.Φ.take("tuple").take("empty")), new Bind("last", this.take("ρ").take("ρ").take("size")), new Bind("count", this.𝑒_0_11()));
       }
 
       private Phi 𝑒_0_14;
@@ -258,15 +249,6 @@ java: |
               return this.𝑒_0_14;
           }
           return this.𝑒_0_14 = new PhApplication(Phi.Φ.take("number"), "φ", new Data.ToPhi(new byte[] {(byte) 0x40, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}));
-      }
-
-      private Phi 𝑛_1_1;
-
-      private Phi 𝑛_1_1() {
-          if (this.𝑛_1_1 != null) {
-              return this.𝑛_1_1;
-          }
-          return this.𝑛_1_1 = new PhApplication(Phi.Φ.take("bytes"), "φ", this.take("ρ").take("ρ"));
       }
 
       private Phi 𝑒_0_11;

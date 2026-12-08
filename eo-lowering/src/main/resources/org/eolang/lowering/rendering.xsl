@@ -589,6 +589,8 @@
   written as "Data.ToPhi", which is "Φ.bytes" applied to them already, so
   the hop through it is left out. A "ρ" the record binds is left out
   too, since its object has one already, as "eo:binds" explains. A record
+  that spells out the very carrier the planting put in a void, around the
+  symbol of that void, is the void itself, as "eo:planted" explains. A record
   that spells out the formation of the entry is the "ρ" of the atom,
   since the atom is the "φ" of that formation. A record that names the fork of an atom is the side of
   that fork its condition takes, as "eo:forked" builds it. Anything else
@@ -618,6 +620,9 @@
       <xsl:when test="empty($record/@of)">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of the formation ', $meta, ', which no object of the world declares, so the atom cannot build it'))"/>
       </xsl:when>
+      <xsl:when test="exists(eo:planted($record))">
+        <xsl:sequence select="eo:object(eo:planted($record))"/>
+      </xsl:when>
       <xsl:when test="$record/@of = 'Φ.bytes' and count($binds) = 1 and $binds[self::datum and @attr = 'φ']">
         <xsl:sequence select="eo:literal-of(normalize-space($binds), 'Phi')"/>
       </xsl:when>
@@ -628,6 +633,23 @@
         <xsl:sequence select="concat('this.', eo:slot(string($record/@meta)), '()')"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!--
+  The void a record spells out as the very carrier the planting put in
+  it, or nothing: "Φ.bytes" around the symbol of a void of bytes, or
+  "Φ.number" or "Φ.string" around "Φ.bytes" around the symbol of a void
+  of that carrier, with no other attribute bound at any level. The
+  planting says the void holds exactly this object, so the atom takes the
+  void as it is, and builds no fresh copy of its bytes, which would lose
+  every attribute the void has computed and kept already, such as a
+  helper the void reaches through its own "ρ".
+  -->
+  <xsl:function name="eo:planted" as="xs:string?">
+    <xsl:param name="record" as="element()?"/>
+    <xsl:variable name="inner" select="if ($record/@of = ('Φ.number', 'Φ.string') and count($record/*) = 1 and $record/meta[@attr = 'φ']) then eo:record(normalize-space($record/meta)) else $record"/>
+    <xsl:variable name="void" select="if ($inner/@of = 'Φ.bytes' and count($inner/*) = 1 and $inner/symbol[@attr = 'φ']) then normalize-space($inner/symbol) else ''"/>
+    <xsl:variable name="carrier" select="if ($record/@of = 'Φ.bytes') then 'bytes' else substring-after($record/@of, 'Φ.')"/>
+    <xsl:sequence select="$void[map:contains($eo:voids, .)][$eo:voids(.)[2] = $carrier]"/>
   </xsl:function>
   <!--
   The Java that applies the object a record copies to every argument the
