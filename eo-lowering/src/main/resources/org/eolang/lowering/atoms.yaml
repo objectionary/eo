@@ -121,7 +121,8 @@
     𝛿1: $.v🌵name
   𝑛: >-
     Φ.posix.env-return(
-      v🌵cde ↦ ⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅,
+      v🌵cde ↦ ⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅,
+      site🌵 ↦ ∅,
       on🌵 ↦ ⟦ λ ⤍ 𝜎 ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧,
       v🌵vle ↦ Φ.string( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )
     )
@@ -130,7 +131,8 @@
     𝛿1: $.v🌵name
   𝑛: >-
     Φ.win32.env-return(
-      v🌵cde ↦ ⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅,
+      v🌵cde ↦ ⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅,
+      site🌵 ↦ ∅,
       on🌵 ↦ ⟦ λ ⤍ 𝜎 ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧,
       v🌵vle ↦ Φ.string( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )
     )
@@ -195,15 +197,19 @@
       rules: &bool
         - name: true-literal
           pattern: >-
-            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ ρ ↦ ∅, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅, φ ↦ ξ.v🌵left ⟧ ) ⟧
+            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ ρ ↦ ∅, v🌵left ↦ ∅, v🌵right ↦ ∅,
+            site🌵 ↦ ∅, φ ↦ ξ.v🌵left ⟧ ) ⟧
           result: >-
-            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅,
+            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅,
+            site🌵 ↦ ∅,
             on🌵 ↦ ⟦ Δ ⤍ FF- ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧
         - name: false-literal
           pattern: >-
-            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ ρ ↦ ∅, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅, φ ↦ ξ.v🌵right ⟧ ) ⟧
+            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ ρ ↦ ∅, v🌵left ↦ ∅, v🌵right ↦ ∅,
+            site🌵 ↦ ∅, φ ↦ ξ.v🌵right ⟧ ) ⟧
           result: >-
-            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅,
+            ⟦ 𝐵1, φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅,
+            site🌵 ↦ ∅,
             on🌵 ↦ ⟦ Δ ⤍ 00- ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧
     𝑛10:
       of: 𝑛6
