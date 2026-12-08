@@ -18,7 +18,7 @@
     ? > sockaddr /Q.posix.sockaddr-in
     ? > length /Q.number
   [] > access /Q.number
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > mode /Q.number
   os.is-macos.if > append
     8
@@ -47,20 +47,22 @@
   17 > eexist
   22 > einval
   2 > enoent
-  [] > errno /Q.number
-  os.is-macos.if > exclusive
-    2048
-    128
-  [] > getenv /Q.posix.getenv-return(Q.bool,Q.string)
+  [] > env /Q.posix.env-return(Q.bool,Q.string)
     ? > name /Q.string
-  [cde vle] > getenv-return
-    posix.getenv-return > called
+  [cde vle] > env-return
+    posix.env-return > called
       cde
       value
     cde > code
     vle > value
+  2 > err
+  [] > errno /Q.number
+  os.is-macos.if > exclusive
+    2048
+    128
   [] > getpid /Q.number
   [] > gettimeofday /Q.posix.time-return(Q.number,Q.number,Q.number)
+  0 > in
   2 > inet
   [] > inet-addr /Q.number
     ? > address /Q.string
@@ -68,18 +70,19 @@
     ? > descriptor /Q.number
     ? > backlog /Q.number
   [] > lstat /Q.posix.stat-return(Q.number,Q.string,Q.number,Q.number)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [] > mkdir /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > mode /Q.number
   420 > mode
   -1 > none
   [] > open /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > flags /Q.number
     ? > mode /Q.number
   [] > opendir /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
+  1 > out
   511 > permissions
   384 > private
   0 > rdonly
@@ -104,12 +107,16 @@
     ? > from /Q.string
     ? > to /Q.string
   [] > rmdir /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [] > send /Q.number
     ? > descriptor /Q.number
-    ? > buffer
+    ? > payload
     ? > size /Q.number
     ? > flags /Q.number
+  [] > sock /Q.number
+    ? > domain /Q.number
+    ? > type /Q.number
+    ? > protocol /Q.number
   [domain service host] > sockaddr-in
     host > address
     domain > family
@@ -120,12 +127,8 @@
         domain.size.plus service.size
         host.size
       padding.size
-  [] > socket /Q.number
-    ? > domain /Q.number
-    ? > type /Q.number
-    ? > protocol /Q.number
   [] > stat /Q.posix.stat-return(Q.number,Q.string,Q.number,Q.number)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [cde msg mde sze] > stat-return
     posix.stat-return > called
       code
@@ -142,15 +145,12 @@
       message
     cde > code
     msg > message
-  2 > stderr
-  0 > stdin
-  1 > stdout
   1 > stream
   [] > strerror /Q.string
     ? > errno /Q.number
   [] > symlink /Q.posix.status-return(Q.number,Q.string)
     ? > target /Q.string
-    ? > path /Q.string
+    ? > linkpath /Q.string
   6 > tcp
   [cde scnds mcrs] > time-return
     posix.time-return > called
@@ -164,11 +164,11 @@
     1024
     512
   [] > unlink /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   4294967295 > unresolved
   [] > write /Q.number
     ? > descriptor /Q.number
-    ? > buffer
+    ? > payload
     ? > size /Q.number
   1 > wronly
 
@@ -181,7 +181,7 @@
             posix.close sd
             -1
     as-number. > sd
-      posix.socket >>!
+      posix.sock >>!
         posix.inet
         posix.stream
         posix.tcp
@@ -237,7 +237,7 @@
         posix.close sd
         sd.gt 0
     as-number. > sd
-      posix.socket >>!
+      posix.sock >>!
         posix.inet
         posix.stream
         posix.tcp

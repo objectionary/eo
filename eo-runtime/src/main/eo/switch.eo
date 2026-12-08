@@ -28,14 +28,14 @@
   if. > @
     cases.length.eq 0
     fallback "Switch cases are empty"
-    [^switch rest] >> rec-case
+    [^selector rest] >> rec-case
       if. > @
         rest.length.eq 0
-        switch.fallback "No switch case matched"
+        selector.fallback "No switch case matched"
         if.
           true.eq rest.head.tail.head!
           rest.head.head
-          switch.rec-case rest.tail
+          selector.rec-case rest.tail
     | cases.reversed
 
   eq. ++> can-recover-from-an-empty-switch

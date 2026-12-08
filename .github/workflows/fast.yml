@@ -114,7 +114,7 @@ jobs:
       # leg builds with lowering explicitly off, keeping the disabled path
       # of the goal continuously covered.
       - if: ${{ matrix.os == 'ubuntu-24.04' }}
-        uses: objectionary/phino@be63b9c1f2247c5474271293db6228457415cde3  # master
+        uses: objectionary/phino@91a44a25ea774862ad5e92e9a144bae2dcdaa413  # master
         with:
           version: 0.0.173
       - if: ${{ matrix.os != 'ubuntu-24.04' }}

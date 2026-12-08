@@ -30,13 +30,13 @@
       gt.
         size.
           dataized
-            if. > [^seq rest] >> ran
+            if. > [^chain rest] >> ran
               rest.length.eq 0
               0
               if.
                 gt.
                   size.
-                    dataized (seq.ran rest.tail)
+                    dataized (chain.ran rest.tail)
                   -1
                 rest.head
                 T "A dataized size can't be negative"

@@ -9,7 +9,7 @@
 
 [^num] > random
   num.as-number.div 00-20-00-00-00-00-00-00.as-i64.as-number > @
-  [clock] > clocked
+  [seed] > clocked
     random. > @
       as-number. > [t] >> folded
         plus.
@@ -24,7 +24,7 @@
                 00-00-00-07-FF-FF-FF-FF
             as-i64.
               t.and 00-00-00-00-00-01-FF-FF
-      | clock.as-bytes
+      | seed.as-bytes
   random. > [high low] >>
     as-number.
       as-i64.

@@ -19,20 +19,20 @@ final class EOwin32EOmkdirTest {
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'path' attribute carrying a NUL must be refused by name, but it wasnt",
+            "the 'pathname' attribute carrying a NUL must be refused by name, but it wasnt",
             Assertions.assertThrows(
                 ExAbstract.class,
                 () -> new Dataized(
                     new PhApplication(
                         new EOwin32$EOmkdir(),
-                        "path",
+                        "pathname",
                         new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
                     ).take("code")
                 ).take(),
-                "a 'path' attribute with a NUL was expected to fail"
+                "a 'pathname' attribute with a NUL was expected to fail"
             ).getMessage(),
             Matchers.allOf(
-                Matchers.containsString("'path' attribute"),
+                Matchers.containsString("'pathname' attribute"),
                 Matchers.containsString("NUL")
             )
         );
