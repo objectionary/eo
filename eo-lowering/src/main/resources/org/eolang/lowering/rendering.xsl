@@ -1296,7 +1296,9 @@
   <!--
   The symbols and constants the atom reads to compute a symbol. A joined
   symbol reads its condition, the branches that are no terminators, and
-  the symbols the message it throws is built from. A deferred symbol reads
+  the symbols the message it throws is built from. A cut that stands for
+  a copy, as "eo:entered" finds, reads the symbols of that copy. A
+  deferred symbol reads
   the arguments it binds that are no voids, and the symbols of the record
   it copies, when phino names the object by a meta, or, when that record
   is the fork of an atom, the condition of the fork, even a void, since
@@ -1309,6 +1311,9 @@
       <xsl:when test="exists(key('eo:joined', $symbol, $eo:doc))">
         <xsl:variable name="joined" select="key('eo:joined', $symbol, $eo:doc)[1]"/>
         <xsl:sequence select="(eo:condition($joined), ('left', 'right') ! eo:branch($joined, .)[not(. = $joined/@terminator)], $joined[@terminator = (@left, @right) and @raised] ! eo:carried(string(@raised)))"/>
+      </xsl:when>
+      <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc)[1] ! eo:entered(.))">
+        <xsl:sequence select="eo:borne(eo:entered(key('eo:deferred', $symbol, $eo:doc)[1]))[not(map:contains($eo:voids, .))]"/>
       </xsl:when>
       <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc))">
         <xsl:variable name="copy" select="key('eo:deferred', $symbol, $eo:doc)[1]"/>
@@ -1484,9 +1489,43 @@
   data of an object, is left out, since an object is what its "φ" is for
   any reader, while the "φ" of data is no object at all. A cut that
   names no object is a taint, since the earlier object phino took it
-  for a repeat of has only its shape, not its arguments.
+  for a repeat of has only its shape, not its arguments. A cut that
+  stands for the data of a copy, as "eo:entered" finds, is that copy.
   -->
   <xsl:function name="eo:copied" as="xs:string">
+    <xsl:param name="deferred" as="element()"/>
+    <xsl:variable name="entered" select="eo:entered($deferred)"/>
+    <xsl:sequence select="if (exists($entered)) then eo:computed($entered, concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number)) else eo:stopped($deferred)"/>
+  </xsl:function>
+  <!--
+  The copy a cut stands for the data of, or nothing. phino boxes every
+  term it goes on to dataize in the frame of that dataization, and a cut
+  it makes right in that frame stands for the data of the term it boxed
+  under the place the cut names, when nothing but "φ" is taken after the
+  object it cut. When that term is the "φ" of a copy of an object, the
+  copy has the very same data, so the atom builds the copy, which may be
+  an atom of its own and recurse in Java, and not the fork phino stopped
+  at, whose sides EO would compute, one level of the copy at a time. A
+  cut in the frame of an operand, which phino may give the same place,
+  has no such box beside it. A copy of a fork, of a λ or of a formation
+  is not taken, nor a copy the atom cannot build, so that such a cut
+  stays what it was.
+  -->
+  <xsl:function name="eo:entered" as="xs:string?" cache="yes">
+    <xsl:param name="copy" as="element()"/>
+    <xsl:variable name="term" select="normalize-space($copy[self::looped][@by = 'dataize'][matches(string(@dispatch), '^(φ(\.φ)*)?$')]/../boxed[@meta = $copy/@at][1])"/>
+    <xsl:variable name="meta" select="replace($term, '\.φ$', '')"/>
+    <xsl:if test="ends-with($term, '.φ') and not(contains($meta, '.')) and exists(eo:record($meta)[self::formed][@of][empty(@λ)]) and empty(eo:sides($meta))">
+      <xsl:try>
+        <xsl:variable name="java" select="eo:computed($meta, 'The copy a cut stands for')"/>
+        <xsl:variable name="methods" select="eo:records($java, ())"/>
+        <xsl:sequence select="$meta[string-length(concat($java, $methods)) gt 0]"/>
+        <xsl:catch errors="eo:taint"/>
+      </xsl:try>
+    </xsl:if>
+  </xsl:function>
+  <!-- The Java of a copy phino deferred or cut, as "eo:copied" explains, when it stands for no copy "eo:entered" names. -->
+  <xsl:function name="eo:stopped" as="xs:string">
     <xsl:param name="deferred" as="element()"/>
     <xsl:if test="$deferred[self::looped][empty(@object)]">
       <xsl:sequence select="eo:taint(concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number, ' stands for a cut phino names no object of'))"/>
