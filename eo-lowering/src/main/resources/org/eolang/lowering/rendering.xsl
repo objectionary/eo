@@ -751,16 +751,17 @@
   Whether a record that takes an attribute off a number and binds it
   stays a number, as the tables of "eo:infer" say: the attribute of
   "number" it copies is an atom that returns a number, or a formation
-  whose body the tables say is a number and nothing else, the record binds
-  nothing but its voids, and it has no attribute of its own that "number"
-  has too, other than "ρ" and "φ". An attribute of "number" taken off the
-  copy is then the one of the number its body comes to.
+  whose body the tables say is a number and nothing else, with no copy
+  whose body they cannot tell, the record binds nothing but its voids,
+  and it has no attribute of its own that "number" has too, other than
+  "ρ" and "φ". An attribute of "number" taken off the copy is then the
+  one of the number its body comes to.
   -->
   <xsl:function name="eo:decorates" as="xs:boolean">
     <xsl:param name="record" as="element()"/>
     <xsl:variable name="type" select="key('eo:type', concat('Φ.number.', substring-after($record/@of, '.')), $eo:facts)[1]"/>
     <xsl:variable name="is" select="if ($type/@returns) then eo:head(string($type/@returns)) else eo:returns(string($type/@id))"/>
-    <xsl:sequence select="exists($type) and count($is) = 1 and $is = 'Φ.number' and (every $bind in eo:binds($record) satisfies exists($type/attr[@name = $bind/@attr][@void = 'true'])) and empty($type/attr[not(@name = ('ρ', 'φ'))][@name = key('eo:type', 'Φ.number', $eo:facts)[1]/attr/@name])"/>
+    <xsl:sequence select="exists($type) and count($is) = 1 and $is = 'Φ.number' and (exists($type/@returns) or empty(key('eo:row', concat($type/@id, '.φ'), $eo:answers)/(* | set/*)/self::unknown)) and (every $bind in eo:binds($record) satisfies exists($type/attr[@name = $bind/@attr][@void = 'true'])) and empty($type/attr[not(@name = ('ρ', 'φ'))][@name = key('eo:type', 'Φ.number', $eo:facts)[1]/attr/@name])"/>
   </xsl:function>
   <!--
   The Java of the double a meta comes to, as the atom of a number reads
