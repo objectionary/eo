@@ -114,13 +114,13 @@ java: |
           return this.𝜎3 = new byte[] {(byte) (new BytesOf(this.𝜎1()).asNumber() > Double.longBitsToDouble(0x0000000000000000L) ? 0xFF : 0x00)};
       }
 
-      private byte[] 𝜎4;
+      private Double 𝜎4;
 
-      private byte[] 𝜎4() {
+      private double 𝜎4() {
           if (this.𝜎4 != null) {
               return this.𝜎4;
           }
-          return this.𝜎4 = java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎1()).asNumber() + Double.longBitsToDouble(0x3FF0000000000000L)).array();
+          return this.𝜎4 = new BytesOf(this.𝜎1()).asNumber() + Double.longBitsToDouble(0x3FF0000000000000L);
       }
 
       private byte[] 𝜎5;
@@ -139,7 +139,7 @@ java: |
               return this.𝜎6;
           }
           if (this.𝜎3()[0] == -1) {
-              return this.𝜎6 = this.𝜎4();
+              return this.𝜎6 = java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎4()).array();
           } else {
               return this.𝜎6 = this.𝜎5();
           }

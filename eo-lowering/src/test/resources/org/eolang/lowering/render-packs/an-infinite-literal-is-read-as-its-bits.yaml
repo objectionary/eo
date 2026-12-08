@@ -61,7 +61,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(new BytesOf(this.𝜎752()).asNumber());
+          return new Data.ToPhi(this.𝜎752());
       }
 
       private byte[] 𝜎200;
@@ -73,12 +73,12 @@ java: |
           return this.𝜎200 = new Dataized(this.take("ρ").take("ρ")).take();
       }
 
-      private byte[] 𝜎752;
+      private Double 𝜎752;
 
-      private byte[] 𝜎752() {
+      private double 𝜎752() {
           if (this.𝜎752 != null) {
               return this.𝜎752;
           }
-          return this.𝜎752 = java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎200()).asNumber() * Double.longBitsToDouble(0x7FF0000000000000L)).array();
+          return this.𝜎752 = new BytesOf(this.𝜎200()).asNumber() * Double.longBitsToDouble(0x7FF0000000000000L);
       }
   }

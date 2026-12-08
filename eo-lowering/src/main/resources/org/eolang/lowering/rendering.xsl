@@ -103,8 +103,10 @@
   What every λ the atom can spell is: the Java type of what its operation
   computes, the Java types its operation reads its operands as, in the
   order phino lists them, and the Java of the operation with a numbered
-  hole for each operand. These types live inside the operation alone: the
-  symbol it mints is bytes, like every other symbol. Out of its range, the atom of
+  hole for each operand. The Java computes a value of exactly that type,
+  so a count, which Java gives as an int, is cast to a double. The symbol
+  an operation mints is of that type only when it is a double, as
+  "eo:type" explains, and bytes otherwise. Out of its range, the atom of
   "L_bytes_slice" returns the "cant-slice" its caller binds, which the
   protocol does not hold. No object of eo-runtime binds it, so reading it
   fails, and "Slice" fails the same way. A caller that binds it loses its
@@ -139,7 +141,7 @@
     <op λ="L_bool_and" type="boolean" args="boolean boolean">⟨1⟩ &amp;&amp; ⟨2⟩</op>
     <op λ="L_bool_or" type="boolean" args="boolean boolean">⟨1⟩ || ⟨2⟩</op>
     <op λ="L_bytes_as_bytes" type="byte[]" args="byte[]">⟨1⟩</op>
-    <op λ="L_bytes_size" type="double" args="byte[]">⟨1⟩.length</op>
+    <op λ="L_bytes_size" type="double" args="byte[]">(double) ⟨1⟩.length</op>
     <op λ="L_bytes_eq" type="boolean" args="byte[] byte[]">java.util.Arrays.equals(⟨1⟩, ⟨2⟩)</op>
     <op λ="L_bytes_and" type="byte[]" args="byte[] byte[]">new BytesOf(⟨1⟩).and(new BytesOf(⟨2⟩)).take()</op>
     <op λ="L_bytes_or" type="byte[]" args="byte[] byte[]">new BytesOf(⟨1⟩).or(new BytesOf(⟨2⟩)).take()</op>
@@ -150,9 +152,9 @@
     <op λ="L_bytes_slice" type="byte[]" args="byte[] double double">new Slice(⟨1⟩, ⟨2⟩, ⟨3⟩).delta()</op>
     <op λ="L_dataized" type="byte[]" args="byte[]">⟨1⟩</op>
     <op λ="L_os_name" type="byte[]" args="">System.getProperty("os.name").getBytes(java.nio.charset.StandardCharsets.UTF_8)</op>
-    <op λ="L_posix_close" type="double" args="double">org.eolang.posix.CStdLib.INSTANCE.close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
-    <op λ="L_win32_close" type="double" args="double">org.eolang.sys.win32.Msvcrt.INSTANCE._close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
-    <op λ="L_chunk_size" type="double" args="double">Heaps.INSTANCE.size(new Natural(new Expect&lt;&gt;("id", () -&gt; new Data.ToPhi(⟨1⟩))).it())</op>
+    <op λ="L_posix_close" type="double" args="double">(double) org.eolang.posix.CStdLib.INSTANCE.close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
+    <op λ="L_win32_close" type="double" args="double">(double) org.eolang.sys.win32.Msvcrt.INSTANCE._close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
+    <op λ="L_chunk_size" type="double" args="double">(double) Heaps.INSTANCE.size(new Natural(new Expect&lt;&gt;("id", () -&gt; new Data.ToPhi(⟨1⟩))).it())</op>
     <op λ="L_chunk_read" type="byte[]" args="double double double">Heaps.INSTANCE.fetched(new Natural(new Expect&lt;&gt;("id", () -&gt; new Data.ToPhi(⟨1⟩))).it(), new Natural(new Expect&lt;&gt;("offset", () -&gt; new Data.ToPhi(⟨2⟩))).it(), new Natural(new Expect&lt;&gt;("length", () -&gt; new Data.ToPhi(⟨3⟩))).it()).bytes().get()</op>
     <op λ="L_posix_gettimeofday" type="Phi" args="" fields="code seconds micros">new EOposix$EOgettimeofday().take(Phi.LAMBDA)</op>
     <op λ="L_win32_ftime64_s" type="Phi" args="" fields="code seconds micros">new EOwin32$EOftime64_s().take(Phi.LAMBDA)</op>
@@ -1731,26 +1733,59 @@
   </xsl:function>
   <!--
   The Java type of a symbol. A symbol is data, and data in EO is bytes, so
-  every symbol is bytes, whatever minted it: an operation reads its bytes
-  as a double or a bool only inside its own Java, and writes what it
-  computes back into bytes. A copy is an object, and so is a joined symbol
-  with a copy in one of its branches, since it holds the object of the
-  branch taken.
+  a symbol is bytes, unless the atom knows it is a double: one an
+  operation computes as a double, as "eo:computing" tells, or a joined
+  symbol whose every side is such a double or a constant of eight bytes,
+  with at least one double among them. The eight bytes of a double are
+  exactly the bytes EO keeps for it, so the atom keeps the double, and
+  writes no bytes that the next operation would only read back. A copy is
+  an object, and so is a joined symbol with a copy in one of its
+  branches, since it holds the object of the branch taken.
   -->
-  <xsl:function name="eo:type" as="xs:string">
+  <xsl:function name="eo:type" as="xs:string" cache="yes">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:variable name="joined" select="key('eo:joined', $symbol, $eo:doc)[1]"/>
+    <xsl:variable name="sides" select="$joined ! (eo:branch(., 'left'), eo:branch(., 'right'))[not(. = $joined/@terminator)]"/>
     <xsl:choose>
       <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc))">
         <xsl:sequence select="'Phi'"/>
       </xsl:when>
-      <xsl:when test="exists($joined) and (eo:branch($joined, 'left'), eo:branch($joined, 'right'))[not(. = $joined/@terminator)][not(eo:constant(.))] ! eo:type(.) = 'Phi'">
+      <xsl:when test="exists($joined) and $sides[not(eo:constant(.))] ! eo:type(.) = 'Phi'">
         <xsl:sequence select="'Phi'"/>
+      </xsl:when>
+      <xsl:when test="exists($joined) and exists($sides[not(eo:constant(.))]) and (every $side in $sides satisfies (if (eo:constant($side)) then matches(eo:bytes($side), '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$') else eo:type($side) = 'double'))">
+        <xsl:sequence select="'double'"/>
+      </xsl:when>
+      <xsl:when test="empty($joined) and eo:computing($symbol) = 'double'">
+        <xsl:sequence select="'double'"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="'byte[]'"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!--
+  The Java type the operation of a minted symbol computes, or nothing when
+  the atom computes the symbol some other way: a void, a symbol of a row
+  the table of operations does not spell, or of a field of a record. An
+  operation that hands its one operand on as it is, as "eo:handed" tells,
+  computes a double when that operand is one.
+  -->
+  <xsl:function name="eo:computing" as="xs:string?">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:if test="exists(key('eo:minted', $symbol, $eo:doc)) and not(map:contains($eo:voids, $symbol)) and empty(eo:recorded($symbol))">
+      <xsl:sequence select="if (eo:handed($symbol)) then 'double' else string($eo:operations[@λ = eo:lambda($symbol)]/@type)[. != '']"/>
+    </xsl:if>
+  </xsl:function>
+  <!--
+  Whether a minted symbol is a double its operation only hands on: the
+  Java of the operation is its one operand, as the one of "L_dataized"
+  is, and that operand is a symbol of the type double.
+  -->
+  <xsl:function name="eo:handed" as="xs:boolean">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:variable name="operands" select="eo:operands($symbol)"/>
+    <xsl:sequence select="normalize-space($eo:operations[@λ = eo:lambda($symbol)]) = '⟨1⟩' and count($operands) = 1 and not(eo:constant($operands[1])) and eo:type($operands[1]) = 'double'"/>
   </xsl:function>
   <!-- The Java of a token, as a value of the type its reader wants. -->
   <xsl:function name="eo:value" as="xs:string">
@@ -1819,7 +1854,11 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
-  <!-- The Java of a value of one type, read as a value of another one. -->
+  <!--
+  The Java of a value of one type, read as a value of another one. A
+  double read as an object becomes the object of its eight bytes, not a
+  number, since a symbol stands for the bytes an object dataizes to.
+  -->
   <xsl:function name="eo:cast" as="xs:string">
     <xsl:param name="java" as="xs:string"/>
     <xsl:param name="from" as="xs:string"/>
@@ -1827,6 +1866,9 @@
     <xsl:choose>
       <xsl:when test="$from = $to">
         <xsl:sequence select="$java"/>
+      </xsl:when>
+      <xsl:when test="$to = 'Phi' and $from = 'double'">
+        <xsl:sequence select="concat('new Data.ToPhi(', eo:cast($java, $from, 'byte[]'), ')')"/>
       </xsl:when>
       <xsl:when test="$to = 'Phi'">
         <xsl:sequence select="concat('new Data.ToPhi(', $java, ')')"/>
@@ -1884,8 +1926,10 @@
   any other λ minted is the operation of that λ over its operands.
   The method keeps what it computed in a field of the same name, so that
   every later reader gets it without computing it again, the way "AtOnce"
-  keeps an attribute of an object of the program. A method that takes a
-  record keeps nothing, since every record it is given makes its own.
+  keeps an attribute of an object of the program. A double is kept in a
+  field of the class "Double", which holds nothing until the method first
+  runs. A method that takes a record keeps nothing, since every record it
+  is given makes its own.
   -->
   <xsl:function name="eo:method" as="xs:string">
     <xsl:param name="symbol" as="xs:string"/>
@@ -1913,7 +1957,7 @@
           <xsl:variable name="wants" select="eo:wants($symbol)"/>
           <xsl:variable name="operands" select="eo:operands($symbol)"/>
           <xsl:variable name="held" as="xs:integer*" select="for $i in 1 to count($wants) return (if (eo:constant($operands[$i]) and count(tokenize(string($op), '⟨' || $i || '⟩')) gt 2) then $i else ())"/>
-          <xsl:sequence select="concat(string-join(for $i in $held return ('        final ' || $wants[$i] || ' ' || eo:held(eo:name($symbol), $i) || ' = ' || eo:value($operands[$i], $wants[$i]) || ';&#10;'), ''), '        return ', eo:cast(eo:filled($symbol, $held), string($op/@type), $type), ';&#10;')"/>
+          <xsl:sequence select="concat(string-join(for $i in $held return ('        final ' || $wants[$i] || ' ' || eo:held(eo:name($symbol), $i) || ' = ' || eo:value($operands[$i], $wants[$i]) || ';&#10;'), ''), '        return ', eo:cast(eo:filled($symbol, $held), eo:computing($symbol), $type), ';&#10;')"/>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
@@ -1921,7 +1965,7 @@
     <xsl:variable name="params" select="eo:params($symbol)"/>
     <xsl:choose>
       <xsl:when test="empty($params)">
-        <xsl:sequence select="concat('    private ', $type, ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', replace(string($body), '(^|&#10;)( +)return ', concat('$1$2return this.', $name, ' = ')), '    }&#10;')"/>
+        <xsl:sequence select="concat('    private ', if ($type = 'double') then 'Double' else $type, ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', replace(string($body), '(^|&#10;)( +)return ', concat('$1$2return this.', $name, ' = ')), '    }&#10;')"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="concat('    private ', $type, ' ', $name, '(', string-join($params ! ('final Phi ' || .), ', '), ') {&#10;', $body, '    }&#10;')"/>
@@ -1930,12 +1974,13 @@
   </xsl:function>
   <!--
   The Java types the operation of a minted symbol reads its operands as,
-  one for every operand the symbol was made of.
+  one for every operand the symbol was made of: a double for the one
+  operand of a symbol "eo:handed" tells is a double handed on.
   -->
   <xsl:function name="eo:wants" as="xs:string*">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:variable name="op" select="eo:operation($symbol)"/>
-    <xsl:variable name="wants" select="tokenize($op/@args, ' ')"/>
+    <xsl:variable name="wants" select="if (eo:handed($symbol)) then 'double' else tokenize($op/@args, ' ')"/>
     <xsl:variable name="operands" select="eo:operands($symbol)"/>
     <xsl:if test="count($operands) != count($wants)">
       <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' has ', count($operands), ' operands, while ', $op/@λ, ' takes ', count($wants)))"/>

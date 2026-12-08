@@ -152,22 +152,22 @@ java: |
           return this.𝜎8 = new Dataized(this.take("ρ").take("v🌵b")).take();
       }
 
-      private byte[] 𝜎135;
+      private Double 𝜎135;
 
-      private byte[] 𝜎135() {
+      private double 𝜎135() {
           if (this.𝜎135 != null) {
               return this.𝜎135;
           }
-          return this.𝜎135 = java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎7().length).array();
+          return this.𝜎135 = (double) this.𝜎7().length;
       }
 
-      private byte[] 𝜎136;
+      private Double 𝜎136;
 
-      private byte[] 𝜎136() {
+      private double 𝜎136() {
           if (this.𝜎136 != null) {
               return this.𝜎136;
           }
-          return this.𝜎136 = java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎8().length).array();
+          return this.𝜎136 = (double) this.𝜎8().length;
       }
 
       private byte[] 𝜎137;
@@ -176,7 +176,7 @@ java: |
           if (this.𝜎137 != null) {
               return this.𝜎137;
           }
-          return this.𝜎137 = new byte[] {(byte) (java.util.Arrays.equals(this.𝜎135(), this.𝜎136()) ? 0xFF : 0x00)};
+          return this.𝜎137 = new byte[] {(byte) (java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎136()).array()) ? 0xFF : 0x00)};
       }
 
       private byte[] 𝜎138;

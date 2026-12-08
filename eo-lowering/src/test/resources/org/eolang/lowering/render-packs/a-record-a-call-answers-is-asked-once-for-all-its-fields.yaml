@@ -72,7 +72,7 @@ java: |
       @Override
       public Phi lambda() {
           final Phi 𝜎1$record = new PhLazy(() -> new EOposix$EOgettimeofday().take(Phi.LAMBDA));
-          return new Data.ToPhi(new BytesOf(this.𝜎4(𝜎1$record)).asNumber());
+          return new Data.ToPhi(this.𝜎4(𝜎1$record));
       }
 
       private byte[] 𝜎2(final Phi 𝜎1$record) {
@@ -83,7 +83,7 @@ java: |
           return new Dataized(𝜎1$record.take("micros")).take();
       }
 
-      private byte[] 𝜎4(final Phi 𝜎1$record) {
-          return java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎2(𝜎1$record)).asNumber() + new BytesOf(this.𝜎3(𝜎1$record)).asNumber()).array();
+      private double 𝜎4(final Phi 𝜎1$record) {
+          return new BytesOf(this.𝜎2(𝜎1$record)).asNumber() + new BytesOf(this.𝜎3(𝜎1$record)).asNumber();
       }
   }
