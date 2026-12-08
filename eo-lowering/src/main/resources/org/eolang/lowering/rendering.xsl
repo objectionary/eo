@@ -210,6 +210,11 @@
   the "φ" of the entry, which is the body.
   -->
   <xsl:variable name="eo:answer" as="element()?" select="$eo:run/morph[@at = $eo:run/boxed[1]/@meta]/morphed[last()]"/>
+  <!--
+  The meta of the copy the entry is, or nothing: the answer of the morph
+  that phino starts the run with, on the entry itself.
+  -->
+  <xsl:variable name="eo:entry" as="xs:string?" select="$eo:run/morph[@at = $eo:run/@at]/morphed[last()]/@meta ! string(.)"/>
   <!-- The sign a decision is spelled with, for every side a fork may take. -->
   <xsl:variable name="eo:signs" as="map(xs:string, xs:string)" select="map {'left': '+', 'right': '-'}"/>
   <!--
@@ -227,8 +232,9 @@
         <xsl:variable name="reached" select="eo:reached()"/>
         <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
           <xsl:variable name="body" select="eo:kept($reached) || eo:block((), 2)"/>
-          <xsl:variable name="methods" select="string-join($reached ! concat('&#10;', eo:method(.)), '')"/>
-          <xsl:value-of select="eo:java($body, $methods || eo:records($body || $methods, ()))"/>
+          <xsl:variable name="symbols" as="map(xs:string, xs:string)*" select="$reached ! map {eo:name(.): concat('&#10;', eo:method(.))}"/>
+          <xsl:variable name="pieces" as="map(xs:string, xs:string)*" select="($symbols, eo:pieces($body || string-join($symbols ! .?*, ''), ()))"/>
+          <xsl:value-of select="if (some $piece in $pieces satisfies contains($piece?*, 'new Level(')) then eo:leveled($body, $pieces) else eo:java($body, string-join($pieces ! .?*, ''))"/>
         </atom>
         <xsl:catch errors="eo:taint">
           <taint>
@@ -680,9 +686,18 @@
   <xsl:function name="eo:records" as="xs:string">
     <xsl:param name="java" as="xs:string"/>
     <xsl:param name="done" as="xs:string*"/>
+    <xsl:sequence select="string-join(eo:pieces($java, $done) ! .?*, '')"/>
+  </xsl:function>
+  <!--
+  The methods "eo:records" writes, one by one, each by the name of the
+  record it builds, in the same order.
+  -->
+  <xsl:function name="eo:pieces" as="map(xs:string, xs:string)*">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="done" as="xs:string*"/>
     <xsl:variable name="fresh" select="distinct-values(analyze-string($java, 'this\.([𝑛𝑒][0-9_]*)\(\)')//*:group[@nr = 1] ! string(.))[not(. = $done)]"/>
-    <xsl:variable name="methods" select="string-join($fresh ! eo:built(.), '')"/>
-    <xsl:sequence select="if (empty($fresh)) then '' else $methods || eo:records($methods, ($done, $fresh))"/>
+    <xsl:variable name="pieces" select="$fresh ! map {.: eo:built(.)}"/>
+    <xsl:sequence select="if (empty($fresh)) then () else ($pieces, eo:pieces(string-join($pieces ! .?*, ''), ($done, $fresh)))"/>
   </xsl:function>
   <!--
   The method that builds the object a record applies once, or the number
@@ -1580,12 +1595,89 @@
   any reader, while the "φ" of data is no object at all. A cut that
   names no object is a taint, since the earlier object phino took it
   for a repeat of has only its shape, not its arguments. A cut that
-  stands for the data of a copy, as "eo:entered" finds, is that copy.
+  stands for the data of a copy, as "eo:entered" finds, is that copy,
+  and when that copy is the entry itself, as "eo:again" tells, it is the
+  object a "Level" of that copy gives, as "eo:leveled" explains, which
+  the atom builds only when a reader first asks it for anything, since EO
+  dataizes the copy only then.
   -->
   <xsl:function name="eo:copied" as="xs:string">
     <xsl:param name="deferred" as="element()"/>
     <xsl:variable name="entered" select="eo:entered($deferred)"/>
-    <xsl:sequence select="if (exists($entered)) then eo:computed($entered, concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number)) else eo:stopped($deferred)"/>
+    <xsl:variable name="prefix" select="concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
+    <xsl:sequence select="if (exists($entered) and eo:again($entered)) then concat('new PhLazy(() -&gt; new Level(', eo:computed($entered, $prefix), ').lambda())') else if (exists($entered)) then eo:computed($entered, $prefix) else eo:stopped($deferred)"/>
+  </xsl:function>
+  <!--
+  Whether the copy a cut stands for is the entry itself, one level
+  deeper: it copies the very object the entry copies, as the atom spells
+  it, binds the same voids of it and no "ρ", and the atom keeps no
+  record of a call, as "eo:kept" explains, which a level would have to
+  keep of its own.
+  -->
+  <xsl:function name="eo:again" as="xs:boolean">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="copy" select="eo:record($meta)"/>
+    <xsl:variable name="entry" select="$eo:entry ! eo:record(.)"/>
+    <xsl:try>
+      <xsl:sequence select="exists($entry[@of]) and exists($copy[@of]) and empty($copy/*[@attr = 'ρ']) and empty($eo:doc//*[@λ = $eo:operations[@fields]/@λ]) and deep-equal(sort(eo:binds($copy)/@attr ! string(.)), sort(eo:binds($entry)/@attr ! string(.))) and eo:dispatched(string($copy/@of), 'The copy a cut stands for') = eo:dispatched(string($entry/@of), 'The copy the entry is')"/>
+      <xsl:catch errors="eo:taint">
+        <xsl:sequence select="false()"/>
+      </xsl:catch>
+    </xsl:try>
+  </xsl:function>
+  <!--
+  The whole Java file of an atom whose run comes back to the entry itself,
+  as "eo:again" tells. The atom computes every level of that recursion
+  in a "Level" of its own, an inner class over the copy of the entry at
+  that level, and not in a copy of the entry that EO dataizes, whose atom
+  would compute all of it again. The lambda and every method that reads
+  the copy, as "eo:copying" tells, or calls a method that does, belong
+  to the level, which keeps what they compute for itself. Every other
+  method reads nothing but the "ρ" of the copy, which is the same object
+  at every level, so the atom keeps what it computes once for all of
+  them.
+  -->
+  <xsl:function name="eo:leveled" as="xs:string">
+    <xsl:param name="body" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
+    <xsl:variable name="calls" as="map(xs:string, xs:string*)" select="map:merge($pieces ! map {map:keys(.): distinct-values(analyze-string(.?*, 'this\.([𝜎𝑛𝑒][0-9_]*)\(')//*:group[@nr = 1] ! string(.))})"/>
+    <xsl:variable name="own" select="eo:spread($calls, $pieces[eo:copying(.?*)] ! map:keys(.))"/>
+    <xsl:variable name="shared" select="($pieces ! map:keys(.))[not(. = $own)]"/>
+    <xsl:variable name="class" select="eo:class()"/>
+    <xsl:variable name="level" select="concat('&#10;    private final class Level {&#10;', '        private final Phi copy;&#10;&#10;', '        Level(final Phi copy) {&#10;', '            this.copy = copy;&#10;', '        }&#10;&#10;', '        Phi lambda() {&#10;', eo:leveling('    ' || $body, $shared, $class), '        }&#10;', string-join($pieces[map:keys(.) = $own] ! eo:leveling(.?*, $shared, $class), ''), '    }&#10;')"/>
+    <xsl:sequence select="eo:java('        return new Level(this.take(&quot;ρ&quot;)).lambda();&#10;', string-join($pieces[not(map:keys(.) = $own)] ! .?*, '') || $level)"/>
+  </xsl:function>
+  <!--
+  Whether a method reads the copy of the entry, which is the "ρ" of the
+  atom: it takes anything off the atom but the "ρ" of that "ρ", which is
+  the same at every level, or hands the atom itself to someone.
+  -->
+  <xsl:function name="eo:copying" as="xs:boolean">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:variable name="rest" select="replace($java, 'this\.take\(&quot;ρ&quot;\)\.take\(&quot;ρ&quot;\)', '')"/>
+    <xsl:sequence select="contains($rest, 'this.take(') or matches($rest, '[^.\w]this\s*[,)]')"/>
+  </xsl:function>
+  <!--
+  The methods these ones are, and every method that calls one of them,
+  again and again, until no new one comes.
+  -->
+  <xsl:function name="eo:spread" as="xs:string*">
+    <xsl:param name="calls" as="map(xs:string, xs:string*)"/>
+    <xsl:param name="marked" as="xs:string*"/>
+    <xsl:variable name="fresh" select="map:keys($calls)[not(. = $marked)][$calls(.) = $marked]"/>
+    <xsl:sequence select="if (empty($fresh)) then $marked else eo:spread($calls, ($marked, $fresh))"/>
+  </xsl:function>
+  <!--
+  The Java of the atom moved into a "Level": one step deeper, reading
+  the copy of the level where it read the "ρ" of the atom, and calling a
+  method the atom keeps for all levels on the atom.
+  -->
+  <xsl:function name="eo:leveling" as="xs:string">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="shared" as="xs:string*"/>
+    <xsl:param name="class" as="xs:string"/>
+    <xsl:variable name="copied" select="replace(replace($java, '&#10;(.)', '&#10;    $1'), 'this\.take\(&quot;ρ&quot;\)', 'this.copy')"/>
+    <xsl:sequence select="string-join(analyze-string($copied, 'this\.([𝜎𝑛𝑒][0-9_]*)\(')/* ! (if (self::*:match and string(*:group) = $shared) then concat($class, '.this.', *:group, '(') else string(.)), '')"/>
   </xsl:function>
   <!--
   The copy a cut stands for the data of, or nothing. phino boxes every
