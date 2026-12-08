@@ -735,16 +735,32 @@
   <!--
   Whether the object a meta names is a number for sure: a copy of
   "number" that binds its "φ" and nothing else, a copy of such a number
-  that binds nothing but its "ρ", or a number the atom computes, as
-  "eo:folded" explains. EO has no types, so anything else may be any
-  object, and an attribute taken off it may be the attribute of any other
-  object.
+  that binds nothing but its "ρ", a number the atom computes, as
+  "eo:folded" explains, or a copy of an attribute of such a number that
+  "eo:decorates" vouches for. EO has no types, so anything else may be
+  any object, and an attribute taken off it may be the attribute of any
+  other object.
   -->
   <xsl:function name="eo:numeric" as="xs:boolean" cache="yes">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="binds" select="eo:binds($record)"/>
-    <xsl:sequence select="exists($record) and eo:path($meta) = '' and empty(eo:sides($meta)) and not(eo:entry(string($record/@meta))) and ($record/@of = 'Φ.number' and count($binds) = 1 and $binds/@attr = 'φ' or empty($binds) and matches(string($record/@of), '^[^.Φ]+$') and eo:numeric(string($record/@of)) or exists(eo:folding($meta)))"/>
+    <xsl:sequence select="exists($record) and eo:path($meta) = '' and empty(eo:sides($meta)) and not(eo:entry(string($record/@meta))) and ($record/@of = 'Φ.number' and count($binds) = 1 and $binds/@attr = 'φ' or empty($binds) and matches(string($record/@of), '^[^.Φ]+$') and eo:numeric(string($record/@of)) or exists(eo:folding($meta)) or matches(string($record/@of), '^[^.Φ]+\.[^.]+$') and eo:numeric(substring-before($record/@of, '.')) and eo:decorates($record))"/>
+  </xsl:function>
+  <!--
+  Whether a record that takes an attribute off a number and binds it
+  stays a number, as the tables of "eo:infer" say: the attribute of
+  "number" it copies is an atom that returns a number, or a formation
+  whose body the tables say is a number and nothing else, the record binds
+  nothing but its voids, and it has no attribute of its own that "number"
+  has too, other than "ρ" and "φ". An attribute of "number" taken off the
+  copy is then the one of the number its body comes to.
+  -->
+  <xsl:function name="eo:decorates" as="xs:boolean">
+    <xsl:param name="record" as="element()"/>
+    <xsl:variable name="type" select="key('eo:type', concat('Φ.number.', substring-after($record/@of, '.')), $eo:facts)[1]"/>
+    <xsl:variable name="is" select="if ($type/@returns) then eo:head(string($type/@returns)) else eo:returns(string($type/@id))"/>
+    <xsl:sequence select="exists($type) and count($is) = 1 and $is = 'Φ.number' and (every $bind in eo:binds($record) satisfies exists($type/attr[@name = $bind/@attr][@void = 'true'])) and empty($type/attr[not(@name = ('ρ', 'φ'))][@name = key('eo:type', 'Φ.number', $eo:facts)[1]/attr/@name])"/>
   </xsl:function>
   <!--
   The Java of the double a meta comes to, as the atom of a number reads
