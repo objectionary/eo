@@ -682,10 +682,81 @@
     <xsl:variable name="methods" select="string-join($fresh ! eo:built(.), '')"/>
     <xsl:sequence select="if (empty($fresh)) then '' else $methods || eo:records($methods, ($done, $fresh))"/>
   </xsl:function>
-  <!-- The method that builds the object a record applies once, and keeps it in a field of the same name. -->
+  <!--
+  The method that builds the object a record applies once, or the number
+  the atom computes in its place, as "eo:folded" explains, and keeps it in
+  a field of the same name.
+  -->
   <xsl:function name="eo:built" as="xs:string">
     <xsl:param name="slot" as="xs:string"/>
-    <xsl:sequence select="concat('&#10;    private Phi ', $slot, ';&#10;&#10;', '    private Phi ', $slot, '() {&#10;', '        if (this.', $slot, ' != null) {&#10;', '            return this.', $slot, ';&#10;', '        }&#10;', '        return this.', $slot, ' = ', eo:application(translate($slot, '_', '·')), ';&#10;', '    }&#10;')"/>
+    <xsl:variable name="meta" select="translate($slot, '_', '·')"/>
+    <xsl:sequence select="concat('&#10;    private Phi ', $slot, ';&#10;&#10;', '    private Phi ', $slot, '() {&#10;', '        if (this.', $slot, ' != null) {&#10;', '            return this.', $slot, ';&#10;', '        }&#10;', '        return this.', $slot, ' = ', (eo:folded($meta), eo:application($meta))[1], ';&#10;', '    }&#10;')"/>
+  </xsl:function>
+  <!--
+  The Java of the number a record of an atom of "number" computes, as the
+  operation of its λ over two doubles, with no copy of the atom built, or
+  nothing when the record is no such copy, as "eo:folding" tells. The atom
+  reads the object the record takes the atom off as its "ρ", and the one
+  the record binds as its "b", each dataized and read as a double, and
+  computes the number only when a reader first asks it for anything, since
+  EO computes the copy only then. The number has no "ρ" and no "b" of the
+  copy, so a reader that took either of them off it would get what the
+  number has instead; no object of eo-runtime does that, and this is
+  accepted.
+  -->
+  <xsl:function name="eo:folded" as="xs:string?">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="op" select="eo:folding($meta)"/>
+    <xsl:if test="exists($op)">
+      <xsl:variable name="record" select="eo:record($meta)"/>
+      <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
+      <xsl:variable name="operands" select="(eo:figure(substring-before($record/@of, '.'), $prefix), eo:binds($record) ! (if (self::meta) then eo:figure(normalize-space(.), $prefix) else concat('new Dataized(', eo:bound(., $prefix), ').asNumber()')))"/>
+      <xsl:sequence select="concat('new PhLazy(() -&gt; new Data.ToPhi(', replace(replace(string($op), '⟨1⟩', $operands[1], 'q'), '⟨2⟩', $operands[2], 'q'), '))')"/>
+    </xsl:if>
+  </xsl:function>
+  <!--
+  The operation the atom computes a record with, as "eo:folded" explains,
+  or nothing: the record takes an attribute off a meta that "eo:numeric"
+  tells is a number, and binds its "b" and nothing else, while the λ of
+  that attribute of "number", named the way the planting names the λ of a
+  row, has an operation over two doubles that computes a double. Every
+  such atom computes it off its "ρ" and its "b".
+  -->
+  <xsl:function name="eo:folding" as="element()?" cache="yes">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="binds" select="eo:binds($record)"/>
+    <xsl:variable name="of" select="string($record/@of)"/>
+    <xsl:variable name="op" select="$eo:operations[@λ = concat('L_number_', replace(substring-after($of, '.'), '-', '_'))][@type = 'double'][@args = 'double double']"/>
+    <xsl:sequence select="$op[matches($of, '^[^.Φ]+\.[^.]+$')][count($binds) = 1][$binds[@attr = 'v🌵b'][self::meta or self::ref or self::symbol]][eo:numeric(substring-before($of, '.'))]"/>
+  </xsl:function>
+  <!--
+  Whether the object a meta names is a number for sure: a copy of
+  "number" that binds its "φ" and nothing else, a copy of such a number
+  that binds nothing but its "ρ", or a number the atom computes, as
+  "eo:folded" explains. EO has no types, so anything else may be any
+  object, and an attribute taken off it may be the attribute of any other
+  object.
+  -->
+  <xsl:function name="eo:numeric" as="xs:boolean" cache="yes">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="binds" select="eo:binds($record)"/>
+    <xsl:sequence select="exists($record) and eo:path($meta) = '' and empty(eo:sides($meta)) and not(eo:entry(string($record/@meta))) and ($record/@of = 'Φ.number' and count($binds) = 1 and $binds/@attr = 'φ' or empty($binds) and matches(string($record/@of), '^[^.Φ]+$') and eo:numeric(string($record/@of)) or exists(eo:folding($meta)))"/>
+  </xsl:function>
+  <!--
+  The Java of the double a meta comes to, as the atom of a number reads
+  its operand: the literal of the bytes a copy of "number" holds, when
+  they are a constant of eight bytes, or else the object of the meta,
+  dataized and read as a double.
+  -->
+  <xsl:function name="eo:figure" as="xs:string">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="inner" select="eo:binds($record[@of = 'Φ.number'])[self::meta][@attr = 'φ'][count(eo:binds($record)) = 1] ! eo:record(normalize-space(.))"/>
+    <xsl:variable name="datum" select="normalize-space($inner[@of = 'Φ.bytes'][count(eo:binds(.)) = 1]/datum[@attr = 'φ'])"/>
+    <xsl:sequence select="if (matches($datum, '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$')) then eo:literal-of($datum, 'double') else concat('new Dataized(', eo:computed($meta, $prefix), ').asNumber()')"/>
   </xsl:function>
   <!--
   The arguments a record of the protocol binds, without the "ρ" it binds,
