@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # A formation whose body the tables say is anything but a number, a
-# string, a bool or bytes gets an entry but no row: a row answers a fresh
+# string, a bool or bytes gets an entry but no stub: a stub answers a fresh
 # symbol wrapped as data, and the body of this one gives back an object
 # with attributes of its own, a `pair`. The copy keeps its `φ` and gets no
 # λ, and the entry applies the formation as it is. `app` hands `twin` a

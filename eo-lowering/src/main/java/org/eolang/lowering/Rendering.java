@@ -61,9 +61,9 @@ import org.cactoos.text.TextOf;
  * only by the stylesheet {@code rendering.xsl}, one protocol at a time.
  * This class only finds what the stylesheet needs to know about the
  * entry: its number, its locator, the top object it is inside, and the
- * package of that object. The stylesheet also reads {@code rows.tsv},
- * which {@link Planting} writes: a symbol that the λ of a row made is
- * turned into a call of the object the row is about, with its inputs
+ * package of that object. The stylesheet also reads {@code stubs.tsv},
+ * which {@link Planting} writes: a symbol that the λ of a stub made is
+ * turned into a call of the object the stub is about, with its inputs
  * wrapped back into their types, and that call dataizes the object,
  * whether it became an atom or stayed in EO.</p>
  *
@@ -190,7 +190,7 @@ final class Rendering implements Proc<Path> {
             "/org/eolang/lowering/rendering.xsl"
         ).with(new Hrefs())
             .with("voids", home.resolve("voids.tsv").toUri().toString())
-            .with("rows", home.resolve("rows.tsv").toUri().toString())
+            .with("stubs", home.resolve("stubs.tsv").toUri().toString())
             .with("inference", this.tables.toUri().toString());
         final Path atoms = new Seqdir(home, 1).dirs().once("atoms");
         Rendering.clean(atoms);

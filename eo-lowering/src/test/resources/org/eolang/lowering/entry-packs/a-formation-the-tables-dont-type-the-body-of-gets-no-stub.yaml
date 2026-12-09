@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # A formation whose body the tables say nothing about gets an entry but no
-# row, since a row has to say in which carrier its answer is wrapped, and
+# stub, since a stub has to say in which carrier its answer is wrapped, and
 # nothing here says it: `number` has no `plus`, so the engine cannot tell
 # what the body is. `app` hands `vague` a number, so the engine says that
 # `k` holds one.

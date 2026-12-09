@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # The entry is a helper the parser lifted out of the body of a formation
-# with a row, so the protocol spells it with a trailing 🌵, while its
+# with a stub, so the protocol spells it with a trailing 🌵, while its
 # locator keeps the name the parser gave it. An object the protocol names
 # inside it is still inside the entry, and the atom takes it by the name
 # the program that runs knows.

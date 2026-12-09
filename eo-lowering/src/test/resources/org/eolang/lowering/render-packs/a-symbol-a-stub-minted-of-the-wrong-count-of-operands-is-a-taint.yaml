@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A row dataizes one operand per void it lists, so a symbol its λ minted
+# A stub dataizes one operand per void it lists, so a symbol its λ minted
 # of any other number of operands has nothing to bind them to.
 locator: Φ.twolen
 number: 5
@@ -28,7 +28,7 @@ eo:
       twolen "ab" > used
 voids:
   - "𝜎4\t5\tv🌵t\tstring"
-rows:
+stubs:
   - "L_len\tΦ.len\tΦ.len\tv🌵s:string"
 protocol: |
   <protocol>

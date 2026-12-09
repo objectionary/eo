@@ -3,10 +3,10 @@
 ---
 # yamllint disable rule:line-length
 # A formation whose voids are all carriers and whose body the tables say is
-# a number becomes a row of the table of operations: a λ named after its
+# a number becomes a stub of the table of operations: a λ named after its
 # path, which dataizes its `ρ` and answers a fresh symbol wrapped as a
 # number. In the copy, the body moves under `body🌵` and the λ stands beside
-# it, so that every reference to the formation fires the row instead of
+# it, so that every reference to the formation fires the stub instead of
 # folding the body, while the entry of the formation itself takes `body🌵`
 # off the planted object, so that its own body is still spelled out. The
 # `ρ` holds `number`, which `twice` is written in, and the body is a call of
@@ -34,7 +34,7 @@ voids:
   - "𝜎1\t1\tρ\tnumber"
 entries:
   - "1\tΦ.number.twice"
-rows:
+stubs:
   - "L_number_twice\tΦ.number.twice\tΦ.number.twice\tρ:number"
 table:
   - "- λ: L_number_twice"

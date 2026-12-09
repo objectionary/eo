@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A bool is wrapped back the way `Data.ToPhi` makes one of a Java boolean,
-# and bytes the way it makes bytes of a Java array, so that the body of
-# the row dispatches on them as it would on literals.
+# An argument of a stub that a symbol computes is built only when the
+# object of the stub reads it, because EO computes an argument only then,
+# and `false.and x` never reads `x`.
 locator: Φ.bool.flag
 number: 3
 eo:
@@ -13,7 +13,7 @@ eo:
       [^ b] > masked
         ^.and b > @
       [^] > flag
-        ^.masked 01- > @
+        ^.masked ^ > @
       [] > and /Q.bytes
         ? > ^
         ? > b
@@ -23,7 +23,7 @@ eo:
       true.flag > used
 voids:
   - "𝜎1\t3\tρ\tbool"
-rows:
+stubs:
   - "L_bool_masked\tΦ.bool.masked\tΦ.bool.masked\tρ:bool\tv🌵b:bytes"
 protocol: |
   <protocol>
@@ -36,10 +36,10 @@ protocol: |
           </dataize>
           <bound meta="𝛿1·1">𝛿·1·1</bound>
           <dataize at="ξ.v🌵b">
-            <dataized meta="𝛿·1·2">01-</dataized>
+            <manufactured meta="𝛿·1·2">𝜎1</manufactured>
           </dataize>
           <bound meta="𝛿2·1">𝛿·1·2</bound>
-          <minted symbol="𝜎2">𝜎1 01-</minted>
+          <minted symbol="𝜎2">𝜎1 𝜎1</minted>
         </evaluate>
         <morphed meta="𝑛·0·2">𝑛·0·1</morphed>
       </morph>
@@ -81,6 +81,6 @@ java: |
       }
 
       private byte[] 𝜎2() {
-          return new Dataized(new PhApplication(new Data.ToPhi(this.𝜎1()[0] == -1).take("masked"), new Bind("b", new Data.ToPhi(new byte[] {(byte) 0x01})))).take();
+          return new Dataized(new PhApplication(new Data.ToPhi(this.𝜎1()[0] == -1).take("masked"), new Bind("b", new PhLazy(() -> new Data.ToPhi(this.𝜎1()))))).take();
       }
   }

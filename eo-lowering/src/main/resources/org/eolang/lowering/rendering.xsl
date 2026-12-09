@@ -81,8 +81,8 @@
   <xsl:param name="source" as="xs:string" select="''"/>
   <!-- The table of voids the planting wrote, as a URI. -->
   <xsl:param name="voids" as="xs:string" select="''"/>
-  <!-- The table of rows the planting wrote, as a URI. -->
-  <xsl:param name="rows" as="xs:string" select="''"/>
+  <!-- The table of stubs the planting wrote, as a URI. -->
+  <xsl:param name="stubs" as="xs:string" select="''"/>
   <!--
   The directory with the tables of "eo:infer", as a URI, which holds
   "facts.xml" and "answers.xml". The tables are opened only when the root
@@ -161,13 +161,13 @@
     </xsl:map>
   </xsl:variable>
   <!--
-  The rows of the table of operations the planting wrote for the formations
+  The stubs of the table of operations the planting wrote for the formations
   of the world, by λ, each as the path of its formation and the name and
   the carrier of every operand it dataizes, with a colon between them.
   -->
-  <xsl:variable name="eo:rows" as="map(xs:string, xs:string+)">
+  <xsl:variable name="eo:stubs" as="map(xs:string, xs:string+)">
     <xsl:map>
-      <xsl:for-each select="unparsed-text-lines($rows)[. != '']">
+      <xsl:for-each select="unparsed-text-lines($stubs)[. != '']">
         <xsl:variable name="cells" select="tokenize(., '&#9;')"/>
         <xsl:map-entry key="$cells[1]" select="$cells[position() ge 3]"/>
       </xsl:for-each>
@@ -606,7 +606,7 @@
   <xsl:function name="eo:entry" as="xs:boolean">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="formed" select="($eo:doc//formed[@meta = $meta])[1]"/>
-    <xsl:sequence select="exists($formed/@λ) and $eo:rows(string($formed/@λ))[1] = $locator"/>
+    <xsl:sequence select="exists($formed/@λ) and $eo:stubs(string($formed/@λ))[1] = $locator"/>
   </xsl:function>
   <!-- The Java of one argument a record binds. -->
   <xsl:function name="eo:bound" as="xs:string">
@@ -637,7 +637,7 @@
   <xsl:function name="eo:dispatched" as="xs:string">
     <xsl:param name="raw" as="xs:string"/>
     <xsl:param name="prefix" as="xs:string"/>
-    <xsl:variable name="path" select="eo:unrowed($raw)"/>
+    <xsl:variable name="path" select="eo:unstubbed($raw)"/>
     <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
     <xsl:choose>
       <xsl:when test="$head = 'Φ' and ($path = $locator or starts-with($path, concat($locator, '.')))">
@@ -920,7 +920,7 @@
   <!--
   The name of an attribute the way the program that runs knows it. The
   planting gives a helper the parser lifted out of the body of a formation
-  with a row a trailing 🌵 in the copy phino reads, which the program never
+  with a stub a trailing 🌵 in the copy phino reads, which the program never
   sees, so that 🌵 comes off.
   -->
   <xsl:function name="eo:spelled" as="xs:string">
@@ -928,7 +928,7 @@
     <xsl:sequence select="replace($name, '^(a🌵.+)🌵$', '$1')"/>
   </xsl:function>
   <!-- A path the protocol writes, with every name in it the way the program that runs knows it. -->
-  <xsl:function name="eo:unrowed" as="xs:string">
+  <xsl:function name="eo:unstubbed" as="xs:string">
     <xsl:param name="path" as="xs:string"/>
     <xsl:sequence select="string-join(tokenize($path, '\.') ! eo:spelled(.), '.')"/>
   </xsl:function>
@@ -1042,7 +1042,7 @@
   The name of the field of the record a symbol reads, where the symbol was
   minted by a call that answers a record. phino mints the symbols of the
   fields one after another, right inside the firing, in the order
-  the row lists them, so a firing that minted another number of them, or
+  the stub lists them, so a firing that minted another number of them, or
   minted one somewhere else, is one the atom cannot read.
   -->
   <xsl:function name="eo:field" as="xs:string">
@@ -1178,7 +1178,7 @@
   -->
   <xsl:function name="eo:copied" as="xs:string">
     <xsl:param name="deferred" as="element()"/>
-    <xsl:variable name="of" select="eo:unrowed(string(($deferred/@object, $deferred/@of)[1]))"/>
+    <xsl:variable name="of" select="eo:unstubbed(string(($deferred/@object, $deferred/@of)[1]))"/>
     <xsl:variable name="names" select="tokenize(substring-after($of, concat($locator, '.')), '\.')"/>
     <xsl:choose>
       <xsl:when test="starts-with($of, '𝑛')">
@@ -1226,25 +1226,25 @@
     <xsl:sequence select="replace($name, '^v🌵', '')"/>
   </xsl:function>
   <!--
-  The Java of the object a symbol the λ of a row minted stands for the
-  dataization of: the formation of the row, reached from the root of the
-  universe, or taken off its "ρ" when the row dataized one, with every
-  void of it bound to the operand the row dataized for it. An operand is
-  wrapped back into the carrier the row names for it, the way the planting
+  The Java of the object a symbol the λ of a stub minted stands for the
+  dataization of: the formation of the stub, reached from the root of the
+  universe, or taken off its "ρ" when the stub dataized one, with every
+  void of it bound to the operand the stub dataized for it. An operand is
+  wrapped back into the carrier the stub names for it, the way the planting
   wraps a void, so that the body of the formation dispatches on it as it
   would on a literal, and the call computes the same bytes whether that
   formation became an atom or stayed in EO.
   -->
-  <xsl:function name="eo:rowed" as="xs:string">
+  <xsl:function name="eo:stubbed" as="xs:string">
     <xsl:param name="symbol" as="xs:string"/>
-    <xsl:variable name="row" select="$eo:rows(eo:lambda($symbol))"/>
-    <xsl:variable name="takes" select="$row[position() gt 1]"/>
+    <xsl:variable name="stub" select="$eo:stubs(eo:lambda($symbol))"/>
+    <xsl:variable name="takes" select="$stub[position() gt 1]"/>
     <xsl:variable name="operands" select="eo:operands($symbol)"/>
     <xsl:if test="count($operands) != count($takes)">
       <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' has ', count($operands), ' operands, while ', eo:lambda($symbol), ' takes ', count($takes)))"/>
     </xsl:if>
     <xsl:variable name="held" select="starts-with($takes[1], 'ρ:')"/>
-    <xsl:variable name="object" select="if ($held) then concat(eo:wrapped($operands[1], substring-after($takes[1], ':')), '.take(&quot;', eo:literal(tokenize($row[1], '\.')[last()]), '&quot;)') else eo:global($row[1])"/>
+    <xsl:variable name="object" select="if ($held) then concat(eo:wrapped($operands[1], substring-after($takes[1], ':')), '.take(&quot;', eo:literal(tokenize($stub[1], '\.')[last()]), '&quot;)') else eo:global($stub[1])"/>
     <xsl:variable name="binds" select="for $i in (if ($held) then 2 else 1) to count($takes) return concat('new Bind(&quot;', eo:literal(eo:unveiled(substring-before($takes[$i], ':'))), '&quot;, ', eo:lazy($operands[$i], eo:wrapped($operands[$i], substring-after($takes[$i], ':'))), ')')"/>
     <xsl:sequence select="if (empty($binds)) then $object else concat('new PhApplication(', string-join(($object, $binds), ', '), ')')"/>
   </xsl:function>
@@ -1440,7 +1440,7 @@
   calls it, so that a symbol only one side of an if reads is computed on
   that side alone. A joined symbol asks its condition and computes the
   branch of the side it takes, and nothing of the other side. A symbol the
-  λ of a row minted dataizes the object of the row, a symbol of a field of
+  λ of a stub minted dataizes the object of the stub, a symbol of a field of
   a record reads that field off the record its method takes, and a symbol
   any other λ minted is the operation of that λ over its operands.
   -->
@@ -1460,8 +1460,8 @@
           <xsl:variable name="deferred" select="key('eo:deferred', $symbol, $eo:doc)[1]"/>
           <xsl:sequence select="concat('        return new PhApplication(', string-join((eo:copied($deferred), eo:arguments($deferred) ! ('new Bind(&quot;' || eo:literal(eo:unveiled(@attr)) || '&quot;, ' || eo:bound(., 'The argument ' || @attr || ' of the ' || name($deferred) || ' symbol ' || $deferred/@symbol || ' of the entry ' || $number) || ')')), ', '), ');&#10;')"/>
         </xsl:when>
-        <xsl:when test="map:contains($eo:rows, eo:lambda($symbol))">
-          <xsl:sequence select="concat('        return new Dataized(', eo:rowed($symbol), ').take();&#10;')"/>
+        <xsl:when test="map:contains($eo:stubs, eo:lambda($symbol))">
+          <xsl:sequence select="concat('        return new Dataized(', eo:stubbed($symbol), ').take();&#10;')"/>
         </xsl:when>
         <xsl:when test="exists(eo:recorded($symbol))">
           <xsl:sequence select="concat('        return new Dataized(', eo:params($symbol), '.take(&quot;', eo:literal(eo:field($symbol)), '&quot;)).take();&#10;')"/>

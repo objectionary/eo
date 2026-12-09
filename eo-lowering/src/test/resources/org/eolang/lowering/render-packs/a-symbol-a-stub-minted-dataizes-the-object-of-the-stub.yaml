@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A symbol minted by the λ of a row stands for the dataization of the
-# object the row is about, built from the operands the row dataized: the
+# A symbol minted by the λ of a stub stands for the dataization of the
+# object the stub is about, built from the operands the stub dataized: the
 # receiver wrapped back into its carrier, with the name of the formation
-# taken off it. Whether the formation behind the row became an atom or
+# taken off it. Whether the formation behind the stub became an atom or
 # stayed in EO, the atom of this entry computes the same bytes, and a
 # nested call tree is never folded into it.
 locator: Φ.number.both
@@ -26,7 +26,7 @@ eo:
 voids:
   - "𝜎2\t2\tρ\tnumber"
   - "𝜎3\t2\tv🌵b\tnumber"
-rows:
+stubs:
   - "L_number_twice\tΦ.number.twice\tΦ.number.twice\tρ:number"
 protocol: |
   <protocol>

@@ -465,7 +465,7 @@ final class RenderingTest {
             final Collection<String> failed = new ArrayList<>(0);
             for (final Object key : this.story.map().keySet()) {
                 if (!Arrays.asList(
-                    "locator", "number", "eo", "voids", "rows", "facts", "answers",
+                    "locator", "number", "eo", "voids", "stubs", "facts", "answers",
                     "protocol", "file", "java", "taint"
                 ).contains(key)) {
                     failed.add(String.format("unknown key: %s", key));
@@ -518,7 +518,7 @@ final class RenderingTest {
                 String.format("%s\t%s%n", this.story.map().get("number"), locator)
                     .getBytes(StandardCharsets.UTF_8)
             );
-            for (final String table : new ListOf<>("voids", "rows")) {
+            for (final String table : new ListOf<>("voids", "stubs")) {
                 Files.write(
                     home.resolve(String.format("%s.tsv", table)),
                     this.demands(table).stream()

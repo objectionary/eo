@@ -42,15 +42,16 @@ import org.xembly.Xembler;
  *
  * <p>Most of the checks are in the YAML files of the directory
  * {@code entry-packs}. They say which objects get an entry, what their
- * voids get, and which objects become rows of the table of operations.
+ * voids get, and which objects become stubs of the table of operations.
  * Every file has an EO program, which the engine of {@code eo:infer}
  * reads to write the tables the planting reads, see {@link Tables}, the
  * XPath queries that the XMIR of the entries and the copies must match,
- * and the rows that {@code entries.tsv}, {@code voids.tsv},
- * {@code rows.tsv} and {@code atoms.yaml} must have.
+ * and the rows that {@code entries.tsv} and {@code voids.tsv} must have,
+ * the stubs that {@code stubs.tsv} must have, and the stubs that
+ * {@code atoms.yaml} must have.
  * The tests in this class check the things that an EO program cannot
  * show: which files are written, whether two runs give the same result,
- * what the table of operations holds before any row is added, and when
+ * what the table of operations holds before any stub is added, and when
  * the stage refuses to work.</p>
  *
  * @since 0.64.0
@@ -86,7 +87,7 @@ final class PlantingTest {
                 Files.exists(home.resolve("entries.xmir")),
                 Files.exists(home.resolve("voids.tsv")),
                 Files.exists(home.resolve("entries.tsv")),
-                Files.exists(home.resolve("rows.tsv")),
+                Files.exists(home.resolve("stubs.tsv")),
                 Files.exists(home.resolve("atoms.yaml"))
             ),
             Matchers.everyItem(Matchers.is(true))
@@ -257,7 +258,7 @@ final class PlantingTest {
             for (final Object key : this.story.map().keySet()) {
                 if (!Arrays.asList(
                     "eo", "dealpha", "facts", "answers",
-                    "xmir", "copies", "voids", "entries", "rows", "table"
+                    "xmir", "copies", "voids", "entries", "stubs", "table"
                 ).contains(key)) {
                     failed.add(String.format("unknown key: %s", key));
                 }
@@ -280,7 +281,7 @@ final class PlantingTest {
             }
             failed.addAll(this.missing(home, "voids", "voids.tsv"));
             failed.addAll(this.missing(home, "entries", "entries.tsv"));
-            failed.addAll(this.missing(home, "rows", "rows.tsv"));
+            failed.addAll(this.missing(home, "stubs", "stubs.tsv"));
             failed.addAll(this.missing(home, "table", "atoms.yaml"));
             return failed;
         }

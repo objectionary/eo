@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # phino cut a loop at a helper the parser lifted out of a body, which the
-# copy of a formation with a row spells with a trailing 🌵, while the program
+# copy of a formation with a stub spells with a trailing 🌵, while the program
 # that runs knows the helper by the name the parser gave it, so the atom
 # takes the helper by that name.
 locator: Φ.joined
