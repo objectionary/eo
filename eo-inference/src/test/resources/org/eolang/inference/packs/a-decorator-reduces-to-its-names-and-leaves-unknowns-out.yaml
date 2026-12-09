@@ -40,5 +40,5 @@ sources:
 answers:
   - /answers/o[@loc='Φ.app.d.α0' and @lands='v🌵a' and unknown[@kind='java']]/is[@loc='Φ.string']
   - /answers/o[@loc='Φ.app.d' and count(*)=1]/is[@loc='Φ.string']
-  - /answers/o[@loc='Φ.keep.v🌵k' and count(*)=1]/is[@loc='Φ.string']
+  - /answers/o[@loc='Φ.keep.v🌵k' and count(*)=2]/is[@loc='Φ.string']
   - /answers[not(o[@loc='Φ.keep.v🌵k']/unknown)]

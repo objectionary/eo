@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# the copies of retried put a number into fraction twice and the formation
+# five once, and what five gives is a number too, so the least every copy
+# gives fraction is the number, though the chains of both go on to the bytes
+# the number takes in. the copies of other put a number and the dot into x,
+# and the dot decorates nothing, so the chains of these two share no object
+# and the least is absent.
+sources:
+  directory.eo: |
+    [fraction] > retried
+      fraction > @
+  five.eo: |
+    [z] > five
+      number z > @
+  other.eo: |
+    [x] > other
+      x > @
+  dot.eo: |
+    [] > dot
+  app.eo: |
+    [] > app
+      retried 1 > first
+      retried 2 > second
+      retried five > third
+      five 1 > filled
+      other 1 > fourth
+      other dot > fifth
+answers:
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/least[@loc='Φ.number']
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='2']/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='1']/is[@loc='Φ.five']
+  - /answers/o[@loc='Φ.number.φ']/least[@loc='Φ.bytes']
+  - /answers[not(o[@loc='Φ.other.v🌵x']/least)]
+  - /answers/o[@loc='Φ.other.v🌵x']/set[@copies='1']/is[@loc='Φ.dot']
+  - /answers/o[@loc='Φ.other.v🌵x']/set[@copies='1']/is[@loc='Φ.number']
