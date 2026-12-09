@@ -87,6 +87,12 @@
   <!-- The table of rows the planting wrote, as a URI. -->
   <xsl:param name="rows" as="xs:string" select="''"/>
   <!--
+  The operations of the rows whose formations were rendered before this
+  entry and fold, one per line, each as its λ, the Java type it computes,
+  the Java types of its operands and its Java, with a tab between them.
+  -->
+  <xsl:param name="folds" as="xs:string" select="''"/>
+  <!--
   The directory with the tables of "eo:infer", as a URI, which holds
   "facts.xml" and "answers.xml". The tables are opened only when the root
   of a flow is data, since the tables of eo-runtime are large and nothing
@@ -127,6 +133,12 @@
   flips its sign; and "and" and "or" read their second bool only when the
   first does not decide, as "bool.eo" reads "x". Only a NaN with a payload
   comes out with other bits than in EO, the way it does out of "plus".
+  The λ of a row that no line here spells is here too when the protocol of
+  its own formation came down to one expression of these operations over
+  the operands of the row, as "eo:fold" tells: such a row is computed by
+  the body of its formation, the way that body computes it. "minus", for
+  example, is "plus" over "neg", so a symbol its row minted is the first
+  number plus the second one times minus one, and no object is built.
   -->
   <xsl:variable name="eo:operations" as="element()*">
     <op λ="L_number_plus" type="double" args="double double">⟨1⟩ + ⟨2⟩</op>
@@ -164,6 +176,12 @@
     <op λ="L_win32_open" type="Phi" args="byte[] double double" fields="code message">new PhApplication(new EOwin32$EOopen(), new Bind("pathname", new Data.ToPhi(⟨1⟩)), new Bind("flags", new Data.ToPhi(⟨2⟩)), new Bind("mode", new Data.ToPhi(⟨3⟩))).take(Phi.LAMBDA)</op>
     <op λ="L_posix_read" type="Phi" args="double double" fields="code data">new PhApplication(new EOposix$EOread(), new Bind("descriptor", new Data.ToPhi(⟨1⟩)), new Bind("size", new Data.ToPhi(⟨2⟩))).take(Phi.LAMBDA)</op>
     <op λ="L_win32_read" type="Phi" args="double double" fields="code data">new PhApplication(new EOwin32$EOread(), new Bind("descriptor", new Data.ToPhi(⟨1⟩)), new Bind("size", new Data.ToPhi(⟨2⟩))).take(Phi.LAMBDA)</op>
+    <xsl:for-each select="tokenize($folds, '\r?\n')[. != '']">
+      <xsl:variable name="cells" select="tokenize(., '&#9;')"/>
+      <op λ="{$cells[1]}" type="{$cells[2]}" args="{$cells[3]}">
+        <xsl:value-of select="$cells[4]"/>
+      </op>
+    </xsl:for-each>
   </xsl:variable>
   <xsl:key name="eo:minted" match="minted" use="@symbol"/>
   <xsl:key name="eo:joined" match="joined" use="@symbol"/>
@@ -236,6 +254,7 @@
           <xsl:variable name="pieces" as="map(xs:string, xs:string)*" select="($symbols, eo:pieces($body || string-join($symbols ! .?*, ''), ()))"/>
           <xsl:value-of select="if (some $piece in $pieces satisfies contains($piece?*, 'new Level(')) then eo:leveled($body, $pieces) else eo:java($body, string-join($pieces ! .?*, ''))"/>
         </atom>
+        <xsl:sequence select="eo:fold()"/>
         <xsl:catch errors="eo:taint">
           <taint>
             <xsl:value-of select="$err:description"/>
@@ -244,6 +263,79 @@
       </xsl:try>
     </rendered>
   </xsl:template>
+  <!--
+  The operation of the row of the formation of this entry, when Java can
+  spell it as one expression over the operands of the row, or nothing.
+  That is when no λ spells the row yet, the run never forked or threw,
+  and its root is a symbol some operation computed, whose operands are,
+  all the way down, constants, voids the row dataizes, or symbols other
+  operations computed. A void is the hole of the operand of the row that
+  reads it, and an operation nests inside another one in parentheses.
+  -->
+  <xsl:function name="eo:fold" as="element()?">
+    <xsl:variable name="lambda" select="(if (unparsed-text-available($rows)) then unparsed-text-lines($rows) else ())[tokenize(., '&#9;')[2] = $locator] ! tokenize(., '&#9;')[1]"/>
+    <xsl:variable name="operands" select="$lambda ! subsequence($eo:rows(.), 2)"/>
+    <xsl:variable name="root" select="if (count($lambda) = 1 and empty($eo:operations[@λ = $lambda]) and map:size($eo:nodes) = 0 and empty(eo:thrown($eo:run))) then eo:root($eo:run) else ()"/>
+    <xsl:variable name="type" select="$root[not(eo:constant(.))] ! eo:computing(.)"/>
+    <xsl:variable name="java" select="$type ! eo:spelled-out($root, ., $operands)"/>
+    <xsl:if test="exists($java)">
+      <fold λ="{$lambda}" type="{$type}" args="{string-join($operands ! eo:held-as(substring-after(., ':')), ' ')}">
+        <xsl:value-of select="$java"/>
+      </fold>
+    </xsl:if>
+  </xsl:function>
+  <!--
+  The Java of a token as a value of a type, in the holes of the operands
+  of a row, or nothing when the token is none of the things "eo:fold"
+  folds, or Java cannot read it as a value of that type.
+  -->
+  <xsl:function name="eo:spelled-out" as="xs:string?">
+    <xsl:param name="token" as="xs:string"/>
+    <xsl:param name="want" as="xs:string"/>
+    <xsl:param name="operands" as="xs:string*"/>
+    <xsl:choose>
+      <xsl:when test="eo:constant($token)">
+        <xsl:sequence select="eo:literal-of(eo:bytes($token), $want)"/>
+      </xsl:when>
+      <xsl:when test="map:contains($eo:voids, $token)">
+        <xsl:variable name="index" select="index-of($operands ! substring-before(., ':'), $eo:voids($token)[1])"/>
+        <xsl:sequence select="for $at in $index[count($index) = 1] return eo:recast(concat('⟨', $at, '⟩'), eo:held-as(substring-after($operands[$at], ':')), $want)"/>
+      </xsl:when>
+      <xsl:when test="exists(key('eo:minted', $token, $eo:doc)) and empty(eo:recorded($token)) and exists($eo:operations[@λ = eo:lambda($token)]) and count(eo:operands($token)) = count(eo:wants($token))">
+        <xsl:variable name="wants" select="eo:wants($token)"/>
+        <xsl:variable name="parts" as="xs:string*" select="for $i in 1 to count($wants) return eo:spelled-out(eo:operands($token)[$i], $wants[$i], $operands)"/>
+        <xsl:if test="count($parts) = count($wants)">
+          <xsl:sequence select="eo:recast(concat('(', fold-left(1 to count($parts), replace(string(eo:operation($token)), '⟨([0-9]+)⟩', '⟪$1⟫'), function($java, $i) { replace($java, '⟪' || $i || '⟫', $parts[$i], 'q') }), ')'), eo:computing($token), $want)"/>
+        </xsl:if>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
+  <!-- The Java type a row takes an operand of this carrier as. -->
+  <xsl:function name="eo:held-as" as="xs:string">
+    <xsl:param name="carrier" as="xs:string"/>
+    <xsl:sequence select="(map {'number': 'double', 'bool': 'boolean'}($carrier), 'byte[]')[1]"/>
+  </xsl:function>
+  <!--
+  The Java of a value of one type, read as a value of another one, in
+  parentheses where it is no single term, or nothing when "eo:cast"
+  cannot read the one as the other.
+  -->
+  <xsl:function name="eo:recast" as="xs:string?">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="from" as="xs:string"/>
+    <xsl:param name="to" as="xs:string"/>
+    <xsl:choose>
+      <xsl:when test="$from = $to">
+        <xsl:sequence select="$java"/>
+      </xsl:when>
+      <xsl:when test="$from = 'byte[]' and $to = 'boolean'">
+        <xsl:sequence select="concat('(', eo:cast($java, $from, $to), ')')"/>
+      </xsl:when>
+      <xsl:when test="($from = 'byte[]' and $to = 'double') or ($from = ('double', 'boolean') and $to = 'byte[]')">
+        <xsl:sequence select="eo:cast($java, $from, $to)"/>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
   <!-- Stop the rendering, saying why the entry is a taint. -->
   <xsl:function name="eo:taint">
     <xsl:param name="why" as="xs:string"/>
