@@ -36,7 +36,11 @@
   Otherwise the row of the place of the void in "answers.xml" says what the
   copies of the formation hold there, and it answers when, with the
   terminations and the unknowns left out, it names one
-  object and nothing else. A declared "ρ" holds the formation it is written
+  object and nothing else. When it names more, the void is assumed to hold
+  the carrier the most copies bind there, if one of them does, and nothing
+  when no carrier is named or two of them tie. EO has no types, so a few
+  copies may bind another object there, and the atom may be wrong for them;
+  that is left to the EO code that binds them. A declared "ρ" holds the formation it is written
   in, the "rho" of the void in "facts.xml", which comes from the locators
   alone and is there even where no copy of the formation counts; its row
   names the same formation. The "ρ" of a formation written as an argument,
@@ -187,15 +191,31 @@
   </xsl:function>
   <!--
   What the named void of the formation with this locator holds, declared,
-  the formation a declared "ρ" is written in, or the one object the
-  answers name, with the trailing "?" of a maybe-⊥ annotation dropped, or
-  an empty string where the tables say nothing.
+  the formation a declared "ρ" is written in, the one object the answers
+  name, or the carrier the most copies bind there, with the trailing "?" of
+  a maybe-⊥ annotation dropped, or an empty string where the tables say
+  nothing.
   -->
   <xsl:function name="eo:holds" as="xs:string">
     <xsl:param name="loc" as="xs:string"/>
     <xsl:param name="name" as="xs:string"/>
     <xsl:variable name="void" as="element(attr)?" select="key('eo:type', $loc, $eo:facts)[1]/attr[@name = $name][@void = 'true'][1]"/>
-    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else eo:one(eo:labels(key('eo:row', concat($loc, '.', $name), $eo:answers))))[1]), '\?$', '')"/>
+    <xsl:variable name="row" as="element()*" select="key('eo:row', concat($loc, '.', $name), $eo:answers)"/>
+    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else (eo:one(eo:labels($row)), eo:most($row)))[1]), '\?$', '')"/>
+  </xsl:function>
+  <!--
+  The object of the carrier the most copies bind at the place of this row,
+  or nothing when no carrier is named there, or two carriers are bound by
+  as many copies. A label right under the row is said by every copy, and
+  one inside a "set" by the copies of that set.
+  -->
+  <xsl:function name="eo:most" as="xs:string?">
+    <xsl:param name="row" as="element()*"/>
+    <xsl:variable name="named" as="xs:string*" select="eo:labels($row)/self::is/@loc ! string(.)"/>
+    <xsl:variable name="carriers" as="xs:string*" select="distinct-values($named ! eo:carrier(.))[. != '']"/>
+    <xsl:variable name="copies" as="xs:double*" select="for $carrier in $carriers return sum(($row[./is[eo:carrier(@loc) = $carrier]]/@copies, $row/set[./is[eo:carrier(@loc) = $carrier]]/@copies))"/>
+    <xsl:variable name="top" as="xs:integer*" select="if (exists($copies)) then index-of($copies, max($copies)) else ()"/>
+    <xsl:sequence select="if (count($top) = 1) then $named[eo:carrier(.) = $carriers[$top]][1] else ()"/>
   </xsl:function>
   <!--
   The object these labels name, when they name one object and nothing
