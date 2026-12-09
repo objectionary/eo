@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# A formation that holds an attribute of its own beside its voids and its
+# body gets an entry but no row, though its body is a call of the atom
+# `plus`, which returns a number. A row answers a fresh symbol wrapped as
+# data, and firing it replaces the copy with that answer, which knows
+# nothing of `half`, so `half` taken off a fired copy would be taken off
+# the number instead. The copy keeps its `φ` and gets no λ, and the entry
+# dispatches on the planted object as it is.
+eo:
+  twice.eo: |
+    +package number
+
+    [^] > twice
+      ^.plus ^ > @
+      ^.div 2 > half
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > div /Q.number
+        ? > ^
+        ? > b /Q.number
+xmir:
+  - "//o[@name='e1' and @base='.twice'][not(o[@name='φ'])]"
+copies:
+  - "//o[@loc='Φ.number.twice'][not(o[@name='λ'])]/o[@name='φ']"
+entries:
+  - "1\tΦ.number.twice"

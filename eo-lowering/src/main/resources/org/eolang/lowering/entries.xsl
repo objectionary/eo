@@ -80,7 +80,10 @@
   tables say the body returns. Only a formation whose body the tables say
   is a number, a string, a bool or bytes gets a row, since a row answers
   data and nothing else, and only one whose voids all hold such data, since
-  a tuple is three voids no one dataization carries. The formation
+  a tuple is three voids no one dataization carries. Nor does a formation
+  that holds an attribute of its own beside its voids, its body, its
+  helpers and its tests get a row, since its answer would stand where the
+  copy stood and know nothing of that attribute. The formation
   must stand right inside formations, so that the atom of a caller reaches
   it by its names at run time, and its λ must be spelled with letters,
   digits and underscores only, and by no other formation. The entry of a
@@ -230,12 +233,18 @@
   string when the formation can have no row: its path with every dot and
   dash turned into an underscore, since a λ is spelled with a capital
   letter first and lowercase letters, digits and underscores after it.
+  A formation that holds an attribute of its own beside its voids, its
+  body, the helpers the parser lifted out and its tests can have no row,
+  since firing the row puts its answer where the copy stood, and that
+  answer is data that knows nothing of such an attribute: "i16" holds
+  "as-number", and "as-number" taken off a fired "i16" would be taken off
+  its bytes.
   -->
   <xsl:function name="eo:lambda" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
     <xsl:variable name="loc" as="xs:string" select="string($o/@loc)"/>
     <xsl:variable name="lambda" as="xs:string" select="concat('L_', replace(substring-after(eo:path($o), 'Φ.'), '[.\-]', '_'))"/>
-    <xsl:sequence select="if (matches($lambda, '^L_[a-z0-9_]+$') and empty($o/ancestor-or-self::o[@base or @name = 'φ']) and eo:answer($loc) != '' and (every $v in eo:voids($o) satisfies eo:carrier(eo:holds($loc, string($v/@name))) = ('number', 'string', 'bytes', 'bool'))) then $lambda else ''"/>
+    <xsl:sequence select="if (matches($lambda, '^L_[a-z0-9_]+$') and empty($o/ancestor-or-self::o[@base or @name = 'φ']) and empty($o/o[@name][not(@base = '∅' or @name = 'φ' or starts-with(@name, 'a🌵') or starts-with(@name, 'p🌵'))]) and eo:answer($loc) != '' and (every $v in eo:voids($o) satisfies eo:carrier(eo:holds($loc, string($v/@name))) = ('number', 'string', 'bytes', 'bool'))) then $lambda else ''"/>
   </xsl:function>
   <!-- Whether this formation has a row: it may have one, and no other formation asks for its λ. -->
   <xsl:function name="eo:rowed" as="xs:boolean">
