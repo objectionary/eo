@@ -977,7 +977,7 @@
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:variable name="bind" select="eo:picked($sides, $side)"/>
     <xsl:if test="empty($bind)">
-      <xsl:sequence select="eo:taint(concat($prefix, ' takes ', normalize-space($sides[@attr = concat($side, $eo:cactoos)][last()]), ' on the ', $side, ' side of the fork ', $sides[1]/@meta, ', which names no argument bound to the fork'))"/>
+      <xsl:sequence select="eo:taint(concat($prefix, ' takes ', normalize-space($sides[@attr = $side || $eo:cactoos][last()]), ' on the ', $side, ' side of the fork ', $sides[1]/@meta, ', which names no argument bound to the fork'))"/>
     </xsl:if>
     <xsl:sequence select="eo:bound($bind, $prefix)"/>
   </xsl:function>
@@ -2074,7 +2074,7 @@
     <xsl:variable name="params" select="eo:params($symbol)"/>
     <xsl:choose>
       <xsl:when test="empty($params)">
-        <xsl:sequence select="concat('    private ', if ($type = 'double') then 'Double' else $type, ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', replace(string($body), '(^|&#10;)( +)return ', concat('$1$2return this.', $name, ' = ')), '    }&#10;')"/>
+        <xsl:sequence select="concat('    private ', if ($type = 'double') then 'Double' else $type, ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', replace(string($body), '(^|&#10;)( +)return ', '$1$2return this.' || $name || ' = '), '    }&#10;')"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="concat('    private ', $type, ' ', $name, '(', string-join($params ! ('final Phi ' || .), ', '), ') {&#10;', $body, '    }&#10;')"/>
