@@ -793,8 +793,10 @@
   The Java of the double a meta comes to, as the atom of a number reads
   its operand: the literal of the bytes a copy of "number" holds, when
   they are a constant of eight bytes, the method of a record the atom
-  computes as a double, as "eo:folded" explains, or else the object of the
-  meta, dataized and read as a double.
+  computes as a double, as "eo:folded" explains, the double of the object
+  a copy that binds nothing but its "ρ" copies, since such a copy is that
+  object, as "eo:binds" explains, or else the object of the meta,
+  dataized and read as a double.
   -->
   <xsl:function name="eo:figure" as="xs:string">
     <xsl:param name="meta" as="xs:string"/>
@@ -808,6 +810,9 @@
       </xsl:when>
       <xsl:when test="exists(eo:folding($meta))">
         <xsl:sequence select="concat('this.', eo:slot(string($record/@meta)), '()')"/>
+      </xsl:when>
+      <xsl:when test="exists($record) and eo:path($meta) = '' and empty(eo:sides($meta)) and not(eo:entry(string($record/@meta))) and empty(eo:binds($record)) and matches(string($record/@of), '^[^.Φ]+$')">
+        <xsl:sequence select="eo:figure(string($record/@of), $prefix)"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="concat('new Dataized(', eo:computed($meta, $prefix), ').asNumber()')"/>
