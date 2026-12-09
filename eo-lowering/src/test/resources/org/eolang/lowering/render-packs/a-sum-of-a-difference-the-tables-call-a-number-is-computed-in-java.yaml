@@ -110,16 +110,16 @@ java: |
           if (this.𝑛_0_2 != null) {
               return this.𝑛_0_2;
           }
-          return this.𝑛_0_2 = new PhApplication(this.take("ρ").take("factor"), "depth", this.𝑒_0_9());
+          return this.𝑛_0_2 = new PhApplication(this.take("ρ").take("factor"), "depth", new PhLazy(() -> new Data.ToPhi(this.𝑒_0_9())));
       }
 
-      private Phi 𝑒_0_9;
+      private Double 𝑒_0_9;
 
-      private Phi 𝑒_0_9() {
+      private double 𝑒_0_9() {
           if (this.𝑒_0_9 != null) {
               return this.𝑒_0_9;
           }
-          return this.𝑒_0_9 = new PhLazy(() -> new Data.ToPhi(new Dataized(this.𝑒_0_7()).asNumber() + 1.0d));
+          return this.𝑒_0_9 = new Dataized(this.𝑒_0_7()).asNumber() + 1.0d;
       }
 
       private Phi 𝑒_0_7;
