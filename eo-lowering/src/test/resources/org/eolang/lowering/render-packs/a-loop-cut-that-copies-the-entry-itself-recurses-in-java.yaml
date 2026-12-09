@@ -218,16 +218,16 @@ java: |
               if (this.𝑛_3_5 != null) {
                   return this.𝑛_3_5;
               }
-              return this.𝑛_3_5 = new PhApplication(this.copy.take("ρ").take("ρ").take("sine").take("factor"), "depth", this.𝑒_3_3());
+              return this.𝑛_3_5 = new PhApplication(this.copy.take("ρ").take("ρ").take("sine").take("factor"), "depth", new PhLazy(() -> new Data.ToPhi(this.𝑒_3_3())));
           }
 
-          private Phi 𝑒_3_3;
+          private Double 𝑒_3_3;
 
-          private Phi 𝑒_3_3() {
+          private double 𝑒_3_3() {
               if (this.𝑒_3_3 != null) {
                   return this.𝑒_3_3;
               }
-              return this.𝑒_3_3 = new PhLazy(() -> new Data.ToPhi(new Dataized(this.copy.take("v🌵depth")).asNumber() + 1.0d));
+              return this.𝑒_3_3 = new Dataized(this.copy.take("v🌵depth")).asNumber() + 1.0d;
           }
       }
   }
