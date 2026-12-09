@@ -316,7 +316,9 @@
   <!--
   Stop the rendering of an entry whose protocol is no tree of ifs: one that
   ran out of time, reached the limit of rewriting cycles, of nodes, or of
-  memory, holds no run, defines a symbol twice, forks on two conditions at
+  memory, holds no run, defines a symbol twice, joins two sides by assuming
+  that a symbol phino minted off an object nobody knows is the other side,
+  which only a loop phino cut gives ground for, forks on two conditions at
   one place, forks afresh on a condition the flow decided before, forks on
   a side phino never ran, as it does when "max-paths" cuts the run, or
   takes a side of a condition no fork above decided, or the other side of
@@ -347,6 +349,9 @@
         <xsl:sequence select="eo:taint(concat('The symbol ', current-grouping-key(), ' of the entry ', $number, ' is defined ', count(current-group()), ' times, while phino mints every symbol once'))"/>
       </xsl:if>
     </xsl:for-each-group>
+    <xsl:for-each select="$eo:doc//assumed[@symbol = $eo:doc//(opaque | fed)/@symbol]">
+      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' assumed ', @symbol, ' is ', @as, ', while phino minted ', @symbol, ' off an object nobody knows'))"/>
+    </xsl:for-each>
     <xsl:for-each-group select="$eo:doc//forked[@on]" group-by="eo:place(eo:where(.))">
       <xsl:if test="count(current-group()) &gt; 1">
         <xsl:sequence select="eo:taint(concat('The entry ', $number, ' forks on ', string-join(current-group()/@on, ' and on '), ' ', eo:at(current-grouping-key()), ', while every run forks on one condition there'))"/>
