@@ -40,8 +40,11 @@
   in the place of every call, a joined one is an if that returns one branch
   or the other, or throws the message of the copy of "throw" that a side
   raised, or a failure when that side came to a bare ⊥, when phino took
-  that side for the terminator, and a deferred one is the copy of an object of the entry with
-  its arguments bound, which phino left for the run to work out. A loop
+  that side for the terminator, and a deferred one is the copy of an object of the entry,
+  or of an object a record of the protocol spells out, with
+  its arguments bound, which phino left for the run to work out. A copy
+  of the fork an atom answers inside a bool is an if on the condition of
+  the fork, which returns the side the condition takes. A loop
   phino cut gets no symbol, so a flow that met one makes the entry a taint.
   The copy is made where phino defers it, and dataized only where a λ reads
   it as an operand, since phino read it as data right there. The root of a flow is
@@ -100,8 +103,10 @@
   What every λ the atom can spell is: the Java type of what its operation
   computes, the Java types its operation reads its operands as, in the
   order phino lists them, and the Java of the operation with a numbered
-  hole for each operand. These types live inside the operation alone: the
-  symbol it mints is bytes, like every other symbol. Out of its range, the atom of
+  hole for each operand. The Java computes a value of exactly that type,
+  so a count, which Java gives as an int, is cast to a double. The symbol
+  an operation mints is of that type only when it is a double, as
+  "eo:type" explains, and bytes otherwise. Out of its range, the atom of
   "L_bytes_slice" returns the "cant-slice" its caller binds, which the
   protocol does not hold. No object of eo-runtime binds it, so reading it
   fails, and "Slice" fails the same way. A caller that binds it loses its
@@ -114,13 +119,29 @@
   computes the whole record as an object, by calling the atom of eo-runtime
   that makes it. The atom keeps that object, so that the system is called
   once for all the fields, and each symbol reads its own field off it.
+  The λ of a row is here too when Java computes the bits its formation
+  computes in EO, so that its symbol is computed with no object built and
+  no attribute dispatched, as it would be when the atom dataized the row.
+  So "neg" is the number times minus one, as "neg.eo" has it, and not the
+  number negated, since EO keeps the bits of a NaN it negates, while Java
+  flips its sign; and "and" and "or" read their second bool only when the
+  first does not decide, as "bool.eo" reads "x". Only a NaN with a payload
+  comes out with other bits than in EO, the way it does out of "plus".
   -->
   <xsl:variable name="eo:operations" as="element()*">
     <op λ="L_number_plus" type="double" args="double double">⟨1⟩ + ⟨2⟩</op>
     <op λ="L_number_times" type="double" args="double double">⟨1⟩ * ⟨2⟩</op>
     <op λ="L_number_div" type="double" args="double double">⟨1⟩ / ⟨2⟩</op>
     <op λ="L_number_gt" type="boolean" args="double double">⟨1⟩ &gt; ⟨2⟩</op>
-    <op λ="L_bytes_size" type="double" args="byte[]">⟨1⟩.length</op>
+    <op λ="L_number_neg" type="double" args="double">⟨1⟩ * -1.0d</op>
+    <op λ="L_number_abs" type="double" args="double">Math.abs(⟨1⟩)</op>
+    <op λ="L_number_floor" type="double" args="double">Math.floor(⟨1⟩)</op>
+    <op λ="L_number_is_nan" type="boolean" args="double">Double.isNaN(⟨1⟩)</op>
+    <op λ="L_number_is_finite" type="boolean" args="double">Double.isFinite(⟨1⟩)</op>
+    <op λ="L_bool_and" type="boolean" args="boolean boolean">⟨1⟩ &amp;&amp; ⟨2⟩</op>
+    <op λ="L_bool_or" type="boolean" args="boolean boolean">⟨1⟩ || ⟨2⟩</op>
+    <op λ="L_bytes_as_bytes" type="byte[]" args="byte[]">⟨1⟩</op>
+    <op λ="L_bytes_size" type="double" args="byte[]">(double) ⟨1⟩.length</op>
     <op λ="L_bytes_eq" type="boolean" args="byte[] byte[]">java.util.Arrays.equals(⟨1⟩, ⟨2⟩)</op>
     <op λ="L_bytes_and" type="byte[]" args="byte[] byte[]">new BytesOf(⟨1⟩).and(new BytesOf(⟨2⟩)).take()</op>
     <op λ="L_bytes_or" type="byte[]" args="byte[] byte[]">new BytesOf(⟨1⟩).or(new BytesOf(⟨2⟩)).take()</op>
@@ -131,9 +152,9 @@
     <op λ="L_bytes_slice" type="byte[]" args="byte[] double double">new Slice(⟨1⟩, ⟨2⟩, ⟨3⟩).delta()</op>
     <op λ="L_dataized" type="byte[]" args="byte[]">⟨1⟩</op>
     <op λ="L_os_name" type="byte[]" args="">System.getProperty("os.name").getBytes(java.nio.charset.StandardCharsets.UTF_8)</op>
-    <op λ="L_posix_close" type="double" args="double">org.eolang.posix.CStdLib.INSTANCE.close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
-    <op λ="L_win32_close" type="double" args="double">org.eolang.sys.win32.Msvcrt.INSTANCE._close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
-    <op λ="L_chunk_size" type="double" args="double">Heaps.INSTANCE.size(new Natural(new Expect&lt;&gt;("id", () -&gt; new Data.ToPhi(⟨1⟩))).it())</op>
+    <op λ="L_posix_close" type="double" args="double">(double) org.eolang.posix.CStdLib.INSTANCE.close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
+    <op λ="L_win32_close" type="double" args="double">(double) org.eolang.sys.win32.Msvcrt.INSTANCE._close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
+    <op λ="L_chunk_size" type="double" args="double">(double) Heaps.INSTANCE.size(new Natural(new Expect&lt;&gt;("id", () -&gt; new Data.ToPhi(⟨1⟩))).it())</op>
     <op λ="L_chunk_read" type="byte[]" args="double double double">Heaps.INSTANCE.fetched(new Natural(new Expect&lt;&gt;("id", () -&gt; new Data.ToPhi(⟨1⟩))).it(), new Natural(new Expect&lt;&gt;("offset", () -&gt; new Data.ToPhi(⟨2⟩))).it(), new Natural(new Expect&lt;&gt;("length", () -&gt; new Data.ToPhi(⟨3⟩))).it()).bytes().get()</op>
     <op λ="L_posix_gettimeofday" type="Phi" args="" fields="code seconds micros">new EOposix$EOgettimeofday().take(Phi.LAMBDA)</op>
     <op λ="L_win32_ftime64_s" type="Phi" args="" fields="code seconds micros">new EOwin32$EOftime64_s().take(Phi.LAMBDA)</op>
@@ -150,7 +171,10 @@
   <xsl:key name="eo:number" match="dataized[@number] | symbolized[@number]" use="upper-case(normalize-space(.))"/>
   <xsl:key name="eo:deferred" match="deferred | looped[@symbol]" use="@symbol"/>
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
-  <xsl:key name="eo:aliased" match="answered | morphed | bound" use="@meta"/>
+  <xsl:key name="eo:aliased" match="answered | morphed | bound | shared | evaluated | remembered[@meta]" use="@meta"/>
+  <xsl:key name="eo:binding" match="bound" use="@meta"/>
+  <xsl:key name="eo:dataization" match="manufactured | dataized" use="@meta"/>
+  <xsl:key name="eo:memoized" match="memoized" use="key('eo:recorded', @of)[1][self::formed][@of] ! eo:copy(.)"/>
   <!-- The voids of this entry, by symbol, each as its path and its carrier. -->
   <xsl:variable name="eo:voids" as="map(xs:string, xs:string+)">
     <xsl:map>
@@ -186,6 +210,11 @@
   the "φ" of the entry, which is the body.
   -->
   <xsl:variable name="eo:answer" as="element()?" select="$eo:run/morph[@at = $eo:run/boxed[1]/@meta]/morphed[last()]"/>
+  <!--
+  The meta of the copy the entry is, or nothing: the answer of the morph
+  that phino starts the run with, on the entry itself.
+  -->
+  <xsl:variable name="eo:entry" as="xs:string?" select="$eo:run/morph[@at = $eo:run/@at]/morphed[last()]/@meta ! string(.)"/>
   <!-- The sign a decision is spelled with, for every side a fork may take. -->
   <xsl:variable name="eo:signs" as="map(xs:string, xs:string)" select="map {'left': '+', 'right': '-'}"/>
   <!--
@@ -202,7 +231,10 @@
         <xsl:sequence select="eo:checked()"/>
         <xsl:variable name="reached" select="eo:reached()"/>
         <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
-          <xsl:value-of select="eo:java(eo:kept($reached) || eo:block((), 2), string-join($reached ! concat('&#10;', eo:method(.)), ''))"/>
+          <xsl:variable name="body" select="eo:kept($reached) || eo:block((), 2)"/>
+          <xsl:variable name="symbols" as="map(xs:string, xs:string)*" select="$reached ! map {eo:name(.): concat('&#10;', eo:method(.))}"/>
+          <xsl:variable name="pieces" as="map(xs:string, xs:string)*" select="($symbols, eo:pieces($body || string-join($symbols ! .?*, ''), ()))"/>
+          <xsl:value-of select="if (some $piece in $pieces satisfies contains($piece?*, 'new Level(')) then eo:leveled($body, $pieces) else eo:java($body, string-join($pieces ! .?*, ''))"/>
         </atom>
         <xsl:catch errors="eo:taint">
           <taint>
@@ -537,12 +569,13 @@
   The bytes of a message the protocol names by the meta of its record, as
   phino writes bytes, or nothing when the message is not the record that
   applies "Φ.string" to the record of literal bytes alone, which is how
-  phino writes a string literal.
+  phino writes a string literal. Either meta may also be an alias of the
+  meta of its record.
   -->
   <xsl:function name="eo:octets" as="xs:string?">
     <xsl:param name="message" as="xs:string"/>
-    <xsl:variable name="string" select="($eo:doc//(applied | formed)[@meta = $message])[1][@of = 'Φ.string' and count(*) = 1]/meta[@attr = 'φ']"/>
-    <xsl:variable name="bytes" select="normalize-space(($eo:doc//(applied | formed)[@meta = normalize-space($string)])[1][@of = 'Φ.bytes' and count(*) = 1]/datum[@attr = 'φ'])"/>
+    <xsl:variable name="string" select="eo:record($message)[@of = 'Φ.string' and count(*) = 1]/meta[@attr = 'φ']"/>
+    <xsl:variable name="bytes" select="normalize-space((if (exists($string)) then eo:record(normalize-space($string)) else ())[@of = 'Φ.bytes' and count(*) = 1]/datum[@attr = 'φ'])"/>
     <xsl:if test="matches($bytes, '^(--|[0-9A-F]{2}-|[0-9A-F]{2}(-[0-9A-F]{2})+)$')">
       <xsl:sequence select="$bytes"/>
     </xsl:if>
@@ -555,16 +588,21 @@
   <!--
   The Java that builds the object a record of the protocol names, so that
   the atom can dataize it: the object the record copies, applied to every
-  argument the record binds. The record copies an object of the world,
+  argument the record binds, which is the call of the method of the
+  record, as "eo:records" explains. The record copies an object of the world,
   outside the entry, or a dispatch on another record, and every argument
   is bytes, another record, a dispatch on one, or a symbol. A symbol is
   read the way a copy reads it, so a void arrives as the object it is and
   anything else as the value of its method. Bytes under "Φ.bytes" are
   written as "Data.ToPhi", which is "Φ.bytes" applied to them already, so
-  the hop through it is left out. A record that binds "ρ" to the formation
-  of the entry says only that its object is an attribute of the entry,
-  which every object the atom takes off itself already is, so that "ρ" is
-  left out too. Anything else names an object this stage cannot build,
+  the hop through it is left out. A "ρ" the record binds is left out
+  too, since its object has one already, as "eo:binds" explains. A record
+  that spells out the very carrier the planting put in a void, around the
+  symbol of that void, is the void itself, as "eo:planted" explains. A record
+  that spells out the formation of the entry is the "ρ" of the atom,
+  since the atom is the "φ" of that formation. A record that names the fork of an atom is the side of
+  that fork its condition takes, as "eo:forked" builds it. Anything else
+  names an object this stage cannot build,
   since it never parses a phi-expression, so its entry is a taint, whose
   reason opens with the subject, the object that is being built.
   -->
@@ -573,34 +611,199 @@
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="binds" select="eo:binds($record)"/>
+    <xsl:variable name="sides" select="eo:sides($meta)"/>
     <xsl:choose>
+      <xsl:when test="exists($sides)">
+        <xsl:sequence select="eo:forked($sides, $prefix)"/>
+      </xsl:when>
       <xsl:when test="eo:path($meta) != ''">
         <xsl:sequence select="eo:dispatched(eo:path($meta), $prefix)"/>
       </xsl:when>
-      <xsl:when test="empty($record/@of)">
+      <xsl:when test="exists($record) and eo:entry(string($record/@meta))">
+        <xsl:sequence select="'this.take(&quot;ρ&quot;)'"/>
+      </xsl:when>
+      <xsl:when test="empty($record)">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of ', $meta, ', which no record of the protocol spells out, so the atom cannot build it'))"/>
+      </xsl:when>
+      <xsl:when test="empty($record/@of)">
+        <xsl:sequence select="eo:taint(concat($prefix, ' is built of the formation ', $meta, ', which no object of the world declares, so the atom cannot build it'))"/>
+      </xsl:when>
+      <xsl:when test="exists(eo:planted($record))">
+        <xsl:sequence select="eo:object(eo:planted($record))"/>
       </xsl:when>
       <xsl:when test="$record/@of = 'Φ.bytes' and count($binds) = 1 and $binds[self::datum and @attr = 'φ']">
         <xsl:sequence select="eo:literal-of(normalize-space($binds), 'Phi')"/>
       </xsl:when>
+      <xsl:when test="empty($binds)">
+        <xsl:sequence select="eo:dispatched(string($record/@of), $prefix)"/>
+      </xsl:when>
       <xsl:otherwise>
-        <xsl:variable name="object" select="eo:dispatched(string($record/@of), $prefix)"/>
-        <xsl:variable name="args" select="$binds ! concat('&quot;', eo:literal(eo:unveiled(@attr)), '&quot;, ', eo:bound(., $prefix))"/>
-        <xsl:sequence select="if (empty($args)) then $object else if (count($args) = 1) then 'new PhApplication(' || $object || ', ' || $args || ')' else 'new PhApplication(' || string-join(($object, $args ! ('new Bind(' || . || ')')), ', ') || ')'"/>
+        <xsl:sequence select="concat('this.', eo:slot(string($record/@meta)), '()')"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
   <!--
-  The arguments a record of the protocol binds, without the "ρ" it binds
-  to the formation of the entry, which the atom leaves out. Any other "ρ"
-  is one the runtime never lets a copy rebind, so its entry is a taint.
+  The void a record spells out as the very carrier the planting put in
+  it, or nothing: "Φ.bytes" around the symbol of a void of bytes, or
+  "Φ.number" or "Φ.string" around "Φ.bytes" around the symbol of a void
+  of that carrier, with no other attribute bound at any level. The
+  planting says the void holds exactly this object, so the atom takes the
+  void as it is, and builds no fresh copy of its bytes, which would lose
+  every attribute the void has computed and kept already, such as a
+  helper the void reaches through its own "ρ".
+  -->
+  <xsl:function name="eo:planted" as="xs:string?">
+    <xsl:param name="record" as="element()?"/>
+    <xsl:variable name="inner" select="if ($record/@of = ('Φ.number', 'Φ.string') and count($record/*) = 1 and $record/meta[@attr = 'φ']) then eo:record(normalize-space($record/meta)) else $record"/>
+    <xsl:variable name="void" select="if ($inner/@of = 'Φ.bytes' and count($inner/*) = 1 and $inner/symbol[@attr = 'φ']) then normalize-space($inner/symbol) else ''"/>
+    <xsl:variable name="carrier" select="if ($record/@of = 'Φ.bytes') then 'bytes' else substring-after($record/@of, 'Φ.')"/>
+    <xsl:sequence select="$void[map:contains($eo:voids, .)][$eo:voids(.)[2] = $carrier]"/>
+  </xsl:function>
+  <!--
+  The Java that applies the object a record copies to every argument the
+  record binds, which the method of the record runs once.
+  -->
+  <xsl:function name="eo:application" as="xs:string">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
+    <xsl:variable name="object" select="eo:dispatched(string($record/@of), $prefix)"/>
+    <xsl:variable name="args" select="eo:binds($record) ! concat('&quot;', eo:literal(eo:unveiled(@attr)), '&quot;, ', eo:bound(., $prefix))"/>
+    <xsl:sequence select="if (count($args) = 1) then 'new PhApplication(' || $object || ', ' || $args || ')' else 'new PhApplication(' || string-join(($object, $args ! ('new Bind(' || . || ')')), ', ') || ')'"/>
+  </xsl:function>
+  <!-- The name of the method and the field of the object a record applies, which is its meta, with no dot in it, since Java forbids one. -->
+  <xsl:function name="eo:slot" as="xs:string">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:sequence select="translate($meta, '·', '_')"/>
+  </xsl:function>
+  <!--
+  The methods of every record the Java calls, and of every record those
+  methods call in turn, each starting with an empty line, in the order the
+  calls are first met. A record is built by a method of its own, and not
+  in the place of every reader, since a record many readers share would
+  otherwise be built, and computed by the program, once for each of them.
+  -->
+  <xsl:function name="eo:records" as="xs:string">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="done" as="xs:string*"/>
+    <xsl:sequence select="string-join(eo:pieces($java, $done) ! .?*, '')"/>
+  </xsl:function>
+  <!--
+  The methods "eo:records" writes, one by one, each by the name of the
+  record it builds, in the same order.
+  -->
+  <xsl:function name="eo:pieces" as="map(xs:string, xs:string)*">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="done" as="xs:string*"/>
+    <xsl:variable name="fresh" select="distinct-values(analyze-string($java, 'this\.([𝑛𝑒][0-9_]*)\(\)')//*:group[@nr = 1] ! string(.))[not(. = $done)]"/>
+    <xsl:variable name="pieces" select="$fresh ! map {.: eo:built(.)}"/>
+    <xsl:sequence select="if (empty($fresh)) then () else ($pieces, eo:pieces(string-join($pieces ! .?*, ''), ($done, $fresh)))"/>
+  </xsl:function>
+  <!--
+  The method that builds the object a record applies once, or the number
+  the atom computes in its place, as "eo:folded" explains, and keeps it in
+  a field of the same name.
+  -->
+  <xsl:function name="eo:built" as="xs:string">
+    <xsl:param name="slot" as="xs:string"/>
+    <xsl:variable name="meta" select="translate($slot, '_', '·')"/>
+    <xsl:sequence select="concat('&#10;    private Phi ', $slot, ';&#10;&#10;', '    private Phi ', $slot, '() {&#10;', '        if (this.', $slot, ' != null) {&#10;', '            return this.', $slot, ';&#10;', '        }&#10;', '        return this.', $slot, ' = ', (eo:folded($meta), eo:application($meta))[1], ';&#10;', '    }&#10;')"/>
+  </xsl:function>
+  <!--
+  The Java of the number a record of an atom of "number" computes, as the
+  operation of its λ over two doubles, with no copy of the atom built, or
+  nothing when the record is no such copy, as "eo:folding" tells. The atom
+  reads the object the record takes the atom off as its "ρ", and the one
+  the record binds as its "b", each dataized and read as a double, and
+  computes the number only when a reader first asks it for anything, since
+  EO computes the copy only then. The number has no "ρ" and no "b" of the
+  copy, so a reader that took either of them off it would get what the
+  number has instead; no object of eo-runtime does that, and this is
+  accepted.
+  -->
+  <xsl:function name="eo:folded" as="xs:string?">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="op" select="eo:folding($meta)"/>
+    <xsl:if test="exists($op)">
+      <xsl:variable name="record" select="eo:record($meta)"/>
+      <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
+      <xsl:variable name="operands" select="(eo:figure(substring-before($record/@of, '.'), $prefix), eo:binds($record) ! (if (self::meta) then eo:figure(normalize-space(.), $prefix) else concat('new Dataized(', eo:bound(., $prefix), ').asNumber()')))"/>
+      <xsl:sequence select="concat('new PhLazy(() -&gt; new Data.ToPhi(', replace(replace(string($op), '⟨1⟩', $operands[1], 'q'), '⟨2⟩', $operands[2], 'q'), '))')"/>
+    </xsl:if>
+  </xsl:function>
+  <!--
+  The operation the atom computes a record with, as "eo:folded" explains,
+  or nothing: the record takes an attribute off a meta that "eo:numeric"
+  tells is a number, and binds its "b" and nothing else, while the λ of
+  that attribute of "number", named the way the planting names the λ of a
+  row, has an operation over two doubles that computes a double. Every
+  such atom computes it off its "ρ" and its "b".
+  -->
+  <xsl:function name="eo:folding" as="element()?" cache="yes">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="binds" select="eo:binds($record)"/>
+    <xsl:variable name="of" select="string($record/@of)"/>
+    <xsl:variable name="op" select="$eo:operations[@λ = concat('L_number_', replace(substring-after($of, '.'), '-', '_'))][@type = 'double'][@args = 'double double']"/>
+    <xsl:sequence select="$op[matches($of, '^[^.Φ]+\.[^.]+$')][count($binds) = 1][$binds[@attr = 'v🌵b'][self::meta or self::ref or self::symbol]][eo:numeric(substring-before($of, '.'))]"/>
+  </xsl:function>
+  <!--
+  Whether the object a meta names is a number for sure: a copy of
+  "number" that binds its "φ" and nothing else, a copy of such a number
+  that binds nothing but its "ρ", a number the atom computes, as
+  "eo:folded" explains, or a copy of an attribute of such a number that
+  "eo:decorates" vouches for. EO has no types, so anything else may be
+  any object, and an attribute taken off it may be the attribute of any
+  other object.
+  -->
+  <xsl:function name="eo:numeric" as="xs:boolean" cache="yes">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="binds" select="eo:binds($record)"/>
+    <xsl:sequence select="exists($record) and eo:path($meta) = '' and empty(eo:sides($meta)) and not(eo:entry(string($record/@meta))) and ($record/@of = 'Φ.number' and count($binds) = 1 and $binds/@attr = 'φ' or empty($binds) and matches(string($record/@of), '^[^.Φ]+$') and eo:numeric(string($record/@of)) or exists(eo:folding($meta)) or matches(string($record/@of), '^[^.Φ]+\.[^.]+$') and eo:numeric(substring-before($record/@of, '.')) and eo:decorates($record))"/>
+  </xsl:function>
+  <!--
+  Whether a record that takes an attribute off a number and binds it
+  stays a number, as the tables of "eo:infer" say: the attribute of
+  "number" it copies is an atom that returns a number, or a formation
+  whose body the tables say is a number and nothing else, with no copy
+  whose body they cannot tell, the record binds nothing but its voids,
+  and it has no attribute of its own that "number" has too, other than
+  "ρ" and "φ". An attribute of "number" taken off the copy is then the
+  one of the number its body comes to.
+  -->
+  <xsl:function name="eo:decorates" as="xs:boolean">
+    <xsl:param name="record" as="element()"/>
+    <xsl:variable name="type" select="key('eo:type', concat('Φ.number.', substring-after($record/@of, '.')), $eo:facts)[1]"/>
+    <xsl:variable name="is" select="if ($type/@returns) then eo:head(string($type/@returns)) else eo:returns(string($type/@id))"/>
+    <xsl:sequence select="exists($type) and count($is) = 1 and $is = 'Φ.number' and (exists($type/@returns) or empty(key('eo:row', concat($type/@id, '.φ'), $eo:answers)/(* | set/*)/self::unknown)) and (every $bind in eo:binds($record) satisfies exists($type/attr[@name = $bind/@attr][@void = 'true'])) and empty($type/attr[not(@name = ('ρ', 'φ'))][@name = key('eo:type', 'Φ.number', $eo:facts)[1]/attr/@name])"/>
+  </xsl:function>
+  <!--
+  The Java of the double a meta comes to, as the atom of a number reads
+  its operand: the literal of the bytes a copy of "number" holds, when
+  they are a constant of eight bytes, or else the object of the meta,
+  dataized and read as a double.
+  -->
+  <xsl:function name="eo:figure" as="xs:string">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="inner" select="eo:binds($record[@of = 'Φ.number'])[self::meta][@attr = 'φ'][count(eo:binds($record)) = 1] ! eo:record(normalize-space(.))"/>
+    <xsl:variable name="datum" select="normalize-space($inner[@of = 'Φ.bytes'][count(eo:binds(.)) = 1]/datum[@attr = 'φ'])"/>
+    <xsl:sequence select="if (matches($datum, '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$')) then eo:literal-of($datum, 'double') else concat('new Dataized(', eo:computed($meta, $prefix), ').asNumber()')"/>
+  </xsl:function>
+  <!--
+  The arguments a record of the protocol binds, without the "ρ" it binds,
+  which the atom leaves out. The object a record copies is taken off
+  another object, and the take gives it a "ρ" already, which the runtime
+  never lets a copy rebind, so a "ρ" bound to it again changes nothing.
+  The "site🌵" the siting gives to every "if" is left out too, since it
+  only tells phino where the "if" stands, and the program that runs has
+  no such attribute.
   -->
   <xsl:function name="eo:binds" as="element()*">
     <xsl:param name="record" as="element()?"/>
-    <xsl:for-each select="$record/*[@attr = 'ρ' and not(self::meta and eo:entry(normalize-space(.)))][1]">
-      <xsl:sequence select="eo:taint(concat('The record ', $record/@meta, ' of the entry ', $number, ' binds ρ to ', normalize-space(.), ', which the runtime never lets a copy rebind'))"/>
-    </xsl:for-each>
-    <xsl:sequence select="$record/*[not(@attr = 'ρ')]"/>
+    <xsl:sequence select="$record/*[not(@attr = ('ρ', 'site🌵'))]"/>
   </xsl:function>
   <!-- A record is the entry when it spells out the formation with the λ of the entry. -->
   <xsl:function name="eo:entry" as="xs:boolean">
@@ -633,12 +836,16 @@
   <!--
   The Java of a path the protocol writes: an object of the world, outside
   the entry, or a record, with the attributes taken off it one by one.
+  A path that names the fork of an atom, through the attributes records
+  bind, is that fork, and the attributes after it are taken off the side
+  the fork takes.
   -->
   <xsl:function name="eo:dispatched" as="xs:string">
     <xsl:param name="raw" as="xs:string"/>
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:variable name="path" select="eo:unrowed($raw)"/>
     <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
+    <xsl:variable name="sides" select="if ($head = 'Φ') then () else eo:sides($raw)"/>
     <xsl:choose>
       <xsl:when test="$head = 'Φ' and ($path = $locator or starts-with($path, concat($locator, '.')))">
         <xsl:sequence select="eo:taint(concat($prefix, ' reaches ', $path, ', which is inside ', $locator))"/>
@@ -646,24 +853,188 @@
       <xsl:when test="$head = 'Φ'">
         <xsl:sequence select="eo:global($path)"/>
       </xsl:when>
+      <xsl:when test="exists($sides)">
+        <xsl:sequence select="eo:forked($sides, $prefix)"/>
+      </xsl:when>
+      <xsl:when test="contains($raw, '.')">
+        <xsl:sequence select="concat(eo:dispatched(replace($raw, '\.[^.]*$', ''), $prefix), '.take(&quot;', eo:literal(eo:spelled(tokenize($raw, '\.')[last()])), '&quot;)')"/>
+      </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="string-join((eo:computed($head, $prefix), tokenize($path, '\.')[position() gt 1] ! concat('take(&quot;', eo:literal(eo:spelled(.)), '&quot;)')), '.')"/>
+        <xsl:sequence select="eo:computed($raw, $prefix)"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
   <!--
+  The meta a path names, when every attribute it takes off a meta is one
+  the record of that meta binds to another meta, or nothing. A meta that
+  is only an alias of a path names what that path names. An attribute
+  taken off a formation with a λ is what the λ answers, which no record
+  spells out, so such a path names nothing.
+  -->
+  <xsl:function name="eo:member" as="xs:string" cache="yes">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:variable name="names" select="tokenize($path, '\.')"/>
+    <xsl:choose>
+      <xsl:when test="empty($names)">
+        <xsl:sequence select="''"/>
+      </xsl:when>
+      <xsl:when test="count($names) = 1 and eo:path($path) != ''">
+        <xsl:sequence select="eo:member(eo:path($path))"/>
+      </xsl:when>
+      <xsl:when test="count($names) = 1">
+        <xsl:sequence select="$path"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="holder" select="eo:member(string-join($names[position() lt last()], '.'))"/>
+        <xsl:variable name="bind" select="eo:record($holder)[empty(@λ)]/meta[@attr = $names[last()]]"/>
+        <xsl:sequence select="normalize-space(string($bind[1]))"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+  <!--
+  The record of the fork of an atom a path names, followed by every
+  argument bound to that fork in the order they were bound, so that the
+  last one bound to a name is the one the fork holds, or nothing when
+  the path names no such fork. An atom that answers a bool, such as
+  "L_bytes_eq", answers "Φ.bool" with a formation of the λ "L_fork" as its
+  "fork", which phino spells out as a record with that λ. The fork has a
+  condition, "on🌵", and two sides, "left🌵" and "right🌵", which name its
+  voids "v🌵left" and "v🌵right", as the fork that "true" and "false" give
+  "bool" does. A record that applies a fork binds those voids.
+  -->
+  <xsl:function name="eo:sides" as="element()*" cache="yes">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:variable name="member" select="eo:member($path)"/>
+    <xsl:variable name="record" select="if ($member = '') then () else eo:record($member)"/>
+    <xsl:choose>
+      <xsl:when test="$record/@λ = 'L_fork'">
+        <xsl:sequence select="($record, $record/*)"/>
+      </xsl:when>
+      <xsl:when test="exists($record/@of) and empty($record/@λ) and tokenize($record/@of, '\.')[1] != 'Φ'">
+        <xsl:variable name="inner" select="eo:sides(string($record/@of))"/>
+        <xsl:sequence select="if (exists($inner)) then ($inner, $record/*) else ()"/>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
+  <!--
+  The sides a fork may take: the one its condition takes when the
+  condition is a constant, "FF-" for the left side and "00-" for the
+  right one, both of them when it is a symbol the atom computes, and
+  none when it is anything else.
+  -->
+  <xsl:function name="eo:taken" as="xs:string*">
+    <xsl:param name="sides" as="element()*"/>
+    <xsl:variable name="on" select="$sides[@attr = 'on🌵'][last()][self::datum or self::symbol]"/>
+    <xsl:variable name="bytes" select="$on ! upper-case(eo:bytes(normalize-space(.)))"/>
+    <xsl:choose>
+      <xsl:when test="$bytes = 'FF-'">
+        <xsl:sequence select="'left'"/>
+      </xsl:when>
+      <xsl:when test="$bytes = '00-'">
+        <xsl:sequence select="'right'"/>
+      </xsl:when>
+      <xsl:when test="$on[self::symbol] and not(eo:constant(normalize-space($on)))">
+        <xsl:sequence select="('left', 'right')"/>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
+  <!--
+  The argument a fork binds to one of its sides, left or right: the one
+  the void the side names holds, or the side itself, when it names no
+  attribute, or nothing, when the side names a void no argument fills, or
+  an attribute taken off another object, such as "ρ.left🌵.φ".
+  -->
+  <xsl:function name="eo:picked" as="element()?">
+    <xsl:param name="sides" as="element()*"/>
+    <xsl:param name="side" as="xs:string"/>
+    <xsl:variable name="pick" select="$sides[@attr = concat($side, $eo:cactoos)][last()]"/>
+    <xsl:sequence select="if ($pick[self::ref]) then $sides[@attr = normalize-space($pick)][last()][not(self::void)] else $pick[not(self::void)]"/>
+  </xsl:function>
+  <!--
+  The Java of a fork of an atom, given as "eo:sides" gives it: the side
+  its condition takes. A constant condition takes one side, so the fork
+  is that side, and the other one is never built. A condition the atom
+  computes makes the fork an if that builds the side it takes, and the
+  if runs only when a reader first asks the fork for anything, since EO
+  works out no object before that, so the condition is computed then
+  and not where the fork is built.
+  -->
+  <xsl:function name="eo:forked" as="xs:string">
+    <xsl:param name="sides" as="element()*"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="on" select="normalize-space($sides[@attr = 'on🌵'][last()])"/>
+    <xsl:variable name="taken" select="eo:taken($sides)"/>
+    <xsl:if test="empty($taken)">
+      <xsl:sequence select="eo:taint(concat($prefix, ' forks on ', $on, ' in the fork ', $sides[1]/@meta, ', which is neither a bool nor a symbol'))"/>
+    </xsl:if>
+    <xsl:variable name="java" select="$taken ! eo:branched($sides, ., $prefix)"/>
+    <xsl:sequence select="if (count($java) = 1) then $java else concat('new PhLazy(() -&gt; ', eo:value($on, 'boolean'), ' ? ', $java[1], ' : ', $java[2], ')')"/>
+  </xsl:function>
+  <!-- The Java of the object a fork binds to one of its sides, left or right. -->
+  <xsl:function name="eo:branched" as="xs:string">
+    <xsl:param name="sides" as="element()*"/>
+    <xsl:param name="side" as="xs:string"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="bind" select="eo:picked($sides, $side)"/>
+    <xsl:if test="empty($bind)">
+      <xsl:sequence select="eo:taint(concat($prefix, ' takes ', normalize-space($sides[@attr = $side || $eo:cactoos][last()]), ' on the ', $side, ' side of the fork ', $sides[1]/@meta, ', which names no argument bound to the fork'))"/>
+    </xsl:if>
+    <xsl:sequence select="eo:bound($bind, $prefix)"/>
+  </xsl:function>
+  <!--
+  The symbols a fork of an atom reads, given as "eo:sides" gives it: its
+  condition and every symbol of the sides it may take.
+  -->
+  <xsl:function name="eo:branching" as="xs:string*">
+    <xsl:param name="sides" as="element()*"/>
+    <xsl:variable name="picked" select="eo:taken($sides) ! eo:picked($sides, .)"/>
+    <xsl:sequence select="($sides[@attr = 'on🌵'][last()][self::symbol] ! normalize-space(.), eo:origins($picked))"/>
+  </xsl:function>
+  <!--
+  The symbols arguments a record binds are built from: a symbol itself,
+  and every symbol of a record or of the head of a path.
+  -->
+  <xsl:function name="eo:origins" as="xs:string*">
+    <xsl:param name="binds" as="element()*"/>
+    <xsl:sequence select="($binds[self::symbol] ! normalize-space(.), $binds[self::meta] ! eo:borne(normalize-space(.)), $binds[self::ref] ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.))"/>
+  </xsl:function>
+  <!--
   The record of the protocol that spells out the object a meta names. A
-  meta that is only an answer, a morph or a binding of another one stands
-  for the object that other one names.
+  record that copies the object a copy phino memoized copies, with the
+  same arguments, stands for the bytes phino memoized that copy as, when
+  they are a symbol or a datum, since the λ of that copy answers them,
+  and the atom has them computed already, while the copy would make the
+  program compute them once again. The answer of a memo is spelled out
+  with no memo asked, since phino may memoize a copy as that very copy.
   -->
   <xsl:function name="eo:record" as="element()?">
     <xsl:param name="meta" as="xs:string"/>
-    <xsl:variable name="record" select="key('eo:recorded', $meta, $eo:doc)[1]"/>
-    <xsl:variable name="alias" select="eo:alias($meta)"/>
-    <xsl:sequence select="if (exists($record) or $alias = '' or contains($alias, '.')) then $record else eo:record($alias)"/>
+    <xsl:variable name="record" select="eo:spelling($meta)"/>
+    <xsl:sequence select="($record[@of] ! key('eo:memoized', eo:copy(.), $eo:doc) ! eo:spelling(string(@as))[@of = 'Φ.bytes' and count(*) = 1 and (symbol | datum)[@attr = 'φ']], $record)[1]"/>
   </xsl:function>
   <!--
-  The path a meta stands for, when the answer, morph or binding that names
+  The record of the protocol that spells out the object a meta names, as
+  the protocol writes it. A meta that is only an answer, a morph, a
+  binding, a share, an evaluation or a memory of another one stands for
+  the object that other one names.
+  -->
+  <xsl:function name="eo:spelling" as="element()?">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="key('eo:recorded', $meta, $eo:doc)[1]"/>
+    <xsl:variable name="alias" select="eo:alias($meta)"/>
+    <xsl:sequence select="if (exists($record) or $alias = '' or contains($alias, '.')) then $record else eo:spelling($alias)"/>
+  </xsl:function>
+  <!--
+  The object a record copies and every argument it binds, in one line,
+  which two records share only when they copy one object with the same
+  arguments.
+  -->
+  <xsl:function name="eo:copy" as="xs:string">
+    <xsl:param name="record" as="element()"/>
+    <xsl:sequence select="string-join(($record/@of, $record/* ! concat(name(), ' ', @attr, ' ', normalize-space(.))), ' | ')"/>
+  </xsl:function>
+  <!--
+  The path a meta stands for, when the alias that names
   it, or the one that names that one in turn, is an attribute taken off
   another meta, or nothing when it stands for a record.
   -->
@@ -672,22 +1043,29 @@
     <xsl:variable name="alias" select="eo:alias($meta)"/>
     <xsl:sequence select="if (exists(key('eo:recorded', $meta, $eo:doc)) or $alias = '') then '' else if (contains($alias, '.')) then $alias else eo:path($alias)"/>
   </xsl:function>
-  <!-- The meta or path an answer, a morph or a binding gives another meta, or nothing. -->
+  <!--
+  The meta or path an alias gives another meta, or nothing: an answer, a
+  morph, a binding or a share, which names the object it holds; an
+  evaluation, which names what the λ of an object answered; or a memory,
+  which names the object phino remembers the meta to be, after "as".
+  -->
   <xsl:function name="eo:alias" as="xs:string">
     <xsl:param name="meta" as="xs:string"/>
-    <xsl:sequence select="normalize-space(key('eo:aliased', $meta, $eo:doc)[1])"/>
+    <xsl:sequence select="normalize-space(key('eo:aliased', $meta, $eo:doc)[1] ! (if (self::remembered) then @as else .))"/>
   </xsl:function>
   <!--
   Every symbol a record names, down to the bottom, so that the atom
   computes them before it throws. Whether the record can be built at all
   is not asked here, since a record that cannot says so where it is built,
-  and its entry is a taint either way.
+  and its entry is a taint either way. A record that names the fork of an
+  atom names the symbols the fork reads.
   -->
   <xsl:function name="eo:borne" as="xs:string*">
     <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="sides" select="eo:sides($meta)"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="binds" select="$record/*[not(@attr = 'ρ')]"/>
-    <xsl:sequence select="(eo:path($meta) ! tokenize(., '\.')[1][. != 'Φ'] ! eo:borne(.), ($record/@of, $binds[self::ref]) ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.), $binds[self::symbol] ! normalize-space(.), $binds[self::meta] ! eo:borne(normalize-space(.)))"/>
+    <xsl:sequence select="if (exists($sides)) then eo:branching($sides) else (eo:path($meta) ! tokenize(., '\.')[1][. != 'Φ'] ! eo:borne(.), $record/@of ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($binds))"/>
   </xsl:function>
   <!-- The symbols the message a flow throws is built from, or nothing when it throws none. -->
   <xsl:function name="eo:bearing" as="xs:string*">
@@ -700,7 +1078,7 @@
   <!-- The symbols the message of a copy of "throw" is built from, where the copy is named by its meta. -->
   <xsl:function name="eo:carried" as="xs:string*">
     <xsl:param name="copy" as="xs:string"/>
-    <xsl:sequence select="eo:borne(normalize-space(($eo:doc//(applied | formed)[@meta = $copy]/*[@attr = 'x'])[1]))"/>
+    <xsl:sequence select="eo:borne(normalize-space((key('eo:recorded', $copy, $eo:doc)/*[@attr = 'x'])[1]))"/>
   </xsl:function>
   <!-- The code points of bytes read as text in UTF-8, with -1 where they are no such text. -->
   <xsl:function name="eo:text" as="xs:integer*">
@@ -974,51 +1352,81 @@
   </xsl:function>
   <!--
   Every symbol some flow reaches, in the order phino minted them. The roots
-  are read at the leaves, and the condition of every fork where it forks.
-  The symbols are walked from the highest number down, and each one reached
-  reaches the symbols it reads. A root that is a void is returned as the
-  object it is, and is never read as data at all, and neither is a root
-  that is a constant. A joined symbol reads its condition and both of its
-  branches, and a deferred one the arguments it binds that are no voids,
-  since a void bound to a copy is the object it is as well.
+  are read at the leaves, and the condition of every fork where it forks,
+  and each symbol reached reaches the symbols it reads, whatever their
+  numbers are, since phino numbers the symbols of an answer it renamed
+  from an earlier one in the order they appear in that answer, so a
+  symbol may read one with a greater number. A root that is a void is
+  returned as the object it is, and is never read as data at all, and
+  neither is a root that is a constant. A joined symbol reads its
+  condition and both of its branches, and a deferred one the arguments it
+  binds that are no voids, since a void bound to a copy is the object it
+  is as well. A symbol that nothing defines, or one that reads itself
+  through the symbols it reads, leaves the atom nothing to compute it by.
   -->
   <xsl:function name="eo:reached" as="xs:string*">
     <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped)/@symbol, map:keys($eo:voids)))"/>
-    <xsl:variable name="seeds" as="xs:string*" select="(map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))])"/>
-    <xsl:iterate select="sort($all, (), function($s) { -eo:serial($s) })">
-      <xsl:param name="reached" as="xs:string*" select="distinct-values($seeds)"/>
-      <xsl:on-completion>
-        <xsl:for-each select="$reached[not(. = $all)][1]">
-          <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' is read, while nothing defines it'))"/>
-        </xsl:for-each>
-        <xsl:sequence select="sort($reached, (), eo:serial#1)"/>
-      </xsl:on-completion>
-      <xsl:variable name="symbol" select="."/>
-      <xsl:variable name="symbols" select="(if ($symbol = $reached) then eo:reads($symbol) else ())[not(eo:constant(.))]"/>
-      <xsl:for-each select="$symbols[eo:serial(.) &gt;= eo:serial($symbol)][1]">
-        <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' reads ', ., ', which was not minted before it'))"/>
-      </xsl:for-each>
-      <xsl:next-iteration>
-        <xsl:with-param name="reached" select="distinct-values(($reached, $symbols))"/>
-      </xsl:next-iteration>
-    </xsl:iterate>
+    <xsl:variable name="seeds" as="xs:string*" select="distinct-values((map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
+    <xsl:variable name="reached" select="map:keys(eo:closure(map:merge($seeds ! map:entry(string(.), true())), $seeds ! string(.), map:merge($all ! map:entry(string(.), true()))))"/>
+    <xsl:for-each select="$reached[not(. = $all)][1]">
+      <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' is read, while nothing defines it'))"/>
+    </xsl:for-each>
+    <xsl:for-each select="sort(eo:circular(map:merge($reached ! map:entry(string(.), true()))), (), eo:serial#1)[1]">
+      <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' reads itself, through the symbols it reads'))"/>
+    </xsl:for-each>
+    <xsl:sequence select="sort($reached, (), eo:serial#1)"/>
+  </xsl:function>
+  <!--
+  The symbols reached, and every symbol the ones just reached read, again
+  and again, until no new one comes. A symbol that nothing defines reads
+  nothing.
+  -->
+  <xsl:function name="eo:closure" as="map(xs:string, xs:boolean)">
+    <xsl:param name="reached" as="map(xs:string, xs:boolean)"/>
+    <xsl:param name="fresh" as="xs:string*"/>
+    <xsl:param name="all" as="map(xs:string, xs:boolean)"/>
+    <xsl:variable name="next" select="distinct-values($fresh[map:contains($all, .)] ! eo:reads(.)[not(eo:constant(.))])[not(map:contains($reached, .))]"/>
+    <xsl:sequence select="if (empty($next)) then $reached else eo:closure(map:merge(($reached, $next ! map:entry(string(.), true()))), $next, $all)"/>
+  </xsl:function>
+  <!--
+  The symbols that read themselves, or read one that does, through the
+  symbols they read. Those that read only symbols out of the rest are taken
+  away, again and again, and what is left can never be computed first.
+  -->
+  <xsl:function name="eo:circular" as="xs:string*">
+    <xsl:param name="left" as="map(xs:string, xs:boolean)"/>
+    <xsl:variable name="free" select="map:keys($left)[every $read in eo:reads(.)[not(eo:constant(.))] satisfies not(map:contains($left, $read))]"/>
+    <xsl:sequence select="if (empty($free)) then map:keys($left) else eo:circular(map:remove($left, $free))"/>
   </xsl:function>
   <!--
   The symbols and constants the atom reads to compute a symbol. A joined
   symbol reads its condition, the branches that are no terminators, and
-  the symbols the message it throws is built from. A deferred symbol reads
-  the arguments it binds that are no voids, and a minted one its operands.
-  A void reads nothing.
+  the symbols the message it throws is built from. A cut that stands for
+  a copy, as "eo:entered" finds, reads the symbols of that copy. A
+  deferred symbol reads
+  the arguments it binds that are no voids, and the symbols of the record
+  it copies, when phino names the object by a meta, or, when that record
+  is the fork of an atom, the condition of the fork, even a void, since
+  the atom forks on its bytes, and the sides it may take. A minted symbol
+  reads its operands. A void reads nothing.
   -->
-  <xsl:function name="eo:reads" as="xs:string*">
+  <xsl:function name="eo:reads" as="xs:string*" cache="yes">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:choose>
       <xsl:when test="exists(key('eo:joined', $symbol, $eo:doc))">
         <xsl:variable name="joined" select="key('eo:joined', $symbol, $eo:doc)[1]"/>
         <xsl:sequence select="(eo:condition($joined), ('left', 'right') ! eo:branch($joined, .)[not(. = $joined/@terminator)], $joined[@terminator = (@left, @right) and @raised] ! eo:carried(string(@raised)))"/>
       </xsl:when>
+      <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc)[1] ! eo:entered(.))">
+        <xsl:sequence select="eo:borne(eo:entered(key('eo:deferred', $symbol, $eo:doc)[1]))[not(map:contains($eo:voids, .))]"/>
+      </xsl:when>
       <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc))">
-        <xsl:sequence select="eo:arguments(key('eo:deferred', $symbol, $eo:doc)[1]) ! (if (self::symbol) then normalize-space(.) else if (self::meta) then eo:borne(normalize-space(.)) else ())[not(map:contains($eo:voids, .))]"/>
+        <xsl:variable name="copy" select="key('eo:deferred', $symbol, $eo:doc)[1]"/>
+        <xsl:variable name="raw" select="string(($copy/@object, $copy/@of)[1])"/>
+        <xsl:variable name="head" select="tokenize($raw, '\.')[1][. != 'Φ']"/>
+        <xsl:variable name="sides" select="if (exists($head)) then eo:sides($raw) else ()"/>
+        <xsl:variable name="forks" select="if (exists($sides)) then ($sides, eo:arguments($copy)) else ()"/>
+        <xsl:sequence select="($forks[@attr = 'on🌵'][last()][self::symbol] ! normalize-space(.), (if (exists($forks)) then eo:branching($forks) else (eo:origins(eo:arguments($copy)), $head ! eo:borne(.)))[not(map:contains($eo:voids, .))])"/>
       </xsl:when>
       <xsl:when test="map:contains($eo:voids, $symbol)"/>
       <xsl:otherwise>
@@ -1138,8 +1546,8 @@
   -->
   <xsl:function name="eo:condition" as="xs:string">
     <xsl:param name="joined" as="element()"/>
-    <xsl:variable name="bound" select="(root($joined)//bound[@meta = $joined/@on][. &lt;&lt; $joined])[last()]"/>
-    <xsl:sequence select="if (exists($bound)) then normalize-space((root($bound)//(manufactured | dataized)[@meta = normalize-space($bound)][. &lt;&lt; $bound])[last()]) else string($joined/@on)"/>
+    <xsl:variable name="bound" select="key('eo:binding', string($joined/@on), root($joined))[. &lt;&lt; $joined][last()]"/>
+    <xsl:sequence select="if (exists($bound)) then normalize-space(key('eo:dataization', normalize-space($bound), root($bound))[. &lt;&lt; $bound][last()]) else string($joined/@on)"/>
   </xsl:function>
   <!-- The symbol a joined symbol stands for on one side, left or right. -->
   <xsl:function name="eo:branch" as="xs:string">
@@ -1158,42 +1566,183 @@
   since the atom has nothing to bind that argument to, and a void left
   unset fails the copy once the program runs. A copy phino put a symbol
   in the place of, where it cut a loop, takes every argument as the record
-  of the protocol that spells it out.
+  of the protocol that spells it out. The "site🌵" of an "if" is no
+  argument the program that runs knows, so it is left out.
   -->
   <xsl:function name="eo:arguments" as="element()*">
     <xsl:param name="copy" as="element()"/>
-    <xsl:for-each select="$copy[self::deferred]/with/*[not(self::symbol)][1]">
+    <xsl:for-each select="$copy[self::deferred]/with/*[not(@attr = 'site🌵')][not(self::symbol)][1]">
       <xsl:sequence select="eo:taint(concat('The deferred symbol ', $copy/@symbol, ' of the entry ', $number, ' has the argument ', @attr, ', which is no symbol'))"/>
     </xsl:for-each>
-    <xsl:sequence select="$copy/with/*"/>
+    <xsl:sequence select="$copy/with/*[not(@attr = 'site🌵')]"/>
   </xsl:function>
   <!--
-  The object a copy is made of, as a chain of takes off the atom: the
-  object phino names, or the formation a deferred copy has no object for.
-  It must be inside the formation of the entry, since the atom reaches
-  nothing else, and outside its "φ", since the patching drops that "φ" along
-  with all it holds. A copy of a formation no object of the world declares,
-  which phino names by the record that spells the formation out, is one
-  the atom cannot reach either.
+  The Java of a copy, which phino deferred or put a symbol in the place of
+  where it cut a loop: the object phino names, or the formation a copy
+  has no object for, applied to the arguments it binds, with the
+  attributes phino took off the copy taken off it. An object of the world
+  is reached as a chain of takes off the atom, so it must be inside the
+  formation of the entry, since the atom reaches nothing else, and
+  outside its "φ", since the patching drops that "φ" along with all it
+  holds. An object phino names by a meta is the one its record spells
+  out, built the way "eo:dispatched" builds a path, unless the record
+  spells out a formation, which no object of the world declares, so the
+  atom cannot reach it. A copy of the fork of an atom is the side of the
+  fork its condition takes, and the arguments of the copy fill the
+  voids of the fork, so they are no arguments of that side. The "φ"
+  phino took off the end of the copy, as it does on its way down to the
+  data of an object, is left out, since an object is what its "φ" is for
+  any reader, while the "φ" of data is no object at all. A cut that
+  names no object is a taint, since the earlier object phino took it
+  for a repeat of has only its shape, not its arguments. A cut that
+  stands for the data of a copy, as "eo:entered" finds, is that copy,
+  and when that copy is the entry itself, as "eo:again" tells, it is the
+  object a "Level" of that copy gives, as "eo:leveled" explains, which
+  the atom builds only when a reader first asks it for anything, since EO
+  dataizes the copy only then.
   -->
   <xsl:function name="eo:copied" as="xs:string">
     <xsl:param name="deferred" as="element()"/>
-    <xsl:variable name="of" select="eo:unrowed(string(($deferred/@object, $deferred/@of)[1]))"/>
+    <xsl:variable name="entered" select="eo:entered($deferred)"/>
+    <xsl:variable name="prefix" select="concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
+    <xsl:sequence select="if (exists($entered) and eo:again($entered)) then concat('new PhLazy(() -&gt; new Level(', eo:computed($entered, $prefix), ').lambda())') else if (exists($entered)) then eo:computed($entered, $prefix) else eo:stopped($deferred)"/>
+  </xsl:function>
+  <!--
+  Whether the copy a cut stands for is the entry itself, one level
+  deeper: it copies the very object the entry copies, as the atom spells
+  it, binds the same voids of it and no "ρ", and the atom keeps no
+  record of a call, as "eo:kept" explains, which a level would have to
+  keep of its own.
+  -->
+  <xsl:function name="eo:again" as="xs:boolean">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="copy" select="eo:record($meta)"/>
+    <xsl:variable name="entry" select="$eo:entry ! eo:record(.)"/>
+    <xsl:try>
+      <xsl:sequence select="exists($entry[@of]) and exists($copy[@of]) and empty($copy/*[@attr = 'ρ']) and empty($eo:doc//*[@λ = $eo:operations[@fields]/@λ]) and deep-equal(sort(eo:binds($copy)/@attr ! string(.)), sort(eo:binds($entry)/@attr ! string(.))) and eo:dispatched(string($copy/@of), 'The copy a cut stands for') = eo:dispatched(string($entry/@of), 'The copy the entry is')"/>
+      <xsl:catch errors="eo:taint">
+        <xsl:sequence select="false()"/>
+      </xsl:catch>
+    </xsl:try>
+  </xsl:function>
+  <!--
+  The whole Java file of an atom whose run comes back to the entry itself,
+  as "eo:again" tells. The atom computes every level of that recursion
+  in a "Level" of its own, an inner class over the copy of the entry at
+  that level, and not in a copy of the entry that EO dataizes, whose atom
+  would compute all of it again. The lambda and every method that reads
+  the copy, as "eo:copying" tells, or calls a method that does, belong
+  to the level, which keeps what they compute for itself. Every other
+  method reads nothing but the "ρ" of the copy, which is the same object
+  at every level, so the atom keeps what it computes once for all of
+  them.
+  -->
+  <xsl:function name="eo:leveled" as="xs:string">
+    <xsl:param name="body" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
+    <xsl:variable name="calls" as="map(xs:string, xs:string*)" select="map:merge($pieces ! map {map:keys(.): distinct-values(analyze-string(.?*, 'this\.([𝜎𝑛𝑒][0-9_]*)\(')//*:group[@nr = 1] ! string(.))})"/>
+    <xsl:variable name="own" select="eo:spread($calls, $pieces[eo:copying(.?*)] ! map:keys(.))"/>
+    <xsl:variable name="shared" select="($pieces ! map:keys(.))[not(. = $own)]"/>
+    <xsl:variable name="class" select="eo:class()"/>
+    <xsl:variable name="level" select="concat('&#10;    private final class Level {&#10;', '        private final Phi copy;&#10;&#10;', '        Level(final Phi copy) {&#10;', '            this.copy = copy;&#10;', '        }&#10;&#10;', '        Phi lambda() {&#10;', eo:leveling('    ' || $body, $shared, $class), '        }&#10;', string-join($pieces[map:keys(.) = $own] ! eo:leveling(.?*, $shared, $class), ''), '    }&#10;')"/>
+    <xsl:sequence select="eo:java('        return new Level(this.take(&quot;ρ&quot;)).lambda();&#10;', string-join($pieces[not(map:keys(.) = $own)] ! .?*, '') || $level)"/>
+  </xsl:function>
+  <!--
+  Whether a method reads the copy of the entry, which is the "ρ" of the
+  atom: it takes anything off the atom but the "ρ" of that "ρ", which is
+  the same at every level, or hands the atom itself to someone.
+  -->
+  <xsl:function name="eo:copying" as="xs:boolean">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:variable name="rest" select="replace($java, 'this\.take\(&quot;ρ&quot;\)\.take\(&quot;ρ&quot;\)', '')"/>
+    <xsl:sequence select="contains($rest, 'this.take(') or matches($rest, '[^.\w]this\s*[,)]')"/>
+  </xsl:function>
+  <!--
+  The methods these ones are, and every method that calls one of them,
+  again and again, until no new one comes.
+  -->
+  <xsl:function name="eo:spread" as="xs:string*">
+    <xsl:param name="calls" as="map(xs:string, xs:string*)"/>
+    <xsl:param name="marked" as="xs:string*"/>
+    <xsl:variable name="fresh" select="map:keys($calls)[not(. = $marked)][$calls(.) = $marked]"/>
+    <xsl:sequence select="if (empty($fresh)) then $marked else eo:spread($calls, ($marked, $fresh))"/>
+  </xsl:function>
+  <!--
+  The Java of the atom moved into a "Level": one step deeper, reading
+  the copy of the level where it read the "ρ" of the atom, and calling a
+  method the atom keeps for all levels on the atom.
+  -->
+  <xsl:function name="eo:leveling" as="xs:string">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="shared" as="xs:string*"/>
+    <xsl:param name="class" as="xs:string"/>
+    <xsl:variable name="copied" select="replace(replace($java, '&#10;(.)', '&#10;    $1'), 'this\.take\(&quot;ρ&quot;\)', 'this.copy')"/>
+    <xsl:sequence select="string-join(analyze-string($copied, 'this\.([𝜎𝑛𝑒][0-9_]*)\(')/* ! (if (self::*:match and string(*:group) = $shared) then concat($class, '.this.', *:group, '(') else string(.)), '')"/>
+  </xsl:function>
+  <!--
+  The copy a cut stands for the data of, or nothing. phino boxes every
+  term it goes on to dataize in the frame of that dataization, and a cut
+  it makes right in that frame stands for the data of the term it boxed
+  under the place the cut names, when nothing but "φ" is taken after the
+  object it cut. When that term is the "φ" of a copy of an object, the
+  copy has the very same data, so the atom builds the copy, which may be
+  an atom of its own and recurse in Java, and not the fork phino stopped
+  at, whose sides EO would compute, one level of the copy at a time. A
+  cut in the frame of an operand, which phino may give the same place,
+  has no such box beside it. A copy of a fork, of a λ or of a formation
+  is not taken, nor a copy the atom cannot build, so that such a cut
+  stays what it was.
+  -->
+  <xsl:function name="eo:entered" as="xs:string?" cache="yes">
+    <xsl:param name="copy" as="element()"/>
+    <xsl:variable name="term" select="normalize-space($copy[self::looped][@by = 'dataize'][matches(string(@dispatch), '^(φ(\.φ)*)?$')]/../boxed[@meta = $copy/@at][1])"/>
+    <xsl:variable name="meta" select="replace($term, '\.φ$', '')"/>
+    <xsl:if test="ends-with($term, '.φ') and not(contains($meta, '.')) and exists(eo:record($meta)[self::formed][@of][empty(@λ)]) and empty(eo:sides($meta))">
+      <xsl:try>
+        <xsl:variable name="java" select="eo:computed($meta, 'The copy a cut stands for')"/>
+        <xsl:variable name="methods" select="eo:records($java, ())"/>
+        <xsl:sequence select="$meta[string-length(concat($java, $methods)) gt 0]"/>
+        <xsl:catch errors="eo:taint"/>
+      </xsl:try>
+    </xsl:if>
+  </xsl:function>
+  <!-- The Java of a copy phino deferred or cut, as "eo:copied" explains, when it stands for no copy "eo:entered" names. -->
+  <xsl:function name="eo:stopped" as="xs:string">
+    <xsl:param name="deferred" as="element()"/>
+    <xsl:if test="$deferred[self::looped][empty(@object)]">
+      <xsl:sequence select="eo:taint(concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number, ' stands for a cut phino names no object of'))"/>
+    </xsl:if>
+    <xsl:variable name="raw" select="string(($deferred/@object, $deferred[self::deferred]/@of)[1])"/>
+    <xsl:variable name="of" select="eo:unrowed($raw)"/>
     <xsl:variable name="names" select="tokenize(substring-after($of, concat($locator, '.')), '\.')"/>
-    <xsl:choose>
-      <xsl:when test="starts-with($of, '𝑛')">
-        <xsl:sequence select="eo:taint(concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number, ' copies the formation ', $of, ', which no object of the world declares'))"/>
-      </xsl:when>
-      <xsl:when test="empty($names)">
-        <xsl:sequence select="eo:taint(concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number, ' copies ', $of, ', which is not inside ', $locator))"/>
-      </xsl:when>
-      <xsl:when test="$names[1] = ('φ', 'body🌵')">
-        <xsl:sequence select="eo:taint(concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number, ' copies ', $of, ', which the atom replaces'))"/>
-      </xsl:when>
-      <xsl:otherwise>
-        <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! concat('.take(&quot;', eo:literal(eo:spelled(.)), '&quot;)')), '')"/>
-      </xsl:otherwise>
-    </xsl:choose>
+    <xsl:variable name="subject" select="concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
+    <xsl:variable name="meta" select="tokenize($raw, '\.')[1] != 'Φ'"/>
+    <xsl:variable name="sides" select="if ($meta) then eo:sides($raw) else ()"/>
+    <xsl:variable name="args" select="if (exists($sides)) then () else eo:arguments($deferred) ! ('new Bind(&quot;' || eo:literal(eo:unveiled(@attr)) || '&quot;, ' || eo:bound(., 'The argument ' || @attr || ' of the ' || name($deferred) || ' symbol ' || $deferred/@symbol || ' of the entry ' || $number) || ')')"/>
+    <xsl:variable name="object" as="xs:string">
+      <xsl:choose>
+        <xsl:when test="exists($sides)">
+          <xsl:sequence select="eo:forked(($sides, eo:arguments($deferred)), $subject)"/>
+        </xsl:when>
+        <xsl:when test="$meta and not(contains($raw, '.')) and eo:path($raw) = '' and exists(eo:record($raw)) and empty(eo:record($raw)/(@of | @λ))">
+          <xsl:sequence select="eo:taint(concat($subject, ' copies the formation ', $of, ', which no object of the world declares'))"/>
+        </xsl:when>
+        <xsl:when test="$meta">
+          <xsl:sequence select="eo:dispatched($raw, $subject)"/>
+        </xsl:when>
+        <xsl:when test="empty($names)">
+          <xsl:sequence select="eo:taint(concat($subject, ' copies ', $of, ', which is not inside ', $locator))"/>
+        </xsl:when>
+        <xsl:when test="$names[1] = ('φ', 'body🌵')">
+          <xsl:sequence select="eo:taint(concat($subject, ' copies ', $of, ', which the atom replaces'))"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! concat('.take(&quot;', eo:literal(eo:spelled(.)), '&quot;)')), '')"/>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:variable name="applied" select="if (exists($sides) or ($meta and empty($args))) then $object else concat('new PhApplication(', string-join(($object, $args), ', '), ')')"/>
+    <xsl:sequence select="string-join(($applied, tokenize(replace(string($deferred/@dispatch), '(^|\.)φ(\.φ)*$', ''), '\.')[. != ''] ! concat('take(&quot;', eo:literal(eo:spelled(.)), '&quot;)')), '.')"/>
   </xsl:function>
   <!--
   The Java of a symbol as an object a copy takes: a void and a copy as they
@@ -1293,26 +1842,59 @@
   </xsl:function>
   <!--
   The Java type of a symbol. A symbol is data, and data in EO is bytes, so
-  every symbol is bytes, whatever minted it: an operation reads its bytes
-  as a double or a bool only inside its own Java, and writes what it
-  computes back into bytes. A copy is an object, and so is a joined symbol
-  with a copy in one of its branches, since it holds the object of the
-  branch taken.
+  a symbol is bytes, unless the atom knows it is a double: one an
+  operation computes as a double, as "eo:computing" tells, or a joined
+  symbol whose every side is such a double or a constant of eight bytes,
+  with at least one double among them. The eight bytes of a double are
+  exactly the bytes EO keeps for it, so the atom keeps the double, and
+  writes no bytes that the next operation would only read back. A copy is
+  an object, and so is a joined symbol with a copy in one of its
+  branches, since it holds the object of the branch taken.
   -->
-  <xsl:function name="eo:type" as="xs:string">
+  <xsl:function name="eo:type" as="xs:string" cache="yes">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:variable name="joined" select="key('eo:joined', $symbol, $eo:doc)[1]"/>
+    <xsl:variable name="sides" select="$joined ! (eo:branch(., 'left'), eo:branch(., 'right'))[not(. = $joined/@terminator)]"/>
     <xsl:choose>
       <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc))">
         <xsl:sequence select="'Phi'"/>
       </xsl:when>
-      <xsl:when test="exists($joined) and (eo:branch($joined, 'left'), eo:branch($joined, 'right'))[not(. = $joined/@terminator)][not(eo:constant(.))] ! eo:type(.) = 'Phi'">
+      <xsl:when test="exists($joined) and $sides[not(eo:constant(.))] ! eo:type(.) = 'Phi'">
         <xsl:sequence select="'Phi'"/>
+      </xsl:when>
+      <xsl:when test="exists($joined) and exists($sides[not(eo:constant(.))]) and (every $side in $sides satisfies (if (eo:constant($side)) then matches(eo:bytes($side), '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$') else eo:type($side) = 'double'))">
+        <xsl:sequence select="'double'"/>
+      </xsl:when>
+      <xsl:when test="empty($joined) and eo:computing($symbol) = 'double'">
+        <xsl:sequence select="'double'"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="'byte[]'"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!--
+  The Java type the operation of a minted symbol computes, or nothing when
+  the atom computes the symbol some other way: a void, a symbol of a row
+  the table of operations does not spell, or of a field of a record. An
+  operation that hands its one operand on as it is, as "eo:handed" tells,
+  computes a double when that operand is one.
+  -->
+  <xsl:function name="eo:computing" as="xs:string?">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:if test="exists(key('eo:minted', $symbol, $eo:doc)) and not(map:contains($eo:voids, $symbol)) and empty(eo:recorded($symbol))">
+      <xsl:sequence select="if (eo:handed($symbol)) then 'double' else string($eo:operations[@λ = eo:lambda($symbol)]/@type)[. != '']"/>
+    </xsl:if>
+  </xsl:function>
+  <!--
+  Whether a minted symbol is a double its operation only hands on: the
+  Java of the operation is its one operand, as the one of "L_dataized"
+  is, and that operand is a symbol of the type double.
+  -->
+  <xsl:function name="eo:handed" as="xs:boolean">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:variable name="operands" select="eo:operands($symbol)"/>
+    <xsl:sequence select="normalize-space($eo:operations[@λ = eo:lambda($symbol)]) = '⟨1⟩' and count($operands) = 1 and not(eo:constant($operands[1])) and eo:type($operands[1]) = 'double'"/>
   </xsl:function>
   <!-- The Java of a token, as a value of the type its reader wants. -->
   <xsl:function name="eo:value" as="xs:string">
@@ -1381,7 +1963,11 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
-  <!-- The Java of a value of one type, read as a value of another one. -->
+  <!--
+  The Java of a value of one type, read as a value of another one. A
+  double read as an object becomes the object of its eight bytes, not a
+  number, since a symbol stands for the bytes an object dataizes to.
+  -->
   <xsl:function name="eo:cast" as="xs:string">
     <xsl:param name="java" as="xs:string"/>
     <xsl:param name="from" as="xs:string"/>
@@ -1390,6 +1976,9 @@
       <xsl:when test="$from = $to">
         <xsl:sequence select="$java"/>
       </xsl:when>
+      <xsl:when test="$to = 'Phi' and $from = 'double'">
+        <xsl:sequence select="concat('new Data.ToPhi(', eo:cast($java, $from, 'byte[]'), ')')"/>
+      </xsl:when>
       <xsl:when test="$to = 'Phi'">
         <xsl:sequence select="concat('new Data.ToPhi(', $java, ')')"/>
       </xsl:when>
@@ -1397,7 +1986,7 @@
         <xsl:sequence select="concat('new Dataized(', $java, ').', map {'byte[]': 'take()', 'double': 'asNumber()', 'boolean': 'asBool()'}($to))"/>
       </xsl:when>
       <xsl:when test="$from = 'byte[]' and $to = 'double'">
-        <xsl:sequence select="concat('new Dataized(new Data.ToPhi(', $java, ')).asNumber()')"/>
+        <xsl:sequence select="concat('new BytesOf(', $java, ').asNumber()')"/>
       </xsl:when>
       <xsl:when test="$from = 'double' and $to = 'byte[]'">
         <xsl:sequence select="concat('java.nio.ByteBuffer.allocate(8).putDouble(', $java, ').array()')"/>
@@ -1440,9 +2029,16 @@
   calls it, so that a symbol only one side of an if reads is computed on
   that side alone. A joined symbol asks its condition and computes the
   branch of the side it takes, and nothing of the other side. A symbol the
-  λ of a row minted dataizes the object of the row, a symbol of a field of
+  λ of a row minted dataizes the object of the row, unless the table of
+  operations spells that λ, a symbol of a field of
   a record reads that field off the record its method takes, and a symbol
   any other λ minted is the operation of that λ over its operands.
+  The method keeps what it computed in a field of the same name, so that
+  every later reader gets it without computing it again, the way "AtOnce"
+  keeps an attribute of an object of the program. A double is kept in a
+  field of the class "Double", which holds nothing until the method first
+  runs. A method that takes a record keeps nothing, since every record it
+  is given makes its own.
   -->
   <xsl:function name="eo:method" as="xs:string">
     <xsl:param name="symbol" as="xs:string"/>
@@ -1457,10 +2053,9 @@
           <xsl:sequence select="concat('        if (', eo:value(eo:condition($joined), 'boolean'), ') {&#10;', '            ', eo:side($joined, 'left', $type), '&#10;', '        } else {&#10;', '            ', eo:side($joined, 'right', $type), '&#10;', '        }&#10;')"/>
         </xsl:when>
         <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc))">
-          <xsl:variable name="deferred" select="key('eo:deferred', $symbol, $eo:doc)[1]"/>
-          <xsl:sequence select="concat('        return new PhApplication(', string-join((eo:copied($deferred), eo:arguments($deferred) ! ('new Bind(&quot;' || eo:literal(eo:unveiled(@attr)) || '&quot;, ' || eo:bound(., 'The argument ' || @attr || ' of the ' || name($deferred) || ' symbol ' || $deferred/@symbol || ' of the entry ' || $number) || ')')), ', '), ');&#10;')"/>
+          <xsl:sequence select="concat('        return ', eo:copied(key('eo:deferred', $symbol, $eo:doc)[1]), ';&#10;')"/>
         </xsl:when>
-        <xsl:when test="map:contains($eo:rows, eo:lambda($symbol))">
+        <xsl:when test="map:contains($eo:rows, eo:lambda($symbol)) and empty($eo:operations[@λ = eo:lambda($symbol)])">
           <xsl:sequence select="concat('        return new Dataized(', eo:rowed($symbol), ').take();&#10;')"/>
         </xsl:when>
         <xsl:when test="exists(eo:recorded($symbol))">
@@ -1471,20 +2066,30 @@
           <xsl:variable name="wants" select="eo:wants($symbol)"/>
           <xsl:variable name="operands" select="eo:operands($symbol)"/>
           <xsl:variable name="held" as="xs:integer*" select="for $i in 1 to count($wants) return (if (eo:constant($operands[$i]) and count(tokenize(string($op), '⟨' || $i || '⟩')) gt 2) then $i else ())"/>
-          <xsl:sequence select="concat(string-join(for $i in $held return ('        final ' || $wants[$i] || ' ' || eo:held(eo:name($symbol), $i) || ' = ' || eo:value($operands[$i], $wants[$i]) || ';&#10;'), ''), '        return ', eo:cast(eo:filled($symbol, $held), string($op/@type), $type), ';&#10;')"/>
+          <xsl:sequence select="concat(string-join(for $i in $held return ('        final ' || $wants[$i] || ' ' || eo:held(eo:name($symbol), $i) || ' = ' || eo:value($operands[$i], $wants[$i]) || ';&#10;'), ''), '        return ', eo:cast(eo:filled($symbol, $held), eo:computing($symbol), $type), ';&#10;')"/>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
-    <xsl:sequence select="concat('    private ', $type, ' ', eo:name($symbol), '(', string-join(eo:params($symbol) ! ('final Phi ' || .), ', '), ') {&#10;', $body, '    }&#10;')"/>
+    <xsl:variable name="name" select="eo:name($symbol)"/>
+    <xsl:variable name="params" select="eo:params($symbol)"/>
+    <xsl:choose>
+      <xsl:when test="empty($params)">
+        <xsl:sequence select="concat('    private ', if ($type = 'double') then 'Double' else $type, ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', replace(string($body), '(^|&#10;)( +)return ', '$1$2return this.' || $name || ' = '), '    }&#10;')"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="concat('    private ', $type, ' ', $name, '(', string-join($params ! ('final Phi ' || .), ', '), ') {&#10;', $body, '    }&#10;')"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:function>
   <!--
   The Java types the operation of a minted symbol reads its operands as,
-  one for every operand the symbol was made of.
+  one for every operand the symbol was made of: a double for the one
+  operand of a symbol "eo:handed" tells is a double handed on.
   -->
   <xsl:function name="eo:wants" as="xs:string*">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:variable name="op" select="eo:operation($symbol)"/>
-    <xsl:variable name="wants" select="tokenize($op/@args, ' ')"/>
+    <xsl:variable name="wants" select="if (eo:handed($symbol)) then 'double' else tokenize($op/@args, ' ')"/>
     <xsl:variable name="operands" select="eo:operands($symbol)"/>
     <xsl:if test="count($operands) != count($wants)">
       <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' has ', count($operands), ' operands, while ', $op/@λ, ' takes ', count($wants)))"/>

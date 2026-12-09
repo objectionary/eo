@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The rewritten formation goes into a twin, "rec🌵cps", with the continuation
+# as one more void, while "rec" stays as it was written, so that a caller
+# the rewrite does not see, such as an atom, still applies it to its own
+# voids only. A caller the rewrite sees applies the twin.
+sheets:
+  - /org/eolang/maven/transpile/recursion-to-cps.xsl
+asserts:
+  - /object[not(errors)]
+  - //o[@name='main']/o[@name='rec' and not(o[@name='k🌵'])]/o[@name='φ' and @base='.if' and not(@again)]/o[@as='α1' and @base='.plus']/o[@base='ξ.ρ.rec']
+  - //o[@name='main']/o[@name='rec🌵cps']/o[@base='∅' and @name='k🌵' and preceding-sibling::o[@name='v🌵i']]
+  - //o[@name='main']/o[@name='rec🌵cps']/o[@name='φ']/o[@as='α1' and @base='ξ.ρ.rec🌵cps' and @again='true']
+  - //o[@name='main']/o[@name='φ' and @base='ξ.rec🌵cps']/o[@as='α1' and o[@name='φ' and @base='ξ.r🌵']]
+  - /object[count(//o[@base='∅' and @name='k🌵'])=1]
+input: |
+  [] > main
+    [i] > rec
+      if. > @
+        i.eq 0
+        0
+        (^.rec (i.minus 1)).plus 1
+    rec 5 > @

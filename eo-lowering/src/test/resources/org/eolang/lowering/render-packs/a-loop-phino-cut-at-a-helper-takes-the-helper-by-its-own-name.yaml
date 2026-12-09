@@ -108,15 +108,48 @@ java: |
           }
       }
 
+      private byte[] 𝜎53;
+
       private byte[] 𝜎53() {
-          return new Dataized(this.take("ρ").take("v🌵items").take("length")).take();
+          if (this.𝜎53 != null) {
+              return this.𝜎53;
+          }
+          return this.𝜎53 = new Dataized(this.take("ρ").take("v🌵items").take("length")).take();
       }
+
+      private byte[] 𝜎133;
 
       private byte[] 𝜎133() {
-          return new byte[] {(byte) (java.util.Arrays.equals(this.𝜎53(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}) ? 0xFF : 0x00)};
+          if (this.𝜎133 != null) {
+              return this.𝜎133;
+          }
+          return this.𝜎133 = new byte[] {(byte) (java.util.Arrays.equals(this.𝜎53(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}) ? 0xFF : 0x00)};
       }
 
+      private Phi 𝜎134;
+
       private Phi 𝜎134() {
-          return new PhApplication(this.take("ρ").take("a🌵5-4"), new Bind("acc", new PhApplication(Phi.Φ.take("number"), "φ", new PhApplication(Phi.Φ.take("bytes"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎133()))))), new Bind("tup", new PhApplication(Phi.Φ.take("bytes"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎133())))));
+          if (this.𝜎134 != null) {
+              return this.𝜎134;
+          }
+          return this.𝜎134 = new PhApplication(this.take("ρ").take("a🌵5-4"), new Bind("acc", this.𝑛_3_2()), new Bind("tup", this.𝑒_3_1()));
+      }
+
+      private Phi 𝑛_3_2;
+
+      private Phi 𝑛_3_2() {
+          if (this.𝑛_3_2 != null) {
+              return this.𝑛_3_2;
+          }
+          return this.𝑛_3_2 = new PhApplication(Phi.Φ.take("number"), "φ", this.𝑒_3_1());
+      }
+
+      private Phi 𝑒_3_1;
+
+      private Phi 𝑒_3_1() {
+          if (this.𝑒_3_1 != null) {
+              return this.𝑒_3_1;
+          }
+          return this.𝑒_3_1 = new PhApplication(Phi.Φ.take("bytes"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎133())));
       }
   }
