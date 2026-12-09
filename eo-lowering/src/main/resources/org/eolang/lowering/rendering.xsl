@@ -542,7 +542,10 @@
   extends that failure. A terminator whose side holds a loop phino cut is
   no ⊥ of the object at all, since phino reduces the part it cut to ⊥ only
   to mark where it stopped looking, while the object goes on through the
-  loop, so its entry is a taint.
+  loop, so its entry is a taint. A side of a joined symbol the atom
+  returns, as "eo:returning" finds it, that is data and not an object is
+  wrapped into the carrier the tables of "eo:infer" give the body, the way
+  a data root is, since bytes alone do not say what they are.
   -->
   <xsl:function name="eo:side" as="xs:string">
     <xsl:param name="joined" as="element()"/>
@@ -551,6 +554,9 @@
     <xsl:variable name="symbol" select="eo:branch($joined, $side)"/>
     <xsl:variable name="looped" select="($joined/../morph[@at = concat('ξ.', $side, $eo:cactoos)]//looped)[1]"/>
     <xsl:choose>
+      <xsl:when test="not($symbol = $joined/@terminator) and $joined/@symbol = eo:returning() and eo:type($symbol) != 'Phi'">
+        <xsl:sequence select="concat('return new Data.ToPhi(', eo:value($symbol, eo:carrier($symbol)), ');')"/>
+      </xsl:when>
       <xsl:when test="not($symbol = $joined/@terminator)">
         <xsl:sequence select="concat('return ', eo:value($symbol, $type), ';')"/>
       </xsl:when>
@@ -564,6 +570,27 @@
         <xsl:sequence select="concat('throw new ExFailure(&quot;%s&quot;, ', eo:raising(string($joined/@raised), 'The symbol ' || $joined/@symbol || ' of the entry ' || $number || ' throws on its ' || $side || ' side, but '), ');')"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!--
+  The joined symbols the atom returns as objects: every root of a flow
+  that is a joined symbol with an object on one of its sides, and every
+  such joined symbol on a side of one of them, as "eo:joins" finds them.
+  When the protocol names an object around the root, the atom returns the
+  root inside it, so none of them is returned as it is.
+  -->
+  <xsl:function name="eo:returning" as="xs:string*" cache="yes">
+    <xsl:sequence select="if (exists($eo:around)) then () else eo:joins((), distinct-values(map:keys($eo:leaves) ! eo:root($eo:leaves(.))))"/>
+  </xsl:function>
+  <!--
+  The joined symbols with an object on one of their sides, among the ones
+  found and the fresh ones, and among the sides of every one of them,
+  again and again, until no new one comes.
+  -->
+  <xsl:function name="eo:joins" as="xs:string*">
+    <xsl:param name="found" as="xs:string*"/>
+    <xsl:param name="fresh" as="xs:string*"/>
+    <xsl:variable name="joins" select="$fresh[not(. = $found)][exists(key('eo:joined', ., $eo:doc))][eo:type(.) = 'Phi']"/>
+    <xsl:sequence select="if (empty($joins)) then $found else eo:joins(($found, $joins), distinct-values($joins ! key('eo:joined', ., $eo:doc)[1] ! (@left, @right)[not(. = ../@terminator)] ! string(.)))"/>
   </xsl:function>
   <!--
   The bytes of a message the protocol names by the meta of its record, as
