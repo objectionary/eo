@@ -6,10 +6,10 @@
 # `sine`, and always a copy of it, since nothing ever binds the `ρ` of a
 # copy again. So that `ρ` is planted as `sine` itself, filled the way the
 # entry of `sine` is filled, and the number `sine` is taken off is a symbol
-# reached through both `ρ`s. `sine` has a row, so the planting walks to it
-# through the row, the way it walks to the entry of `sine`. `app` hands
-# `sine` a number and `factor` gets one too, so the engine says both hold
-# one.
+# reached through both `ρ`s. `sine` holds `factor`, an attribute of its
+# own, so it has no row, and the planting walks to it by its name. `app`
+# hands `sine` a number and `factor` gets one too, so the engine says both
+# hold one.
 eo:
   sine.eo: |
     +package number
@@ -40,5 +40,3 @@ voids:
 entries:
   - "1\tΦ.number.sine"
   - "2\tΦ.number.sine.factor"
-rows:
-  - "L_number_sine\tΦ.number.sine\tΦ.number.sine\tρ:number"
