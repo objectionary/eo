@@ -33,13 +33,12 @@ import org.apache.maven.plugins.annotations.Parameter;
  *
  * @since 0.64.0
  * @todo #10167:90min Turn {@code vet.rigid} on in {@code eo-runtime/pom.xml},
- *  once {@code vet} warns of no void there. It still warns of 260 of them.
- *  Thirty-nine come from {@code string.printf}, whose helper {@code spec}
- *  lives in {@code string/printf/spec.eo} and is merged in as a public
- *  attribute, so inference never sees {@code printf} as a decorator of
- *  {@code string}. The rest are callbacks, voids that take any object,
- *  interfaces like {@code input}, and mixes of numbers, strings and bytes,
- *  which hiding attributes with {@code >>} cannot fix.
+ *  once {@code vet} warns of no void there. It still warns of 80 of them.
+ *  Of those, 41 are bound to implementations of one interface, such as the
+ *  readers of {@code input} and the writers of {@code output}, which share
+ *  no object they all decorate. The other 39 mix data with other objects,
+ *  in voids that take any object, such as the elements of {@code tuple}
+ *  and the keys of {@code map}.
  */
 @Mojo(
     name = "vet",
