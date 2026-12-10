@@ -178,6 +178,7 @@ final class Table {
         return group.elements()
             .filter(item -> item.node().getNodeType() == Node.ELEMENT_NODE)
             .filter(item -> !"reduced".equals(item.node().getNodeName()))
+            .filter(item -> !"least".equals(item.node().getNodeName()))
             .map(Table::label)
             .collect(Collectors.toCollection(LinkedHashSet::new));
     }

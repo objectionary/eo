@@ -74,6 +74,32 @@ lands in:
 </o>
 ```
 
+The row of a void also says the least object, the one every object its sets
+name can be seen as: each of them walks the φ chain of its own through the
+rows of the φ attributes of the same table, itself being the first step of
+its own chain, and the nearest object that every chain reaches is written as
+the least, here a number, since the number is what the callers pass and the
+`random` gives:
+
+```xml
+<o loc="Φ.directory.retried.v🌵fraction" copies="4">
+  <set copies="3">
+    <is loc="Φ.number"/>
+  </set>
+  <set copies="1">
+    <terminator/>
+    <is loc="Φ.number"/>
+    <is loc="Φ.number.random"/>
+  </set>
+  <least loc="Φ.number"/>
+</o>
+```
+
+The least is absent when the chains share no object, as with a number next
+to a bool. It says what every bound object can be seen as, not that they all
+behave alike: an attribute that an object on the way down a chain overrides
+answers differently in the objects above it.
+
 A copy is named by its formation, but a copy of a decorator is named by what
 its `@` gives. Two rows are the exception and name the formation of each
 copy in them. One is the row of a `^`. The other is the row of the object a
