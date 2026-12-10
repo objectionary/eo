@@ -83,63 +83,6 @@
   | > @
     number start!
     number len!
-  [^ctx byte index csize] > checked
-    if. > @
-      csize.eq 1
-      true
-      if.
-        csize.eq 2
-        ctx.two-ok
-          byte
-          ctx.text.as-bytes.slice >> b1
-            index.plus 1
-            1
-        if.
-          csize.eq 3
-          ctx.three-ok
-            byte
-            b1
-            ctx.text.as-bytes.slice >> b2
-              index.plus 2
-              1
-          ctx.four-ok
-            byte
-            b1
-            b2
-            ctx.text.as-bytes.slice
-              index.plus 3
-              1
-  eq. > [^ctx b] > cont
-    b.and C0-
-    80-
-  if. > [^ctx lead b1] > four-lead
-    lead.eq F0-
-    or.
-      eq.
-        b1.and F0-
-        90-
-      eq.
-        b1.and E0-
-        A0-
-    if.
-      lead.eq F4-
-      eq.
-        b1.and F0-
-        80-
-      and.
-        or.
-          lead.eq F1-
-          or.
-            lead.eq F2-
-            lead.eq F3-
-        ctx.cont b1
-  and. > [^ctx lead b1 b2 b3] > four-ok
-    and.
-      ctx.cont b2
-      ctx.cont b3
-    ctx.four-lead
-      lead
-      b1
   [^ctx index accum result cause] >> recidx
     if. > @
       accum.eq result
@@ -164,102 +107,109 @@
                     index
           |
             index
-            ctx.width byte >> csize
-            ctx.checked
+            csize
+            [^owner byte index csize] >> checked
+              if. > @
+                csize.eq 1
+                true
+                if.
+                  csize.eq 2
+                  and. > [^ctx lead b1] >> two-ok
+                    not. ((lead.and FE-).eq C0-)
+                    cont b1
+                  |
+                    byte
+                    owner.ctx.text.as-bytes.slice (index.plus 1) 1 >> b1
+                  if.
+                    csize.eq 3
+                    and. > [^ctx lead b1 b2] >> three-ok
+                      cont b2
+                      if.
+                        lead.eq E0-
+                        eq. (b1.and E0-) A0-
+                        if.
+                          lead.eq ED-
+                          eq. (b1.and E0-) 80-
+                          cont b1
+                    |
+                      byte
+                      b1
+                      owner.ctx.text.as-bytes.slice (index.plus 2) 1 >> b2
+                    [^ctx lead b1 b2 b3] >> four-ok
+                      and. > @
+                        and.
+                          cont b2
+                          cont b3
+                        if. > [^ctx lead b1] >> four-lead
+                          lead.eq F0-
+                          or.
+                            eq. (b1.and F0-) 90-
+                            eq. (b1.and E0-) A0-
+                          if.
+                            lead.eq F4-
+                            eq. (b1.and F0-) 80-
+                            and.
+                              or.
+                                lead.eq F1-
+                                or.
+                                  lead.eq F2-
+                                  lead.eq F3-
+                              cont b1
+                        | lead b1
+                    | byte b1 b2 (owner.ctx.text.as-bytes.slice (index.plus 3) 1)
+              eq. > [^ctx b] >> cont
+                b.and C0-
+                80-
+            |
               ctx.text.as-bytes.slice index 1 >> byte
               index
               csize
           accum.plus 1
           result
           cause
-  text.as-bytes.size >> size!
-  and. > [^ctx lead b1 b2] > three-ok
-    ctx.cont b2
-    if.
-      lead.eq E0-
+    if. > [^ctx byte] >>
       eq.
-        b1.and E0-
-        A0-
-      if.
-        lead.eq ED-
-        eq.
-          b1.and E0-
-          80-
-        ctx.cont b1
-  and. > [^ctx lead b1] > two-ok
-    not.
-      eq.
-        lead.and FE-
-        C0-
-    ctx.cont b1
-  if. > [^ctx byte] > width
-    eq.
-      byte.and 80-
-      00-
-    1
-    if.
-      eq.
-        byte.and E0-
-        C0-
-      2
+        byte.and 80-
+        00-
+      1
       if.
         eq.
-          byte.and F0-
-          E0-
-        3
+          byte.and E0-
+          C0-
+        2
         if.
           eq.
-            byte.and F8-
-            F0-
-          4
-          T
-            "Unknown byte format (%x), can't recognize character".printf
-              * byte
+            byte.and F0-
+            E0-
+          3
+          if.
+            eq.
+              byte.and F8-
+              F0-
+            4
+            T
+              "Unknown byte format (%x), can't recognize character".printf
+                * byte
+    | byte >> csize
+  text.as-bytes.size >> size!
 
-  cont. ++> can-accept-a-continuation-byte
-    "".slice
+  eq. ++> can-slice-a-lone-four-byte-character
+    "😀".slice
       0
-      0
-    80-
+      1
+    "😀"
 
-  four-ok. ++> can-accept-a-four-byte-character
-    "".slice
+  eq. ++> can-slice-a-lone-three-byte-character
+    "€".slice
       0
-      0
-    F0-
-    9F-
-    98-
-    80-
+      1
+    "€"
 
-  four-lead. ++> can-accept-a-four-byte-lead
-    "".slice
-      0
-      0
-    F0-
-    9F-
-
-  three-ok. ++> can-accept-a-three-byte-character
-    "".slice
-      0
-      0
-    E2-
-    82-
-    AC-
-
-  two-ok. ++> can-accept-a-two-byte-character
-    "".slice
-      0
-      0
-    C3-
-    A9-
-
-  checked. ++> can-check-a-two-byte-character
+  eq. ++> can-slice-a-lone-two-byte-character
     "é".slice
       0
       1
-    C3-
-    0
-    2
+    "é"
 
   eq. ++> can-slice-a-line-break-escape-sequence
     "\n".slice
@@ -338,12 +288,6 @@
       1
       2
     "ри"
-
-  eq. ++> can-tell-the-width-of-a-three-byte-character
-    width.
-      "".slice 0 0
-      E2-
-    3
 
   slice. --> rejects-a-non-continuation-after-a-three-byte-lead-when-slicing
     string E1-80-41

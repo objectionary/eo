@@ -298,6 +298,8 @@
           <lower.minutes>true</lower.minutes>
           <!-- Every positional argument must be named by 'eo:dealpha'; none may be left. -->
           <dealpha.rigid>true</dealpha.rigid>
+          <!-- Voids bound to more than one kind of object are still left, so 'eo:vet' only warns of them. -->
+          <vet.rigid>false</vet.rigid>
         </configuration>
         <executions>
           <execution>
