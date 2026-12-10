@@ -25,7 +25,10 @@ import org.w3c.dom.Element;
  * every line where one of them is written: {@code line 4} or
  * {@code lines 4, 9} in the same file, {@code bytes.eo:12} in another, and
  * the locator as the link's hover text. The mark of a formation with study
- * copies also says how many of its copies are study copies.</p>
+ * copies also says how many of its copies are study copies. The mark of a
+ * void that answers two names or more also says its least object, the one
+ * every name it answers can be seen as; with one name, that name is the
+ * least object, and the mark says it once.</p>
  *
  * @since 0.76.0
  */
@@ -111,7 +114,7 @@ final class Entries {
             told.appendChild(entries.get(key));
         }
         final String least = this.table.least(loc);
-        if (!least.isEmpty()) {
+        if (!least.isEmpty() && Entries.names(said) > 1) {
             final Element note = page.createElement("least");
             note.appendChild(page.createTextNode(least));
             told.appendChild(note);
@@ -134,6 +137,10 @@ final class Entries {
             said.appendChild(page.createTextNode(words));
         }
         return said;
+    }
+
+    private static long names(final Map<String, Integer> said) {
+        return said.keySet().stream().filter(key -> "name".equals(new Label(key).kind())).count();
     }
 
     private void sites(final Element entry, final List<String> members) {

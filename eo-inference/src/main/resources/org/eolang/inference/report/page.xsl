@@ -19,8 +19,8 @@ is written and its locator as hover text on the link; the line a link leads to
 stays lit until the next scroll, click or key press. The list under the name
 of a formation with study copies ends with a line that says nobody calls it,
 and how many of its copies are study copies when not all of them are. The
-list under the name of a void ends with its least object, the one every
-object it answers can be seen as, when the engine found one. A
+list under the name of a void that answers two names or more ends with its
+least object, the one every name it answers can be seen as. A
 segment of a name the parser made for an object written with ">> stream" is
 shown as "stream", grey and in italics, with the made name as hover text, and
 the whole name has its locator as hover text.
