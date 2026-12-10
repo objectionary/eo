@@ -84,15 +84,14 @@ final class OyRetriedTest {
     }
 
     @Test
-    void givesUpAfterTheLastAttempt() throws IOException {
-        final Input input = new OyRetried(
-            new Objectionary.Fake(name -> OyRetriedTest.program(3, "[] > vop")),
-            3,
-            Duration.ZERO
-        ).get("org.eolang.vop");
+    void givesUpAfterTheLastAttempt() {
         Assertions.assertThrows(
             IOException.class,
-            input::stream,
+            () -> new OyRetried(
+                new Objectionary.Fake(name -> OyRetriedTest.program(3, "[] > vop")),
+                3,
+                Duration.ZERO
+            ).get("org.eolang.vop").stream(),
             "The stream was opened beyond the number of attempts given"
         );
     }
