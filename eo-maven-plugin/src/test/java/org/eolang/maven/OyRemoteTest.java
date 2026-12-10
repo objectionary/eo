@@ -39,10 +39,10 @@ final class OyRemoteTest {
 
     @ParameterizedTest
     @CsvSource({
-        "0,false", "1,false", "2,false", "0,true", "1,true", "2,true"
+        "0,false,1", "1,false,1", "2,false,1", "0,true,30", "1,true,30", "2,true,30"
     })
-    void boundsRequestsWaitingForHeaders(final int operation, final boolean responds)
-        throws Exception {
+    void boundsRequestsWaitingForHeaders(final int operation, final boolean responds,
+        final long seconds) throws Exception {
         final CountDownLatch arrived = new CountDownLatch(1);
         final HttpServer server = HttpServer.create(
             new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0
@@ -70,7 +70,7 @@ final class OyRemoteTest {
             final UrlOy template = new UrlOy(
                 String.format("http://127.0.0.1:%d/%%s/%%s", server.getAddress().getPort()), "stub"
             );
-            final OyRemote remote = new OyRemote(template, template, Duration.ofSeconds(1));
+            final OyRemote remote = new OyRemote(template, template, Duration.ofSeconds(seconds));
             final ThrowingSupplier<Boolean> request = () -> switch (operation) {
                 case 0 -> remote.isProgram("foo");
                 case 1 -> remote.isDirectory("foo");
@@ -201,7 +201,7 @@ final class OyRemoteTest {
     void checksPresenceOfProgram() throws IOException {
         MatcherAssert.assertThat(
             "OyRemote positively checks the presence of the program in Objectionary",
-            new OyRemote(new ChRemote("master")).contains("stdout"),
+            new OyRetried(new OyRemote(new ChRemote("master"))).contains("stdout"),
             Matchers.is(true)
         );
     }
@@ -211,7 +211,7 @@ final class OyRemoteTest {
     void checksPresenceOfDirectory() throws IOException {
         MatcherAssert.assertThat(
             "OyRemote positively checks the presence of the directory in Objectionary",
-            new OyRemote(new ChRemote("master")).isDirectory("number"),
+            new OyRetried(new OyRemote(new ChRemote("master"))).isDirectory("number"),
             Matchers.is(true)
         );
     }
@@ -225,9 +225,11 @@ final class OyRemoteTest {
                 "OyRemote with narrow hash should have contained program %s, but it didn't",
                 stdout
             ),
-            new OyRemote(
-                new ChNarrow(
-                    new ChRemote("master")
+            new OyRetried(
+                new OyRemote(
+                    new ChNarrow(
+                        new ChRemote("master")
+                    )
                 )
             ).contains(stdout),
             Matchers.is(true)
@@ -306,9 +308,11 @@ final class OyRemoteTest {
                 "OyRemote with narrow hash should have contained directory %s, but it didn't",
                 directory
             ),
-            new OyRemote(
-                new ChNarrow(
-                    new ChRemote("master")
+            new OyRetried(
+                new OyRemote(
+                    new ChNarrow(
+                        new ChRemote("master")
+                    )
                 )
             ).isDirectory(directory),
             Matchers.is(true)

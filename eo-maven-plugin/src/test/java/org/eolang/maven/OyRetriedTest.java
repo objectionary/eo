@@ -4,7 +4,10 @@
  */
 package org.eolang.maven;
 
+import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.cactoos.Func;
@@ -94,6 +97,42 @@ final class OyRetriedTest {
             ).get("org.eolang.vop").stream(),
             "The stream was opened beyond the number of attempts given"
         );
+    }
+
+    @Test
+    void sendsEveryAttemptToTheServer() throws IOException {
+        final AtomicInteger requests = new AtomicInteger();
+        final HttpServer server = HttpServer.create(
+            new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0
+        );
+        server.createContext(
+            "/", exchange -> {
+                if (requests.incrementAndGet() <= 2) {
+                    exchange.sendResponseHeaders(503, -1L);
+                } else {
+                    exchange.sendResponseHeaders(200, -1L);
+                }
+                exchange.close();
+            }
+        );
+        server.start();
+        try {
+            final UrlOy template = new UrlOy(
+                String.format("http://127.0.0.1:%d/%%s/%%s", server.getAddress().getPort()),
+                "kip"
+            );
+            MatcherAssert.assertThat(
+                "The program was not found after the server failed twice",
+                new OyRetried(
+                    new OyRemote(template, template, Duration.ofSeconds(30L)),
+                    3,
+                    Duration.ZERO
+                ).isProgram("org.eolang.kip"),
+                Matchers.is(true)
+            );
+        } finally {
+            server.stop(0);
+        }
     }
 
     private static Func<String, Boolean> answer(final int failures) {
