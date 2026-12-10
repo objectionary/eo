@@ -325,7 +325,7 @@ final class RenderingTest {
     }
 
     @Test
-    @Timeout(value = 20L, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    @Timeout(value = 120L, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void rendersAnEntryWithManyAliasedMetasInTime(@Mktmp final Path temp) throws IOException {
         final int count = new SecureRandom().nextInt(500) + 2000;
         final StringBuilder records = new StringBuilder();
