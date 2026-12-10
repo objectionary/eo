@@ -118,7 +118,7 @@
     nme > name
   [] > send /Q.number
     ? > descriptor /Q.number
-    ? > payload
+    ? > payload /Q.bytes
     ? > size /Q.number
     ? > flags /Q.number
   [] > sock /Q.number
@@ -170,7 +170,7 @@
   02-02 > version
   [] > write /Q.number
     ? > descriptor /Q.number
-    ? > payload
+    ? > payload /Q.bytes
     ? > size /Q.number
   32769 > wronly
   [] > wsa-cleanup /Q.number

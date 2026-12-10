@@ -15,7 +15,8 @@
   size. >> length!
     data.as-bytes >> b!
   if. > [^data acc index] >> rec-hash-code
-    index.eq length
+    index.eq
+      number length
     acc.as-number
     data.rec-hash-code
       plus.

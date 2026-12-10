@@ -12,16 +12,15 @@
 [^list index] > front
   index.is-integer.if > @
     if.
-      idx.eq 0
+      eq.
+        number index! >> idx
+        0
       *
       if.
-        0.gt
-          index >> idx!
-        list.back (number idx).neg
+        0.gt idx
+        list.back idx.neg
         if.
-          gte.
-            number idx
-            list.length
+          idx.gte list.length
           list
           if. > [^list tup] >> rechead
             tup.length.eq idx
