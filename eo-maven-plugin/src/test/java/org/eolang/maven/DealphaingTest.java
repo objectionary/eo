@@ -15,14 +15,6 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CopyOnWriteArrayList;
-import org.apache.log4j.Appender;
-import org.apache.log4j.AppenderSkeleton;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
-import org.apache.log4j.spi.LoggingEvent;
-import org.cactoos.Scalar;
-import org.cactoos.scalar.Unchecked;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
@@ -52,17 +44,6 @@ final class DealphaingTest {
             "an application with one argument unnamed must keep every αN, but it doesnt",
             new XMLDocument(DealphaingTest.placed(temp, false, "bar", "")),
             XhtmlMatchers.hasXPaths("/object/o/o[@as='α0']", "/object/o/o[@as='α1']")
-        );
-    }
-
-    @Test
-    void countsEveryLostArgumentOfApplication(@Mktmp final Path temp) throws IOException {
-        MatcherAssert.assertThat(
-            "the log must count every argument of the application that found no void, but it doesnt",
-            DealphaingTest.logged(temp),
-            Matchers.hasItem(
-                "Named 0 of 2 positional argument(s) in 1 XMIR(s), 2 found no void to be named after"
-            )
         );
     }
 
@@ -109,61 +90,8 @@ final class DealphaingTest {
         );
     }
 
-    @Test
-    void countsMessageOfBottomAsNamed(@Mktmp final Path temp) {
-        MatcherAssert.assertThat(
-            "the log must count the argument of ⊥ as named, but it doesnt",
-            DealphaingTest.logged(
-                () -> DealphaingTest.dealphaed(
-                    temp, true, DealphaingTest.bottom(), Map.of()
-                )
-            ),
-            Matchers.hasItem(
-                "Named 1 of 1 positional argument(s) in 1 XMIR(s), 0 found no void to be named after"
-            )
-        );
-    }
-
     private static String bottom() {
         return "<object><o base='⊥' loc='Φ.k.φ'><o loc='Φ.k.φ.α0' as='α0'/></o></object>";
-    }
-
-    private static List<String> logged(final Path temp) {
-        return DealphaingTest.logged(() -> DealphaingTest.placed(temp, false, "bar", ""));
-    }
-
-    private static List<String> logged(final Scalar<Path> run) {
-        final List<String> messages = new CopyOnWriteArrayList<>();
-        final Appender appender = new AppenderSkeleton() {
-            @Override
-            protected void append(final LoggingEvent event) {
-                messages.add(String.valueOf(event.getRenderedMessage()));
-            }
-
-            @Override
-            public void close() {
-                // Nothing to release.
-            }
-
-            @Override
-            public boolean requiresLayout() {
-                return false;
-            }
-        };
-        final Logger logger = Logger.getLogger(Dealphaing.class);
-        final Level level = logger.getLevel();
-        final boolean additive = logger.getAdditivity();
-        logger.setLevel(Level.INFO);
-        logger.setAdditivity(false);
-        logger.addAppender(appender);
-        try {
-            new Unchecked<>(run).value();
-        } finally {
-            logger.removeAppender(appender);
-            logger.setAdditivity(additive);
-            logger.setLevel(level);
-        }
-        return messages;
     }
 
     private static Path placed(

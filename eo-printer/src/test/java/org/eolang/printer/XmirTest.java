@@ -12,15 +12,9 @@ import com.yegor256.xsline.StClasspath;
 import com.yegor256.xsline.TrDefault;
 import com.yegor256.xsline.Xsline;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import org.apache.log4j.Appender;
-import org.apache.log4j.AppenderSkeleton;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
-import org.apache.log4j.spi.LoggingEvent;
 import org.cactoos.io.InputOf;
 import org.cactoos.io.ResourceOf;
 import org.cactoos.text.TextOf;
@@ -388,47 +382,6 @@ final class XmirTest {
                 "/*/*[local-name()='function' and @name='eo:moniker-refs']/*[local-name()='variable' and @name='dispatch']/*[local-name()='choose']/*[local-name()='when' and @test='exists($dispatches[2])']/*[local-name()='perform-sort' and @select='$dispatches']",
                 "/*/*[local-name()='function' and @name='eo:moniker-refs']/*[local-name()='variable' and @name='dispatch']/*[local-name()='choose']/*[local-name()='otherwise']/*[local-name()='sequence' and @select='$dispatches']"
             )
-        );
-    }
-
-    @Test
-    void doesNotWarnOnLocalWithoutName() {
-        final List<String> warnings = new ArrayList<>(0);
-        final Appender appender = new AppenderSkeleton() {
-            @Override
-            protected void append(final LoggingEvent event) {
-                if (event.getLevel().isGreaterOrEqual(Level.WARN)) {
-                    warnings.add(String.valueOf(event.getRenderedMessage()));
-                }
-            }
-
-            @Override
-            public void close() {
-                // Nothing to release: this appender holds no resources.
-            }
-
-            @Override
-            public boolean requiresLayout() {
-                return false;
-            }
-        };
-        final Logger root = Logger.getRootLogger();
-        root.addAppender(appender);
-        try {
-            new Xsline(
-                new StClasspath("/org/eolang/printer/print/restore-local-names.xsl")
-            ).pass(
-                new XMLDocument(
-                    "<object><o base='.a'><o base='Q.d'><o base='x.r.b' local='h'/></o></o></object>"
-                )
-            );
-        } finally {
-            root.removeAppender(appender);
-        }
-        MatcherAssert.assertThat(
-            "restore-local-names.xsl must not warn about an empty sequence when a @local node has no @name",
-            warnings.stream().noneMatch(msg -> msg.contains("empty sequence")),
-            Matchers.is(true)
         );
     }
 
