@@ -132,8 +132,8 @@ final class MixedTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Φ.bytes", "Φ.string", "Φ.number"})
-    void skipsAVoidWhoseLeastObjectIsData(final String least, @Mktmp final Path temp)
+    @ValueSource(strings = {"Φ.bytes", "Φ.string", "Φ.number", "Φ.tuple"})
+    void skipsAVoidWhoseLeastObjectIsDataOrATuple(final String least, @Mktmp final Path temp)
         throws IOException {
         MatcherAssert.assertThat(
             String.format("a void whose least object is %s must not be named, but it was", least),
@@ -155,24 +155,25 @@ final class MixedTest {
     }
 
     @Test
-    void namesAVoidWhoseLeastObjectIsNoData(@Mktmp final Path temp) throws IOException {
+    void namesAVoidWhoseLeastObjectIsNeitherDataNorATuple(@Mktmp final Path temp)
+        throws IOException {
         MatcherAssert.assertThat(
-            "a void whose least object is no data must be named, but it wasnt",
+            "a void whose least object is neither data nor a tuple must be named, but it wasnt",
             new Mixed(
                 MixedTest.tables(
                     temp,
                     String.join(
                         "",
                         "<o loc=\"Φ.number.minus.v🌵b\" copies=\"8\">",
-                        "<set copies=\"6\"><is loc=\"Φ.tuple\"/></set>",
-                        "<set copies=\"2\"><is loc=\"Φ.tuple.empty\"/></set>",
-                        "<least loc=\"Φ.tuple\"/>",
+                        "<set copies=\"6\"><is loc=\"Φ.map.ctor\"/></set>",
+                        "<set copies=\"2\"><is loc=\"Φ.map\"/></set>",
+                        "<least loc=\"Φ.map.ctor\"/>",
                         "</o>"
                     )
                 )
             ).lines(),
             Matchers.contains(
-                "The void Φ.number.minus.v🌵b is bound to 2 kinds of objects: Φ.tuple, Φ.tuple.empty"
+                "The void Φ.number.minus.v🌵b is bound to 2 kinds of objects: Φ.map, Φ.map.ctor"
             )
         );
     }
