@@ -481,6 +481,7 @@
             wrap.node.index
             caps
             at
+            true
   if. > [^regex letter rest] > chain
     letter.eq 64-
     interval
@@ -1274,11 +1275,11 @@
       C3-.concat
         b.or 20-
       c
-  [since index rest till] > mark
+  [since index rest till present] > mark
     since > from
     index > group
     rest > next
-    true > some
+    present > some
     till > to
   [^pat txt] > match
     [^hunt ordinal outset offset hit] > matched
@@ -1404,7 +1405,7 @@
           tree.run >> hit
             hunt.subj
             at
-            unmarked
+            hunt.pat.unmarked
             cont.hunt.pat.block cont.at caps at > [^cont at caps] >>
         hit
         if.
@@ -1421,7 +1422,7 @@
       tree.run
         subject txt.as-bytes >> subj
         0
-        unmarked
+        regex.unmarked
         if. > [^cont at caps] >>
           subj.size.gt at
           nothing
@@ -2223,8 +2224,12 @@
         concat.
           "cannot search with the regex pattern '".as-bytes.concat body.as-bytes
           "'".as-bytes
-  [] >> unmarked
-    false > some
+  regex.mark > [^regex] > unmarked
+    0
+    0
+    T "the empty list of captured groups has no rest"
+    0
+    false
   if. > [^regex c unicode] >> upper
     2.gt c.size
     if.
@@ -2383,7 +2388,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "aaaa"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2403,7 +2409,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "abc"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2423,7 +2430,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "c"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2579,7 +2587,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "éa"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2598,7 +2607,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "ab"
           1
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2614,7 +2624,8 @@
       block.
         "/x/".regex.pattern "x".as-bytes --
         1
-        --
+        unmarked.
+          "/x/".regex.pattern "x".as-bytes --
         3
     3
 
@@ -2630,7 +2641,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "a b"
           1
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2663,7 +2675,8 @@
                 "/x/".regex.pattern "x".as-bytes --
                 "ab"
             0
-            --
+            unmarked.
+              "/x/".regex.pattern "x".as-bytes --
             [at caps]
               at > end
               true > exists
@@ -2696,7 +2709,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "a"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2727,7 +2741,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "ab"
           2
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2760,7 +2775,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "a"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2782,7 +2798,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "aaab"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2814,7 +2831,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "aaa"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2832,7 +2850,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "abc"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
@@ -2874,9 +2893,16 @@
         "/x/".regex.pattern "x".as-bytes --
         1
         2
-        --
+        unmarked.
+          "/x/".regex.pattern "x".as-bytes --
         5
+        true
     5
+
+  not. ++> can-hold-no-mark-in-an-empty-list-of-groups
+    some.
+      unmarked.
+        "/x/".regex.pattern "x".as-bytes --
 
   numeric. ++> can-tell-a-seven-is-numeric
     "/x/".regex.pattern
@@ -2906,7 +2932,8 @@
               "/x/".regex.pattern "x".as-bytes --
               "aab"
           0
-          --
+          unmarked.
+            "/x/".regex.pattern "x".as-bytes --
           [at caps]
             at > end
             true > exists
