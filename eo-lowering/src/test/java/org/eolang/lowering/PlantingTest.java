@@ -81,25 +81,25 @@ final class PlantingTest {
     }
 
     @Test
-    void suffixesOnlyReferencesToTheRowedOwner() {
+    void suffixesOnlyReferencesToTheStubbedOwner() {
         final XML copy = new XSLDocument(
             String.join(
                 "",
                 "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' ",
                 "xmlns:eo='https://www.eolang.org' version='3.0'>",
                 "<xsl:import href='/org/eolang/lowering/entries.xsl'/>",
-                "<xsl:function name='eo:rowed'><xsl:param name='o'/>",
-                "<xsl:sequence select='exists($o/@rowed)'/></xsl:function>",
+                "<xsl:function name='eo:stubbed'><xsl:param name='o'/>",
+                "<xsl:sequence select='exists($o/@stubbed)'/></xsl:function>",
                 "<xsl:function name='eo:lambda'><xsl:param name='o'/>",
                 "<xsl:sequence select='&quot;L_outer&quot;'/></xsl:function>",
                 "<xsl:template match='/'><xsl:apply-templates select='node()' ",
-                "mode='eo:rowing'/></xsl:template></xsl:stylesheet>"
+                "mode='eo:stubbing'/></xsl:template></xsl:stylesheet>"
             )
         ).with(new Hrefs()).transform(
             new XMLDocument(
                 String.join(
                     "",
-                    "<object><o name='outer' rowed=''><o name='a🌵same' base='Φ.number'>5</o>",
+                    "<object><o name='outer' stubbed=''><o name='a🌵same' base='Φ.number'>5</o>",
                     "<o base='ξ.a🌵same' name='φ'/><o name='inner'>",
                     "<o name='a🌵same' base='Φ.number'>6</o>",
                     "<o base='ξ.a🌵same' name='self'/>",
@@ -110,7 +110,7 @@ final class PlantingTest {
             )
         );
         MatcherAssert.assertThat(
-            "only the outer helper is renamed in the rowed copy",
+            "only the outer helper is renamed in the stubbed copy",
             List.of(
                 "/object/o/o[@name='a🌵same🌵']",
                 "/object/o/o[@name='body🌵' and @base='ξ.a🌵same🌵']",
