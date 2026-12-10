@@ -21,7 +21,8 @@ import org.apache.maven.plugins.annotations.Parameter;
  *
  * <p>EO has no types, so a void that one caller gives a number and another
  * one gives a string is no mistake. Yet {@code lower} assumes that a void
- * holds the object most of its copies bind, and the atom it builds may be
+ * holds the object most of its copies bind, unless every object bound there
+ * decorates bytes, a string or a number, and the atom it builds may be
  * wrong for the other callers (#10150). So every void that the copies bind
  * to objects of more than one kind, as {@link Mixed} finds them, gets one
  * warning in the log, and the EO code that binds it can be fixed later.</p>

@@ -36,7 +36,9 @@
   Otherwise the row of the place of the void in "answers.xml" says what the
   copies of the formation hold there, and it answers when, with the
   terminations and the unknowns left out, it names one
-  object and nothing else. When it names more, the void is assumed to hold
+  object and nothing else. When it names more, and the least object of the
+  row, the one every object bound there decorates, is bytes, a string or a
+  number, the void holds that data. Otherwise, the void is assumed to hold
   the carrier the most copies bind there, if one of them does, and nothing
   when no carrier is named or two of them tie. EO has no types, so a few
   copies may bind another object there, and the atom may be wrong for them;
@@ -192,16 +194,17 @@
   <!--
   What the named void of the formation with this locator holds, declared,
   the formation a declared "ρ" is written in, the one object the answers
-  name, or the carrier the most copies bind there, with the trailing "?" of
-  a maybe-⊥ annotation dropped, or an empty string where the tables say
-  nothing.
+  name, the least object of the void when it is "bytes", "string" or
+  "number", since every object bound there can be seen as that data, or the
+  carrier the most copies bind there, with the trailing "?" of a maybe-⊥
+  annotation dropped, or an empty string where the tables say nothing.
   -->
   <xsl:function name="eo:holds" as="xs:string">
     <xsl:param name="loc" as="xs:string"/>
     <xsl:param name="name" as="xs:string"/>
     <xsl:variable name="void" as="element(attr)?" select="key('eo:type', $loc, $eo:facts)[1]/attr[@name = $name][@void = 'true'][1]"/>
     <xsl:variable name="row" as="element()*" select="key('eo:row', concat($loc, '.', $name), $eo:answers)"/>
-    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else (eo:one(eo:labels($row)), eo:most($row)))[1]), '\?$', '')"/>
+    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else (eo:one(eo:labels($row)), $row/least/@loc[. = ('Φ.bytes', 'Φ.string', 'Φ.number')], eo:most($row)))[1]), '\?$', '')"/>
   </xsl:function>
   <!--
   The object of the carrier the most copies bind at the place of this row,
