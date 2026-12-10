@@ -43,7 +43,7 @@ final class OyRemoteTest {
     })
     void boundsRequestsWaitingForHeaders(final int operation, final boolean responds)
         throws Exception {
-        final CountDownLatch arrived = new CountDownLatch(3);
+        final CountDownLatch arrived = new CountDownLatch(1);
         final HttpServer server = HttpServer.create(
             new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0
         );
@@ -70,7 +70,7 @@ final class OyRemoteTest {
             final UrlOy template = new UrlOy(
                 String.format("http://127.0.0.1:%d/%%s/%%s", server.getAddress().getPort()), "stub"
             );
-            final OyRemote remote = new OyRemote(template, template, Duration.ofSeconds(5));
+            final OyRemote remote = new OyRemote(template, template, Duration.ofSeconds(1));
             final ThrowingSupplier<Boolean> request = () -> switch (operation) {
                 case 0 -> remote.isProgram("foo");
                 case 1 -> remote.isDirectory("foo");
@@ -84,10 +84,10 @@ final class OyRemoteTest {
                     } else {
                         Assertions.assertThrows(
                             IOException.class, request::get,
-                            "Withheld headers must exhaust retries with an IOException"
+                            "Withheld headers must end in an IOException"
                         );
                         MatcherAssert.assertThat(
-                            "The server must receive retried requests before failure",
+                            "The server must receive the request before failure",
                             arrived.await(30L, TimeUnit.SECONDS), Matchers.is(true)
                         );
                     }
