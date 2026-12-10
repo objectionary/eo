@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An anonymous const is read only from an argument of the `>> n` handle, which
+# is read only from the nested `inner` formation (#10182). The printer used to
+# print the const as a nameless `>>!` line at the bottom of `foo` and its
+# reader as a dangling `v2_10`.
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > foo
+    number b.size! >> n
+    x.as-bytes >> b!
+    [] >> inner
+      n > @
+    inner > @
+
+printed: |
+  [x] > foo
+    number >> n
+      size. >>!
+        x.as-bytes >> b!
+    n > [] >>
+    | > @
