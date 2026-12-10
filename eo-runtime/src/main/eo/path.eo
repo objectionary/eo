@@ -63,24 +63,25 @@
         text
         string
           location.drive.concat
-            if.
-              eq.
-                number (text.last-index-of location.separator)! >> len
-                -1
+            as-bytes.
               if.
-                location.drive.size.eq 0
-                "."
-                ""
-              if.
-                len.eq 0
-                location.separator
-                location.stripped
-                  string
-                    as-bytes.
-                      slice.
-                        string (location.stripped location.driveless)! >> text
-                        0
-                        len
+                eq.
+                  number (text.last-index-of location.separator)! >> len
+                  -1
+                if.
+                  location.drive.size.eq 0
+                  "."
+                  ""
+                if.
+                  len.eq 0
+                  location.separator
+                  location.stripped
+                    string
+                      as-bytes.
+                        slice.
+                          string (location.stripped location.driveless)! >> text
+                          0
+                          len
     sys.drive address > drive
     if. > driveless
       drive.size.eq 0
@@ -116,7 +117,7 @@
         location.sys
         if.
           result.eq
-            location.separator.concat location.separator
+            location.separator.concat location.separator.as-bytes
           location.separator
           if.
             result.size.eq 0
@@ -154,7 +155,7 @@
                                     location.drive.concat
                                       loc.is-absolute.if > [loc] >> lead
                                         loc.unc.if
-                                          loc.separator.concat loc.separator
+                                          loc.separator.concat loc.separator.as-bytes
                                           loc.separator.as-bytes
                                         --
                                       | location
@@ -196,31 +197,31 @@
                   starts-with.
                     string valid
                     string
-                      owner.location.separator.concat owner.location.separator
+                      owner.location.separator.concat owner.location.separator.as-bytes
                   valid.as-bytes
                   if.
                     eq.
                       valid.slice 0 1
                       owner.location.separator
                     owner.location.unc.if
-                      owner.location.share.concat valid
-                      owner.location.drive.concat valid
+                      owner.location.share.concat valid.as-bytes
+                      owner.location.drive.concat valid.as-bytes
                     if.
                       owner.location.address.size.eq 0
                       valid.as-bytes
                       concat.
-                        owner.location.address.concat owner.location.separator
-                        valid
+                        owner.location.address.concat owner.location.separator.as-bytes
+                        valid.as-bytes
             | (string (location.sys.sanitized other)!)
     sys.separator > separator
     if. > share
       chunks.length.gt 3
       concat.
         concat.
-          separator.concat separator
-          chunks.at 2
-        separator.concat
-          chunks.at 3
+          separator.concat separator.as-bytes
+          as-bytes.
+            chunks.at 2
+        separator.concat (chunks.at 3).as-bytes
       address.as-bytes
     if. > [^location tail] > stripped
       or.
@@ -245,7 +246,7 @@
           driveless.size.gt 1
           driveless.starts-with
             string
-              separator.concat separator
+              separator.concat separator.as-bytes
   [^location paths] > joined
     normalized. > @
       os.is-windows.if

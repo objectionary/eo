@@ -18,16 +18,18 @@
         block.next
         concat.
           accum.concat
-            reinit.slice
-              start
-              block.from.minus start
-          text.replacement
+            as-bytes.
+              reinit.slice
+                start
+                block.from.minus start
+          text.replacement.as-bytes
         block.to
       string
         accum.concat
-          reinit.slice
-            start
-            reinit.length.minus start
+          as-bytes.
+            reinit.slice
+              start
+              reinit.length.minus start
     |
       matched
       --

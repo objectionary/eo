@@ -54,10 +54,10 @@
           stream.rec-read
             stdin.line-or-eof
             is-first.if
-              text.concat scan.line
+              text.concat scan.line.as-bytes
               concat.
                 text.concat eol!
-                scan.line
+                scan.line.as-bytes
             false
     | > @
       stream.line-or-eof
