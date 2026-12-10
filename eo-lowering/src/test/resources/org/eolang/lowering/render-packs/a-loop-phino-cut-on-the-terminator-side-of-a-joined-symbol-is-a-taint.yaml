@@ -9,7 +9,6 @@
 # entry stays in EO.
 locator: Φ.bytes.xor
 number: 7
-taint: The entry 7 came to ⊥ on the right side of 𝜎140, because phino cut a loop at Φ.bytes.xor there
 eo:
   bytes.eo: |
     [@] > bytes

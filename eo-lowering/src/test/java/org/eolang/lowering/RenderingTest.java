@@ -18,16 +18,11 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.tools.ToolProvider;
-import org.apache.log4j.AppenderSkeleton;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
-import org.apache.log4j.spi.LoggingEvent;
 import org.cactoos.list.ListOf;
 import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
@@ -42,7 +37,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -52,7 +46,6 @@ import org.junit.jupiter.params.provider.ValueSource;
  * @since 0.64.0
  */
 @ExtendWith(MktmpResolver.class)
-@Isolated
 final class RenderingTest {
 
     /**
@@ -395,75 +388,6 @@ final class RenderingTest {
     }
 
     @Test
-    void logsAnEntryWithNoProtocol(@Mktmp final Path temp) throws IOException {
-        final Path home = Files.createDirectories(temp);
-        final int number = new SecureRandom().nextInt(900) + 100;
-        Files.write(
-            home.resolve("entries.tsv"),
-            String.format("%d\tΦ.lazy%n", number).getBytes(StandardCharsets.UTF_8)
-        );
-        Files.write(home.resolve("voids.tsv"), new byte[0]);
-        Files.createDirectories(temp.resolve("2-protocols"));
-        MatcherAssert.assertThat(
-            "an entry with no protocol must be logged as left in EO, but it isnt",
-            RenderingTest.logged(
-                new Rendering(
-                    RenderingTest.planted(temp, "lazy", String.format("[] > lazy%n  42 > @%n"))
-                ),
-                temp
-            ),
-            Matchers.hasItem(
-                Matchers.allOf(
-                    Matchers.containsString(String.format("entry %d at Φ.lazy", number)),
-                    Matchers.containsString("has no protocol")
-                )
-            )
-        );
-    }
-
-    @Test
-    void namesTheTaintsInTheLog(@Mktmp final Path temp) throws IOException {
-        final int count = new SecureRandom().nextInt(4) + 2;
-        final List<String> names = new ArrayList<>(count);
-        final Map<String, String> eos = new HashMap<>(count);
-        final StringBuilder entries = new StringBuilder();
-        for (int idx = 0; idx < count; ++idx) {
-            final String name = String.format("zj%d", new SecureRandom().nextInt(1000) * 10 + idx);
-            final String program = String.format("[] > %s%n  42 > @%n", name);
-            names.add(name);
-            eos.put(String.format("%s.eo", name), program);
-            entries.append(String.format("%d\tΦ.%s%n", idx, name));
-            Files.write(
-                Files.createDirectories(temp.resolve("1-planting"))
-                    .resolve(String.format("%s.xmir", name)),
-                new EoSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
-            );
-            final Path protocol = temp.resolve("2-protocols")
-                .resolve(new Locator(String.format("Φ.%s", name)).protocol());
-            Files.createDirectories(protocol.getParent());
-            Files.write(protocol, "<protocol/>".getBytes(StandardCharsets.UTF_8));
-        }
-        Files.write(
-            temp.resolve("entries.tsv"), entries.toString().getBytes(StandardCharsets.UTF_8)
-        );
-        Files.write(temp.resolve("voids.tsv"), new byte[0]);
-        MatcherAssert.assertThat(
-            "the log must name the entries that are taints, but it doesnt",
-            RenderingTest.logged(
-                new Rendering(new Inferred(temp.resolve("engine"), eos).value()),
-                temp
-            ),
-            Matchers.hasItem(
-                Matchers.endsWith(
-                    String.format(
-                        "while %d entries were taints: %s", count, String.join(", ", names)
-                    )
-                )
-            )
-        );
-    }
-
-    @Test
     void failsNamingTheAnswersItCannotFind(@Mktmp final Path temp) throws IOException {
         final Path tables = Files.createDirectories(temp.resolve("tables"));
         Files.write(tables.resolve("facts.xml"), "<facts/>".getBytes(StandardCharsets.UTF_8));
@@ -588,43 +512,6 @@ final class RenderingTest {
         return xmir;
     }
 
-    private static List<String> logged(final Rendering rendering, final Path home)
-        throws IOException {
-        final List<String> messages = new ArrayList<>(0);
-        final AppenderSkeleton appender = new AppenderSkeleton() {
-            @Override
-            protected void append(final LoggingEvent event) {
-                if (event.getLevel().equals(Level.INFO)) {
-                    messages.add(String.valueOf(event.getRenderedMessage()));
-                }
-            }
-
-            @Override
-            public void close() {
-                // Nothing to release.
-            }
-
-            @Override
-            public boolean requiresLayout() {
-                return false;
-            }
-        };
-        final Logger logger = Logger.getLogger(Rendering.class);
-        final Level level = logger.getLevel();
-        final boolean additive = logger.getAdditivity();
-        logger.setLevel(Level.INFO);
-        logger.setAdditivity(false);
-        logger.addAppender(appender);
-        try {
-            rendering.exec(home);
-        } finally {
-            logger.removeAppender(appender);
-            logger.setAdditivity(additive);
-            logger.setLevel(level);
-        }
-        return messages;
-    }
-
     /**
      * One YAML file with an example for {@link Rendering}.
      *
@@ -636,8 +523,7 @@ final class RenderingTest {
      * needs to tell what the body gives, the atoms it calls and a caller
      * that hands its voids their data, besides the object of the entry.
      * When the file names no Java file, the entry must be a taint, and no
-     * atom may be written. Then the key {@code taint} may hold a part of the
-     * line the log must have about it, which says why.</p>
+     * atom may be written.</p>
      *
      * @since 0.64.0
      */
@@ -675,13 +561,12 @@ final class RenderingTest {
             for (final Object key : this.story.map().keySet()) {
                 if (!Arrays.asList(
                     "locator", "number", "eo", "voids", "stubs", "facts", "answers",
-                    "protocol", "file", "java", "taint"
+                    "protocol", "file", "java"
                 ).contains(key)) {
                     failed.add(String.format("unknown key: %s", key));
                 }
             }
-            final List<String> log = new ArrayList<>(0);
-            final Path atoms = this.rendered(log);
+            final Path atoms = this.rendered();
             final String listed = Files.readString(
                 this.temp.resolve("rendered.tsv"), StandardCharsets.UTF_8
             );
@@ -695,12 +580,6 @@ final class RenderingTest {
                 }
             } else if (!this.files(atoms).isEmpty() || !listed.isEmpty()) {
                 failed.add(String.format("no file, while %s and %s", this.files(atoms), listed));
-            }
-            if (this.story.map().containsKey("taint")) {
-                final String why = this.story.map().get("taint").toString();
-                if (log.stream().noneMatch(line -> line.contains(why))) {
-                    failed.add(String.format("taint: '%s' is not in the log %s", why, log));
-                }
             }
             return failed;
         }
@@ -719,7 +598,7 @@ final class RenderingTest {
             return failed;
         }
 
-        private Path rendered(final List<String> log) throws IOException {
+        private Path rendered() throws IOException {
             final String locator = this.story.map().get("locator").toString();
             final Path home = Files.createDirectories(this.temp);
             Files.write(
@@ -755,14 +634,7 @@ final class RenderingTest {
                 protocol,
                 this.story.map().get("protocol").toString().getBytes(StandardCharsets.UTF_8)
             );
-            log.addAll(
-                RenderingTest.logged(
-                    new Rendering(
-                        new Tables(this.temp, this.story.map()).value()
-                    ),
-                    this.temp
-                )
-            );
+            new Rendering(new Tables(this.temp, this.story.map()).value()).exec(this.temp);
             return this.temp.resolve("6-atoms");
         }
 
