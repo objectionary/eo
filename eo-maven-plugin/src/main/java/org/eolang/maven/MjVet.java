@@ -32,6 +32,14 @@ import org.apache.maven.plugins.annotations.Parameter;
  * there is nothing to vet, and the goal only says so.</p>
  *
  * @since 0.64.0
+ * @todo #10167:90min Turn {@code vet.rigid} on in {@code eo-runtime/pom.xml},
+ *  once {@code vet} warns of no void there. It still warns of 260 of them.
+ *  Thirty-nine come from {@code string.printf}, whose helper {@code spec}
+ *  lives in {@code string/printf/spec.eo} and is merged in as a public
+ *  attribute, so inference never sees {@code printf} as a decorator of
+ *  {@code string}. The rest are callbacks, voids that take any object,
+ *  interfaces like {@code input}, and mixes of numbers, strings and bytes,
+ *  which hiding attributes with {@code >>} cannot fix.
  */
 @Mojo(
     name = "vet",
