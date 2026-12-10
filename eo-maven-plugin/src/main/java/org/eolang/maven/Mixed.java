@@ -42,12 +42,6 @@ import javax.xml.stream.XMLStreamReader;
  * streams, since in eo-runtime they weigh tens of megabytes.</p>
  *
  * @since 0.64.0
- * @todo #10169:45min Make {@code lower} plant the least object of a void
- *  before the carrier that most of its copies bind. {@code eo:holds} in
- *  {@code entries.xsl} of eo-lowering falls back to {@code eo:most}, so a
- *  void bound to {@code bytes} and {@code string} may be planted as a
- *  string, which is wrong for the callers that give it bytes, while this
- *  class no longer warns of such a void.
  */
 final class Mixed {
 
