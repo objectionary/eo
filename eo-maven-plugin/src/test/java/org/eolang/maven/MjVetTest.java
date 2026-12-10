@@ -18,6 +18,7 @@ import org.apache.log4j.spi.LoggingEvent;
 import org.apache.maven.plugin.AbstractMojo;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.parallel.Isolated;
@@ -54,6 +55,68 @@ final class MjVetTest {
             Matchers.hasItem(
                 "[WARN] The void Φ.app.echo.v🌵x is bound to 2 kinds of objects: Φ.app.cat, Φ.app.dog"
             )
+        );
+    }
+
+    @Test
+    void failsOnAVoidBoundToTwoKindsOfObjectsWhenAsked(@Mktmp final Path temp) {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new FakeMaven(temp).withProgram(
+                String.join(
+                    System.lineSeparator(),
+                    "[] > zoo",
+                    "  hold owl > p",
+                    "  hold elk > q",
+                    "  [y] > hold",
+                    "    y > @",
+                    "  [] > owl",
+                    "  [] > elk",
+                    ""
+                )
+            ).with("rigid", true).execute(MjParse.class).execute(MjInfer.class)
+                .execute(MjVet.class),
+            "a void bound to two kinds of objects must stop the build when asked to, but it didnt"
+        );
+    }
+
+    @Test
+    void passesOnAVoidBoundToTwoKindsOfObjectsByDefault(@Mktmp final Path temp) {
+        Assertions.assertDoesNotThrow(
+            () -> new FakeMaven(temp).withProgram(
+                String.join(
+                    System.lineSeparator(),
+                    "[] > farm",
+                    "  keep hen > m",
+                    "  keep yak > n",
+                    "  [z] > keep",
+                    "    z > @",
+                    "  [] > hen",
+                    "  [] > yak",
+                    ""
+                )
+            ).execute(MjParse.class).execute(MjInfer.class).execute(MjVet.class),
+            "a void bound to two kinds of objects must not stop the build unless asked to, but it did"
+        );
+    }
+
+    @Test
+    void passesWithoutMixedVoidsWhenAsked(@Mktmp final Path temp) {
+        Assertions.assertDoesNotThrow(
+            () -> new FakeMaven(temp).withProgram(
+                String.join(
+                    System.lineSeparator(),
+                    "[] > den",
+                    "  wrap fox > u",
+                    "  wrap fox > w",
+                    "  [t] > wrap",
+                    "    t > @",
+                    "  [] > fox",
+                    ""
+                )
+            ).with("rigid", true).execute(MjParse.class).execute(MjInfer.class)
+                .execute(MjVet.class),
+            "a program without mixed voids must not stop the build, even when asked to, but it did"
         );
     }
 

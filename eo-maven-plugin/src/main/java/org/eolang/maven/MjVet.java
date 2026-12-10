@@ -26,9 +26,10 @@ import org.apache.maven.plugins.annotations.Parameter;
  * to objects of more than one kind, as {@link Mixed} finds them, gets one
  * warning in the log, and the EO code that binds it can be fixed later.</p>
  *
- * <p>This is no verdict on the program, and nothing of it fails the
- * build. When {@code infer} wrote no tables, there is nothing to vet, and
- * the goal only says so.</p>
+ * <p>This is no verdict on the program, so by default nothing of it fails
+ * the build. With {@link #rigid} set, the build fails once every warning is
+ * in the log, if there is at least one. When {@code infer} wrote no tables,
+ * there is nothing to vet, and the goal only says so.</p>
  *
  * @since 0.64.0
  */
@@ -45,6 +46,17 @@ public final class MjVet extends MjSafe {
      */
     @Parameter(alias = "vet.tables", property = "eo.vet.tables")
     private File tables;
+
+    /**
+     * Whether the build fails when at least one void is bound to more than
+     * one kind of object.
+     */
+    @Parameter(
+        alias = "vet.rigid",
+        property = "eo.vet.rigid",
+        defaultValue = "false"
+    )
+    private boolean rigid;
 
     /**
      * Ctor.
@@ -72,6 +84,14 @@ public final class MjVet extends MjSafe {
                 "The tables in %[file]s hold %d void(s) bound to more than one kind of object",
                 home, lines.size()
             );
+            if (this.rigid && !lines.isEmpty()) {
+                throw new IllegalStateException(
+                    String.format(
+                        "%d void(s) in %s are bound to more than one kind of object, while eo.vet.rigid demands one kind for every void",
+                        lines.size(), home
+                    )
+                );
+            }
         } else {
             Logger.info(this, "There are no tables of eo:infer in %[file]s, nothing to vet", home);
         }
