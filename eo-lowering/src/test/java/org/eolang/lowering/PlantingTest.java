@@ -34,7 +34,6 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.xembly.Directives;
 import org.xembly.Xembler;
@@ -59,7 +58,6 @@ import org.xembly.Xembler;
  * @since 0.64.0
  */
 @ExtendWith(MktmpResolver.class)
-@Isolated
 final class PlantingTest {
 
     /**
