@@ -52,7 +52,7 @@
             and.
               not.
                 eq.
-                  tail.index-of location.separator >> first!
+                  number (tail.index-of location.separator)! >> first
                   -1
               first.eq
                 last-index-of.

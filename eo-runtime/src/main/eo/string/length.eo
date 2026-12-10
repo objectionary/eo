@@ -25,7 +25,7 @@
 [^text] > length
   if. > @
     eq.
-      text.as-bytes.size >> size!
+      number text.as-bytes.size! >> size
       0
     0
     [^text index accum] >> reclen

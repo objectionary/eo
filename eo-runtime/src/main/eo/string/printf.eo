@@ -62,8 +62,9 @@
                 number cursor
                 auto
                 text.args.at
-                  idx.
-                    text.spec (number cursor) auto
+                  number
+                    idx.
+                      text.spec (number cursor) auto
             step.counter
             acc.concat step.piece
           text.walk
