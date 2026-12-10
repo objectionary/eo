@@ -9,7 +9,8 @@ colours of nine bands; a folder's bar adds up its files. A click on
 a colour in the tally keeps only the files and folders with objects of the
 chosen colours; the file pages share the choice and keep only the lines with
 such marks, plus five lines around each. Under the tally, a glossary says what the words of the report
-mean.
+mean. The index ends with a line that names the version of eo-maven-plugin
+that drew it and the time of the run.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" id="index" version="3.0">
   <xsl:output method="html" version="5.0" encoding="UTF-8" indent="no" omit-xml-declaration="yes" include-content-type="no"/>
@@ -76,6 +77,12 @@ mean.
         </dl>
         <xsl:apply-templates select="dir|file"/>
         <xsl:call-template name="filter"/>
+        <footer>
+          <xsl:text>Drawn by eo-maven-plugin </xsl:text>
+          <xsl:value-of select="@version"/>
+          <xsl:text> at </xsl:text>
+          <xsl:value-of select="@time"/>
+        </footer>
       </body>
     </html>
   </xsl:template>
