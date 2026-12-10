@@ -7,6 +7,7 @@ package org.eolang.inference;
 import com.yegor256.Mktmp;
 import com.yegor256.MktmpResolver;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -31,7 +32,8 @@ final class ReportTest {
 
     @Test
     void writesAPageForEverySourceFile(@Mktmp final Path temp) throws IOException {
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp))
+            .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "every file of the program must get a page of its own, but it didnt",
             Files.exists(temp.resolve("out/cup.eo.html")),
@@ -44,7 +46,7 @@ final class ReportTest {
         final Path out = temp.resolve("out");
         Files.createDirectories(out);
         Files.write(out.resolve("notes.txt"), new byte[] {1});
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(out);
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp)).written(out);
         MatcherAssert.assertThat(
             "A file the report did not write must stay in its directory, but it was deleted",
             Files.exists(out.resolve("notes.txt")),
@@ -57,7 +59,7 @@ final class ReportTest {
         final Path out = temp.resolve("out");
         Files.createDirectories(out);
         Files.write(out.resolve("gone.eo.html"), new byte[] {1});
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(out);
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp)).written(out);
         MatcherAssert.assertThat(
             "A page of an earlier run must go, but it stayed",
             Files.exists(out.resolve("gone.eo.html")),
@@ -67,7 +69,8 @@ final class ReportTest {
 
     @Test
     void writesAPageAnyBrowserCanOpen(@Mktmp final Path temp) throws IOException {
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp))
+            .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "a page must say what it is before anything else, but it didnt",
             Files.readString(temp.resolve("out/cup.eo.html")),
@@ -77,7 +80,8 @@ final class ReportTest {
 
     @Test
     void putsNoContentTypeIntoTheHead(@Mktmp final Path temp) throws IOException {
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp))
+            .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "a page must carry no Content-Type meta, which the Python report leaves out, but it did",
             Files.readString(temp.resolve("out/cup.eo.html")),
@@ -87,7 +91,8 @@ final class ReportTest {
 
     @Test
     void endsAPageWithALineFeed(@Mktmp final Path temp) throws IOException {
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp))
+            .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "a page must end with a line feed, as the Python report ends it, but it didnt",
             Files.readString(temp.resolve("out/cup.eo.html")),
@@ -97,7 +102,8 @@ final class ReportTest {
 
     @Test
     void marksTheSourceAsItsAuthorWroteIt(@Mktmp final Path temp) throws IOException {
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp))
+            .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "the name the author wrote must be marked green, but it wasnt",
             Files.readString(temp.resolve("out/cup.eo.html")),
@@ -116,7 +122,7 @@ final class ReportTest {
                 "<o loc='Φ.cup.lid' copies='1' study='1'><is loc='Φ.cup.lid'/></o></answers>"
             )
         );
-        new Report(ReportTest.program(temp), temp.resolve("answers.xml"))
+        ReportTest.report(ReportTest.program(temp), temp.resolve("answers.xml"))
             .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "the name of a formation only studied must say that nobody calls it, but it didnt",
@@ -142,7 +148,7 @@ final class ReportTest {
                 "<o loc='Φ.cup.lid' copies='7' study='3'><is loc='Φ.cup.lid'/></o></answers>"
             )
         );
-        new Report(ReportTest.program(temp), temp.resolve("answers.xml"))
+        ReportTest.report(ReportTest.program(temp), temp.resolve("answers.xml"))
             .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "the note on a formation partly studied must count its study copies, but it didnt",
@@ -162,7 +168,7 @@ final class ReportTest {
                 "<set copies='2'><is loc='Φ.cup'/></set><least loc='Φ.number'/></o></answers>"
             )
         );
-        new Report(ReportTest.program(temp), temp.resolve("answers.xml"))
+        ReportTest.report(ReportTest.program(temp), temp.resolve("answers.xml"))
             .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "the name of a void must say its least object, but it didnt",
@@ -173,7 +179,8 @@ final class ReportTest {
 
     @Test
     void keepsFiveLinesAroundEveryMarkOfAPickedColour(@Mktmp final Path temp) throws IOException {
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp))
+            .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "a page must keep five lines around every mark of a picked colour, but it didnt",
             Files.readString(temp.resolve("out/cup.eo.html")),
@@ -183,7 +190,8 @@ final class ReportTest {
 
     @Test
     void listsEveryPageOnTheIndex(@Mktmp final Path temp) throws IOException {
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp))
+            .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "the index must lead to the page of every file, but it didnt",
             Files.readString(temp.resolve("out/index.html")),
@@ -198,7 +206,7 @@ final class ReportTest {
             xmirs.resolve("cup.xmir"),
             Files.createDirectories(xmirs.resolve("deep")).resolve("cup.xmir")
         );
-        new Report(xmirs, ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(xmirs, ReportTest.answers(temp)).written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "a nested page must be linked with URL separators, but it wasnt",
             Files.readString(temp.resolve("out/index.html")),
@@ -208,7 +216,7 @@ final class ReportTest {
 
     @Test
     void writesAnIndexForAnEmptyProgram(@Mktmp final Path temp) throws IOException {
-        new Report(
+        ReportTest.report(
             Files.createDirectories(temp.resolve("xmirs")), ReportTest.answers(temp)
         ).written(temp.resolve("out"));
         MatcherAssert.assertThat(
@@ -222,7 +230,7 @@ final class ReportTest {
     void ignoresADirectoryNamedLikeAnXmirFile(@Mktmp final Path temp) throws IOException {
         final Path xmirs = ReportTest.program(temp);
         Files.createDirectories(xmirs.resolve("stale.xmir"));
-        new Report(xmirs, ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(xmirs, ReportTest.answers(temp)).written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "a folder whose name ends with .xmir must not become a page, but it did",
             Files.exists(temp.resolve("out/stale.eo.html")),
@@ -234,7 +242,8 @@ final class ReportTest {
     void wipesThePagesOfAnEarlierRun(@Mktmp final Path temp) throws IOException {
         final Path old = Files.createDirectories(temp.resolve("out/gone")).resolve("pot.eo.html");
         Files.writeString(old, "<html/>");
-        new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(temp.resolve("out"));
+        ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp))
+            .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "the page of a source that is gone must go with it, but it stayed",
             Files.exists(old),
@@ -246,7 +255,7 @@ final class ReportTest {
     void talliesTheObjectsOfTheProgramByBand(@Mktmp final Path temp) throws IOException {
         MatcherAssert.assertThat(
             "the tally must count both objects of the program as named, but it didnt",
-            new Report(ReportTest.program(temp), ReportTest.answers(temp))
+            ReportTest.report(ReportTest.program(temp), ReportTest.answers(temp))
                 .written(temp.resolve("out")),
             Matchers.hasEntry("named", 2)
         );
@@ -255,7 +264,7 @@ final class ReportTest {
     @Test
     void printsAHiddenFormationByTheNameItsAuthorGaveIt(@Mktmp final Path temp)
         throws IOException {
-        new Report(ReportTest.helper(temp, " local='spout'"), ReportTest.poured(temp))
+        ReportTest.report(ReportTest.helper(temp, " local='spout'"), ReportTest.poured(temp))
             .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "a hidden formation must be printed by the name its author gave it, but it wasnt",
@@ -272,7 +281,7 @@ final class ReportTest {
 
     @Test
     void drawsTheNameAnAuthorGaveInGreyItalics(@Mktmp final Path temp) throws IOException {
-        new Report(ReportTest.helper(temp, " local='spout'"), ReportTest.poured(temp))
+        ReportTest.report(ReportTest.helper(temp, " local='spout'"), ReportTest.poured(temp))
             .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "a name the author gave a hidden formation must be grey and italic, but it wasnt",
@@ -284,7 +293,7 @@ final class ReportTest {
     @Test
     void keepsTheMadeNameOfAFormationItsAuthorDidntName(@Mktmp final Path temp)
         throws IOException {
-        new Report(ReportTest.helper(temp, ""), ReportTest.poured(temp))
+        ReportTest.report(ReportTest.helper(temp, ""), ReportTest.poured(temp))
             .written(temp.resolve("out"));
         MatcherAssert.assertThat(
             "a formation its author didnt name must keep the name the parser made, but it didnt",
@@ -293,12 +302,46 @@ final class ReportTest {
         );
     }
 
+    @Test
+    void signsAPageWithTheVersionAndTheTimeOfTheRun(@Mktmp final Path temp)
+        throws IOException {
+        new Report(
+            ReportTest.program(temp), ReportTest.answers(temp),
+            "0.71.0", "2026-12-10T14:03:27Z"
+        ).written(temp.resolve("out"));
+        MatcherAssert.assertThat(
+            "a page must end with the plugin version and the time it was drawn, but it didnt",
+            Files.readString(temp.resolve("out/cup.eo.html")),
+            Matchers.containsString(
+                "<footer>Drawn by eo-maven-plugin 0.71.0 at 2026-12-10T14:03:27Z</footer></body>"
+            )
+        );
+    }
+
+    @Test
+    void signsTheIndexWithTheVersionAndTheTimeOfTheRun(@Mktmp final Path temp)
+        throws IOException {
+        new Report(
+            ReportTest.program(temp), ReportTest.answers(temp),
+            "0.71.0", "2026-12-10T14:03:27Z"
+        ).written(temp.resolve("out"));
+        MatcherAssert.assertThat(
+            "the index must end with the plugin version and the time it was drawn, but it didnt",
+            Files.readString(temp.resolve("out/index.html")),
+            Matchers.containsString(
+                "<footer>Drawn by eo-maven-plugin 0.71.0 at 2026-12-10T14:03:27Z</footer></body>"
+            )
+        );
+    }
+
     /**
      * Draws the pages of a whole run, the prepared XMIR in the folder that the
      * system property {@code report.xmirs} names and the table in the file
      * {@code report.answers} names, and compares them byte for byte with the
      * pages the Python report drew of the same run, in the folder
-     * {@code report.html} names. Skipped when the properties are not set:
+     * {@code report.html} names. The footer is left out of the comparison,
+     * since the Python report draws none and its time changes on every run.
+     * Skipped when the properties are not set:
      * <pre>mvn test -pl eo-inference -Dtest=ReportTest \
      *   -Dreport.xmirs=pre -Dreport.answers=answers.xml -Dreport.html=html</pre>
      *
@@ -308,7 +351,7 @@ final class ReportTest {
     @Test
     @EnabledIfSystemProperty(named = "report.xmirs", matches = ".+")
     void drawsTheBytesThePythonReportDraws(@Mktmp final Path temp) throws IOException {
-        new Report(
+        ReportTest.report(
             Paths.get(System.getProperty("report.xmirs")),
             Paths.get(System.getProperty("report.answers"))
         ).written(temp.resolve("html"));
@@ -319,6 +362,10 @@ final class ReportTest {
             ),
             Matchers.empty()
         );
+    }
+
+    private static Report report(final Path xmirs, final Path table) {
+        return new Report(xmirs, table, "0.0.0", "1970-01-01T00:00:00Z");
     }
 
     private static Path program(final Path temp) throws IOException {
@@ -380,12 +427,19 @@ final class ReportTest {
         for (final String file : all) {
             if (!Files.exists(made.resolve(file)) || !Files.exists(drawn.resolve(file))
                 || !Arrays.equals(
-                    Files.readAllBytes(made.resolve(file)), Files.readAllBytes(drawn.resolve(file))
+                    ReportTest.unsigned(made.resolve(file)),
+                    ReportTest.unsigned(drawn.resolve(file))
                 )) {
                 found.add(file);
             }
         }
         return found;
+    }
+
+    private static byte[] unsigned(final Path page) throws IOException {
+        return Files.readString(page)
+            .replaceFirst("<footer>[^<]*</footer>", "")
+            .getBytes(StandardCharsets.UTF_8);
     }
 
     private static Set<String> files(final Path dir) throws IOException {

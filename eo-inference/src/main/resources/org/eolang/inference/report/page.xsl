@@ -23,7 +23,8 @@ list under the name of a void that answers two names or more ends with its
 least object, the one every name it answers can be seen as. A
 segment of a name the parser made for an object written with ">> stream" is
 shown as "stream", grey and in italics, with the made name as hover text, and
-the whole name has its locator as hover text.
+the whole name has its locator as hover text. The page ends with a line that
+names the version of eo-maven-plugin that drew it and the time of the run.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" id="page" version="3.0">
   <xsl:output method="html" version="5.0" encoding="UTF-8" indent="no" omit-xml-declaration="yes" include-content-type="no"/>
@@ -88,6 +89,12 @@ the whole name has its locator as hover text.
         <xsl:call-template name="filter"/>
         <xsl:call-template name="hold"/>
         <xsl:call-template name="lit"/>
+        <footer>
+          <xsl:text>Drawn by eo-maven-plugin </xsl:text>
+          <xsl:value-of select="@version"/>
+          <xsl:text> at </xsl:text>
+          <xsl:value-of select="@time"/>
+        </footer>
       </body>
     </html>
   </xsl:template>

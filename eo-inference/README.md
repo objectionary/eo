@@ -168,10 +168,14 @@ formation with a `study` ends with the line
 some of its copies are study copies. The marks of its attributes get no
 such line, and the bands and the tally ignore it. The goal logs how many objects
 fall in each band. An object that `answers.xml` says nothing of stops the
-report with an error that names its locator.
+report with an error that names its locator. Every page and the index end
+with a footer, such as
+`Drawn by eo-maven-plugin 0.71.0 at 2026-12-10T14:03:27Z`, that names the
+version of the plugin and the time of the run, in UTC, read once per run.
 
 `Report` draws the same bytes as the Python report it is ported from, with the
-same `page.xsl` and `index.xsl`. `ReportTest` compares the two
+same `page.xsl` and `index.xsl`, save the footer, which the Python report
+does not draw. `ReportTest` compares the two, leaving the footer out,
 on a whole run when given its files:
 
 ```bash
