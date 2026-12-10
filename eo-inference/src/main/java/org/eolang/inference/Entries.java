@@ -110,6 +110,12 @@ final class Entries {
         for (final String key : order) {
             told.appendChild(entries.get(key));
         }
+        final String least = this.table.least(loc);
+        if (!least.isEmpty()) {
+            final Element note = page.createElement("least");
+            note.appendChild(page.createTextNode(least));
+            told.appendChild(note);
+        }
         final int study = this.table.study(loc);
         if (study > 0) {
             final Element note = page.createElement("studied");

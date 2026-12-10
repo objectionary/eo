@@ -44,11 +44,12 @@ import org.w3c.dom.Node;
  * two can be compared with {@code diff -r}. That is why the files are sorted
  * by code point, why the stylesheets are run by Saxon, which writes the bytes
  * {@code xsltproc} writes when told to put no {@code Content-Type} into the
- * head, and why every file ends with a line feed. The names an author gave
- * the objects the parser hides are the one thing the Python report does not
- * draw: {@link Handles} puts them on a page, and every page carries the
- * style they are drawn in. The directory is emptied first, so the page of a
- * deleted source goes with it.</p>
+ * head, and why every file ends with a line feed. The Python report does
+ * not draw two things. One is the names an author gave the objects the
+ * parser hides: {@link Handles} puts them on a page, and every page carries
+ * the style they are drawn in. The other is the least object of a void,
+ * which ends the list under its mark. The directory is emptied first, so
+ * the page of a deleted source goes with it.</p>
  *
  * @since 0.70.0
  */
