@@ -15,8 +15,9 @@
     cant-split "The delimiter must not be empty"
     if.
       eq.
-        size. >> len!
-          text >> bts!
+        number >> len
+          size. >>!
+            text >> bts!
         0
       * ""
       [^text accum start current] >> rec-split

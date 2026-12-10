@@ -65,10 +65,10 @@
             0
             [^ x] >>
               while > @
-                ^.^.^.array.length.gt ^.x > [^ i] >>
+                ^.^.^.array.length.gt ^.x.as-number > [^ i] >>
                 seq * > [^ i] >>
                   ^.^.x.put
-                    ^.^.x.as-number.plus (^.^.^.array.at ^.x)
+                    ^.^.x.as-number.plus (^.^.^.array.at ^.x.as-number)
                   ^.x.put
                     ^.x.as-number.plus 1
       array.length
@@ -92,7 +92,7 @@
                   ^.x.as-number.plus
                     ^.^.array.at 0
                 while
-                  ^.^.^.array.length.gt ^.x > [^ i] >>
+                  ^.^.^.array.length.gt ^.x.as-number > [^ i] >>
                   seq * > [^ i] >>
                     ^.^.x.put
                       ^.^.x.as-number.plus (^.^.^.array.at i)
@@ -115,7 +115,7 @@
               seq * > @
                 while
                   if. > [^ i] >>
-                    ^.^.^.array.length.gt ^.x
+                    ^.^.^.array.length.gt ^.x.as-number
                     seq *
                       ^.^.x.put
                         ^.^.x.as-number.plus (^.^.^.array.at ^.x.as-number)
@@ -141,7 +141,7 @@
               seq * > @
                 while
                   if. > [^ i] >>
-                    ^.^.^.array.length.gt ^.x
+                    ^.^.^.array.length.gt ^.x.as-number
                     seq *
                       ^.^.x.put
                         ^.^.x.as-number.plus (^.^.^.array.at ^.x.as-number)
@@ -184,7 +184,7 @@
         0
         [x]
           while > @
-            2.gt ^.x > [^ i] >>
+            2.gt ^.x.as-number > [^ i] >>
             ^.x.put > [^ i] >>
               ^.x.as-number.plus 1
       2

@@ -191,7 +191,7 @@
               "Unknown byte format (%x), can't recognize character".printf
                 * byte
     | byte >> csize
-  text.as-bytes.size >> size!
+  number text.as-bytes.size! >> size
 
   eq. ++> can-slice-a-lone-four-byte-character
     "😀".slice

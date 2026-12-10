@@ -14,8 +14,7 @@
 
 [^text] > trimmed-right
   if. > @
-    0.eq
-      b.size >> len!
+    0.eq len
     text
     string
       slice.
@@ -40,7 +39,10 @@
               | (b.slice index 1)!
               text.first-non-ws-index (index.plus -1).as-number
               index.plus 1
-        | ((number len).plus -1)
+        |
+          plus.
+            number b.size! >> len
+            -1
 
   "     ".trimmed-right.eq "" ++> can-trim-a-text-of-trailing-spaces-only
 

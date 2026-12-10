@@ -2156,16 +2156,13 @@
   [^regex s at unix] > terminal
     if. > @
       1.gt
-        s.size.plus >> n!
-          at.times -1
+        number (s.size.plus (at.times -1))! >> n
       true
       unix.if
         and.
           2.gt n
           0A-.eq
-            s.text.slice >> r!
-              at
-              number n
+            s.text.slice at n >> r!
         if.
           4.gt n
           if.

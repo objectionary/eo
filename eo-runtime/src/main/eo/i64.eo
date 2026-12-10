@@ -99,7 +99,7 @@
   [^num b] > gte
     or. > @
       num.gt
-        b >> value!
+        i64 b! >> value
       num.eq value
   gt. > [^num b] > lt
     i64 b.as-bytes
