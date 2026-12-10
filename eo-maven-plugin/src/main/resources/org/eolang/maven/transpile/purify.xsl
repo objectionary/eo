@@ -224,7 +224,7 @@
   <xsl:function name="eo:bytes" as="xs:boolean">
     <xsl:param name="row" as="element()?"/>
     <xsl:param name="datum" as="xs:boolean"/>
-    <xsl:variable name="labels" as="element()*" select="$row/(* | set/*)[not(self::set or self::reduced or self::terminator or self::unknown)]"/>
+    <xsl:variable name="labels" as="element()*" select="$row/(* | set/*)[not(self::set or self::reduced or self::least or self::terminator or self::unknown)]"/>
     <xsl:sequence select="exists($labels) and (every $l in $labels satisfies (exists($l/self::is[@loc = $eo:data]) or ($datum and exists($l/self::data))))"/>
   </xsl:function>
   <!--

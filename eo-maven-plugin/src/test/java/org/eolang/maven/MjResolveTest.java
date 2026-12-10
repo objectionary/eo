@@ -66,12 +66,15 @@ final class MjResolveTest {
         };
         final Logger logger = Logger.getLogger(Resolving.class);
         final Level level = logger.getLevel();
+        final boolean additive = logger.getAdditivity();
         logger.setLevel(Level.INFO);
+        logger.setAdditivity(false);
         logger.addAppender(appender);
         try {
             maven.execute(new PpResolve());
         } finally {
             logger.removeAppender(appender);
+            logger.setAdditivity(additive);
             logger.setLevel(level);
         }
         MatcherAssert.assertThat(

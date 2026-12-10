@@ -31,11 +31,11 @@
     eq. > @
       malloc.for
         0
-        [m]
+        [x]
           eachi. > @
             * 1 2 3
-            ^.m.put > [^ item index] >>
+            ^.x.put > [^ x i] >>
               plus.
-                ^.m.as-number.plus item
-                index
+                ^.x.as-number.plus x
+                i
       9

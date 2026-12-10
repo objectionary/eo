@@ -1,5 +1,5 @@
 # Writes the ASCII `code` (0-127) as its single byte, the inverse of `as-ascii`.
-# The receiver must be an integer within the range [0, 127]; any other value
+# The receiver must be an integer within the range `[0, 127]`; any other value
 # (negative, above 127, or fractional) terminates the computation instead of
 # being silently truncated to its least-significant byte.
 #

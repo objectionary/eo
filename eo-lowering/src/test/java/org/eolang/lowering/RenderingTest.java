@@ -200,6 +200,138 @@ final class RenderingTest {
     }
 
     @Test
+    void foldsASymbolOfAStubThroughTheProtocolOfItsFormation(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a symbol the stub of minus minted must be computed by the body of minus, but it wasnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_neg\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound><minted symbol=\"𝜎7\">𝜎5</minted></evaluate>",
+                        "<evaluate λ=\"L_number_plus\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·2·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·2·2\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿2·2\">𝛿·2·2</bound><minted symbol=\"𝜎8\">𝜎4 𝜎7</minted></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = (new BytesOf(this.𝜎1()).asNumber() + (new BytesOf(this.𝜎2()).asNumber() * -1.0d));"
+            )
+        );
+    }
+
+    @Test
+    void foldsTheStubAnotherStubFiresThoughItsEntryComesLater(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a stub that fires minus must compute it by the body of minus, but it didnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_neg\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound><minted symbol=\"𝜎7\">𝜎5</minted></evaluate>",
+                        "<evaluate λ=\"L_number_plus\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·2·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·2·2\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿2·2\">𝛿·2·2</bound><minted symbol=\"𝜎8\">𝜎4 𝜎7</minted></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    ),
+                    "L_number_less\tΦ.number.less\tΦ.number.less\tρ:number\tv🌵b:number"
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = (new BytesOf(this.𝜎1()).asNumber() + (new BytesOf(this.𝜎2()).asNumber() * -1.0d));"
+            )
+        );
+    }
+
+    @Test
+    void callsTheStubOfAFormationWhoseRootIsNoOperation(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a symbol of a stub whose formation computes no operation must dataize the stub, but it didnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_twice\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound><minted symbol=\"𝜎9\">𝜎4</minted></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎9</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(".take(\"minus\")")
+        );
+    }
+
+    @Test
+    void callsTheStubOfAFormationThatForks(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a symbol of a stub whose formation forks must dataize the stub, but it didnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_bytes_eq\" by=\"morph\" at=\"Φ.a🌵1\">",
+                        "<dataize at=\"Φ.a🌵2\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound>",
+                        "<dataize at=\"Φ.a🌵3\"><dataized meta=\"𝛿·1·2\" number=\"0.0\">",
+                        "00-00-00-00-00-00-00-00</dataized></dataize>",
+                        "<bound meta=\"𝛿2·1\">𝛿·1·2</bound>",
+                        "<minted symbol=\"𝜎7\">𝜎5 00-00-00-00-00-00-00-00</minted></evaluate>",
+                        "<evaluate λ=\"L_fork\" by=\"dataize\" at=\"Φ.a🌵4\">",
+                        "<dataize at=\"Φ.a🌵5\"><manufactured meta=\"𝛿·2·1\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<joined symbol=\"𝜎8\" on=\"𝛿1·2\" left=\"𝜎4\" right=\"𝜎5\"/></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(".take(\"minus\")")
+        );
+    }
+
+    @Test
+    void listsTheRenderedEntriesInTheirOrderThoughStubsComeFirst(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "the rendered entries must keep the order of the entries, but they didnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_neg\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound><minted symbol=\"𝜎7\">𝜎5</minted></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎7</manufactured>"
+                    )
+                ).resolve("rendered.tsv"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.equalTo(String.format("1\tΦ.number.less%n2\tΦ.number.minus%n"))
+        );
+    }
+
+    @Test
     @Timeout(value = 20L, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void rendersAnEntryWithManyAliasedMetasInTime(@Mktmp final Path temp) throws IOException {
         final int count = new SecureRandom().nextInt(500) + 2000;
@@ -230,7 +362,7 @@ final class RenderingTest {
         Files.write(
             protocol,
             String.format(
-                "<protocol><dataize at=\"Φ.l🌵.e4\"><boxed meta=\"𝑛·0·1\">Φ.l🌵.e4.φ</boxed><morph at=\"𝑛·0·1\">%s<applied meta=\"𝑛·0·2\" of=\"Φ.tuple\">%s</applied><applied meta=\"𝑛·0·3\" of=\"Φ.l🌵.throw\"><meta attr=\"message\">𝑛·0·2</meta></applied><morphed meta=\"𝑛·0·4\">𝑛·0·3</morphed></morph><unanswered λ=\"L_throw\" by=\"dataize\">𝑛·0·3</unanswered><stuck λ=\"L_throw\"/></dataize></protocol>",
+                "<protocol><dataize at=\"Φ.l🌵.e4\"><boxed meta=\"𝑛·0·1\">Φ.l🌵.e4.φ</boxed><morph at=\"𝑛·0·1\">%s<applied meta=\"𝑛·0·2\" of=\"Φ.tuple\">%s</applied><applied meta=\"𝑛·0·3\" of=\"Φ.l🌵.throw\"><meta attr=\"x\">𝑛·0·2</meta></applied><morphed meta=\"𝑛·0·4\">𝑛·0·3</morphed></morph><unanswered λ=\"L_throw\" by=\"dataize\">𝑛·0·3</unanswered><stuck λ=\"L_throw\"/></dataize></protocol>",
                 records, binds
             ).getBytes(StandardCharsets.UTF_8)
         );
@@ -372,6 +504,80 @@ final class RenderingTest {
         ).value();
     }
 
+    private static Path folded(final Path temp, final String body, final String... stubs)
+        throws IOException {
+        Files.write(
+            temp.resolve("entries.tsv"),
+            String.format("1\tΦ.number.less%n2\tΦ.number.minus%n")
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            temp.resolve("voids.tsv"),
+            String.format(
+                "𝜎1\t1\tρ\tnumber%n𝜎2\t1\tv🌵b\tnumber%n𝜎4\t2\tρ\tnumber%n𝜎5\t2\tv🌵b\tnumber%n"
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            temp.resolve("stubs.tsv"),
+            String.format(
+                "%s%n%s%n%s",
+                "L_number_minus\tΦ.number.minus\tΦ.number.minus\tρ:number\tv🌵b:number",
+                "L_number_twice\tΦ.number.twice\tΦ.number.twice\tρ:number",
+                Arrays.stream(stubs).map(stub -> String.format("%s%n", stub))
+                    .collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        final Path tables = RenderingTest.planted(
+            temp,
+            "number",
+            String.join(
+                System.lineSeparator(),
+                "+package",
+                "",
+                "[@] > number",
+                "  [^ b] > less",
+                "    ^.minus b > @",
+                "  [^ b] > minus",
+                "    ^.plus b.neg > @",
+                "  [^] > twice",
+                "    ^.plus ^ > @",
+                "  [^] > neg",
+                "    ^.times -1 > @",
+                "  [] > plus /Q.number",
+                "    ? > ^",
+                "    ? > b /Q.number",
+                "  [] > times /Q.number",
+                "    ? > ^",
+                "    ? > b /Q.number",
+                ""
+            )
+        );
+        final Path protocols = Files.createDirectories(temp.resolve("2-protocols"));
+        Files.createDirectories(
+            protocols.resolve(new Locator("Φ.number.less").protocol()).getParent()
+        );
+        Files.write(
+            protocols.resolve(new Locator("Φ.number.less").protocol()),
+            String.join(
+                "",
+                "<protocol><dataize at=\"Φ.l🌵.e1\">",
+                "<evaluate λ=\"L_number_minus\" by=\"morph\" at=\"Φ.l🌵.e1\">",
+                "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎1</manufactured></dataize>",
+                "<bound meta=\"𝛿1·1\">𝛿·1·1</bound>",
+                "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·1·2\">𝜎2</manufactured></dataize>",
+                "<bound meta=\"𝛿2·1\">𝛿·1·2</bound><minted symbol=\"𝜎3\">𝜎1 𝜎2</minted></evaluate>",
+                "<manufactured meta=\"𝛿·0·1\">𝜎3</manufactured></dataize></protocol>"
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            protocols.resolve(new Locator("Φ.number.minus").protocol()),
+            String.format("<protocol><dataize at=\"Φ.l🌵.e2\">%s</dataize></protocol>", body)
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        new Rendering(tables).exec(temp);
+        return temp;
+    }
+
     private static String planted(final String name, final String text) throws IOException {
         final String xmir;
         if (name.endsWith(".xmir")) {
@@ -405,12 +611,15 @@ final class RenderingTest {
         };
         final Logger logger = Logger.getLogger(Rendering.class);
         final Level level = logger.getLevel();
+        final boolean additive = logger.getAdditivity();
         logger.setLevel(Level.INFO);
+        logger.setAdditivity(false);
         logger.addAppender(appender);
         try {
             rendering.exec(home);
         } finally {
             logger.removeAppender(appender);
+            logger.setAdditivity(additive);
             logger.setLevel(level);
         }
         return messages;

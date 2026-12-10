@@ -24,13 +24,13 @@ public final class EOposix$EOlstat extends PhDefault implements Atom {
      * Ctor.
      */
     public EOposix$EOlstat() {
-        super(new Attrs(new Attr("path")));
+        super(new Attrs(new Attr("pathname")));
     }
 
     @Override
     public Phi lambda() {
         return new Stat(
-            new Cstring(this.expected("path")).it(),
+            new Cstring(this.expected("pathname")).it(),
             (path, buf) -> CStdLib.INSTANCE.lstat(path, buf)
         ).it();
     }

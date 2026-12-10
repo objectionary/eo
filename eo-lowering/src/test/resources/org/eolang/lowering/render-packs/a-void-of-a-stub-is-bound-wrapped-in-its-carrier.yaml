@@ -163,18 +163,33 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎6())).asNumber());
+          return new Data.ToPhi(this.𝜎6());
       }
+
+      private byte[] 𝜎4;
 
       private byte[] 𝜎4() {
-          return new Dataized(this.take("ρ").take("v🌵t")).take();
+          if (this.𝜎4 != null) {
+              return this.𝜎4;
+          }
+          return this.𝜎4 = new Dataized(this.take("ρ").take("v🌵t")).take();
       }
+
+      private byte[] 𝜎5;
 
       private byte[] 𝜎5() {
-          return new Dataized(new PhApplication(Phi.Φ.take("len"), new Bind("s", new PhLazy(() -> new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(this.𝜎4())))))).take();
+          if (this.𝜎5 != null) {
+              return this.𝜎5;
+          }
+          return this.𝜎5 = new Dataized(new PhApplication(Phi.Φ.take("len"), new Bind("s", new PhLazy(() -> new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(this.𝜎4())))))).take();
       }
 
-      private byte[] 𝜎6() {
-          return java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎5())).asNumber() + 1.0d).array();
+      private Double 𝜎6;
+
+      private double 𝜎6() {
+          if (this.𝜎6 != null) {
+              return this.𝜎6;
+          }
+          return this.𝜎6 = new BytesOf(this.𝜎5()).asNumber() + 1.0d;
       }
   }

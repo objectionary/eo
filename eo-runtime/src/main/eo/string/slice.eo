@@ -24,170 +24,192 @@
 +package string
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
-+unlint too-deep-object
 +version 0.0.0
 
 [^text start len] > slice
-  if. > @
-    or.
-      lt.
-        number start! >> nstart
-        0
-      nstart.is-integer.not
-    T
-      nstart.is-finite.if
-        "Start index must be a non-negative integer, but was %f".printf
-          * nstart
-        "Start index must be a non-negative integer, but was %s".printf
-          *
-            string nstart.as-scientific
-    if.
+  [^ctx nstart nlen] >>
+    if. > @
       or.
-        lt.
-          number len! >> nlen
-          0
-        nlen.is-integer.not
+        nstart.lt 0
+        nstart.is-integer.not
       T
-        nlen.is-finite.if
-          "Length to slice must be a non-negative integer, but was %f".printf
-            * nlen
-          "Length to slice must be a non-negative integer, but was %s".printf
+        nstart.is-finite.if
+          "Start index must be a non-negative integer, but was %f".printf
+            * nstart
+          "Start index must be a non-negative integer, but was %s".printf
             *
-              string nlen.as-scientific
-      seq *
-        number >> bstart
-          recidx >>!
-            0
-            0
-            nstart
-            "Start index (%s) is out of string bounds".printf
+              string nstart.as-scientific
+      if.
+        or.
+          nlen.lt 0
+          nlen.is-integer.not
+        T
+          nlen.is-finite.if
+            "Length to slice must be a non-negative integer, but was %f".printf
+              * nlen
+            "Length to slice must be a non-negative integer, but was %s".printf
               *
-                if. > [num] >> printed
-                  9.223372036854776e18.gt num
-                  "%d".printf
-                    * num
-                  string num.as-scientific
-                | nstart
-        minus. >> blen
-          [^ctx index accum result cause] >> recidx
-            if. > @
-              accum.eq result
-              index
-              if.
-                index.eq size
-                T cause
-                if.
-                  eq.
-                    and.
-                      ctx.text.as-bytes.slice index 1 >> byte
-                      80-
-                    00-
-                  ctx.recidx
-                    increase index 1 true
-                    accum.plus 1
-                    result
-                    cause
-                  if.
-                    eq. (byte.and E0-) C0-
-                    ctx.recidx
-                      increase
-                        index
-                        2
-                        ((byte.and FE-).eq C0-).not.and
-                          eq. (b1.and C0-) 80- >> b1cont
-                      accum.plus 1
-                      result
-                      cause
-                    if.
-                      eq. (byte.and F0-) E0-
-                      ctx.recidx
-                        increase
-                          index
-                          3
-                          and.
-                            eq. >> b2cont
-                              and.
-                                ctx.text.as-bytes.slice (index.plus 2) 1
-                                C0-
-                              80-
-                            if.
-                              byte.eq E0-
-                              eq.
-                                and.
-                                  ctx.text.as-bytes.slice (index.plus 1) 1 >> b1
-                                  E0-
-                                A0-
-                              if.
-                                byte.eq ED-
-                                eq. (b1.and E0-) 80-
-                                b1cont
-                        accum.plus 1
-                        result
-                        cause
-                      if.
-                        eq. (byte.and F8-) F0-
-                        ctx.recidx
-                          increase
-                            index
-                            4
-                            b2cont.and
-                              and.
-                                eq.
-                                  and.
-                                    ctx.text.as-bytes.slice (index.plus 3) 1
-                                    C0-
-                                  80-
-                                if.
-                                  byte.eq F0-
-                                  ((b1.and F0-).eq 90-).or
-                                    eq. (b1.and E0-) A0-
-                                  if.
-                                    byte.eq F4-
-                                    eq. (b1.and F0-) 80-
-                                    if.
-                                      or. >>
-                                        byte.eq F1- >> leadf1
-                                        or. (byte.eq F2-) (byte.eq F3-)
-                                      b1cont
-                                      false
-                          accum.plus 1
-                          result
-                          cause
-                        T
-                          "Unknown byte format (%x), can't recognize character".printf
-                            * byte
+                string nlen.as-scientific
+        [^owner bstart] >> ranged
+          seq * > @
+            minus. >> blen
+              recidx
+                bstart
+                0
+                owner.nlen
+                "Start index + length to slice (%s) is out of string bounds".printf
+                  *
+                    printed (owner.nstart.plus owner.nlen)
+              bstart
+            if.
+              owner.nlen.eq 0
+              ""
+              string
+                owner.ctx.text.as-bytes.slice bstart blen
+        |
+          number
+            recidx >>!
+              0
+              0
+              nstart
+              "Start index (%s) is out of string bounds".printf
+                *
+                  if. > [num] >> printed
+                    9.223372036854776e18.gt num
+                    "%d".printf
+                      * num
+                    string num.as-scientific
+                  | nstart
+  | > @
+    number start!
+    number len!
+  [^ctx index accum result cause] >> recidx
+    if. > @
+      accum.eq result
+      index
+      if.
+        index.eq size
+        T cause
+        ctx.recidx
+          if. > [^owner index csize valid] >> increase
+            gt.
+              index.plus csize
+              size
+            T
+              "Expected %d byte character at %d index, but there are not enough bytes for it: %x".printf
+                * csize index owner.ctx.text.as-bytes
+            valid.if
+              index.plus csize
+              T
+                "Malformed UTF-8 sequence (%x) at %d index".printf
+                  *
+                    owner.ctx.text.as-bytes.slice index csize
+                    index
           |
-            bstart
-            0
-            nlen
-            "Start index + length to slice (%s) is out of string bounds".printf
-              *
-                printed
-                  nstart.plus nlen
-          bstart
-        if.
-          nlen.eq 0
-          ""
-          string
-            text.as-bytes.slice bstart blen
-  if. > [^ctx index csize valid] >> increase
-    gt.
-      index.plus csize
-      size
-    T
-      "Expected %d byte character at %d index, but there are not enough bytes for it: %x".printf
-        *
-          csize
-          index
-          ctx.text.as-bytes
-    valid.if
-      index.plus csize
-      T
-        "Malformed UTF-8 sequence (%x) at %d index".printf
-          *
-            ctx.text.as-bytes.slice index csize
             index
+            csize
+            [^owner byte index csize] >> checked
+              if. > @
+                csize.eq 1
+                true
+                if.
+                  csize.eq 2
+                  and. > [^ctx lead b1] >> two-ok
+                    not. ((lead.and FE-).eq C0-)
+                    cont b1
+                  |
+                    byte
+                    owner.ctx.text.as-bytes.slice (index.plus 1) 1 >> b1
+                  if.
+                    csize.eq 3
+                    and. > [^ctx lead b1 b2] >> three-ok
+                      cont b2
+                      if.
+                        lead.eq E0-
+                        eq. (b1.and E0-) A0-
+                        if.
+                          lead.eq ED-
+                          eq. (b1.and E0-) 80-
+                          cont b1
+                    |
+                      byte
+                      b1
+                      owner.ctx.text.as-bytes.slice (index.plus 2) 1 >> b2
+                    [^ctx lead b1 b2 b3] >> four-ok
+                      and. > @
+                        and.
+                          cont b2
+                          cont b3
+                        if. > [^ctx lead b1] >> four-lead
+                          lead.eq F0-
+                          or.
+                            eq. (b1.and F0-) 90-
+                            eq. (b1.and E0-) A0-
+                          if.
+                            lead.eq F4-
+                            eq. (b1.and F0-) 80-
+                            and.
+                              or.
+                                lead.eq F1-
+                                or.
+                                  lead.eq F2-
+                                  lead.eq F3-
+                              cont b1
+                        | lead b1
+                    | byte b1 b2 (owner.ctx.text.as-bytes.slice (index.plus 3) 1)
+              eq. > [^ctx b] >> cont
+                b.and C0-
+                80-
+            |
+              ctx.text.as-bytes.slice index 1 >> byte
+              index
+              csize
+          accum.plus 1
+          result
+          cause
+    if. > [^ctx byte] >>
+      eq.
+        byte.and 80-
+        00-
+      1
+      if.
+        eq.
+          byte.and E0-
+          C0-
+        2
+        if.
+          eq.
+            byte.and F0-
+            E0-
+          3
+          if.
+            eq.
+              byte.and F8-
+              F0-
+            4
+            T
+              "Unknown byte format (%x), can't recognize character".printf
+                * byte
+    | byte >> csize
   text.as-bytes.size >> size!
+
+  eq. ++> can-slice-a-lone-four-byte-character
+    "😀".slice
+      0
+      1
+    "😀"
+
+  eq. ++> can-slice-a-lone-three-byte-character
+    "€".slice
+      0
+      1
+    "€"
+
+  eq. ++> can-slice-a-lone-two-byte-character
+    "é".slice
+      0
+      1
+    "é"
 
   eq. ++> can-slice-a-line-break-escape-sequence
     "\n".slice

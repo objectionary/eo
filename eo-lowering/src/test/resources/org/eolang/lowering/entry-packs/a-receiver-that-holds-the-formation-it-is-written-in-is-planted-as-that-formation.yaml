@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The `ρ` a formation declares holds the formation it is written in, here
+# `sine`, and always a copy of it, since nothing ever binds the `ρ` of a
+# copy again. So that `ρ` is planted as `sine` itself, filled the way the
+# entry of `sine` is filled, and the number `sine` is taken off is a symbol
+# reached through both `ρ`s. `sine` holds `factor`, an attribute of its
+# own, so it has no stub, and the planting walks to it by its name. `app`
+# hands `sine` a number and `factor` gets one too, so the engine says both
+# hold one.
+eo:
+  sine.eo: |
+    +package number
+
+    [^num] > sine
+      num.plus > @
+        factor 1
+      [^num depth] > factor
+        depth.plus depth > @
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+  app.eo: |
+    [] > app
+      5.sine > used
+xmir:
+  - "//o[@name='e2' and @base='.factor']"
+  - "//o[@name='e2']/o[1][@base='.sine' and not(@as)]/o[1][@base='Φ.number' and not(@as)]/\
+    /o[@name='λ' and text()='𝜎2']"
+  - "//o[@name='e2']/o[2][@base='Φ.number' and @as='v🌵depth']/\
+    /o[@name='λ' and text()='𝜎3']"
+voids:
+  - "𝜎1\t1\tρ\tnumber"
+  - "𝜎2\t2\tρ.ρ\tnumber"
+  - "𝜎3\t2\tv🌵depth\tnumber"
+entries:
+  - "1\tΦ.number.sine"
+  - "2\tΦ.number.sine.factor"

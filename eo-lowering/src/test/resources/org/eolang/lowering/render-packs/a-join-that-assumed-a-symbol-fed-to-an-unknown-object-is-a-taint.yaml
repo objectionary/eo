@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# A fork took its left side for both, since its right side came to a bare
+# symbol, 𝜎6, which phino minted by feeding an argument to `eq` of an
+# object nobody knows. The symbol stands for nothing the left side says, so
+# the branch the right side would take is lost, and no Java can bring it
+# back.
+locator: Φ.foo.φ.α0.inner
+number: 12
+taint: >-
+  The entry 12 assumed 𝜎6 is 𝑛·2·2, while phino minted 𝜎6
+  off an object nobody knows
+eo:
+  foo.eo: |
+    [] > foo
+      qux > @
+        [y]
+          [z] > inner
+            z > @
+          inner y > @
+voids:
+  - "𝜎4\t12\tv🌵z\tobject"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e12">
+      <evaluate λ="L_fork" by="morph" at="Φ.l🌵.e12">
+        <dataize at="ξ.on🌵">
+          <manufactured meta="𝛿·2·1">𝜎4</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <morph at="ξ.left🌵">
+          <morphed meta="𝑛·2·2">Φ.false</morphed>
+        </morph>
+        <bound meta="𝑛1·2">𝑛·2·2</bound>
+        <morph at="ξ.right🌵">
+          <opaque symbol="𝜎5" of="𝜎4.eq"/>
+          <applied meta="𝑒·2·1" of="𝜎5"><symbol attr="v🌵b">𝜎4</symbol></applied>
+          <fed symbol="𝜎6" of="𝑒·2·1"/>
+          <morphed meta="𝑛·2·3">𝜎6</morphed>
+        </morph>
+        <bound meta="𝑛2·2">𝜎6</bound>
+        <assumed symbol="𝜎6" as="𝑛·2·2"/>
+        <answered meta="𝑛·2·4">𝑛·2·2</answered>
+      </evaluate>
+      <manufactured meta="𝛿·3·1">𝜎4</manufactured>
+    </dataize>
+  </protocol>

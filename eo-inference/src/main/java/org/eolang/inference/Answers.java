@@ -9,9 +9,12 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,9 +30,11 @@ import java.util.TreeSet;
  * labels they say, the most copies first, what the copies of a formation
  * reduce to, what the copies a {@code ^} or the object a name is read off
  * holds reduce to when that is not what it names, and the void an argument
- * lands in. With one set its labels sit right under {@code <o>}. The text
- * is written by hand, one element per line and two spaces per level, so
- * that it is the same bytes the Python engine wrote.</p>
+ * lands in. The row of a void also says the least object, which every
+ * object its labels name can be seen as, when there is one (#10151). With
+ * one set its labels sit right under {@code <o>}. The text is written by
+ * hand, one element per line and two spaces per level, so that it is the
+ * same bytes the Python engine wrote.</p>
  *
  * @since 0.76.0
  */
@@ -105,6 +110,13 @@ public final class Answers {
         }
         line.append('>').append(Answers.EOL);
         Answers.groups(sets, "\t", "    ", line);
+        if (told.voids().contains(place)) {
+            final String least = Answers.least(told.sets(), sets);
+            if (!least.isEmpty()) {
+                line.append("    <least loc=\"").append(Answers.quoted(least))
+                    .append("\"/>").append(Answers.EOL);
+            }
+        }
         if (told.reduction().containsKey(place)) {
             final Map<String, Integer> reduced = told.reduction().get(place);
             line.append("    <reduced copies=\"").append(Answers.sum(reduced))
@@ -155,6 +167,87 @@ public final class Answers {
             }
         }
         return cmp;
+    }
+
+    private static String least(
+        final Map<String, Map<String, Integer>> table, final Map<String, Integer> sets
+    ) {
+        final List<String> objects = Answers.named(sets.keySet());
+        final String found;
+        if (objects.isEmpty()) {
+            found = "";
+        } else if (objects.size() == 1) {
+            found = objects.get(0);
+        } else {
+            found = Answers.nearest(table, objects);
+        }
+        return found;
+    }
+
+    private static String nearest(
+        final Map<String, Map<String, Integer>> table, final List<String> objects
+    ) {
+        final Map<String, Map<String, Integer>> chains = new HashMap<>(0);
+        for (final String object : objects) {
+            chains.put(object, Answers.steps(table, object));
+        }
+        String best = "";
+        int far = Integer.MAX_VALUE;
+        for (final String candidate : objects) {
+            boolean common = true;
+            int distance = 0;
+            for (final Map<String, Integer> chain : chains.values()) {
+                if (!chain.containsKey(candidate)) {
+                    common = false;
+                    break;
+                }
+                distance = Math.max(distance, chain.get(candidate));
+            }
+            if (common && distance < far) {
+                best = candidate;
+                far = distance;
+            }
+        }
+        return best;
+    }
+
+    private static Map<String, Integer> steps(
+        final Map<String, Map<String, Integer>> table, final String start
+    ) {
+        final Map<String, Integer> dist = new HashMap<>(0);
+        final Deque<String> todo = new ArrayDeque<>(1);
+        dist.put(start, 0);
+        todo.add(start);
+        while (!todo.isEmpty()) {
+            final String here = todo.poll();
+            final Map<String, Integer> row = table.getOrDefault(
+                String.join(".", here, "φ"), Collections.emptyMap()
+            );
+            for (final String next : Answers.named(row.keySet())) {
+                if (!dist.containsKey(next)) {
+                    dist.put(next, dist.get(here) + 1);
+                    todo.add(next);
+                }
+            }
+        }
+        return dist;
+    }
+
+    private static List<String> named(final Set<String> groups) {
+        final Set<String> found = new TreeSet<>(new CodeOrder());
+        for (final String group : groups) {
+            for (final String label : group.split("\t", -1)) {
+                if (Answers.object(label)) {
+                    found.add(label);
+                }
+            }
+        }
+        return new ArrayList<>(found);
+    }
+
+    private static boolean object(final String label) {
+        return !label.isEmpty() && !Answers.FIXED.containsKey(label)
+            && label.charAt(0) != '?' && label.charAt(0) != '!';
     }
 
     private static String element(final String label) {

@@ -4,6 +4,7 @@
 * SPDX-License-Identifier: MIT
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="entries" version="3.0">
+  <xsl:import href="/org/eolang/parser/_funcs.xsl"/>
   <!--
   Here we write the entries of the whole build: one object, "l🌵", holding an
   application of every formation that has a body to a symbol for each of its
@@ -35,7 +36,11 @@
   Otherwise the row of the place of the void in "answers.xml" says what the
   copies of the formation hold there, and it answers when, with the
   terminations and the unknowns left out, it names one
-  object and nothing else. A declared "ρ" holds the formation it is written
+  object and nothing else. When it names more, the void is assumed to hold
+  the carrier the most copies bind there, if one of them does, and nothing
+  when no carrier is named or two of them tie. EO has no types, so a few
+  copies may bind another object there, and the atom may be wrong for them;
+  that is left to the EO code that binds them. A declared "ρ" holds the formation it is written
   in, the "rho" of the void in "facts.xml", which comes from the locators
   alone and is there even where no copy of the formation counts; its row
   names the same formation. The "ρ" of a formation written as an argument,
@@ -45,7 +50,12 @@
   entry only when every void of it holds a number, a string, a bool, bytes
   or a tuple. A void that holds any other object, or one that module says
   nothing about, leaves the whole formation out, and it stays in EO exactly
-  as it was written. Such a void cannot be
+  as it was written. A declared "ρ" is the one exception: it holds
+  a copy of the formation it is written in and nothing else, since no
+  copy ever binds its "ρ" again, so a "ρ" that holds a formation of the
+  build is planted as that formation, applied to what is planted in its
+  own voids, and the formation is left out only when one of those voids
+  cannot be planted. Such a void cannot be
   left unfilled, because the calculus cuts a branch that reaches ⊥ there
   and keeps only the condition under which the run would end, so the atom
   would lose that branch. Nor can it be planted as the formation the tables
@@ -74,7 +84,10 @@
   tables say the body returns. Only a formation whose body the tables say
   is a number, a string, a bool or bytes gets a stub, since a stub answers
   data and nothing else, and only one whose voids all hold such data, since
-  a tuple is three voids no one dataization carries. The formation
+  a tuple is three voids no one dataization carries. Nor does a formation
+  that holds an attribute of its own beside its voids, its body, its
+  helpers and its tests get a stub, since its answer would stand where the
+  copy stood and know nothing of that attribute. The formation
   must stand right inside formations, so that the atom of a caller reaches
   it by its names at run time, and its λ must be spelled with letters,
   digits and underscores only, and by no other formation. The entry of a
@@ -103,6 +116,7 @@
   <xsl:variable name="eo:tables" as="xs:string" select="if (ends-with($inference, '/')) then $inference else concat($inference, '/')"/>
   <xsl:variable name="eo:facts" as="document-node()" select="document(concat($eo:tables, 'facts.xml'))"/>
   <xsl:variable name="eo:answers" as="document-node()" select="document(concat($eo:tables, 'answers.xml'))"/>
+  <xsl:key name="eo:written" match="o[@loc]" use="@loc"/>
   <xsl:include href="/org/eolang/lowering/_returns.xsl"/>
   <!-- A source that holds a formation with a stub is copied again, with the stub in it. -->
   <xsl:mode name="eo:stubbing" on-no-match="shallow-copy"/>
@@ -133,12 +147,12 @@
   neither has a body to compute. A formation under an argument that still
   goes by its place is out too: "eo:dealpha" found no void to name that
   argument after, and the calculus has no step to a place, so there is no
-  path to walk to the formation. A formation with a void that holds no
-  carrier is out as well, for the reasons given at the top.
+  path to walk to the formation. A formation with a void that cannot be
+  planted is out as well, for the reasons given at the top.
   -->
   <xsl:function name="eo:reason" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (some $v in eo:voids($o) satisfies eo:carrier(eo:holds(string($o/@loc), string($v/@name))) = '') then 'opaque' else ''"/>
+    <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (some $v in eo:voids($o) satisfies not(eo:plantable(eo:holds(string($o/@loc), string($v/@name)), string($v/@name)))) then 'opaque' else ''"/>
   </xsl:function>
   <!--
   The voids of a formation that its entry fills: all of them but the "ρ"
@@ -177,15 +191,31 @@
   </xsl:function>
   <!--
   What the named void of the formation with this locator holds, declared,
-  the formation a declared "ρ" is written in, or the one object the
-  answers name, with the trailing "?" of a maybe-⊥ annotation dropped, or
-  an empty string where the tables say nothing.
+  the formation a declared "ρ" is written in, the one object the answers
+  name, or the carrier the most copies bind there, with the trailing "?" of
+  a maybe-⊥ annotation dropped, or an empty string where the tables say
+  nothing.
   -->
   <xsl:function name="eo:holds" as="xs:string">
     <xsl:param name="loc" as="xs:string"/>
     <xsl:param name="name" as="xs:string"/>
     <xsl:variable name="void" as="element(attr)?" select="key('eo:type', $loc, $eo:facts)[1]/attr[@name = $name][@void = 'true'][1]"/>
-    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else eo:one(eo:labels(key('eo:row', concat($loc, '.', $name), $eo:answers))))[1]), '\?$', '')"/>
+    <xsl:variable name="row" as="element()*" select="key('eo:row', concat($loc, '.', $name), $eo:answers)"/>
+    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else (eo:one(eo:labels($row)), eo:most($row)))[1]), '\?$', '')"/>
+  </xsl:function>
+  <!--
+  The object of the carrier the most copies bind at the place of this row,
+  or nothing when no carrier is named there, or two carriers are bound by
+  as many copies. A label right under the row is said by every copy, and
+  one inside a "set" by the copies of that set.
+  -->
+  <xsl:function name="eo:most" as="xs:string?">
+    <xsl:param name="row" as="element()*"/>
+    <xsl:variable name="named" as="xs:string*" select="eo:labels($row)/self::is/@loc ! string(.)"/>
+    <xsl:variable name="carriers" as="xs:string*" select="distinct-values($named ! eo:carrier(.))[. != '']"/>
+    <xsl:variable name="copies" as="xs:double*" select="for $carrier in $carriers return sum(($row[./is[eo:carrier(@loc) = $carrier]]/@copies, $row/set[./is[eo:carrier(@loc) = $carrier]]/@copies))"/>
+    <xsl:variable name="top" as="xs:integer*" select="if (exists($copies)) then index-of($copies, max($copies)) else ()"/>
+    <xsl:sequence select="if (count($top) = 1) then $named[eo:carrier(.) = $carriers[$top]][1] else ()"/>
   </xsl:function>
   <!--
   The object these labels name, when they name one object and nothing
@@ -223,12 +253,18 @@
   string when the formation can have no stub: its path with every dot and
   dash turned into an underscore, since a λ is spelled with a capital
   letter first and lowercase letters, digits and underscores after it.
+  A formation that holds an attribute of its own beside its voids, its
+  body, the helpers the parser lifted out and its tests can have no stub,
+  since firing the stub puts its answer where the copy stood, and that
+  answer is data that knows nothing of such an attribute: "i16" holds
+  "as-number", and "as-number" taken off a fired "i16" would be taken off
+  its bytes.
   -->
   <xsl:function name="eo:lambda" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
     <xsl:variable name="loc" as="xs:string" select="string($o/@loc)"/>
     <xsl:variable name="lambda" as="xs:string" select="concat('L_', replace(substring-after(eo:path($o), 'Φ.'), '[.\-]', '_'))"/>
-    <xsl:sequence select="if (matches($lambda, '^L_[a-z0-9_]+$') and empty($o/ancestor-or-self::o[@base or @name = 'φ']) and eo:answer($loc) != '' and (every $v in eo:voids($o) satisfies eo:carrier(eo:holds($loc, string($v/@name))) = ('number', 'string', 'bytes', 'bool'))) then $lambda else ''"/>
+    <xsl:sequence select="if (matches($lambda, '^L_[a-z0-9_]+$') and empty($o/ancestor-or-self::o[@base or @name = 'φ']) and empty($o/o[@name][not(@base = '∅' or @name = 'φ' or starts-with(@name, 'a🌵') or starts-with(@name, 'p🌵'))]) and eo:answer($loc) != '' and (every $v in eo:voids($o) satisfies eo:carrier(eo:holds($loc, string($v/@name))) = ('number', 'string', 'bytes', 'bool'))) then $lambda else ''"/>
   </xsl:function>
   <!-- Whether this formation has a stub: it may have one, and no other formation asks for its λ. -->
   <xsl:function name="eo:stubbed" as="xs:boolean">
@@ -239,20 +275,60 @@
   <!-- The answer of a stub, as the library shapes the carrier it is wrapped in: a fresh symbol where the bytes of a literal would be. -->
   <xsl:function name="eo:shape" as="xs:string">
     <xsl:param name="carrier" as="xs:string"/>
-    <xsl:sequence select="map {'number': 'Φ.number( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'string': 'Φ.string( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'bytes': 'Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ )', 'bool': '⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, on🌵 ↦ ⟦ λ ⤍ 𝜎 ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧'}($carrier)"/>
+    <xsl:sequence select="map {'number': 'Φ.number( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'string': 'Φ.string( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'bytes': 'Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ )', 'bool': '⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅, on🌵 ↦ ⟦ λ ⤍ 𝜎 ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧'}($carrier)"/>
+  </xsl:function>
+  <!--
+  Whether a void can be planted: it holds a carrier, or it is a declared
+  "ρ" that holds a formation of the build whose own voids can all be
+  planted. This is asked before any formation is known to get an entry,
+  so it builds nothing and walks no path, unlike "eo:plant".
+  -->
+  <xsl:function name="eo:plantable" as="xs:boolean">
+    <xsl:param name="holds" as="xs:string"/>
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:sequence select="eo:carrier($holds) != '' or exists(eo:held($holds, $path)) and (every $v in eo:voids(eo:held($holds, $path)) satisfies eo:plantable(eo:holds($holds, string($v/@name)), concat($path, '.', $v/@name)))"/>
+  </xsl:function>
+  <!-- The formation of the build a declared "ρ" holds, or nothing when it holds a carrier or no formation, or the void is no "ρ". -->
+  <xsl:function name="eo:held" as="element(o)?">
+    <xsl:param name="holds" as="xs:string"/>
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:sequence select="if (eo:carrier($holds) = '' and tokenize($path, '\.')[last()] = 'ρ') then ($eo:sources ! key('eo:written', $holds, document(.)))[eo:formation(.)][1] else ()"/>
   </xsl:function>
   <!--
   The plan for one void: what is planted in it and which symbols that
-  planting spends. A carrier is planted as the library shapes that datum,
-  and a tuple as its three voids. The symbols of a tuple are reached
-  through "length", "head" and "tail", the attributes that give those voids
-  to a reader outside the tuple, such as an atom.
+  planting spends, or nothing when it cannot be planted. A carrier is
+  planted as the library shapes that datum, and a tuple as its three
+  voids. The symbols of a tuple are reached through "length", "head" and
+  "tail", the attributes that give those voids to a reader outside the
+  tuple, such as an atom. A declared "ρ" that holds a formation of the
+  build is planted as that formation, the way its own entry would be:
+  a dispatch off what is planted in its "ρ", when it declares one, with
+  what is planted in its other voids, which are reached through this "ρ".
   -->
-  <xsl:function name="eo:plant" as="element()">
+  <xsl:function name="eo:plant" as="element()?">
     <xsl:param name="holds" as="xs:string"/>
     <xsl:param name="path" as="xs:string"/>
     <xsl:variable name="carrier" as="xs:string" select="eo:carrier($holds)"/>
+    <xsl:variable name="formation" as="element(o)?" select="eo:held($holds, $path)"/>
     <xsl:choose>
+      <xsl:when test="exists($formation) and eo:plantable($holds, $path)">
+        <xsl:variable name="voids" as="element(o)*" select="eo:voids($formation)"/>
+        <xsl:variable name="receiver" as="element()?" select="$voids[@name = 'ρ'] ! eo:plant(eo:holds($holds, 'ρ'), concat($path, '.ρ'))"/>
+        <xsl:variable name="args" as="element()*" select="$voids[not(@name = 'ρ')] ! eo:plant(eo:holds($holds, string(@name)), concat($path, '.', @name))"/>
+        <plant carrier="formation" base="{if (exists($receiver)) then concat('.', tokenize(eo:walk($formation), '\.')[last()]) else eo:walk($formation)}">
+          <xsl:if test="exists($receiver)">
+            <receiver>
+              <xsl:sequence select="$receiver"/>
+            </receiver>
+          </xsl:if>
+          <xsl:for-each select="$voids[not(@name = 'ρ')]">
+            <xsl:variable name="position" as="xs:integer" select="position()"/>
+            <arg name="{@name}">
+              <xsl:sequence select="$args[$position]"/>
+            </arg>
+          </xsl:for-each>
+        </plant>
+      </xsl:when>
       <xsl:when test="$carrier = ('number', 'string', 'bytes', 'bool')">
         <plant carrier="{$carrier}">
           <sym path="{$path}" carrier="{$carrier}"/>
@@ -315,7 +391,7 @@
       <object author="eo-lowering">
         <o name="l🌵">
           <o name="throw">
-            <o base="∅" name="message"/>
+            <o base="∅" name="x"/>
             <o name="λ">L_throw</o>
           </o>
           <xsl:apply-templates select="$eo:plan/entry" mode="eo:xmir"/>
@@ -398,8 +474,10 @@
   </xsl:template>
   <!-- A reference to a helper of a formation with a stub ends in a 🌵 too. -->
   <xsl:template match="o[ancestor::o[eo:formation(.)][eo:stubbed(.)]]/@base" mode="eo:stubbing">
-    <xsl:variable name="helpers" select="ancestor::o[eo:formation(.)][eo:stubbed(.)]/o/@name[starts-with(., 'a🌵')] ! string(.)"/>
-    <xsl:attribute name="base" select="string-join(tokenize(., '\.') ! (if (. = $helpers) then concat(., '🌵') else .), '.')"/>
+    <xsl:variable name="owner" select="eo:own-formation(..)"/>
+    <xsl:variable name="helper" select="let $name := eo:own-name(..) return string($owner[eo:stubbed(.)]/o[@name=$name][starts-with(@name, 'a🌵')]/@name)"/>
+    <xsl:variable name="parts" select="tokenize(., '\.')"/>
+    <xsl:attribute name="base" select="string-join(for $pos in 1 to count($parts) return if ($helper != '' and $pos = index-of($parts, $helper)[1]) then concat($parts[$pos], '🌵') else $parts[$pos], '.')"/>
   </xsl:template>
   <xsl:template match="o[eo:formation(.)][eo:stubbed(.)]/o[@name = 'φ']" mode="eo:stubbing">
     <xsl:copy>
@@ -417,6 +495,16 @@
     <xsl:apply-templates select="plant" mode="eo:xmir">
       <xsl:with-param name="as" select="string(@name)"/>
     </xsl:apply-templates>
+  </xsl:template>
+  <!-- A formation is applied to what is planted in its voids, as an entry is. -->
+  <xsl:template match="plant[@carrier = 'formation']" mode="eo:xmir">
+    <xsl:param name="as" as="xs:string" select="''"/>
+    <o base="{@base}">
+      <xsl:if test="$as != ''">
+        <xsl:attribute name="as" select="$as"/>
+      </xsl:if>
+      <xsl:apply-templates select="receiver|arg" mode="eo:xmir"/>
+    </o>
   </xsl:template>
   <!-- A number and a string carry their symbol where the bytes of a literal are. -->
   <xsl:template match="plant[@carrier = ('number', 'string')]" mode="eo:xmir">
@@ -458,6 +546,7 @@
         <o name="λ">L_fork</o>
         <o base="∅" name="v🌵left"/>
         <o base="∅" name="v🌵right"/>
+        <o base="∅" name="site🌵"/>
         <o name="on🌵">
           <o name="λ">
             <xsl:value-of select="concat('𝜎', index-of($eo:symbols, generate-id(sym[1])))"/>

@@ -20,25 +20,25 @@
 +version 0.0.0
 
 [^block] > to-output
-  [^output buffer] > write
+  [^outlet payload] > write
     write. > @
       [^sink offset] >> output-block
         true > @
-        seq * > [^block buffer] > write
+        seq * > [^block payload] > write
           if.
             gt.
-              block.offset.plus buffer.size
-              block.sink.output.block.size
+              block.offset.plus payload.size
+              block.sink.outlet.block.size
             write.
-              block.sink.output.block.resized
-                block.offset.plus buffer.size
+              block.sink.outlet.block.resized
+                block.offset.plus payload.size
               block.offset
-              buffer
-            block.sink.output.block.write block.offset buffer
+              payload
+            block.sink.outlet.block.write block.offset payload
           block.sink.output-block
-            block.offset.plus buffer.size
+            block.offset.plus payload.size
       | 0
-      buffer
+      payload
 
   eq. ++> can-make-an-output-from-malloc-and-write-to-it
     malloc.of

@@ -63,9 +63,13 @@ import org.xembly.Xembler;
  * under a body into one atom, and the atom of {@code floor} computes
  * {@code is-finite} inside itself. So every object whose body gives a
  * number, a string, a bool or bytes, and whose voids all hold such data,
- * gets a stub, and every reference to that object makes phino fire the stub
- * instead of folding the body: the stub dataizes the inputs of the object
- * once and answers a fresh symbol wrapped in the type the body gives. In
+ * gets a stub, unless it holds an attribute of its own beside its voids and
+ * its body, such as {@code as-number} of {@code i16}. Firing a stub puts
+ * its answer where the object stood, and that answer is plain data, which
+ * knows nothing of such an attribute. Every reference to an object with a
+ * stub makes phino fire the stub instead of folding the body: the stub
+ * dataizes the inputs of the object once and answers a fresh symbol
+ * wrapped in the type the body gives. In
  * the copy of the source, the body of such an object moves under the name
  * {@code body🌵} and a λ named after the object stands beside it, so
  * phino takes the object for an atom, while the entry of the object itself

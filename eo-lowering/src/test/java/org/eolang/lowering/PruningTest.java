@@ -12,7 +12,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Map;
 import org.cactoos.list.ListOf;
+import org.cactoos.map.MapEntry;
+import org.cactoos.map.MapOf;
 import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -156,7 +160,7 @@ final class PruningTest {
         MatcherAssert.assertThat(
             "the terminator must become a copy of the throw with its message, but it doesnt",
             new XMLDocument(temp.resolve("1-planting/broken.xmir"))
-                .nodes("//o[@base='Φ.l🌵.throw']/o[@as='message' and @base='Φ.string']"),
+                .nodes("//o[@base='Φ.l🌵.throw']/o[@as='x' and @base='Φ.string']"),
             Matchers.hasSize(1)
         );
     }
@@ -232,9 +236,125 @@ final class PruningTest {
         );
     }
 
+    @Test
+    void givesAnIfTheBytesOfItsSite(@Mktmp final Path temp) throws IOException {
+        new Pruning(
+            Collections.singletonList(
+                PruningTest.dealphaed(
+                    temp.resolve("pick.xmir"),
+                    String.format("[c] > pick%n  c.if > @%n    1%n    2%n"),
+                    new MapOf<String, String>(
+                        new MapEntry<>("Φ.pick.φ.α0", "v🌵left"),
+                        new MapEntry<>("Φ.pick.φ.α1", "v🌵right")
+                    )
+                )
+            )
+        ).exec(temp);
+        MatcherAssert.assertThat(
+            "the if must take eight bytes of its site, but it doesnt",
+            new XMLDocument(temp.resolve("1-planting/pick.xmir"))
+                .xpath("//o[ends-with(@base, '.if')]/o[@as='site🌵']/text()"),
+            Matchers.contains(Matchers.matchesPattern("([0-9A-F]{2}-){7}[0-9A-F]{2}"))
+        );
+    }
+
+    @Test
+    void givesTwoIfsTwoSites(@Mktmp final Path temp) throws IOException {
+        new Pruning(
+            Collections.singletonList(
+                PruningTest.dealphaed(
+                    temp.resolve("both.xmir"),
+                    String.format(
+                        String.join(
+                            "%n",
+                            "[c d] > both",
+                            "  c.if > @",
+                            "    1",
+                            "    2",
+                            "  d.if > other",
+                            "    3",
+                            "    4",
+                            ""
+                        )
+                    ),
+                    new MapOf<String, String>(
+                        new MapEntry<>("Φ.both.φ.α0", "v🌵left"),
+                        new MapEntry<>("Φ.both.φ.α1", "v🌵right"),
+                        new MapEntry<>("Φ.both.other.α0", "v🌵left"),
+                        new MapEntry<>("Φ.both.other.α1", "v🌵right")
+                    )
+                )
+            )
+        ).exec(temp);
+        MatcherAssert.assertThat(
+            "two ifs must take two different sites, but they dont",
+            new HashSet<>(
+                new XMLDocument(temp.resolve("1-planting/both.xmir"))
+                    .xpath("//o[@as='site🌵']/text()")
+            ),
+            Matchers.hasSize(2)
+        );
+    }
+
+    @Test
+    void givesTheForkOfABoolAVoidForTheSite(@Mktmp final Path temp) throws IOException {
+        new Pruning(
+            Collections.singletonList(
+                PruningTest.dealphaed(
+                    temp.resolve("yes.xmir"),
+                    String.format("[] > yes%n  bool > @%n    left > [^pick left right]%n"),
+                    Collections.singletonMap("Φ.yes.φ.α0", "v🌵fork")
+                )
+            )
+        ).exec(temp);
+        MatcherAssert.assertThat(
+            "the fork must have a void for the site right after its sides, but it doesnt",
+            new XMLDocument(temp.resolve("1-planting/yes.xmir")).nodes(
+                "//o[@as='v🌵fork']/o[@name='v🌵right']/following-sibling::o[1][@name='site🌵' and @base='∅']"
+            ),
+            Matchers.hasSize(1)
+        );
+    }
+
+    @Test
+    void givesNoIfASiteWhenAnotherObjectHasAnIf(@Mktmp final Path temp)
+        throws IOException {
+        new Pruning(
+            new ListOf<>(
+                PruningTest.dealphaed(
+                    temp.resolve("pick.xmir"),
+                    String.format("[c] > pick%n  c.if > @%n    1%n    2%n"),
+                    new MapOf<String, String>(
+                        new MapEntry<>("Φ.pick.φ.α0", "v🌵left"),
+                        new MapEntry<>("Φ.pick.φ.α1", "v🌵right")
+                    )
+                ),
+                PruningTest.parsed(
+                    temp.resolve("gate.xmir"),
+                    String.format("[] > gate%n  [left right] > if%n    left > @%n")
+                )
+            )
+        ).exec(temp);
+        MatcherAssert.assertThat(
+            "no if may take a site when another object has an if, but one does",
+            new XMLDocument(temp.resolve("1-planting/pick.xmir")).nodes("//o[@as='site🌵']"),
+            Matchers.empty()
+        );
+    }
+
     private static Path parsed(final Path file, final String program) throws IOException {
         return Files.write(
             file, new EoSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    private static Path dealphaed(
+        final Path file, final String program, final Map<String, String> names
+    ) throws IOException {
+        return Files.write(
+            file,
+            new Dealphaed(new EoSyntax(program).parsed().toString(), names).value()
+                .getBytes(StandardCharsets.UTF_8)
         );
     }
 }

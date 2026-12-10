@@ -28,7 +28,10 @@
 [^num b cant-divide] > div
   if. > @
     b.as-bytes.eq 00-00-00-00-00-00-00-00
-    cant-divide "i64 cannot be divided by zero"
+    cant-divide
+      "Can't divide %s by i64 zero".printf
+        *
+          string num.as-decimal
     if.
       and.
         num.as-bytes.eq 80-00-00-00-00-00-00-00
@@ -63,24 +66,25 @@
                 00-00-00-00-00-00-00-00
           i64 00-00-00-00-00-00-00-01
         i64 quotient
-  00-00-00-00-00-00-00-01.left i > [i] >> bit
   [^loop index remainder quot] >> looped
     if. > @
       index.lt 0
       quot
       if.
         eq.
-          or. >> carry-out!
-            and. >> both-negative!
-              shifted.and 80-00-00-00-00-00-00-00 >> shifted-sign!
-              subtrahend.and 80-00-00-00-00-00-00-00 >> divisor-sign!
-            and. >> mixed-signs-with-nonneg-trial!
-              shifted-sign.xor divisor-sign >> signs-differ!
-              next-rem.xor 80-00-00-00-00-00-00-00 >> trial-nonnegative!
+          or.
+            and.
+              shifted.and subtrahend
+              80-00-00-00-00-00-00-00
+            and.
+              and.
+                shifted.xor subtrahend
+                80-00-00-00-00-00-00-00
+              trial.xor 80-00-00-00-00-00-00-00
           80-00-00-00-00-00-00-00
         loop.looped
           index.minus 1
-          as-bytes. >> next-rem!
+          as-bytes. >> trial!
             plus.
               i64 shifted
               i64 subtrahend
@@ -94,6 +98,7 @@
               dividend.right index
               00-00-00-00-00-00-00-01
           quot
+    00-00-00-00-00-00-00-01.left i > [i] >> bit
   as-bytes. >> subtrahend!
     plus.
       i64
@@ -149,14 +154,23 @@
     i64 00-00-00-00-00-00-00-2A
     2.as-i64.div
       0.as-i64
-      i64 00-00-00-00-00-00-00-2A > [message]
+      i64 00-00-00-00-00-00-00-2A > [x]
+
+  eq. ++> can-recover-from-division-by-zero-after-reading-the-message
+    i64 00-00-00-00-00-00-00-2A
+    div.
+      i64 80-00-00-00-00-00-00-00
+      0.as-i64
+      seq * > [x]
+        x
+        i64 00-00-00-00-00-00-00-2A
 
   eq. ++> can-recover-from-min-divided-by-minus-one
     i64 00-00-00-00-00-00-00-2A
     div.
       i64 80-00-00-00-00-00-00-00
       -1.as-i64
-      i64 00-00-00-00-00-00-00-2A > [message]
+      i64 00-00-00-00-00-00-00-2A > [x]
 
   eq. ++> can-truncate-toward-zero
     -13.as-i64.div 5.as-i64

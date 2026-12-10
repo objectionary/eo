@@ -31,7 +31,7 @@ protocol: |
           <minted symbol="𝜎2">𝜎1 𝜎1</minted>
         </evaluate>
         <applied meta="𝑛·1·3" of="Φ.string"><symbol attr="φ">𝜎2</symbol></applied>
-        <applied meta="𝑛·1·4" by="morph" at="Φ.a🌵1" of="Φ.l🌵.throw"><meta attr="message">𝑛·1·3</meta></applied>
+        <applied meta="𝑛·1·4" by="morph" at="Φ.a🌵1" of="Φ.l🌵.throw"><meta attr="x">𝑛·1·3</meta></applied>
         <morphed meta="𝑛·0·2">𝑛·1·4</morphed>
       </morph>
       <unanswered λ="L_throw" by="dataize">𝑛·1·4</unanswered>
@@ -65,14 +65,33 @@ java: |
 
       @Override
       public Phi lambda() {
-          throw new ExFailure("%s", new Dataized(new PhApplication(Phi.Φ.take("string"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎2())))).asString());
+          throw new ExFailure("%s", new Dataized(this.𝑛_1_3()).asString());
       }
+
+      private byte[] 𝜎1;
 
       private byte[] 𝜎1() {
-          return new Dataized(this.take("ρ").take("v🌵b")).take();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵b")).take();
       }
 
+      private byte[] 𝜎2;
+
       private byte[] 𝜎2() {
-          return java.nio.ByteBuffer.allocate(this.𝜎1().length + this.𝜎1().length).put(this.𝜎1()).put(this.𝜎1()).array();
+          if (this.𝜎2 != null) {
+              return this.𝜎2;
+          }
+          return this.𝜎2 = java.nio.ByteBuffer.allocate(this.𝜎1().length + this.𝜎1().length).put(this.𝜎1()).put(this.𝜎1()).array();
+      }
+
+      private Phi 𝑛_1_3;
+
+      private Phi 𝑛_1_3() {
+          if (this.𝑛_1_3 != null) {
+              return this.𝑛_1_3;
+          }
+          return this.𝑛_1_3 = new PhApplication(Phi.Φ.take("string"), "φ", new PhLazy(() -> new Data.ToPhi(this.𝜎2())));
       }
   }
