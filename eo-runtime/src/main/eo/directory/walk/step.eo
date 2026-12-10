@@ -1,0 +1,30 @@
+# Counts the characters of the glob that one step of `translated` reads, from
+# the flags `f` that `flags` found at the current position. A double star with
+# a slash after it, as in `**/`, takes three of them. A double star alone, or
+# the `[!` that opens a negated character class, takes two. Anything else
+# takes one. It is a helper of `walk`, the object `directory.walk.step`.
+
++architect yegor256@gmail.com
++home https://github.com/objectionary/eo
++package directory.walk
++spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
++spdx SPDX-License-Identifier: MIT
++version 0.0.0
+
+[^folder f] > step
+  f.slashed.if > @
+    3
+    if.
+      f.double.or f.negated
+      2
+      1
+
+  ++> can-step-over-a-double-star-with-a-slash
+    eq. > @
+      w.step
+        w.flags 0 false
+      3
+    walk. > w
+      directory
+        file "."
+      "**/a"

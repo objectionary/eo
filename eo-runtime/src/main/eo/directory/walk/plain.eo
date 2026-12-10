@@ -1,0 +1,43 @@
+# Translates the character `char` of the glob into a regular expression, when
+# it is neither a star, nor a question mark, nor a slash. A `{` opens a group,
+# and inside a brace group a `}` closes it and a `,` separates its choices,
+# while any other character must match itself. A `[` that reaches this object
+# has no `]` after it, so the glob is broken and the walk terminates. It is a
+# helper of `walk`, the object `directory.walk.plain`. Here `braced` says that
+# the character is inside a brace group.
+
++architect yegor256@gmail.com
++home https://github.com/objectionary/eo
++package directory.walk
++spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
++spdx SPDX-License-Identifier: MIT
++version 0.0.0
+
+[^folder char braced] > plain
+  if. > @
+    char.eq "["
+    T
+      "Can't parse '%s' as a glob pattern, Missing ']'".printf
+        * folder.pattern
+    if.
+      char.eq "{"
+      "("
+      if.
+        braced.and
+          char.eq "}"
+        ")"
+        if.
+          braced.and
+            char.eq ","
+          "|"
+          folder.escaped char
+
+  eq. ++> can-open-a-group-for-a-brace
+    plain.
+      walk.
+        directory
+          file "."
+        "{a,b}"
+      "{"
+      false
+    "("

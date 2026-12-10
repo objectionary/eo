@@ -1,0 +1,33 @@
+# Tells whether the glob, right after the character `char`, is inside a brace
+# group, which is a list of choices in curly braces, such as `{a,b}`. It is a
+# helper of `walk`, the object `directory.walk.rebraced`, and `translated`
+# asks it once for every character of the glob. Here `braced` says that the
+# glob was inside a group before `char`, and `classed` says that it is inside
+# a character class, where a brace is only a character and changes nothing.
+
++architect yegor256@gmail.com
++home https://github.com/objectionary/eo
++package directory.walk
++spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
++spdx SPDX-License-Identifier: MIT
++version 0.0.0
+
+[^folder char braced classed] > rebraced
+  classed.if > @
+    braced
+    if.
+      char.eq "{"
+      true
+      if.
+        char.eq "}"
+        false
+        braced
+
+  rebraced. ++> can-enter-a-brace-group-at-its-opening-brace
+    walk.
+      directory
+        file "."
+      "{a,b}"
+    "{"
+    false
+    false
