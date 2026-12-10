@@ -21,176 +21,8 @@
 +version 0.0.0
 
 [^folder glob] > walk
-  folder.as-path >> base
-  if. > [^folder from] >> closes
-    from.gte folder.glob.length
-    false
-    if.
-      eq.
-        folder.glob.at
-          from
-          "" > [x]
-        "]"
-      true
-      folder.closes
-        from.plus 1
-  if. > [char] >> escaped
-    ".+()|^$[]\\".contains char
-    "".joined
-      * "\\" char
-    char
-  [^folder index classed] > flags
-    folder.glob.at index > char
-    classed.not.and > double
-      and.
-        char.eq "*"
-        eq.
-          folder.glob.at
-            index.plus 1
-            "" > [x]
-          "*"
-    opening.and > negated
-      eq.
-        folder.glob.at
-          index.plus 1
-          "" > [x]
-        "!"
-    classed.not.and > opening
-      and.
-        char.eq "["
-        closes
-          index.plus 1
-    double.and > slashed
-      eq.
-        folder.glob.at
-          index.plus 2
-          "" > [x]
-        "/"
-  opening.if > [^folder char opening classed] > inside
-    true
-    if.
-      classed.and
-        char.eq "]"
-      false
-      classed
-  [^folder text] > matched
-    as-bool. > @
-      exists.
-        next.
-          match.
-            compile.
-              regex.
-                string
-                  as-bytes.
-                    "".joined
-                      *
-                        "/^"
-                        translated 0 "" false false
-                        "$/s"
-              T > [^folder x] >>
-                "Can't parse '%s' as a glob pattern, %s".printf
-                  * folder.folder.glob x
-            text
-  if. > [^folder accum rel] > picked
-    folder.matched rel
-    accum.with
-      as-file.
-        base.resolved rel
-    accum
-  if. > [^folder char braced] > plain
-    char.eq "["
-    T
-      "Can't parse '%s' as a glob pattern, Missing ']'".printf
-        * folder.glob
-    if.
-      char.eq "{"
-      "("
-      if.
-        braced.and
-          char.eq "}"
-        ")"
-        if.
-          braced.and
-            char.eq ","
-          "|"
-          escaped char
-  classed.if > [^folder char braced classed] > rebraced
-    braced
-    if.
-      char.eq "{"
-      true
-      if.
-        char.eq "}"
-        false
-        braced
-  "".joined >> single
-    *
-      "[^"
-      escaped path.separator >> literal
-      "]"
-  f.slashed.if > [^folder f braced] > starred
-    "".joined
-      *
-        "(?:.*"
-        literal
-        ")?"
-    f.double.if
-      ".*"
-      folder.symbol f.char braced
-  f.slashed.if > [^folder f] > step
-    3
-    if.
-      f.double.or f.negated
-      2
-      1
-  if. > [^folder char braced] > symbol
-    char.eq "*"
-    "".joined
-      * single "*"
-    if.
-      char.eq "?"
-      single
-      if.
-        char.eq "/"
-        literal
-        folder.plain char braced
-  [^folder index acc braced classed] >> translated
-    if. > @
-      index.gte folder.glob.length
-      braced.if
-        T
-          "Can't parse '%s' as a glob pattern, Missing '}'".printf
-            * folder.glob
-        acc
-      folder.translated
-        index.plus
-          folder.step f
-        "".joined
-          *
-            acc
-            classed.if
-              if.
-                f.char.eq "]"
-                "]"
-                if. > [char] >> classified
-                  "\\[&".contains char
-                  "".joined
-                    * "\\" char
-                  char
-                |
-                  char.
-                    folder.flags index classed >> f
-              f.opening.if
-                f.negated.if "[^" "["
-                folder.starred f braced
-        folder.rebraced
-          f.char
-          braced
-          classed
-        folder.inside
-          f.char
-          f.opening
-          classed
+  folder.as-path > base
+  glob > pattern
   [^folder dir prefix accum] >> walked
     [^state rest] >> stepped
       if. > @
@@ -222,92 +54,21 @@
     ""
     *
 
-  rebraced. ++> can-enter-a-brace-group-at-its-opening-brace
-    walk.
-      directory
-        file "."
-      "{a,b}"
-    "{"
-    false
-    false
-
-  eq. ++> can-escape-a-regex-character-in-a-glob
-    symbol.
+  eq. ++> can-keep-the-glob-of-a-walk
+    pattern.
       walk.
         directory
           file "."
-        "a+b"
-      "+"
-      false
-    "\\+"
+        "*.txt"
+    "*.txt"
 
-  double. ++> can-flag-a-double-star
-    flags.
+  eq. ++> can-keep-the-path-of-the-walked-directory
+    base.
       walk.
         directory
-          file "."
-        "**"
-      0
-      false
-
-  not. ++> can-leave-a-glob-class-at-its-closing-bracket
-    inside.
-      walk.
-        directory
-          file "."
-        "[a]"
-      "]"
-      false
-      true
-
-  matched. ++> can-match-a-name-against-a-glob
-    walk.
-      directory
-        file "."
-      "*.txt"
-    "a.txt"
-
-  eq. ++> can-open-a-group-for-a-brace
-    plain.
-      walk.
-        directory
-          file "."
-        "{a,b}"
-      "{"
-      false
-    "("
-
-  eq. ++> can-skip-a-name-the-glob-does-not-match
-    length.
-      picked.
-        walk.
-          directory
-            file "."
-          "*.txt"
-        *
-        "a.log"
-    0
-
-  ++> can-step-over-a-double-star-with-a-slash
-    eq. > @
-      w.step
-        w.flags 0 false
-      3
-    walk. > w
-      directory
-        file "."
-      "**/a"
-
-  ++> can-turn-a-double-star-into-any-text
-    eq. > @
-      w.starred
-        w.flags 0 false
-        false
-      ".*"
-    walk. > w
-      directory
-        file "."
-      "**"
+          file "x"
+        "*"
+    "x"
 
   ++> can-walk-a-directory-before-its-children
     seq * > @
