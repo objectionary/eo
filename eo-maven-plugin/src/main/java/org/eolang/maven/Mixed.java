@@ -30,10 +30,19 @@ import javax.xml.stream.XMLStreamReader;
  * objects bound to each of them off its row in {@code answers.xml}: every
  * object any set of labels names. A terminator, an unknown and data name
  * no object, and the objects the copies reduce to are left aside, since
- * they say what the void becomes, not what it is bound to. Both files are
- * read as streams, since in eo-runtime they weigh tens of megabytes.</p>
+ * they say what the void becomes, not what it is bound to. A void whose
+ * least object is {@code bytes}, {@code string} or {@code number} is left
+ * aside too: every object bound to it decorates that data object, so the
+ * void can always be seen as that data (#10151). Both files are read as
+ * streams, since in eo-runtime they weigh tens of megabytes.</p>
  *
  * @since 0.64.0
+ * @todo #10169:45min Make {@code lower} plant the least object of a void
+ *  before the carrier that most of its copies bind. {@code eo:holds} in
+ *  {@code entries.xsl} of eo-lowering falls back to {@code eo:most}, so a
+ *  void bound to {@code bytes} and {@code string} may be planted as a
+ *  string, which is wrong for the callers that give it bytes, while this
+ *  class no longer warns of such a void.
  */
 final class Mixed {
 
@@ -75,20 +84,24 @@ final class Mixed {
         final Collection<String> lines = new ArrayList<>(0);
         final Deque<String> path = new ArrayDeque<>(0);
         String loc = "";
+        String least = "";
         final Set<String> kinds = new TreeSet<>();
         while (xml.hasNext()) {
             final int event = xml.next();
             if (event == XMLStreamConstants.START_ELEMENT) {
                 if ("o".equals(xml.getLocalName())) {
                     loc = xml.getAttributeValue(null, "loc");
+                    least = "";
                     kinds.clear();
+                } else if ("least".equals(xml.getLocalName())) {
+                    least = xml.getAttributeValue(null, "loc");
                 } else if ("is".equals(xml.getLocalName()) && !path.contains("reduced")) {
                     kinds.add(xml.getAttributeValue(null, "loc"));
                 }
                 path.push(xml.getLocalName());
             } else if (event == XMLStreamConstants.END_ELEMENT) {
                 path.pop();
-                if ("o".equals(xml.getLocalName()) && voids.contains(loc) && kinds.size() > 1) {
+                if ("o".equals(xml.getLocalName()) && Mixed.suspect(loc, voids, kinds, least)) {
                     lines.add(
                         String.format(
                             "The void %s is bound to %d kinds of objects: %s",
@@ -99,6 +112,13 @@ final class Mixed {
             }
         }
         return lines;
+    }
+
+    private static boolean suspect(
+        final String loc, final Set<String> voids, final Set<String> kinds, final String least
+    ) {
+        return voids.contains(loc) && kinds.size() > 1
+            && !Set.of("Φ.bytes", "Φ.string", "Φ.number").contains(least);
     }
 
     private static Set<String> voids(final Path facts) throws IOException {
