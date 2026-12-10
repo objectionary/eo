@@ -232,7 +232,6 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <skipTests>${skipUTs}</skipTests>
-          <runOrder>random</runOrder>
           <argLine>
             @{argLine} -Xmx${heap-size} -Xss${stack-size} -Duser.language=ru -Duser.region=RU
           </argLine>

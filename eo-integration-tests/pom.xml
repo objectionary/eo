@@ -210,7 +210,6 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <skipTests>${skipUTs}</skipTests>
-          <runOrder>random</runOrder>
           <failIfNoTests>false</failIfNoTests>
           <argLine>
             @{argLine} -Xmx${heap-size} -Xss${stack-size}
