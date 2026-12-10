@@ -3,7 +3,7 @@
 ---
 # A λ is spelled with a capital letter first and lowercase letters, digits,
 # underscores and `φ` after it, so a formation whose path holds any other
-# letter, the cactus of a test for one, gets an entry but no row, though its
+# letter, the cactus of a test for one, gets an entry but no stub, though its
 # body is a call of the atom `eq`, which returns a bool.
 eo:
   foo.eo: |

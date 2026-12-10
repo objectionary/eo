@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A row whose body the tables say is a bool answers the formation that
+# A stub whose body the tables say is a bool answers the formation that
 # wraps a bool around a fork, the same shape a bool void is planted as, so
 # that whoever takes the answer forks on the fresh symbol. The dash of the
 # name becomes an underscore, since a λ is spelled with letters, digits
@@ -22,7 +22,7 @@ eo:
         ? > b /Q.number
 copies:
   - "//o[@loc='Φ.number.is-finite']/o[@name='λ' and text()='L_number_is_finite']"
-rows:
+stubs:
   - "L_number_is_finite\tΦ.number.is-finite\tΦ.number.is-finite\tρ:number"
 table:
   - "- λ: L_number_is_finite"

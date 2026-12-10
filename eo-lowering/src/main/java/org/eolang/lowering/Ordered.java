@@ -24,13 +24,13 @@ import java.util.regex.Pattern;
 /**
  * The entries of a build in the order {@link Rendering} renders them.
  *
- * <p>The entries of the objects with rows come first, and every one of
- * them comes after the entries of the rows its protocol fires. The
- * rendering of an entry may hand the next entries the Java of its row, and
- * an entry that fires that row computes it by that Java, with no object
- * built. So {@code Φ.number.floor}, whose protocol fires the row of
+ * <p>The entries of the objects with stubs come first, and every one of
+ * them comes after the entries of the stubs its protocol fires. The
+ * rendering of an entry may hand the next entries the Java of its stub, and
+ * an entry that fires that stub computes it by that Java, with no object
+ * built. So {@code Φ.number.floor}, whose protocol fires the stub of
  * {@code Φ.number.minus}, comes after {@code Φ.number.minus}, even though
- * the planting put it first. Rows that fire one another all come, the one
+ * the planting put it first. Stubs that fire one another all come, the one
  * the walk reaches last first. All the other entries follow, in the order
  * of the entries.</p>
  *
@@ -44,9 +44,9 @@ final class Ordered implements Iterable<String> {
     private static final Pattern FIRED = Pattern.compile("λ=\"([^\"]+)\"");
 
     /**
-     * The table {@code rows.tsv}, which may be absent.
+     * The table {@code stubs.tsv}, which may be absent.
      */
-    private final Path rows;
+    private final Path stubs;
 
     /**
      * The directory with the protocols.
@@ -61,12 +61,12 @@ final class Ordered implements Iterable<String> {
     /**
      * Ctor.
      *
-     * @param table The table {@code rows.tsv}, which may be absent
+     * @param table The table {@code stubs.tsv}, which may be absent
      * @param dir The directory with the protocols
      * @param entries The lines of {@code entries.tsv}, in their order
      */
     Ordered(final Path table, final Path dir, final Collection<String> entries) {
-        this.rows = table;
+        this.stubs = table;
         this.protocols = dir;
         this.lines = entries;
     }
@@ -75,46 +75,46 @@ final class Ordered implements Iterable<String> {
     public Iterator<String> iterator() {
         final Map<String, String> lambdas = new HashMap<>(0);
         try {
-            if (Files.exists(this.rows)) {
-                for (final String row : Files.readAllLines(this.rows, StandardCharsets.UTF_8)) {
-                    final String[] cells = row.split("\t", -1);
+            if (Files.exists(this.stubs)) {
+                for (final String stub : Files.readAllLines(this.stubs, StandardCharsets.UTF_8)) {
+                    final String[] cells = stub.split("\t", -1);
                     if (cells.length > 1) {
                         lambdas.put(cells[1], cells[0]);
                     }
                 }
             }
-            final Map<String, String> rowed = new LinkedHashMap<>(0);
+            final Map<String, String> stubbed = new LinkedHashMap<>(0);
             for (final String line : this.lines) {
                 final String lambda = lambdas.get(line.split("\t", -1)[1]);
                 if (lambda != null) {
-                    rowed.put(lambda, line);
+                    stubbed.put(lambda, line);
                 }
             }
             final Set<String> sorted = new LinkedHashSet<>(0);
             final Set<String> seen = new HashSet<>(0);
-            for (final String lambda : rowed.keySet()) {
-                this.visit(lambda, rowed, seen, sorted);
+            for (final String lambda : stubbed.keySet()) {
+                this.visit(lambda, stubbed, seen, sorted);
             }
             sorted.addAll(this.lines);
             return sorted.iterator();
         } catch (final IOException ex) {
             throw new UncheckedIOException(
-                String.format("Cannot order the entries by the rows in %s", this.rows), ex
+                String.format("Cannot order the entries by the stubs in %s", this.stubs), ex
             );
         }
     }
 
     private void visit(
-        final String lambda, final Map<String, String> rowed, final Set<String> seen,
+        final String lambda, final Map<String, String> stubbed, final Set<String> seen,
         final Set<String> sorted
     ) throws IOException {
         if (seen.add(lambda)) {
-            for (final String fired : this.fired(rowed.get(lambda))) {
-                if (rowed.containsKey(fired)) {
-                    this.visit(fired, rowed, seen, sorted);
+            for (final String fired : this.fired(stubbed.get(lambda))) {
+                if (stubbed.containsKey(fired)) {
+                    this.visit(fired, stubbed, seen, sorted);
                 }
             }
-            sorted.add(rowed.get(lambda));
+            sorted.add(stubbed.get(lambda));
         }
     }
 

@@ -25,12 +25,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class OrderedTest {
 
     @Test
-    void putsTheRowsFirstEachAfterTheRowsItFires(@Mktmp final Path temp) throws IOException {
+    void putsTheStubsFirstEachAfterTheStubsItFires(@Mktmp final Path temp) throws IOException {
         MatcherAssert.assertThat(
-            "a row must come after the row its protocol fires, but it didnt",
+            "a stub must come after the stub its protocol fires, but it didnt",
             new ListOf<>(
                 new Ordered(
-                    OrderedTest.rows(
+                    OrderedTest.stubs(
                         temp,
                         "L_number_cosine\tΦ.number.cosine",
                         "L_number_floor\tΦ.number.floor",
@@ -56,12 +56,12 @@ final class OrderedTest {
     }
 
     @Test
-    void keepsEveryRowOfACycle(@Mktmp final Path temp) throws IOException {
+    void keepsEveryStubOfACycle(@Mktmp final Path temp) throws IOException {
         MatcherAssert.assertThat(
-            "two rows that fire one another must both come, but some did not",
+            "two stubs that fire one another must both come, but some did not",
             new ListOf<>(
                 new Ordered(
-                    OrderedTest.rows(temp, "L_bool_or\tΦ.bool.or", "L_bool_and\tΦ.bool.and"),
+                    OrderedTest.stubs(temp, "L_bool_or\tΦ.bool.or", "L_bool_and\tΦ.bool.and"),
                     OrderedTest.fired(
                         temp,
                         "Φ.bool.or", "<evaluate λ=\"L_bool_and\"/>",
@@ -74,13 +74,13 @@ final class OrderedTest {
         );
     }
 
-    private static Path rows(final Path temp, final String... rows) throws IOException {
+    private static Path stubs(final Path temp, final String... stubs) throws IOException {
         final StringBuilder text = new StringBuilder(0);
-        for (final String row : rows) {
-            text.append(String.format("%s\t%s\tρ:number%n", row, row.split("\t", -1)[1]));
+        for (final String stub : stubs) {
+            text.append(String.format("%s\t%s\tρ:number%n", stub, stub.split("\t", -1)[1]));
         }
-        Files.write(temp.resolve("rows.tsv"), text.toString().getBytes(StandardCharsets.UTF_8));
-        return temp.resolve("rows.tsv");
+        Files.write(temp.resolve("stubs.tsv"), text.toString().getBytes(StandardCharsets.UTF_8));
+        return temp.resolve("stubs.tsv");
     }
 
     private static Path fired(final Path temp, final String... pairs) throws IOException {

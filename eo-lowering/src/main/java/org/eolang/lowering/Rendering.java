@@ -61,16 +61,16 @@ import org.cactoos.text.TextOf;
  * only by the stylesheet {@code rendering.xsl}, one protocol at a time.
  * This class only finds what the stylesheet needs to know about the
  * entry: its number, its locator, the top object it is inside, and the
- * package of that object. The stylesheet also reads {@code rows.tsv},
- * which {@link Planting} writes: a symbol that the λ of a row made is
- * turned into a call of the object the row is about, with its inputs
+ * package of that object. The stylesheet also reads {@code stubs.tsv},
+ * which {@link Planting} writes: a symbol that the λ of a stub made is
+ * turned into a call of the object the stub is about, with its inputs
  * wrapped back into their types, and that call dataizes the object,
  * whether it became an atom or stayed in EO. The entries of the objects
- * with rows are rendered before all the others, each after the rows it
+ * with stubs are rendered before all the others, each after the stubs it
  * fires, as {@link Ordered} puts them, and when the protocol of
  * such an object comes down to one expression of operations over the
- * inputs of the row, the stylesheet gives that expression back, and every
- * later entry computes a symbol of that row by it, with no object built.
+ * inputs of the stub, the stylesheet gives that expression back, and every
+ * later entry computes a symbol of that stub by it, with no object built.
  * Such an expression stays in use even when the atom of its own entry is
  * dropped later, because two entries ask for one class: it is made of the
  * protocol, which is right all the same. The list of rendered entries
@@ -199,7 +199,7 @@ final class Rendering implements Proc<Path> {
             "/org/eolang/lowering/rendering.xsl"
         ).with(new Hrefs())
             .with("voids", home.resolve("voids.tsv").toUri().toString())
-            .with("rows", home.resolve("rows.tsv").toUri().toString())
+            .with("stubs", home.resolve("stubs.tsv").toUri().toString())
             .with("inference", this.tables.toUri().toString());
         final Path atoms = new Seqdir(home, 1).dirs().once("atoms");
         Rendering.clean(atoms);
@@ -208,7 +208,7 @@ final class Rendering implements Proc<Path> {
         final Collection<String> tainted = new ArrayList<>(0);
         final Collection<String> lines = Rendering.lines(entries);
         final Collection<String> folds = new ArrayList<>(0);
-        for (final String row : new Ordered(home.resolve("rows.tsv"), protocols, lines)) {
+        for (final String row : new Ordered(home.resolve("stubs.tsv"), protocols, lines)) {
             final String[] cells = row.split("\t", -1);
             final Path protocol = protocols.resolve(new Locator(cells[1]).protocol());
             if (Files.exists(protocol)) {

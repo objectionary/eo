@@ -776,7 +776,7 @@ final class MorphingTest {
             Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
-            "the run must fire the row of the formation the body reached instead of folding its body, but it didnt",
+            "the run must fire the stub of the formation the body reached instead of folding its body, but it didnt",
             MorphingTest.text(temp.resolve("2-protocols/number/both.xml")),
             Matchers.containsString("<evaluate λ=\"L_number_twice\"")
         );

@@ -200,10 +200,10 @@ final class RenderingTest {
     }
 
     @Test
-    void foldsASymbolOfARowThroughTheProtocolOfItsFormation(@Mktmp final Path temp)
+    void foldsASymbolOfAStubThroughTheProtocolOfItsFormation(@Mktmp final Path temp)
         throws IOException {
         MatcherAssert.assertThat(
-            "a symbol the row of minus minted must be computed by the body of minus, but it wasnt",
+            "a symbol the stub of minus minted must be computed by the body of minus, but it wasnt",
             Files.readString(
                 RenderingTest.folded(
                     temp,
@@ -229,10 +229,10 @@ final class RenderingTest {
     }
 
     @Test
-    void foldsTheRowAnotherRowFiresThoughItsEntryComesLater(@Mktmp final Path temp)
+    void foldsTheStubAnotherStubFiresThoughItsEntryComesLater(@Mktmp final Path temp)
         throws IOException {
         MatcherAssert.assertThat(
-            "a row that fires minus must compute it by the body of minus, but it didnt",
+            "a stub that fires minus must compute it by the body of minus, but it didnt",
             Files.readString(
                 RenderingTest.folded(
                     temp,
@@ -259,10 +259,10 @@ final class RenderingTest {
     }
 
     @Test
-    void callsTheRowOfAFormationWhoseRootIsNoOperation(@Mktmp final Path temp)
+    void callsTheStubOfAFormationWhoseRootIsNoOperation(@Mktmp final Path temp)
         throws IOException {
         MatcherAssert.assertThat(
-            "a symbol of a row whose formation computes no operation must dataize the row, but it didnt",
+            "a symbol of a stub whose formation computes no operation must dataize the stub, but it didnt",
             Files.readString(
                 RenderingTest.folded(
                     temp,
@@ -281,9 +281,9 @@ final class RenderingTest {
     }
 
     @Test
-    void callsTheRowOfAFormationThatForks(@Mktmp final Path temp) throws IOException {
+    void callsTheStubOfAFormationThatForks(@Mktmp final Path temp) throws IOException {
         MatcherAssert.assertThat(
-            "a symbol of a row whose formation forks must dataize the row, but it didnt",
+            "a symbol of a stub whose formation forks must dataize the stub, but it didnt",
             Files.readString(
                 RenderingTest.folded(
                     temp,
@@ -310,7 +310,7 @@ final class RenderingTest {
     }
 
     @Test
-    void listsTheRenderedEntriesInTheirOrderThoughRowsComeFirst(@Mktmp final Path temp)
+    void listsTheRenderedEntriesInTheirOrderThoughStubsComeFirst(@Mktmp final Path temp)
         throws IOException {
         MatcherAssert.assertThat(
             "the rendered entries must keep the order of the entries, but they didnt",
@@ -504,7 +504,7 @@ final class RenderingTest {
         ).value();
     }
 
-    private static Path folded(final Path temp, final String body, final String... rows)
+    private static Path folded(final Path temp, final String body, final String... stubs)
         throws IOException {
         Files.write(
             temp.resolve("entries.tsv"),
@@ -518,12 +518,12 @@ final class RenderingTest {
             ).getBytes(StandardCharsets.UTF_8)
         );
         Files.write(
-            temp.resolve("rows.tsv"),
+            temp.resolve("stubs.tsv"),
             String.format(
                 "%s%n%s%n%s",
                 "L_number_minus\tΦ.number.minus\tΦ.number.minus\tρ:number\tv🌵b:number",
                 "L_number_twice\tΦ.number.twice\tΦ.number.twice\tρ:number",
-                Arrays.stream(rows).map(row -> String.format("%s%n", row))
+                Arrays.stream(stubs).map(stub -> String.format("%s%n", stub))
                     .collect(Collectors.joining())
             ).getBytes(StandardCharsets.UTF_8)
         );
@@ -674,7 +674,7 @@ final class RenderingTest {
             final Collection<String> failed = new ArrayList<>(0);
             for (final Object key : this.story.map().keySet()) {
                 if (!Arrays.asList(
-                    "locator", "number", "eo", "voids", "rows", "facts", "answers",
+                    "locator", "number", "eo", "voids", "stubs", "facts", "answers",
                     "protocol", "file", "java", "taint"
                 ).contains(key)) {
                     failed.add(String.format("unknown key: %s", key));
@@ -727,7 +727,7 @@ final class RenderingTest {
                 String.format("%s\t%s%n", this.story.map().get("number"), locator)
                     .getBytes(StandardCharsets.UTF_8)
             );
-            for (final String table : new ListOf<>("voids", "rows")) {
+            for (final String table : new ListOf<>("voids", "stubs")) {
                 Files.write(
                     home.resolve(String.format("%s.tsv", table)),
                     this.demands(table).stream()

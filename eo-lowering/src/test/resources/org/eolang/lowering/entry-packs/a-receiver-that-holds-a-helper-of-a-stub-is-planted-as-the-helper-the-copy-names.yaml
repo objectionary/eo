@@ -3,10 +3,10 @@
 ---
 # yamllint disable rule:line-length
 # The `ρ` of `inner` holds `factor`, a helper the parser lifted out of
-# `sine`, and `sine` has a row, so the copy names the helper with a trailing
+# `sine`, and `sine` has a stub, so the copy names the helper with a trailing
 # 🌵. That `ρ` is planted as `factor`, by the name the copy gives it, with
 # its own `ρ` planted as `sine` and its `depth` as a number. Whether a
-# formation gets an entry is settled before the rows are, so it is settled
+# formation gets an entry is settled before the stubs are, so it is settled
 # without walking to the helper.
 eo:
   sine.eo: |
@@ -35,5 +35,5 @@ voids:
   - "𝜎4\t3\tρ.ρ.ρ\tnumber"
   - "𝜎5\t3\tρ.v🌵depth\tnumber"
   - "𝜎6\t3\tv🌵k\tnumber"
-rows:
+stubs:
   - "L_number_sine\tΦ.number.sine\tΦ.number.sine\tρ:number"

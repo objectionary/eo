@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 ---
-# A row whose body the tables say is a string answers `string` around the
+# A stub whose body the tables say is a string answers `string` around the
 # bytes around the fresh symbol, the way a string void is planted, so that
 # every attribute of a string dispatches on the answer as it would on a
 # literal.
@@ -18,7 +18,7 @@ eo:
   app.eo: |
     [] > app
       shout "hey" > used
-rows:
+stubs:
   - "L_shout\tΦ.shout\tΦ.shout\tv🌵s:string"
 table:
   - "- λ: L_shout"

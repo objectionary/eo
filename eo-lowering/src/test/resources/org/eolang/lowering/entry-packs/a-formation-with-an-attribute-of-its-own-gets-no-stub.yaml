@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # A formation that holds an attribute of its own beside its voids and its
-# body gets an entry but no row, though its body is a call of the atom
+# body gets an entry but no stub, though its body is a call of the atom
 # `plus`, which returns a number. A row answers a fresh symbol wrapped as
 # data, and firing it replaces the copy with that answer, which knows
 # nothing of `half`, so `half` taken off a fired copy would be taken off

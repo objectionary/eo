@@ -84,8 +84,8 @@
   <xsl:param name="source" as="xs:string" select="''"/>
   <!-- The table of voids the planting wrote, as a URI. -->
   <xsl:param name="voids" as="xs:string" select="''"/>
-  <!-- The table of rows the planting wrote, as a URI. -->
-  <xsl:param name="rows" as="xs:string" select="''"/>
+  <!-- The table of stubs the planting wrote, as a URI. -->
+  <xsl:param name="stubs" as="xs:string" select="''"/>
   <!--
   The operations of the rows whose formations were rendered before this
   entry and fold, one per line, each as its λ, the Java type it computes,
@@ -125,19 +125,19 @@
   computes the whole record as an object, by calling the atom of eo-runtime
   that makes it. The atom keeps that object, so that the system is called
   once for all the fields, and each symbol reads its own field off it.
-  The λ of a row is here too when Java computes the bits its formation
+  The λ of a stub is here too when Java computes the bits its formation
   computes in EO, so that its symbol is computed with no object built and
-  no attribute dispatched, as it would be when the atom dataized the row.
+  no attribute dispatched, as it would be when the atom dataized the stub.
   So "neg" is the number times minus one, as "neg.eo" has it, and not the
   number negated, since EO keeps the bits of a NaN it negates, while Java
   flips its sign; and "and" and "or" read their second bool only when the
   first does not decide, as "bool.eo" reads "x". Only a NaN with a payload
   comes out with other bits than in EO, the way it does out of "plus".
-  The λ of a row that no line here spells is here too when the protocol of
+  The λ of a stub that no line here spells is here too when the protocol of
   its own formation came down to one expression of these operations over
-  the operands of the row, as "eo:fold" tells: such a row is computed by
+  the operands of the stub, as "eo:fold" tells: such a stub is computed by
   the body of its formation, the way that body computes it. "minus", for
-  example, is "plus" over "neg", so a symbol its row minted is the first
+  example, is "plus" over "neg", so a symbol its stub minted is the first
   number plus the second one times minus one, and no object is built.
   -->
   <xsl:variable name="eo:operations" as="element()*">
@@ -203,13 +203,13 @@
     </xsl:map>
   </xsl:variable>
   <!--
-  The rows of the table of operations the planting wrote for the formations
+  The stubs of the table of operations the planting wrote for the formations
   of the world, by λ, each as the path of its formation and the name and
   the carrier of every operand it dataizes, with a colon between them.
   -->
-  <xsl:variable name="eo:rows" as="map(xs:string, xs:string+)">
+  <xsl:variable name="eo:stubs" as="map(xs:string, xs:string+)">
     <xsl:map>
-      <xsl:for-each select="unparsed-text-lines($rows)[. != '']">
+      <xsl:for-each select="unparsed-text-lines($stubs)[. != '']">
         <xsl:variable name="cells" select="tokenize(., '&#9;')"/>
         <xsl:map-entry key="$cells[1]" select="$cells[position() ge 3]"/>
       </xsl:for-each>
@@ -264,17 +264,17 @@
     </rendered>
   </xsl:template>
   <!--
-  The operation of the row of the formation of this entry, when Java can
-  spell it as one expression over the operands of the row, or nothing.
-  That is when no λ spells the row yet, the run never forked or threw,
+  The operation of the stub of the formation of this entry, when Java can
+  spell it as one expression over the operands of the stub, or nothing.
+  That is when no λ spells the stub yet, the run never forked or threw,
   and its root is a symbol some operation computed, whose operands are,
-  all the way down, constants, voids the row dataizes, or symbols other
-  operations computed. A void is the hole of the operand of the row that
+  all the way down, constants, voids the stub dataizes, or symbols other
+  operations computed. A void is the hole of the operand of the stub that
   reads it, and an operation nests inside another one in parentheses.
   -->
   <xsl:function name="eo:fold" as="element()?">
-    <xsl:variable name="lambda" select="(if (unparsed-text-available($rows)) then unparsed-text-lines($rows) else ())[tokenize(., '&#9;')[2] = $locator] ! tokenize(., '&#9;')[1]"/>
-    <xsl:variable name="operands" select="$lambda ! subsequence($eo:rows(.), 2)"/>
+    <xsl:variable name="lambda" select="(if (unparsed-text-available($stubs)) then unparsed-text-lines($stubs) else ())[tokenize(., '&#9;')[2] = $locator] ! tokenize(., '&#9;')[1]"/>
+    <xsl:variable name="operands" select="$lambda ! subsequence($eo:stubs(.), 2)"/>
     <xsl:variable name="root" select="if (count($lambda) = 1 and empty($eo:operations[@λ = $lambda]) and map:size($eo:nodes) = 0 and empty(eo:thrown($eo:run))) then eo:root($eo:run) else ()"/>
     <xsl:variable name="type" select="$root[not(eo:constant(.))] ! eo:computing(.)"/>
     <xsl:variable name="java" select="$type ! eo:spelled-out($root, ., $operands)"/>
@@ -286,7 +286,7 @@
   </xsl:function>
   <!--
   The Java of a token as a value of a type, in the holes of the operands
-  of a row, or nothing when the token is none of the things "eo:fold"
+  of a stub, or nothing when the token is none of the things "eo:fold"
   folds, or Java cannot read it as a value of that type.
   -->
   <xsl:function name="eo:spelled-out" as="xs:string?">
@@ -310,7 +310,7 @@
       </xsl:when>
     </xsl:choose>
   </xsl:function>
-  <!-- The Java type a row takes an operand of this carrier as. -->
+  <!-- The Java type a stub takes an operand of this carrier as. -->
   <xsl:function name="eo:held-as" as="xs:string">
     <xsl:param name="carrier" as="xs:string"/>
     <xsl:sequence select="(map {'number': 'double', 'bool': 'boolean'}($carrier), 'byte[]')[1]"/>
@@ -889,7 +889,7 @@
   or nothing: the meta names a record, not a path or a fork, the record
   takes an attribute off a meta that "eo:numeric" tells is a number, and
   binds its "b" and nothing else, while the λ of that attribute of
-  "number", named the way the planting names the λ of a row, has an
+  "number", named the way the planting names the λ of a stub, has an
   operation over two doubles that computes a double. Every such atom
   computes it off its "ρ" and its "b".
   -->
@@ -990,7 +990,7 @@
   <xsl:function name="eo:entry" as="xs:boolean">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="formed" select="($eo:doc//formed[@meta = $meta])[1]"/>
-    <xsl:sequence select="exists($formed/@λ) and $eo:rows(string($formed/@λ))[1] = $locator"/>
+    <xsl:sequence select="exists($formed/@λ) and $eo:stubs(string($formed/@λ))[1] = $locator"/>
   </xsl:function>
   <!-- The Java of one argument a record binds. -->
   <xsl:function name="eo:bound" as="xs:string">
@@ -1024,7 +1024,7 @@
   <xsl:function name="eo:dispatched" as="xs:string">
     <xsl:param name="raw" as="xs:string"/>
     <xsl:param name="prefix" as="xs:string"/>
-    <xsl:variable name="path" select="eo:unrowed($raw)"/>
+    <xsl:variable name="path" select="eo:unstubbed($raw)"/>
     <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
     <xsl:variable name="sides" select="if ($head = 'Φ') then () else eo:sides($raw)"/>
     <xsl:choose>
@@ -1479,7 +1479,7 @@
   <!--
   The name of an attribute the way the program that runs knows it. The
   planting gives a helper the parser lifted out of the body of a formation
-  with a row a trailing 🌵 in the copy phino reads, which the program never
+  with a stub a trailing 🌵 in the copy phino reads, which the program never
   sees, so that 🌵 comes off.
   -->
   <xsl:function name="eo:spelled" as="xs:string">
@@ -1487,7 +1487,7 @@
     <xsl:sequence select="replace($name, '^(a🌵.+)🌵$', '$1')"/>
   </xsl:function>
   <!-- A path the protocol writes, with every name in it the way the program that runs knows it. -->
-  <xsl:function name="eo:unrowed" as="xs:string">
+  <xsl:function name="eo:unstubbed" as="xs:string">
     <xsl:param name="path" as="xs:string"/>
     <xsl:sequence select="string-join(tokenize($path, '\.') ! eo:spelled(.), '.')"/>
   </xsl:function>
@@ -1631,7 +1631,7 @@
   The name of the field of the record a symbol reads, where the symbol was
   minted by a call that answers a record. phino mints the symbols of the
   fields one after another, right inside the firing, in the order
-  the row lists them, so a firing that minted another number of them, or
+  the stub lists them, so a firing that minted another number of them, or
   minted one somewhere else, is one the atom cannot read.
   -->
   <xsl:function name="eo:field" as="xs:string">
@@ -2058,7 +2058,7 @@
       <xsl:sequence select="eo:taint(concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number, ' stands for a cut phino names no object of'))"/>
     </xsl:if>
     <xsl:variable name="raw" select="string(($deferred/@object, $deferred[self::deferred]/@of)[1])"/>
-    <xsl:variable name="of" select="eo:unrowed($raw)"/>
+    <xsl:variable name="of" select="eo:unstubbed($raw)"/>
     <xsl:variable name="names" select="tokenize(substring-after($of, concat($locator, '.')), '\.')"/>
     <xsl:variable name="subject" select="concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
     <xsl:variable name="meta" select="tokenize($raw, '\.')[1] != 'Φ'"/>
@@ -2120,25 +2120,25 @@
     <xsl:sequence select="replace($name, '^v🌵', '')"/>
   </xsl:function>
   <!--
-  The Java of the object a symbol the λ of a row minted stands for the
-  dataization of: the formation of the row, reached from the root of the
-  universe, or taken off its "ρ" when the row dataized one, with every
-  void of it bound to the operand the row dataized for it. An operand is
-  wrapped back into the carrier the row names for it, the way the planting
+  The Java of the object a symbol the λ of a stub minted stands for the
+  dataization of: the formation of the stub, reached from the root of the
+  universe, or taken off its "ρ" when the stub dataized one, with every
+  void of it bound to the operand the stub dataized for it. An operand is
+  wrapped back into the carrier the stub names for it, the way the planting
   wraps a void, so that the body of the formation dispatches on it as it
   would on a literal, and the call computes the same bytes whether that
   formation became an atom or stayed in EO.
   -->
-  <xsl:function name="eo:rowed" as="xs:string">
+  <xsl:function name="eo:stubbed" as="xs:string">
     <xsl:param name="symbol" as="xs:string"/>
-    <xsl:variable name="row" select="$eo:rows(eo:lambda($symbol))"/>
-    <xsl:variable name="takes" select="$row[position() gt 1]"/>
+    <xsl:variable name="stub" select="$eo:stubs(eo:lambda($symbol))"/>
+    <xsl:variable name="takes" select="$stub[position() gt 1]"/>
     <xsl:variable name="operands" select="eo:operands($symbol)"/>
     <xsl:if test="count($operands) != count($takes)">
       <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' has ', count($operands), ' operands, while ', eo:lambda($symbol), ' takes ', count($takes)))"/>
     </xsl:if>
     <xsl:variable name="held" select="starts-with($takes[1], 'ρ:')"/>
-    <xsl:variable name="object" select="if ($held) then concat(eo:wrapped($operands[1], substring-after($takes[1], ':')), '.take(&quot;', eo:literal(tokenize($row[1], '\.')[last()]), '&quot;)') else eo:global($row[1])"/>
+    <xsl:variable name="object" select="if ($held) then concat(eo:wrapped($operands[1], substring-after($takes[1], ':')), '.take(&quot;', eo:literal(tokenize($stub[1], '\.')[last()]), '&quot;)') else eo:global($stub[1])"/>
     <xsl:variable name="binds" select="for $i in (if ($held) then 2 else 1) to count($takes) return concat('new Bind(&quot;', eo:literal(eo:unveiled(substring-before($takes[$i], ':'))), '&quot;, ', eo:lazy($operands[$i], eo:wrapped($operands[$i], substring-after($takes[$i], ':'))), ')')"/>
     <xsl:sequence select="if (empty($binds)) then $object else concat('new PhApplication(', string-join(($object, $binds), ', '), ')')"/>
   </xsl:function>
@@ -2220,7 +2220,7 @@
   </xsl:function>
   <!--
   The Java type the operation of a minted symbol computes, or nothing when
-  the atom computes the symbol some other way: a void, a symbol of a row
+  the atom computes the symbol some other way: a void, a symbol of a stub
   the table of operations does not spell, or of a field of a record. An
   operation that hands its one operand on as it is, as "eo:handed" tells,
   computes a double when that operand is one.
@@ -2374,7 +2374,7 @@
   calls it, so that a symbol only one side of an if reads is computed on
   that side alone. A joined symbol asks its condition and computes the
   branch of the side it takes, and nothing of the other side. A symbol the
-  λ of a row minted dataizes the object of the row, unless the table of
+  λ of a stub minted dataizes the object of the stub, unless the table of
   operations spells that λ, a symbol of a field of
   a record reads that field off the record its method takes, and a symbol
   any other λ minted is the operation of that λ over its operands.
@@ -2400,8 +2400,8 @@
         <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc))">
           <xsl:sequence select="concat('        return ', eo:copied(key('eo:deferred', $symbol, $eo:doc)[1]), ';&#10;')"/>
         </xsl:when>
-        <xsl:when test="map:contains($eo:rows, eo:lambda($symbol)) and empty($eo:operations[@λ = eo:lambda($symbol)])">
-          <xsl:sequence select="concat('        return new Dataized(', eo:rowed($symbol), ').take();&#10;')"/>
+        <xsl:when test="map:contains($eo:stubs, eo:lambda($symbol)) and empty($eo:operations[@λ = eo:lambda($symbol)])">
+          <xsl:sequence select="concat('        return new Dataized(', eo:stubbed($symbol), ').take();&#10;')"/>
         </xsl:when>
         <xsl:when test="exists(eo:recorded($symbol))">
           <xsl:sequence select="concat('        return new Dataized(', eo:params($symbol), '.take(&quot;', eo:literal(eo:field($symbol)), '&quot;)).take();&#10;')"/>

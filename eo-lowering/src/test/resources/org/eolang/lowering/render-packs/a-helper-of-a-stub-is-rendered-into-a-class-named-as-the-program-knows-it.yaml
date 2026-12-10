@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# The entry is a helper of a formation with a row, so planting names it
+# The entry is a helper of a formation with a stub, so planting names it
 # with a trailing 🌵 in the copy that phino reads, while its locator keeps
 # the name the parser gave it. The program that runs knows the helper by
 # that name only, so the class of the atom must be named after it too.

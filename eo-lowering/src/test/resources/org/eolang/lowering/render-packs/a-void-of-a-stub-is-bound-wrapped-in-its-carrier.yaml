@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A row with no `ρ` is about an object of the world, reached from the root
-# of the universe, and every void of it is bound to the operand the row
+# A stub with no `ρ` is about an object of the world, reached from the root
+# of the universe, and every void of it is bound to the operand the stub
 # dataized for it, wrapped back into its carrier: a string is `string`
 # applied to its bytes, so that every attribute of a string is there when
-# the body of the row reads it.
+# the body of the stub reads it.
 locator: Φ.twolen
 number: 5
 eo:
@@ -30,7 +30,7 @@ eo:
       twolen "ab" > used
 voids:
   - "𝜎4\t5\tv🌵t\tstring"
-rows:
+stubs:
   - "L_len\tΦ.len\tΦ.len\tv🌵s:string"
 protocol: |
   <protocol>

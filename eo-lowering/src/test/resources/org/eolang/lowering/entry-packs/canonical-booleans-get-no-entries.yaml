@@ -4,9 +4,9 @@
 # Canonical voidless booleans must not become entries: Data.ToPhi(boolean)
 # rebuilds the same root and dataizes it forever. The two negative XPath
 # checks select the wrapper node, so they fail when either old entry shape is
-# present: direct for an unrowed formation or through `body🌵` for a row.
+# present: direct for an unstubbed formation or through `body🌵` for a stub.
 # A same-named formation in another package still returns a bool and must keep
-# its ordinary row.
+# its ordinary stub.
 eo:
   true.eo: |
     [] > true
@@ -31,5 +31,5 @@ xmir:
   - "//o[@name='l🌵']/o/o[@base='.body🌵' and @name='φ']/o[@base='Φ.sample.true']"
 copies:
   - "//o[@loc='Φ.sample.true']/o[@name='λ' and text()='L_sample_true']"
-rows:
+stubs:
   - "L_sample_true\tΦ.sample.true\tΦ.sample.true"

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 ---
-# A formation with a tuple among its voids gets an entry but no row: a row
+# A formation with a tuple among its voids gets an entry but no stub: a stub
 # dataizes every void it takes, and a tuple is three voids that no one
 # dataization carries.
 # `app` hands `count` a tuple, so the engine says that `t` holds one and that

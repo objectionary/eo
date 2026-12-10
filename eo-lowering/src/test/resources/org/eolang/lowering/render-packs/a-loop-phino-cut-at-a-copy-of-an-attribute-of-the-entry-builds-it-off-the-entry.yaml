@@ -4,7 +4,7 @@
 # yamllint disable rule:line-length
 # phino cut a loop at a copy of an attribute of the entry, which it takes
 # off a record that spells out the formation of the entry itself, with
-# the λ of its row. The atom is the "φ" of that formation, so it reaches
+# the λ of its stub. The atom is the "φ" of that formation, so it reaches
 # the formation as its own "ρ", and takes the attribute off it.
 locator: Φ.joined
 number: 54
@@ -30,7 +30,7 @@ eo:
   app.eo: |
     [] > app
       joined (tuple (tuple 0 0 0) 01- 1) > used
-rows:
+stubs:
   - "L_joined\tΦ.joined\tΦ.joined\tv🌵items:tuple"
 voids:
   - "𝜎53\t54\tv🌵items.length\tnumber"

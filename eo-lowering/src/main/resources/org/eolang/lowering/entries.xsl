@@ -73,25 +73,25 @@
   data, asks the tables about the body. Every formation left out is
   counted by the reason it is left out for.
   What the body returns is asked here for one thing only: whether the
-  formation becomes a row of the table of operations, which is written
-  here as well, after the rows of the atoms of the library. Without rows
+  formation becomes a stub of the table of operations, which is written
+  here as well, after the stubs of the atoms of the library. Without stubs
   a run folds the whole tree of calls under a body into one atom, and the
   atom of "floor" would compute "is-finite" inside it, so every reference
-  to a formation that has a row fires the row instead: the body of the
+  to a formation that has a stub fires the stub instead: the body of the
   formation moves under "body🌵" in its copy, with a λ named after the
-  path beside it, and the row dataizes the "ρ" and every void of the
+  path beside it, and the stub dataizes the "ρ" and every void of the
   formation once and answers a fresh symbol wrapped in the carrier the
   tables say the body returns. Only a formation whose body the tables say
-  is a number, a string, a bool or bytes gets a row, since a row answers
+  is a number, a string, a bool or bytes gets a stub, since a stub answers
   data and nothing else, and only one whose voids all hold such data, since
   a tuple is three voids no one dataization carries. Nor does a formation
   that holds an attribute of its own beside its voids, its body, its
-  helpers and its tests get a row, since its answer would stand where the
+  helpers and its tests get a stub, since its answer would stand where the
   copy stood and know nothing of that attribute. The formation
   must stand right inside formations, so that the atom of a caller reaches
   it by its names at run time, and its λ must be spelled with letters,
   digits and underscores only, and by no other formation. The entry of a
-  formation that has a row takes "body🌵" off the planted object, so that
+  formation that has a stub takes "body🌵" off the planted object, so that
   its own body is still spelled out in its own protocol. A helper the
   parser lifted out of the body, such as a constant, stands in the copy
   beside "body🌵" under a name that starts with "a🌵", and phino would take
@@ -118,8 +118,8 @@
   <xsl:variable name="eo:answers" as="document-node()" select="document(concat($eo:tables, 'answers.xml'))"/>
   <xsl:key name="eo:written" match="o[@loc]" use="@loc"/>
   <xsl:include href="/org/eolang/lowering/_returns.xsl"/>
-  <!-- A source that holds a formation with a row is copied again, with the row in it. -->
-  <xsl:mode name="eo:rowing" on-no-match="shallow-copy"/>
+  <!-- A source that holds a formation with a stub is copied again, with the stub in it. -->
+  <xsl:mode name="eo:stubbing" on-no-match="shallow-copy"/>
   <!-- The sources of the build, in the order of the manifest. -->
   <xsl:variable name="eo:sources" as="element(source)*" select="/sources/source"/>
   <!--
@@ -130,7 +130,7 @@
   <xsl:variable name="eo:formations" as="element(o)*" select="for $s in $eo:sources return document($s)//o[eo:formation(.)][eo:reason(.) = '']"/>
   <!-- The reason why each of the other formations of the build is left out. -->
   <xsl:variable name="eo:reasons" as="xs:string*" select="for $s in $eo:sources return document($s)//o[eo:formation(.)]/eo:reason(.)[. != '']"/>
-  <!-- The λ of every formation that may have a row, so that a λ two of them ask for is given to neither. -->
+  <!-- The λ of every formation that may have a stub, so that a λ two of them ask for is given to neither. -->
   <xsl:variable name="eo:lambdas" as="xs:string*" select="$eo:formations ! eo:lambda(.)"/>
   <!--
   Whether this object is a formation: it copies nothing and it is not data
@@ -174,15 +174,15 @@
     <xsl:sequence select="if ($o/parent::o) then concat(eo:path($o/parent::o), '.', (if ($o/@as) then string($o/@as) else if ($o/@name) then string($o/@name) else 'ρ')) else string($o/@loc)"/>
   </xsl:function>
   <!--
-  The path the calculus walks to reach an object once the rows are in the
+  The path the calculus walks to reach an object once the stubs are in the
   world: the same path, but through "body🌵" wherever it takes the "φ" of a
-  formation that has a row, since that is where the body stands then, and
+  formation that has a stub, since that is where the body stands then, and
   through the name with a trailing 🌵 wherever it takes a helper of such
   a formation.
   -->
   <xsl:function name="eo:walk" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:sequence select="if ($o/parent::o) then concat(eo:walk($o/parent::o), '.', (if ($o/@as) then string($o/@as) else if ($o/@name = 'φ' and eo:rowed($o/parent::o)) then 'body🌵' else if (starts-with($o/@name, 'a🌵') and eo:formation($o/parent::o) and eo:rowed($o/parent::o)) then $o/@name || '🌵' else if ($o/@name) then string($o/@name) else 'ρ')) else string($o/@loc)"/>
+    <xsl:sequence select="if ($o/parent::o) then concat(eo:walk($o/parent::o), '.', (if ($o/@as) then string($o/@as) else if ($o/@name = 'φ' and eo:stubbed($o/parent::o)) then 'body🌵' else if (starts-with($o/@name, 'a🌵') and eo:formation($o/parent::o) and eo:stubbed($o/parent::o)) then $o/@name || '🌵' else if ($o/@name) then string($o/@name) else 'ρ')) else string($o/@loc)"/>
   </xsl:function>
   <!-- Whether every step of a path is a name, with no place left in it. -->
   <xsl:function name="eo:walkable" as="xs:boolean">
@@ -249,13 +249,13 @@
     <xsl:sequence select="if (count($carriers) = 1 and $carriers = ('number', 'string', 'bytes', 'bool')) then $carriers else ''"/>
   </xsl:function>
   <!--
-  The λ a row about this formation would be named after, or an empty
-  string when the formation can have no row: its path with every dot and
+  The λ a stub about this formation would be named after, or an empty
+  string when the formation can have no stub: its path with every dot and
   dash turned into an underscore, since a λ is spelled with a capital
   letter first and lowercase letters, digits and underscores after it.
   A formation that holds an attribute of its own beside its voids, its
-  body, the helpers the parser lifted out and its tests can have no row,
-  since firing the row puts its answer where the copy stood, and that
+  body, the helpers the parser lifted out and its tests can have no stub,
+  since firing the stub puts its answer where the copy stood, and that
   answer is data that knows nothing of such an attribute: "i16" holds
   "as-number", and "as-number" taken off a fired "i16" would be taken off
   its bytes.
@@ -266,13 +266,13 @@
     <xsl:variable name="lambda" as="xs:string" select="concat('L_', replace(substring-after(eo:path($o), 'Φ.'), '[.\-]', '_'))"/>
     <xsl:sequence select="if (matches($lambda, '^L_[a-z0-9_]+$') and empty($o/ancestor-or-self::o[@base or @name = 'φ']) and empty($o/o[@name][not(@base = '∅' or @name = 'φ' or starts-with(@name, 'a🌵') or starts-with(@name, 'p🌵'))]) and eo:answer($loc) != '' and (every $v in eo:voids($o) satisfies eo:carrier(eo:holds($loc, string($v/@name))) = ('number', 'string', 'bytes', 'bool'))) then $lambda else ''"/>
   </xsl:function>
-  <!-- Whether this formation has a row: it may have one, and no other formation asks for its λ. -->
-  <xsl:function name="eo:rowed" as="xs:boolean">
+  <!-- Whether this formation has a stub: it may have one, and no other formation asks for its λ. -->
+  <xsl:function name="eo:stubbed" as="xs:boolean">
     <xsl:param name="o" as="element(o)"/>
     <xsl:variable name="lambda" as="xs:string" select="if (eo:formation($o) and eo:reason($o) = '') then eo:lambda($o) else ''"/>
     <xsl:sequence select="$lambda != '' and count($eo:lambdas[. = $lambda]) = 1"/>
   </xsl:function>
-  <!-- The answer of a row, as the library shapes the carrier it is wrapped in: a fresh symbol where the bytes of a literal would be. -->
+  <!-- The answer of a stub, as the library shapes the carrier it is wrapped in: a fresh symbol where the bytes of a literal would be. -->
   <xsl:function name="eo:shape" as="xs:string">
     <xsl:param name="carrier" as="xs:string"/>
     <xsl:sequence select="map {'number': 'Φ.number( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'string': 'Φ.string( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'bytes': 'Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ )', 'bool': '⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅, on🌵 ↦ ⟦ λ ⤍ 𝜎 ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧'}($carrier)"/>
@@ -356,7 +356,7 @@
         <xsl:variable name="path" as="xs:string" select="eo:walk(.)"/>
         <xsl:variable name="voids" as="element(o)*" select="eo:voids(.)"/>
         <xsl:variable name="held" as="xs:string" select="if (exists($voids[@name = 'ρ'])) then eo:holds($loc, 'ρ') else ''"/>
-        <entry n="{position()}" loc="{$loc}" path="{$path}" base="{if ($held = '') then $path else concat('.', tokenize($path, '\.')[last()])}" λ="{if (eo:rowed(.)) then eo:lambda(.) else ''}" answer="{eo:answer($loc)}">
+        <entry n="{position()}" loc="{$loc}" path="{$path}" base="{if ($held = '') then $path else concat('.', tokenize($path, '\.')[last()])}" λ="{if (eo:stubbed(.)) then eo:lambda(.) else ''}" answer="{eo:answer($loc)}">
           <xsl:if test="$held != ''">
             <receiver>
               <xsl:sequence select="eo:plant($held, 'ρ')"/>
@@ -381,13 +381,13 @@
   <!--
   The files, in one document, since one reading of the build has to
   answer for all of them: the XMIR of the entries, the table of the symbols,
-  the table of the formations behind the numbers, the table of the rows,
-  the rows themselves as the table of operations lists them, and every
-  source that holds a formation with a row, copied again with the row in
+  the table of the formations behind the numbers, the table of the stubs,
+  the stubs themselves as the table of operations lists them, and every
+  source that holds a formation with a stub, copied again with the stub in
   it, under the URI the manifest gave it.
   -->
   <xsl:template match="/">
-    <planted entries="{count($eo:plan/entry)}" symbols="{count($eo:plan//sym)}" rows="{count($eo:plan/entry[@λ != ''])}" atom="{count($eo:reasons[. = 'atom'])}" bodiless="{count($eo:reasons[. = 'bodiless'])}" placed="{count($eo:reasons[. = 'placed'])}" opaque="{count($eo:reasons[. = 'opaque'])}">
+    <planted entries="{count($eo:plan/entry)}" symbols="{count($eo:plan//sym)}" stubs="{count($eo:plan/entry[@λ != ''])}" atom="{count($eo:reasons[. = 'atom'])}" bodiless="{count($eo:reasons[. = 'bodiless'])}" placed="{count($eo:reasons[. = 'placed'])}" opaque="{count($eo:reasons[. = 'opaque'])}">
       <object author="eo-lowering">
         <o name="l🌵">
           <o name="throw">
@@ -407,11 +407,11 @@
           <xsl:value-of select="concat(@n, '&#9;', @loc, '&#10;')"/>
         </xsl:for-each>
       </entries>
-      <rows>
+      <stubs>
         <xsl:for-each select="$eo:plan/entry[@λ != '']">
           <xsl:value-of select="@λ || '&#9;' || @loc || '&#9;' || @path || string-join((receiver/plant ! ('&#9;ρ:' || @carrier), arg ! ('&#9;' || @name || ':' || plant/@carrier)), '') || '&#10;'"/>
         </xsl:for-each>
-      </rows>
+      </stubs>
       <table>
         <xsl:for-each select="$eo:plan/entry[@λ != '']">
           <xsl:value-of select="concat('- λ: ', @λ, '&#10;')"/>
@@ -425,9 +425,9 @@
         </xsl:for-each>
       </table>
       <copies>
-        <xsl:for-each select="$eo:sources[exists(document(.)//o[eo:formation(.)][eo:rowed(.)])]">
+        <xsl:for-each select="$eo:sources[exists(document(.)//o[eo:formation(.)][eo:stubbed(.)])]">
           <copy href="{.}">
-            <xsl:apply-templates select="document(.)/object" mode="eo:rowing"/>
+            <xsl:apply-templates select="document(.)/object" mode="eo:stubbing"/>
           </copy>
         </xsl:for-each>
       </copies>
@@ -436,7 +436,7 @@
   <!--
   One entry: the formation, applied to what was planted. phino dataizes the
   entry as it is, so it morphs the body on the way and writes every step of
-  the run into the protocol. The entry of a formation that has a row takes
+  the run into the protocol. The entry of a formation that has a stub takes
   "body🌵" off that application, since the formation itself is an atom by
   then, and holds that inside a "φ" of its own, so that the run still
   starts by boxing the "φ" of the entry and morphing the body.
@@ -459,31 +459,31 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <!-- A formation with a row keeps its body under "body🌵" and gets the λ of the row. -->
-  <xsl:template match="o[eo:formation(.)][eo:rowed(.)]" mode="eo:rowing">
+  <!-- A formation with a stub keeps its body under "body🌵" and gets the λ of the stub. -->
+  <xsl:template match="o[eo:formation(.)][eo:stubbed(.)]" mode="eo:stubbing">
     <xsl:copy>
-      <xsl:apply-templates select="@* | node()" mode="eo:rowing"/>
+      <xsl:apply-templates select="@* | node()" mode="eo:stubbing"/>
       <o name="λ">
         <xsl:value-of select="eo:lambda(.)"/>
       </o>
     </xsl:copy>
   </xsl:template>
-  <!-- A helper of a formation with a row ends in a 🌵 in the copy. -->
-  <xsl:template match="o[eo:formation(.)][eo:rowed(.)]/o/@name[starts-with(., 'a🌵')]" mode="eo:rowing">
+  <!-- A helper of a formation with a stub ends in a 🌵 in the copy. -->
+  <xsl:template match="o[eo:formation(.)][eo:stubbed(.)]/o/@name[starts-with(., 'a🌵')]" mode="eo:stubbing">
     <xsl:attribute name="name" select="concat(., '🌵')"/>
   </xsl:template>
-  <!-- A reference to a helper of a formation with a row ends in a 🌵 too. -->
-  <xsl:template match="o[ancestor::o[eo:formation(.)][eo:rowed(.)]]/@base" mode="eo:rowing">
+  <!-- A reference to a helper of a formation with a stub ends in a 🌵 too. -->
+  <xsl:template match="o[ancestor::o[eo:formation(.)][eo:stubbed(.)]]/@base" mode="eo:stubbing">
     <xsl:variable name="owner" select="eo:own-formation(..)"/>
-    <xsl:variable name="helper" select="let $name := eo:own-name(..) return string($owner[eo:rowed(.)]/o[@name=$name][starts-with(@name, 'a🌵')]/@name)"/>
+    <xsl:variable name="helper" select="let $name := eo:own-name(..) return string($owner[eo:stubbed(.)]/o[@name=$name][starts-with(@name, 'a🌵')]/@name)"/>
     <xsl:variable name="parts" select="tokenize(., '\.')"/>
     <xsl:attribute name="base" select="string-join(for $pos in 1 to count($parts) return if ($helper != '' and $pos = index-of($parts, $helper)[1]) then concat($parts[$pos], '🌵') else $parts[$pos], '.')"/>
   </xsl:template>
-  <xsl:template match="o[eo:formation(.)][eo:rowed(.)]/o[@name = 'φ']" mode="eo:rowing">
+  <xsl:template match="o[eo:formation(.)][eo:stubbed(.)]/o[@name = 'φ']" mode="eo:stubbing">
     <xsl:copy>
-      <xsl:apply-templates select="@* except @name" mode="eo:rowing"/>
+      <xsl:apply-templates select="@* except @name" mode="eo:stubbing"/>
       <xsl:attribute name="name" select="'body🌵'"/>
-      <xsl:apply-templates select="node()" mode="eo:rowing"/>
+      <xsl:apply-templates select="node()" mode="eo:stubbing"/>
     </xsl:copy>
   </xsl:template>
   <!-- The receiver of a dispatch stands first and carries no name. -->
