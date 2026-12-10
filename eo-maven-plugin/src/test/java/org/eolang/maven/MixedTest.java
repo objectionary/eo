@@ -13,6 +13,8 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test case for {@link Mixed}.
@@ -126,6 +128,52 @@ final class MixedTest {
                 )
             ).lines(),
             Matchers.emptyIterable()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Φ.bytes", "Φ.string", "Φ.number"})
+    void skipsAVoidWhoseLeastObjectIsData(final String least, @Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            String.format("a void whose least object is %s must not be named, but it was", least),
+            new Mixed(
+                MixedTest.tables(
+                    temp,
+                    String.join(
+                        "",
+                        "<o loc=\"Φ.number.minus.v🌵b\" copies=\"17\">",
+                        String.format("<set copies=\"12\"><is loc=\"%s\"/></set>", least),
+                        "<set copies=\"5\"><is loc=\"Φ.text.Ж\"/></set>",
+                        String.format("<least loc=\"%s\"/>", least),
+                        "</o>"
+                    )
+                )
+            ).lines(),
+            Matchers.emptyIterable()
+        );
+    }
+
+    @Test
+    void namesAVoidWhoseLeastObjectIsNoData(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a void whose least object is no data must be named, but it wasnt",
+            new Mixed(
+                MixedTest.tables(
+                    temp,
+                    String.join(
+                        "",
+                        "<o loc=\"Φ.number.minus.v🌵b\" copies=\"8\">",
+                        "<set copies=\"6\"><is loc=\"Φ.tuple\"/></set>",
+                        "<set copies=\"2\"><is loc=\"Φ.tuple.empty\"/></set>",
+                        "<least loc=\"Φ.tuple\"/>",
+                        "</o>"
+                    )
+                )
+            ).lines(),
+            Matchers.contains(
+                "The void Φ.number.minus.v🌵b is bound to 2 kinds of objects: Φ.tuple, Φ.tuple.empty"
+            )
         );
     }
 
