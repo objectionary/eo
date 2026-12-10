@@ -5,10 +5,11 @@
 # The entry is `factor`, and phino cut a loop at the "φ" of a copy of
 # `factor` with `depth.plus 1`, taken off a `sine` of the same number. So
 # the cut is the entry itself, one level deeper. The atom computes that
-# level in Java, as a "Level" of its own over the copy: a level reads
-# its own voids off its copy and keeps what it computes from them, while
-# `square`, which comes from the number alone, the atom computes once,
-# for every level.
+# level in Java, as a "Level" of its own: the level only dataizes its
+# void `depth`, on every flow, and the reader of the cut only dataizes
+# it, so the level takes `depth` as a double and gives a double back,
+# with no copy of `factor` and no `number` built for it. `square`, which comes from the
+# number alone, the atom computes once, for every level.
 locator: Φ.number.sine.factor
 number: 2
 eo:
@@ -131,7 +132,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Level(this.take("ρ")).lambda();
+          return new Data.ToPhi(new Level(new Dataized(this.take("ρ").take("v🌵depth")).asNumber()).lambda());
       }
 
       private byte[] 𝜎1;
@@ -153,23 +154,14 @@ java: |
       }
 
       private final class Level {
-          private final Phi copy;
+          private final double 𝜎2;
 
-          Level(final Phi copy) {
-              this.copy = copy;
+          Level(final double 𝜎2) {
+              this.𝜎2 = 𝜎2;
           }
 
-          Phi lambda() {
-              return new Data.ToPhi(this.𝜎8());
-          }
-
-          private byte[] 𝜎2;
-
-          private byte[] 𝜎2() {
-              if (this.𝜎2 != null) {
-                  return this.𝜎2;
-              }
-              return this.𝜎2 = new Dataized(this.copy.take("v🌵depth")).take();
+          double lambda() {
+              return this.𝜎8();
           }
 
           private byte[] 𝜎3;
@@ -178,16 +170,16 @@ java: |
               if (this.𝜎3 != null) {
                   return this.𝜎3;
               }
-              return this.𝜎3 = new byte[] {(byte) (new BytesOf(this.𝜎2()).asNumber() > 15.0d ? 0xFF : 0x00)};
+              return this.𝜎3 = new byte[] {(byte) (this.𝜎2 > 15.0d ? 0xFF : 0x00)};
           }
 
-          private Phi 𝜎6;
+          private Double 𝜎6;
 
-          private Phi 𝜎6() {
+          private double 𝜎6() {
               if (this.𝜎6 != null) {
                   return this.𝜎6;
               }
-              return this.𝜎6 = new PhLazy(() -> new Level(this.𝑛_3_5()).lambda());
+              return this.𝜎6 = new Level(this.𝑒_3_3()).lambda();
           }
 
           private Double 𝜎7;
@@ -196,7 +188,7 @@ java: |
               if (this.𝜎7 != null) {
                   return this.𝜎7;
               }
-              return this.𝜎7 = EOnumber$EOsine$EOfactor$EOφ.this.𝜎5() * new Dataized(this.𝜎6()).asNumber();
+              return this.𝜎7 = EOnumber$EOsine$EOfactor$EOφ.this.𝜎5() * this.𝜎6();
           }
 
           private Double 𝜎8;
@@ -212,22 +204,13 @@ java: |
               }
           }
 
-          private Phi 𝑛_3_5;
-
-          private Phi 𝑛_3_5() {
-              if (this.𝑛_3_5 != null) {
-                  return this.𝑛_3_5;
-              }
-              return this.𝑛_3_5 = new PhApplication(this.copy.take("ρ").take("ρ").take("sine").take("factor"), "depth", new PhLazy(() -> new Data.ToPhi(this.𝑒_3_3())));
-          }
-
           private Double 𝑒_3_3;
 
           private double 𝑒_3_3() {
               if (this.𝑒_3_3 != null) {
                   return this.𝑒_3_3;
               }
-              return this.𝑒_3_3 = new Dataized(this.copy.take("v🌵depth")).asNumber() + 1.0d;
+              return this.𝑒_3_3 = this.𝜎2 + 1.0d;
           }
       }
   }
