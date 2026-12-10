@@ -59,7 +59,7 @@
       a
     clock > a
 
-  clock.gt 0 ++> can-read-positive-millis
+  clock.gt 0.as-i64 ++> can-read-positive-millis
 
   gte. ++> can-remain-ahead-when-offset-by-a-large-margin
     clock.plus 100000.as-i64
