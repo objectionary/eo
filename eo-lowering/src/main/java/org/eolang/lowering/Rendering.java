@@ -23,7 +23,6 @@ import java.util.stream.Stream;
 import org.cactoos.Proc;
 import org.cactoos.Text;
 import org.cactoos.iterable.Filtered;
-import org.cactoos.iterable.Joined;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Split;
@@ -67,7 +66,8 @@ import org.cactoos.text.TextOf;
  * turned into a call of the object the row is about, with its inputs
  * wrapped back into their types, and that call dataizes the object,
  * whether it became an atom or stayed in EO. The entries of the objects
- * with rows are rendered before all the others, and when the protocol of
+ * with rows are rendered before all the others, each after the rows it
+ * fires, as {@link Ordered} puts them, and when the protocol of
  * such an object comes down to one expression of operations over the
  * inputs of the row, the stylesheet gives that expression back, and every
  * later entry computes a symbol of that row by it, with no object built.
@@ -141,14 +141,6 @@ import org.cactoos.text.TextOf;
  *  parts}, is a taint now for the same reason. Once phino names, in the
  *  dataization of the entry, the object each root reduced to, read the
  *  object around the root there as well.
- * @todo #10145:45min Render the entries of the objects with rows in the
- *  order their rows call one another. Now they go in the order of the
- *  entries, so a row that calls another row folds that one only when its
- *  entry comes later. In eo-runtime the entries of {@code Φ.number.cosine},
- *  {@code Φ.number.floor} and {@code Φ.number.lt} come before the one of
- *  {@code Φ.number.minus}, so their atoms still build {@code minus} as an
- *  object. Read the λ every protocol fires, and render the entry of a row
- *  after the entries of all the rows it fires.
  */
 final class Rendering implements Proc<Path> {
 
@@ -216,7 +208,7 @@ final class Rendering implements Proc<Path> {
         final Collection<String> tainted = new ArrayList<>(0);
         final Collection<String> lines = Rendering.lines(entries);
         final Collection<String> folds = new ArrayList<>(0);
-        for (final String row : Rendering.ordered(home, lines)) {
+        for (final String row : new Ordered(home.resolve("rows.tsv"), protocols, lines)) {
             final String[] cells = row.split("\t", -1);
             final Path protocol = protocols.resolve(new Locator(cells[1]).protocol());
             if (Files.exists(protocol)) {
@@ -331,18 +323,6 @@ final class Rendering implements Proc<Path> {
             }
         }
         return dropped;
-    }
-
-    private static Iterable<String> ordered(final Path home, final Collection<String> lines) {
-        final Collection<String> rowed = new ListOf<>(
-            new Mapped<>(
-                line -> line.split("\t", -1)[1], Rendering.lines(home.resolve("rows.tsv"))
-            )
-        );
-        return new Joined<String>(
-            new Filtered<>(line -> rowed.contains(line.split("\t", -1)[1]), lines),
-            new Filtered<>(line -> !rowed.contains(line.split("\t", -1)[1]), lines)
-        );
     }
 
     private static Collection<String> folds(final XML out) {

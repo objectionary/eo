@@ -229,6 +229,36 @@ final class RenderingTest {
     }
 
     @Test
+    void foldsTheRowAnotherRowFiresThoughItsEntryComesLater(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a row that fires minus must compute it by the body of minus, but it didnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_neg\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound><minted symbol=\"𝜎7\">𝜎5</minted></evaluate>",
+                        "<evaluate λ=\"L_number_plus\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·2·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·2·2\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿2·2\">𝛿·2·2</bound><minted symbol=\"𝜎8\">𝜎4 𝜎7</minted></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    ),
+                    "L_number_less\tΦ.number.less\tΦ.number.less\tρ:number\tv🌵b:number"
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = (new BytesOf(this.𝜎1()).asNumber() + (new BytesOf(this.𝜎2()).asNumber() * -1.0d));"
+            )
+        );
+    }
+
+    @Test
     void callsTheRowOfAFormationWhoseRootIsNoOperation(@Mktmp final Path temp)
         throws IOException {
         MatcherAssert.assertThat(
@@ -474,7 +504,8 @@ final class RenderingTest {
         ).value();
     }
 
-    private static Path folded(final Path temp, final String body) throws IOException {
+    private static Path folded(final Path temp, final String body, final String... rows)
+        throws IOException {
         Files.write(
             temp.resolve("entries.tsv"),
             String.format("1\tΦ.number.less%n2\tΦ.number.minus%n")
@@ -489,9 +520,11 @@ final class RenderingTest {
         Files.write(
             temp.resolve("rows.tsv"),
             String.format(
-                "%s%n%s%n",
+                "%s%n%s%n%s",
                 "L_number_minus\tΦ.number.minus\tΦ.number.minus\tρ:number\tv🌵b:number",
-                "L_number_twice\tΦ.number.twice\tΦ.number.twice\tρ:number"
+                "L_number_twice\tΦ.number.twice\tΦ.number.twice\tρ:number",
+                Arrays.stream(rows).map(row -> String.format("%s%n", row))
+                    .collect(Collectors.joining())
             ).getBytes(StandardCharsets.UTF_8)
         );
         final Path tables = RenderingTest.planted(
