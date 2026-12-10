@@ -110,7 +110,7 @@
     ? > pathname /Q.string
   [] > send /Q.number
     ? > descriptor /Q.number
-    ? > payload
+    ? > payload /Q.bytes
     ? > size /Q.number
     ? > flags /Q.number
   [] > sock /Q.number
@@ -168,7 +168,7 @@
   4294967295 > unresolved
   [] > write /Q.number
     ? > descriptor /Q.number
-    ? > payload
+    ? > payload /Q.bytes
     ? > size /Q.number
   1 > wronly
 
