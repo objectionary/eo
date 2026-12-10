@@ -727,7 +727,12 @@
   since the atom is the "φ" of that formation. A record that names the fork of an atom is the side of
   that fork its condition takes, as "eo:forked" builds it. A record the
   atom computes as a double, as "eo:folded" explains, is a number of that
-  double, built only when a reader first asks it for anything. Anything else
+  double, built only when a reader first asks it for anything. A record
+  of a constant number, as "eo:datum" finds it, is the number of its
+  double, as "Data.ToPhi" builds it, with no copy of "number" around a
+  copy of "bytes", unless the double is not finite: "Data.ToPhi" hands
+  back "nan", "pinf" or "ninf" for such a double, which are other
+  objects, so the record is built as any other one. Anything else
   names an object this stage cannot build,
   since it never parses a phi-expression, so its entry is a taint, whose
   reason opens with the subject, the object that is being built.
@@ -738,6 +743,7 @@
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="binds" select="eo:binds($record)"/>
     <xsl:variable name="sides" select="eo:sides($meta)"/>
+    <xsl:variable name="datum" select="eo:datum($meta)"/>
     <xsl:choose>
       <xsl:when test="exists($sides)">
         <xsl:sequence select="eo:forked($sides, $prefix)"/>
@@ -753,6 +759,9 @@
       </xsl:when>
       <xsl:when test="empty($record/@of)">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of the formation ', $meta, ', which no object of the world declares, so the atom cannot build it'))"/>
+      </xsl:when>
+      <xsl:when test="exists($datum) and not(eo:octet(substring($datum, 1, 2)) mod 128 = 127 and eo:octet(substring($datum, 4, 2)) ge 240)">
+        <xsl:sequence select="concat('new Data.ToPhi(', eo:literal-of($datum, 'double'), ')')"/>
       </xsl:when>
       <xsl:when test="exists(eo:planted($record))">
         <xsl:sequence select="eo:object(eo:planted($record))"/>
@@ -915,8 +924,8 @@
   </xsl:function>
   <!--
   The Java of the double a meta comes to, as the atom of a number reads
-  its operand: the literal of the bytes a copy of "number" holds, when
-  they are a constant of eight bytes, the method of a record the atom
+  its operand: the literal of the bytes of a constant number, as
+  "eo:datum" finds them, the method of a record the atom
   computes as a double, as "eo:folded" explains, the double of the object
   a copy that binds nothing but its "ρ" copies, since such a copy is that
   object, as "eo:binds" explains, or else the object of the meta,
@@ -926,10 +935,9 @@
     <xsl:param name="meta" as="xs:string"/>
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
-    <xsl:variable name="inner" select="eo:binds($record[@of = 'Φ.number'])[self::meta][@attr = 'φ'][count(eo:binds($record)) = 1] ! eo:record(normalize-space(.))"/>
-    <xsl:variable name="datum" select="normalize-space($inner[@of = 'Φ.bytes'][count(eo:binds(.)) = 1]/datum[@attr = 'φ'])"/>
+    <xsl:variable name="datum" select="eo:datum($meta)"/>
     <xsl:choose>
-      <xsl:when test="matches($datum, '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$')">
+      <xsl:when test="exists($datum)">
         <xsl:sequence select="eo:literal-of($datum, 'double')"/>
       </xsl:when>
       <xsl:when test="exists(eo:folding($meta))">
@@ -942,6 +950,18 @@
         <xsl:sequence select="concat('new Dataized(', eo:computed($meta, $prefix), ').asNumber()')"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!--
+  The eight bytes of a constant number a meta names, as phino writes
+  bytes, or nothing: the record of the meta copies "number" and binds
+  its "φ" alone, to a record that copies "bytes" and binds its "φ"
+  alone, to a constant of eight bytes.
+  -->
+  <xsl:function name="eo:datum" as="xs:string?">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="inner" select="eo:binds($record[@of = 'Φ.number'])[self::meta][@attr = 'φ'][count(eo:binds($record)) = 1] ! eo:record(normalize-space(.))"/>
+    <xsl:sequence select="normalize-space($inner[@of = 'Φ.bytes'][count(eo:binds(.)) = 1]/datum[@attr = 'φ'])[matches(., '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$')]"/>
   </xsl:function>
   <!--
   The arguments a record of the protocol binds, without the "ρ" it binds,

@@ -112,15 +112,6 @@ java: |
           if (this.𝜎5 != null) {
               return this.𝜎5;
           }
-          return this.𝜎5 = new PhLazy(() -> this.𝜎4()[0] == -1 ? this.𝑒_0_3() : this.𝑒_0_3());
-      }
-
-      private Phi 𝑒_0_3;
-
-      private Phi 𝑒_0_3() {
-          if (this.𝑒_0_3 != null) {
-              return this.𝑒_0_3;
-          }
-          return this.𝑒_0_3 = new PhApplication(Phi.Φ.take("number"), "φ", new Data.ToPhi(new byte[] {(byte) 0x3F, (byte) 0xF0, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}));
+          return this.𝜎5 = new PhLazy(() -> this.𝜎4()[0] == -1 ? new Data.ToPhi(Double.longBitsToDouble(0x3FF0000000000000L)) : new Data.ToPhi(Double.longBitsToDouble(0x3FF0000000000000L)));
       }
   }

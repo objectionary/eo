@@ -153,7 +153,7 @@ java: |
           if (this.𝑒_0_9 != null) {
               return this.𝑒_0_9;
           }
-          return this.𝑒_0_9 = new PhApplication(this.𝑒_0_7().take("plus"), "b", this.𝑒_0_6());
+          return this.𝑒_0_9 = new PhApplication(this.𝑒_0_7().take("plus"), "b", new Data.ToPhi(1.0d));
       }
 
       private Phi 𝑒_0_7;
@@ -162,15 +162,6 @@ java: |
           if (this.𝑒_0_7 != null) {
               return this.𝑒_0_7;
           }
-          return this.𝑒_0_7 = new PhApplication(this.take("ρ").take("ρ").take("minus"), "b", this.𝑒_0_6());
-      }
-
-      private Phi 𝑒_0_6;
-
-      private Phi 𝑒_0_6() {
-          if (this.𝑒_0_6 != null) {
-              return this.𝑒_0_6;
-          }
-          return this.𝑒_0_6 = new PhApplication(Phi.Φ.take("number"), "φ", new Data.ToPhi(new byte[] {(byte) 0x3F, (byte) 0xF0, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}));
+          return this.𝑒_0_7 = new PhApplication(this.take("ρ").take("ρ").take("minus"), "b", new Data.ToPhi(1.0d));
       }
   }
