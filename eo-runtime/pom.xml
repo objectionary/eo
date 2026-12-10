@@ -232,6 +232,13 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <skipTests>${skipUTs}</skipTests>
+          <!--
+          Unlike the other modules, the methods of a class here run one after
+          another: in parallel they gain nothing, since the classes already
+          fill every core, and twice as many tests outlive "eo.deadline" and
+          are skipped.
+          -->
+          <runOrder>random</runOrder>
           <argLine>
             @{argLine} -Xmx${heap-size} -Xss${stack-size} -Duser.language=ru -Duser.region=RU
           </argLine>
