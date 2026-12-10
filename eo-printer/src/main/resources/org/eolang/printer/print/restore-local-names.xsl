@@ -169,11 +169,32 @@
   "merge-monikers" rewrites the surviving reference back to the readable handle
   ("eo:kept-local-ref") — exactly as the multi-referenced spelling of the same
   shape is — rather than strand it on a synthetic "vL_P" placeholder (#5995).
+  A reference counts as nested also when it sits in another handle of the same
+  owner that "inline-cactoos" folds into a nested formation, carrying the
+  reference there with it (see "eo:carried", #10178).
   -->
   <xsl:function name="eo:nested-referenced" as="xs:boolean">
     <xsl:param name="target" as="element()"/>
     <xsl:param name="name" as="xs:string?"/>
-    <xsl:sequence select="exists(eo:references($target, $name)) and empty(eo:references($target, $name)[ancestor::o[eo:abstract(.)][1] is $target/..])"/>
+    <xsl:sequence select="exists(eo:references($target, $name)) and empty(eo:references($target, $name)[not(eo:carried(., $target/.., $target))])"/>
+  </xsl:function>
+  <!--
+  Whether the reference "$ref" ends up inside a formation nested in "$scope":
+  either it already sits in one, or it sits in a "&gt;&gt;" handle of "$scope"
+  whose only reference is a bare one, with no arguments, that ends up there
+  too, so "inline-cactoos" folds that handle, and "$ref" with it, into the
+  nested formation (#10178). A handle reached through a method dispatch or
+  applied to arguments is never folded, so it keeps "$ref" in "$scope". The
+  handles passed so far come along in "$seen", since two handles may read each
+  other.
+  -->
+  <xsl:function name="eo:carried" as="xs:boolean">
+    <xsl:param name="ref" as="element()"/>
+    <xsl:param name="scope" as="element()"/>
+    <xsl:param name="seen" as="element()*"/>
+    <xsl:variable name="holder" select="$ref/ancestor::o[parent::o is $scope][@local][empty(. intersect $seen)]"/>
+    <xsl:variable name="uses" select="if (exists($holder)) then eo:references($holder, $holder/@name/string()) else ()"/>
+    <xsl:sequence select="not($ref/ancestor::o[eo:abstract(.)][1] is $scope) or (count($uses) = 1 and empty($uses/o) and eo:resolved-name($uses/@base) = $holder/@name and eo:carried($uses, $scope, ($seen, $holder)))"/>
   </xsl:function>
   <!--
   Whether the auto-named abstract formation "$target" is applied by a reference
