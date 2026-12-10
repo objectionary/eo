@@ -152,6 +152,26 @@ final class ReportTest {
     }
 
     @Test
+    void saysTheLeastObjectUnderTheNameOfAVoid(@Mktmp final Path temp) throws IOException {
+        Files.writeString(
+            temp.resolve("answers.xml"),
+            String.join(
+                "",
+                "<answers><o loc='Φ.cup' copies='1'><is loc='Φ.cup'/></o>",
+                "<o loc='Φ.cup.lid' copies='5'><set copies='3'><is loc='Φ.number'/></set>",
+                "<set copies='2'><is loc='Φ.cup'/></set><least loc='Φ.number'/></o></answers>"
+            )
+        );
+        new Report(ReportTest.program(temp), temp.resolve("answers.xml"))
+            .written(temp.resolve("out"));
+        MatcherAssert.assertThat(
+            "the name of a void must say its least object, but it didnt",
+            Files.readString(temp.resolve("out/cup.eo.html")),
+            Matchers.containsString("<span class=\"said\">least: <code>Φ.number</code></span>")
+        );
+    }
+
+    @Test
     void keepsFiveLinesAroundEveryMarkOfAPickedColour(@Mktmp final Path temp) throws IOException {
         new Report(ReportTest.program(temp), ReportTest.answers(temp)).written(temp.resolve("out"));
         MatcherAssert.assertThat(
