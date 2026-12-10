@@ -15,6 +15,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
@@ -33,7 +34,11 @@ import javax.xml.stream.XMLStreamReader;
  * they say what the void becomes, not what it is bound to. A void whose
  * least object is {@code bytes}, {@code string} or {@code number} is left
  * aside too: every object bound to it decorates that data object, so the
- * void can always be seen as that data (#10151). Both files are read as
+ * void can always be seen as that data (#10151). So is a callback, a void
+ * bound only to local formations: those written in a test, in an argument,
+ * or inside an auto-named object, which no other object can reach by its
+ * name. Every such formation is a kind of its own, so a void that two
+ * places hand a formation would be named forever. Both files are read as
  * streams, since in eo-runtime they weigh tens of megabytes.</p>
  *
  * @since 0.64.0
@@ -45,6 +50,12 @@ import javax.xml.stream.XMLStreamReader;
  *  class no longer warns of such a void.
  */
 final class Mixed {
+
+    /**
+     * A step of a locator that only a local formation passes through: a
+     * test, an argument, or an auto-named object.
+     */
+    private static final Pattern LOCAL = Pattern.compile("\\.(a🌵|p🌵|n🌵|α\\d)");
 
     /**
      * The directory with {@code facts.xml} and {@code answers.xml}.
@@ -118,7 +129,8 @@ final class Mixed {
         final String loc, final Set<String> voids, final Set<String> kinds, final String least
     ) {
         return voids.contains(loc) && kinds.size() > 1
-            && !Set.of("Φ.bytes", "Φ.string", "Φ.number").contains(least);
+            && !Set.of("Φ.bytes", "Φ.string", "Φ.number").contains(least)
+            && !kinds.stream().allMatch(kind -> Mixed.LOCAL.matcher(kind).find());
     }
 
     private static Set<String> voids(final Path facts) throws IOException {

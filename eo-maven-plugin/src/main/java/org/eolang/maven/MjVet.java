@@ -33,12 +33,12 @@ import org.apache.maven.plugins.annotations.Parameter;
  *
  * @since 0.64.0
  * @todo #10167:90min Turn {@code vet.rigid} on in {@code eo-runtime/pom.xml},
- *  once {@code vet} warns of no void there. It still warns of 155 of them.
- *  Of those, 116 are bound to no data object at all, and 39 mix data with
- *  other objects. They are callbacks, voids that take any object, such as
- *  the elements of {@code tuple} and the keys of {@code map}, and
- *  interfaces like {@code input}, which hiding attributes with {@code >>}
- *  cannot fix.
+ *  once {@code vet} warns of no void there. It still warns of 80 of them.
+ *  Of those, 41 are bound to implementations of one interface, such as the
+ *  readers of {@code input} and the writers of {@code output}, which share
+ *  no object they all decorate. The other 39 mix data with other objects,
+ *  in voids that take any object, such as the elements of {@code tuple}
+ *  and the keys of {@code map}.
  */
 @Mojo(
     name = "vet",

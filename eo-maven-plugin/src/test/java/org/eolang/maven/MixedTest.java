@@ -177,6 +177,50 @@ final class MixedTest {
         );
     }
 
+    @Test
+    void skipsAVoidBoundOnlyToLocalFormations(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a void bound only to local formations must not be named, but it was",
+            new Mixed(
+                MixedTest.tables(
+                    temp,
+                    String.join(
+                        "",
+                        "<o loc=\"Φ.number.minus.v🌵b\" copies=\"9\">",
+                        "<set copies=\"4\"><is loc=\"Φ.ярд.φ.α2\"/></set>",
+                        "<set copies=\"3\"><is loc=\"Φ.stone.a🌵17-4\"/></set>",
+                        "<set copies=\"2\"><is loc=\"Φ.stone.p🌵can-roll.failed\"/></set>",
+                        "</o>"
+                    )
+                )
+            ).lines(),
+            Matchers.emptyIterable()
+        );
+    }
+
+    @Test
+    void namesAVoidBoundToALocalFormationAndANamedObject(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a void bound to a local formation and a named object must be named, but it wasnt",
+            new Mixed(
+                MixedTest.tables(
+                    temp,
+                    String.join(
+                        "",
+                        "<o loc=\"Φ.number.minus.v🌵b\" copies=\"6\">",
+                        "<set copies=\"5\"><is loc=\"Φ.stone.a🌵17-4\"/></set>",
+                        "<set copies=\"1\"><is loc=\"Φ.input.dead\"/></set>",
+                        "</o>"
+                    )
+                )
+            ).lines(),
+            Matchers.contains(
+                "The void Φ.number.minus.v🌵b is bound to 2 kinds of objects: Φ.input.dead, Φ.stone.a🌵17-4"
+            )
+        );
+    }
+
     private static Path tables(final Path temp, final String row) throws IOException {
         Files.writeString(
             temp.resolve("facts.xml"),
