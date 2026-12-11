@@ -23,7 +23,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.cactoos.list.ListOf;
 import org.eolang.jucs.ClasspathSource;
-import org.eolang.parser.EoSyntax;
 import org.eolang.xax.XtSticky;
 import org.eolang.xax.XtYaml;
 import org.eolang.xax.Xtory;
@@ -89,7 +88,7 @@ final class PatchingTest {
             Collections.singletonList(
                 Files.write(
                     temp.resolve("gap.xmir"),
-                    new EoSyntax(String.format("[a b] > gap%n  a.plus b > @%n")).parsed()
+                    new FixtureSyntax(String.format("[a b] > gap%n  a.plus b > @%n")).parsed()
                         .toString().getBytes(StandardCharsets.UTF_8)
                 )
             ),
@@ -205,7 +204,7 @@ final class PatchingTest {
                 xmirs.add(
                     Files.write(
                         sources.resolve(source.getKey().toString().replace(".eo", ".xmir")),
-                        new EoSyntax(source.getValue().toString()).parsed().toString()
+                        new FixtureSyntax(source.getValue().toString()).parsed().toString()
                             .getBytes(StandardCharsets.UTF_8)
                     )
                 );

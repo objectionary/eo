@@ -25,7 +25,6 @@ import org.cactoos.list.ListOf;
 import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
 import org.eolang.jucs.ClasspathSource;
-import org.eolang.parser.EoSyntax;
 import org.eolang.xax.XtSticky;
 import org.eolang.xax.XtYaml;
 import org.eolang.xax.Xtory;
@@ -253,7 +252,7 @@ final class PlantingTest {
 
     private static Path parsed(final Path file, final String program) throws IOException {
         return Files.write(
-            file, new EoSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
+            file, new FixtureSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
         );
     }
 
