@@ -260,7 +260,7 @@
                 paths.filtered
                   x.size.gt 0 > [x]
         location.unix jpath
-  [^ address] > unix
+  [^owner address] > unix
     impl > @
       sys
       address
@@ -269,7 +269,7 @@
       "" > [text] > drive
       I > sanitized
       location.separator > slash
-  [^ address] > windows
+  [^owner address] > windows
     impl > @
       sys
       sys.sanitized address

@@ -58,7 +58,7 @@
             gte.
               number num.as-bytes >> dividend
               0
-            [^] >> abs-mod
+            [^owner] >> abs-mod
               [^modulo part rest] >> shrink
                 if. > @
                   part.lt divisor.abs

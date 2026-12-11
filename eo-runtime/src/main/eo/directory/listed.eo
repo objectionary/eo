@@ -110,7 +110,7 @@
                   posix.readdir opened.code
     |
       os.is-windows.if
-        if. > [^ acc name] >> added
+        if. > [acc name] >> added
           or.
             name.eq "."
             name.eq ".."

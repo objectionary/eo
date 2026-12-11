@@ -13,10 +13,10 @@
     if. >>!
       items.length.eq 0
       --
-      if. > [^joined acc tup] >> with-delimiter
+      if. > [^owner acc tup] >> with-delimiter
         tup.length.eq 0
         acc
-        joined.with-delimiter
+        owner.with-delimiter
           concat.
             concat.
               dataized tup.head

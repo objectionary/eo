@@ -23,16 +23,16 @@
 +version 0.0.0
 
 [^source sink] > tee
-  [^tee size] > read
+  [^owner size] > read
     seq * > @
       ^. >> mirror
         next.
-          tee.sink.write head
+          owner.sink.write head
       input-block
         head
         mirror
         as-bytes.
-          ^. (tee.source.read size).next >> head
+          ^. (owner.source.read size).next >> head
     [^op origin drain content] > input-block
       content > @
       [^block amount] > next
@@ -77,14 +77,14 @@
         [m1]
           malloc.of > @
             5
-            seq * > [^ m2] >>
+            seq * > [^owner m2] >>
               read.
                 tee.
                   input
-                    ^.origin.tee m2.to-output
-                  ^.m1.to-output
+                    owner.origin.tee m2.to-output
+                  owner.m1.to-output
                 5
-              ^.m1.write 5 2A-
-              ^.m1
+              owner.m1.write 5 2A-
+              owner.m1
           input 01-02-03-04-05.as-input > origin
       01-02-03-04-05-2A

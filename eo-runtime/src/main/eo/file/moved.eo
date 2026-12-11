@@ -54,12 +54,12 @@
         "first".eq
           malloc.of
             5
-            [^ m] >>
+            [^outer m] >>
               seq * > @
                 open.
-                  file ^.dest
+                  file outer.dest
                   "r"
-                  ^.m.put > [^ x] >>
+                  owner.m.put > [^owner x] >>
                     x.read 5
                 m
     mktemp.tmpfile > copy
@@ -75,12 +75,12 @@
       "Hello, world".eq
         malloc.of
           12
-          [^ m] >>
+          [^outer m] >>
             seq * > @
               open.
-                file ^.dest
+                file outer.dest
                 "r"
-                ^.m.put > [^ x] >>
+                owner.m.put > [^owner x] >>
                   x.read 12
               m
     "%s.dest".printf > dest

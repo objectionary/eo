@@ -13,7 +13,7 @@
 [^list start func] > reduced
   list.reducedi > @
     start
-    reduced.func > [^reduced a x i] >>
+    owner.func > [^owner a x i] >>
       a
       x
 

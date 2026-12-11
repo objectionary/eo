@@ -28,17 +28,17 @@
       number text.as-bytes.size! >> size
       0
     0
-    [^length index accum] >> reclen
+    [^root index accum] >> reclen
       if. > @
         index.eq size
         accum
         if.
           eq.
             and.
-              length.text.as-bytes.slice index 1
+              root.text.as-bytes.slice index 1
               80-
             00-
-          length.reclen
+          root.reclen
             index.plus 1
             accum.plus 1
           [^owner offset total head] >> wide
@@ -52,23 +52,23 @@
                   size
                 T
                   "Expected %d byte character at %d index, but there are not enough bytes for it: %x".printf
-                    * csize idx probe.owner.length.text.as-bytes
+                    * csize idx probe.owner.root.text.as-bytes
                 valid.if
-                  probe.owner.length.reclen
+                  probe.owner.root.reclen
                     idx.plus csize
                     tally.plus 1
                   T
                     "Malformed UTF-8 sequence (%x) at %d index".printf
                       *
-                        probe.owner.length.text.as-bytes.slice idx csize
+                        probe.owner.root.text.as-bytes.slice idx csize
                         idx
               |
                 offset
                 2
-                and. > [^ lead b1] >> two-ok
+                and. > [^check lead b1] >> two-ok
                   not. ((lead.and FE-).eq C0-)
                   cont b1
-                | head (owner.length.text.as-bytes.slice (offset.plus 1) 1)
+                | head (owner.root.text.as-bytes.slice (offset.plus 1) 1)
                 total
               if.
                 eq.
@@ -77,7 +77,7 @@
                 step
                   offset
                   3
-                  and. > [^ lead b1 b2] >> three-ok
+                  and. > [^check lead b1 b2] >> three-ok
                     cont b2
                     if.
                       lead.eq E0-
@@ -86,19 +86,19 @@
                         lead.eq ED-
                         eq. (b1.and E0-) 80-
                         cont b1
-                  | head (owner.length.text.as-bytes.slice (offset.plus 1) 1) (owner.length.text.as-bytes.slice (offset.plus 2) 1)
+                  | head (owner.root.text.as-bytes.slice (offset.plus 1) 1) (owner.root.text.as-bytes.slice (offset.plus 2) 1)
                   total
                 if.
                   eq. (head.and F8-) F0-
                   step
                     offset
                     4
-                    [^ lead b1 b2 b3] >> four-ok
+                    [^check lead b1 b2 b3] >> four-ok
                       and. > @
                         and.
                           cont b2
                           cont b3
-                        if. > [^ first second] >> four-lead
+                        if. > [^quad first second] >> four-lead
                           first.eq F0-
                           or.
                             eq. (second.and F0-) 90-
@@ -114,15 +114,15 @@
                                   first.eq F3-
                               cont second
                         | lead b1
-                    | head (owner.length.text.as-bytes.slice (offset.plus 1) 1) (owner.length.text.as-bytes.slice (offset.plus 2) 1) (owner.length.text.as-bytes.slice (offset.plus 3) 1)
+                    | head (owner.root.text.as-bytes.slice (offset.plus 1) 1) (owner.root.text.as-bytes.slice (offset.plus 2) 1) (owner.root.text.as-bytes.slice (offset.plus 3) 1)
                     total
                   T
                     "Unknown byte format (%x), can't recognize character".printf
                       * head
-            eq. > [^ b] >> cont
+            eq. > [b] >> cont
               b.and C0-
               80-
-          | index accum (length.text.as-bytes.slice index 1)
+          | index accum (root.text.as-bytes.slice index 1)
     | 0 0
 
   "😀".length.eq 1 ++> can-count-a-lone-four-byte-character

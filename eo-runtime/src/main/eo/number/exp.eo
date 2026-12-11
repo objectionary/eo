@@ -30,14 +30,14 @@
         num
         times.
           times.
-            if. > [^ n acc] >> horner
+            if. > [^owner n acc] >> horner
               n.eq 0
               acc
-              ^.horner
+              owner.horner
                 n.minus 1
                 1.plus
                   acc.times
-                    ^.r.div n
+                    owner.r.div n
             | 13 1
             2.power half
           2.power

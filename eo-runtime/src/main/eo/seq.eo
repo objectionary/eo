@@ -63,7 +63,7 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
+          owner.b.put > [^owner x] >>
             gt.
               seq *
                 x.put
@@ -77,7 +77,7 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
+          owner.b.put > [^owner x] >>
             lt.
               seq *
                 x.put
@@ -91,7 +91,7 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
+          owner.b.put > [^owner x] >>
             eq.
               seq *
                 x.put 0
@@ -106,7 +106,7 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
+          owner.b.put > [^owner x] >>
             eq.
               seq *
                 at.
@@ -123,7 +123,7 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
+          owner.b.put > [^owner x] >>
             lt.
               seq *
                 x.put
@@ -137,7 +137,7 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
+          owner.b.put > [^owner x] >>
             lte.
               seq *
                 x.put

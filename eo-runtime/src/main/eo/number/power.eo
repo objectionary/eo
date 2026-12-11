@@ -92,7 +92,7 @@
                     [^ y] >> expon
                       times. > @
                         times.
-                          [^ n] >> scaled
+                          [^outer n] >> scaled
                             if. > @
                               n.lt 0
                               1.div
@@ -155,7 +155,7 @@
       number b.as-bytes
       T "the 'b' attribute must be a number"
     number num.as-bytes
-  [^power factor n] >> ipow
+  [^owner factor n] >> ipow
     if. > @
       n.eq 0
       1
@@ -164,15 +164,15 @@
           n.div 2
         times.
           number
-            power.ipow >> half!
+            owner.ipow >> half!
               factor
               n.div 2
           number half
         factor.times
-          power.ipow
+          owner.ipow
             factor
             n.minus 1
-  [^ x y] >> joined
+  [^owner x y] >> joined
     paired > @
       hi
       minus.
@@ -207,7 +207,7 @@
                 y.slice 0 8
             slip
           product
-    [^ a] >> halved
+    [a] >> halved
       a.minus top > foot
       spread.is-finite.if > top
         minus.
@@ -221,7 +221,7 @@
             broad.minus shrunk
           268435456
   hi.as-bytes.concat lo.as-bytes > [hi lo] >> paired
-  [^power factor n] >> wide
+  [^owner factor n] >> wide
     if. > @
       n.eq 0
       paired 1 0
@@ -229,11 +229,11 @@
         is-integer.
           n.div 2
         joined
-          power.wide >> half!
+          owner.wide >> half!
             factor
             n.div 2
           half
-        joined (paired factor 0) (power.wide factor (n.minus 1))!
+        joined (paired factor 0) (owner.wide factor (n.minus 1))!
 
   lt. ++> can-raise-e-to-a-fractional-power
     abs.

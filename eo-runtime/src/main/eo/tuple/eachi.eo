@@ -12,15 +12,15 @@
 +version 0.0.0
 
 [^list func] > eachi
-  if. > [^eachi rest index] >> rec
+  if. > [^owner rest index] >> rec
     rest.length.eq 0
     true
     if.
       rest.length.eq 1
-      eachi.func rest.head index
+      owner.func rest.head index
       seq *
-        eachi.func rest.head index
-        eachi.rec
+        owner.func rest.head index
+        owner.rec
           rest.tail
           index.plus 1
   | > @
@@ -34,8 +34,8 @@
         [sum]
           eachi. > @
             * 1 2 3
-            ^.sum.put > [^ x i] >>
+            owner.sum.put > [^owner x i] >>
               plus.
-                ^.sum.as-number.plus x
+                owner.sum.as-number.plus x
                 i
       9

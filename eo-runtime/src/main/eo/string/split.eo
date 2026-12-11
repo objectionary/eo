@@ -20,7 +20,7 @@
             text >> bts!
         0
       * ""
-      [^split accum start current] >> rec-split
+      [^owner accum start current] >> rec-split
         if. > @
           len.eq current
           accum.with >> appended
@@ -34,7 +34,7 @@
               gt.
                 current.plus size
                 len
-            split.rec-split
+            owner.rec-split
               accum
               start
               as-number.
@@ -42,13 +42,13 @@
             if.
               delim.eq
                 bts.slice current size
-              split.rec-split
+              owner.rec-split
                 appended
                 as-number.
                   current.plus size
                 as-number.
                   current.plus size
-              split.rec-split accum start (current.plus 1).as-number
+              owner.rec-split accum start (current.plus 1).as-number
       |
         *
         0

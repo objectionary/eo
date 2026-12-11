@@ -22,10 +22,10 @@
         tup.head.deleted
         dir.r tup.tail
     |
-      recovered > [^] >>
-        ^.folder.walk "**"
-        ^.folder.exists.if
-          ^.folder.walk "**"
+      recovered > [^owner] >>
+        owner.folder.walk "**"
+        owner.folder.exists.if
+          owner.folder.walk "**"
           *
     folder.as-path.as-file.deleted
     folder

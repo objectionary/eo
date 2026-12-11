@@ -332,18 +332,18 @@
           taken
         01-02-03
     00- > [x] > failed
-    x.recv > [^ x] > receiving
+    x.recv > [^owner x] > receiving
       3
-      ^.failed
-    x.send > [^ x] > sending
+      owner.failed
+    x.send > [^owner x] > sending
       01-02-03
-      ^.failed
-    seq * > [^ x] > serving
+      owner.failed
+    seq * > [^owner x] > serving
       connect.
         socket "127.0.0.1" 47231
-        ^.sending
-        ^.failed
-      x.accept ^.receiving ^.failed
+        owner.sending
+        owner.failed
+      x.accept owner.receiving owner.failed
     01-02-03 > [x] > taken
 
   ++> can-bind-and-listen-on-an-ephemeral-loopback-port
@@ -402,9 +402,9 @@
           receiving
         6D-0E-B3
     6D-0E-B3 > [x] > failed
-    x.recv > [^ x] > receiving
+    x.recv > [^owner x] > receiving
       9
-      ^.failed
+      owner.failed
 
   ++> can-report-a-connection-nobody-accepts
     os.is-windows.or > @

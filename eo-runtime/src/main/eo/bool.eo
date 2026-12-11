@@ -91,7 +91,7 @@
 
   ++> can-extract-an-attribute-from-a-decoratee
     a.foo.eq 43 > @
-    ^.return > [^] > a
+    owner.return > [^owner] > a
       42.plus 1
     [bar] > return
       bar > foo
@@ -124,7 +124,7 @@
       42
     [x] > a
       take > @
-      ^.x > [^] > take
+      owner.x > [^owner] > take
 
   not. ++> can-tell-false-does-not-disjoin-with-itself
     false.or false

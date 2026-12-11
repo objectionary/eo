@@ -137,7 +137,7 @@
                               steps.times (2.4492935982947064e-16.div 4)
                           small
                         2
-                      if. > [^sine depth] >> cosine
+                      if. > [^owner depth] >> cosine
                         depth.gt 15
                         1
                         1.minus
@@ -146,11 +146,11 @@
                               small.times small
                               ((depth.times 2).minus 1).times
                                 depth.times 2
-                            sine.cosine (depth.plus 1)
+                            owner.cosine (depth.plus 1)
                       | 2
                 neg.
                   small.times >> sined
-                    if. > [^sine depth] >> factor
+                    if. > [^owner depth] >> factor
                       depth.gt 15
                       1
                       1.minus
@@ -160,7 +160,7 @@
                             times.
                               depth.times 2
                               plus. (depth.times 2) 1
-                          sine.factor (depth.plus 1)
+                          owner.factor (depth.plus 1)
                     | 1
         picked
 

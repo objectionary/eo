@@ -13,7 +13,7 @@
 
 [^list func] > filtered
   list.filteredi > @
-    filtered.func x > [^filtered x i] >>
+    owner.func x > [^owner x i] >>
 
   eq. ++> can-filter-a-list
     filtered.

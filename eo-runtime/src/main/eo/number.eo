@@ -94,10 +94,10 @@
       if. > @
         n.lt 3
         small n
-        if. > [^ k minus1 minus2] >> rec
+        if. > [^owner k minus1 minus2] >> rec
           k.eq 3
           minus1.plus minus2
-          ^.rec
+          owner.rec
             k.minus 1
             minus1.plus minus2
             minus1
@@ -111,13 +111,13 @@
     eq. > @
       fibo 4
       3
-    if. > [^ n] > fibo
+    if. > [^owner n] > fibo
       n.lt 3
       1
       plus.
-        ^.fibo
+        owner.fibo
           n.minus 1
-        ^.fibo
+        owner.fibo
           n.minus 2
 
   42.as-bytes.eq 42 ++> can-compare-its-bytes-to-an-integer

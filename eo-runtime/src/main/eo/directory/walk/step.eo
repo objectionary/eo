@@ -11,7 +11,7 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^folder f] > step
+[f] > step
   f.slashed.if > @
     3
     if.
