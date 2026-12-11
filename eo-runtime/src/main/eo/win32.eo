@@ -79,7 +79,6 @@
     ? > backlog /Q.number
   [] > mkdir /Q.win32.status-return(Q.number,Q.string)
     ? > pathname /Q.string
-  384 > mode
   -1 > none
   [] > open /Q.win32.status-return(Q.number,Q.string)
     ? > pathname /Q.string
@@ -106,6 +105,7 @@
     ? > from /Q.string
     ? > to /Q.string
   00-00-00-00-00-00-04-00 > reparse
+  384 > rights
   [] > rmdir /Q.win32.status-return(Q.number,Q.string)
     ? > pathname /Q.string
   [cde nme msg] > search-return
@@ -167,7 +167,7 @@
   [] > unlink /Q.win32.status-return(Q.number,Q.string)
     ? > pathname /Q.string
   4294967295 > unresolved
-  02-02 > version
+  02-02 > winsock
   [] > write /Q.number
     ? > descriptor /Q.number
     ? > payload /Q.bytes
@@ -225,7 +225,7 @@
       win32.open
         mktemp.tmpfile.as-path
         win32.wronly.plus win32.trunc
-        win32.mode
+        win32.rights
 
   ++> can-open-a-tcp-socket
     os.is-windows.not.or > @
@@ -266,7 +266,7 @@
           plus.
             win32.rdonly.plus win32.creat
             win32.exclusive
-          win32.mode
+          win32.rights
       win32.errno.eq win32.eexist
 
   os.is-windows.not.or ++> can-return-an-inet-address-above-the-signed-range

@@ -10,20 +10,20 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list i] > withouti
-  i.is-integer.if > @
+[^list position] > withouti
+  position.is-integer.if > @
     if.
       or.
         0.gt
           if. >> index
-            0.gt i
-            list.length.plus i
-            i
+            0.gt position
+            list.length.plus position
+            position
         list.length.lte index
       T "Given index is out of tuple bounds"
       list.reducedi
         *
-        if. > [^list a x i] >>
+        if. > [^ a x i] >>
           index.eq i
           a
           a.with x

@@ -19,5 +19,5 @@ eo: |
           string c2
           string c3
     console.read 5 > c1
-    c1.read 5 > c2
-    c2.read 1 > c3
+    c1.next 5 > c2
+    c2.next 1 > c3

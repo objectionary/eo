@@ -24,22 +24,25 @@
 
 [^source sink] > tee
   [^tee size] > read
-    read. > @
+    seq * > @
+      ^. >> mirror
+        next.
+          tee.sink.write head
       input-block
-        tee.source
-        tee.sink
-        --
-      size
-    [^op origin sink content] > input-block
+        head
+        mirror
+        as-bytes.
+          ^. (tee.source.read size).next >> head
+    [^op origin drain content] > input-block
       content > @
-      [^block size] > read
+      [^block amount] > next
         seq * > @
-          ^. (block.sink.write portion).write >> written
+          ^. (block.drain.next portion).next >> written
           block.op.input-block
             portion
             written
             as-bytes.
-              ^. (block.origin.read size).read >> portion
+              ^. (block.origin.next amount).next >> portion
 
   eq. ++> can-read-from-bytes-and-write-to-memory
     malloc.of
@@ -55,8 +58,8 @@
     malloc.of
       5
       seq * > [m]
-        read.
-          read.
+        next.
+          next.
             read.
               tee.
                 input 01-02-03-04-05.as-input
@@ -78,10 +81,10 @@
               read.
                 tee.
                   input
-                    ^.source.tee m2.to-output
+                    ^.origin.tee m2.to-output
                   ^.m1.to-output
                 5
               ^.m1.write 5 2A-
               ^.m1
-          input 01-02-03-04-05.as-input > source
+          input 01-02-03-04-05.as-input > origin
       01-02-03-04-05-2A

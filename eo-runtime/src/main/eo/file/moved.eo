@@ -47,7 +47,7 @@
         source.open
           "w"
           x.write "first" > [x]
-        target.open
+        copy.open
           "w"
           x.write "second" > [x]
         source.moved dest
@@ -62,9 +62,9 @@
                   ^.m.put > [^ x] >>
                     x.read 5
                 m
-    target.pathname > dest
+    mktemp.tmpfile > copy
+    copy.pathname > dest
     mktemp.tmpfile > source
-    mktemp.tmpfile > target
 
   ++> can-preserve-content-after-moving
     seq * > @

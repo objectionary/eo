@@ -24,7 +24,7 @@
             acc.concat 2D-
             acc
           concat.
-            slice. > [^hex nibble] >> digit
+            slice. > [^ nibble] >> digit
               "0123456789ABCDEF".as-bytes
               minus.
                 number

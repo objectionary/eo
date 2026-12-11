@@ -10,16 +10,16 @@
 
 [^list wanted] > index-of
   number > @
-    [^list tup found] >> recidx
+    [^search tup found] >> recidx
       if. > @
         tup.length.eq 0
         found
         seq *
           found
-          list.recidx tup.tail next
+          search.recidx tup.tail next
       as-number. > next
         if.
-          tup.head.eq list.wanted
+          tup.head.eq search.wanted
           tup.length.minus 1
           found
     | list -1

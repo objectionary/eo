@@ -15,7 +15,7 @@
 [^folder text] > matched
   as-bool. > @
     exists.
-      next.
+      earliest.
         match.
           compile.
             regex.
@@ -26,9 +26,9 @@
                       "/^"
                       folder.translated 0 "" false false
                       "$/s"
-            T > [^folder x] >>
+            T > [^owner x] >>
               "Can't parse '%s' as a glob pattern, %s".printf
-                * folder.folder.pattern x
+                * owner.folder.pattern x
           text
 
   matched. ++> can-match-a-name-against-a-glob

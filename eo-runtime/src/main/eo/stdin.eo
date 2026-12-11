@@ -46,12 +46,12 @@
 [] > stdin
   all-lines > @
   [^stream] > all-lines
-    [^stream scan text is-first] >> rec-read
+    [^lines scan text is-first] >> rec-read
       scan.eof.if > @
         string text
         seq *
           scan.line
-          stream.rec-read
+          lines.rec-read
             stdin.line-or-eof
             is-first.if
               text.concat scan.line.as-bytes
@@ -75,13 +75,13 @@
             or.
               and.
                 char.eq "\r"
-                next.as-bytes.eq "\n"
+                ahead.as-bytes.eq "\n"
               char.eq "\n"
           string text
           probe.rec-read
-            next
+            ahead
             text.concat char
+        source.next 1 > ahead
         source.as-bytes > char
-        source.read 1 > next
       | first --
   stream.line-or-eof.line > [^stream] > next-line

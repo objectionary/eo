@@ -74,7 +74,6 @@
   [] > mkdir /Q.posix.status-return(Q.number,Q.string)
     ? > pathname /Q.string
     ? > mode /Q.number
-  420 > mode
   -1 > none
   [] > open /Q.posix.status-return(Q.number,Q.string)
     ? > pathname /Q.string
@@ -106,6 +105,7 @@
   [] > rename /Q.posix.status-return(Q.number,Q.string)
     ? > from /Q.string
     ? > to /Q.string
+  420 > rights
   [] > rmdir /Q.posix.status-return(Q.number,Q.string)
     ? > pathname /Q.string
   [] > send /Q.number
@@ -147,7 +147,7 @@
     msg > message
   1 > stream
   [] > strerror /Q.string
-    ? > errno /Q.number
+    ? > code /Q.number
   [] > symlink /Q.posix.status-return(Q.number,Q.string)
     ? > target /Q.string
     ? > linkpath /Q.string

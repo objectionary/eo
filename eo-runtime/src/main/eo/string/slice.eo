@@ -91,38 +91,38 @@
         index.eq size
         T cause
         ctx.recidx
-          if. > [^owner index csize valid] >> increase
+          if. > [^owner offset width valid] >> increase
             gt.
-              index.plus csize
+              offset.plus width
               size
             T
               "Expected %d byte character at %d index, but there are not enough bytes for it: %x".printf
-                * csize index owner.ctx.text.as-bytes
+                * width offset owner.ctx.text.as-bytes
             valid.if
-              index.plus csize
+              offset.plus width
               T
                 "Malformed UTF-8 sequence (%x) at %d index".printf
                   *
-                    owner.ctx.text.as-bytes.slice index csize
-                    index
+                    owner.ctx.text.as-bytes.slice offset width
+                    offset
           |
             index
             csize
-            [^owner byte index csize] >> checked
+            [^owner byte1 offset width] >> checked
               if. > @
-                csize.eq 1
+                width.eq 1
                 true
                 if.
-                  csize.eq 2
-                  and. > [^ctx lead b1] >> two-ok
+                  width.eq 2
+                  and. > [^ lead b1] >> two-ok
                     not. ((lead.and FE-).eq C0-)
                     cont b1
                   |
-                    byte
-                    owner.ctx.text.as-bytes.slice (index.plus 1) 1 >> b1
+                    byte1
+                    owner.ctx.text.as-bytes.slice (offset.plus 1) 1 >> byte2
                   if.
-                    csize.eq 3
-                    and. > [^ctx lead b1 b2] >> three-ok
+                    width.eq 3
+                    and. > [^ lead b1 b2] >> three-ok
                       cont b2
                       if.
                         lead.eq E0-
@@ -132,32 +132,32 @@
                           eq. (b1.and E0-) 80-
                           cont b1
                     |
-                      byte
-                      b1
-                      owner.ctx.text.as-bytes.slice (index.plus 2) 1 >> b2
-                    [^ctx lead b1 b2 b3] >> four-ok
+                      byte1
+                      byte2
+                      owner.ctx.text.as-bytes.slice (offset.plus 2) 1 >> byte3
+                    [^ lead b1 b2 b3] >> four-ok
                       and. > @
                         and.
                           cont b2
                           cont b3
-                        if. > [^ctx lead b1] >> four-lead
-                          lead.eq F0-
+                        if. > [^ first second] >> four-lead
+                          first.eq F0-
                           or.
-                            eq. (b1.and F0-) 90-
-                            eq. (b1.and E0-) A0-
+                            eq. (second.and F0-) 90-
+                            eq. (second.and E0-) A0-
                           if.
-                            lead.eq F4-
-                            eq. (b1.and F0-) 80-
+                            first.eq F4-
+                            eq. (second.and F0-) 80-
                             and.
                               or.
-                                lead.eq F1-
+                                first.eq F1-
                                 or.
-                                  lead.eq F2-
-                                  lead.eq F3-
-                              cont b1
+                                  first.eq F2-
+                                  first.eq F3-
+                              cont second
                         | lead b1
-                    | byte b1 b2 (owner.ctx.text.as-bytes.slice (index.plus 3) 1)
-              eq. > [^ctx b] >> cont
+                    | byte1 byte2 byte3 (owner.ctx.text.as-bytes.slice (offset.plus 3) 1)
+              eq. > [^ b] >> cont
                 b.and C0-
                 80-
             |
@@ -167,29 +167,29 @@
           accum.plus 1
           result
           cause
-    if. > [^ctx byte] >>
+    if. > [^ octet] >>
       eq.
-        byte.and 80-
+        octet.and 80-
         00-
       1
       if.
         eq.
-          byte.and E0-
+          octet.and E0-
           C0-
         2
         if.
           eq.
-            byte.and F0-
+            octet.and F0-
             E0-
           3
           if.
             eq.
-              byte.and F8-
+              octet.and F8-
               F0-
             4
             T
               "Unknown byte format (%x), can't recognize character".printf
-                * byte
+                * octet
     | byte >> csize
   number text.as-bytes.size! >> size
 

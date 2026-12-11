@@ -30,7 +30,7 @@
                 raw.slice
                   raw.size.minus 1
                   1
-                path.separator.as-bytes
+                path.delimiter.as-bytes
             raw.slice
               0
               raw.size.minus 1

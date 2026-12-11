@@ -29,7 +29,7 @@
           0
           found
     -1
-  [^text end idx] >> rec-index-of
+  [^search end idx] >> rec-index-of
     if. > @
       end.eq idx
       if.
@@ -40,7 +40,7 @@
         -1
       includes.if
         idx
-        text.rec-index-of
+        search.rec-index-of
           end
           as-number.
             idx.plus 1

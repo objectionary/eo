@@ -42,7 +42,7 @@
 +unlint sprintf-constant-args
 +version 0.0.0
 
-[^text read] > scanf
+[^format read] > scanf
   [^fmt group acc] >> convert
     matched.exists.not.if > @
       *
@@ -58,7 +58,7 @@
                 text
                 if.
                   spec.eq "d"
-                  [^fmt text] >> as-integer
+                  [^owner token] >> as-integer
                     if. > @
                       or.
                         gt.
@@ -67,9 +67,9 @@
                               eq.
                                 replaced. >> stripped
                                   if.
-                                    negative.or ((text.slice 0 1).eq "+")
-                                    text.slice 1 (text.length.minus 1)
-                                    text
+                                    negative.or ((token.slice 0 1).eq "+")
+                                    token.slice 1 (token.length.minus 1)
+                                    token
                                   "/^0+/".regex
                                   ""
                                 ""
@@ -80,7 +80,7 @@
                           normalized.length.eq 19
                           not.
                             if.
-                              eq. (text.slice 0 1) "-" >> negative
+                              eq. (token.slice 0 1) "-" >> negative
                               [a b] >> digits-lte
                                 if. > [^cmp index] >> rec
                                   index.eq cmp.a.length
@@ -100,14 +100,14 @@
                       T "The number doesn't fit into long range for the '%d' conversion"
                       negative.if
                         times.
-                          fmt.host.fmt.fold-digits normalized >> folded
+                          owner.host.fmt.fold-digits normalized >> folded
                           -1
                         folded
                   | text
-                  [^owner text] >> as-float
+                  [^owner token] >> as-float
                     if. > @
                       eq. >> negative
-                        text.slice 0 1
+                        token.slice 0 1
                         "-"
                       times.
                         if. >> scaled
@@ -117,9 +117,9 @@
                                 index-of. >> eloc
                                   replaced. >> esign
                                     if.
-                                      negative.or ((text.slice 0 1).eq "+")
-                                      text.slice 1 (text.length.minus 1)
-                                      text
+                                      negative.or ((token.slice 0 1).eq "+")
+                                      token.slice 1 (token.length.minus 1)
+                                      token
                                     "/[eE]/".regex
                                     "e"
                                   "e"
@@ -160,21 +160,21 @@
                             owner.host.fmt.fold-digits mantissa
                           if.
                             exponent.gt 0
-                            if. > [^fmt value power] >> raised
+                            if. > [^step value power] >> raised
                               scalable value
                               if.
                                 power.gt 200
-                                fmt.raised
+                                step.raised
                                   value.times (10.power 200)
                                   power.minus 200
                                 value.times (10.power power)
                               value
                             | magnitude exponent
-                            if. > [^fmt value power] >> lowered
+                            if. > [^step value power] >> lowered
                               and.
                                 power.gt 200
                                 scalable value
-                              fmt.lowered
+                              step.lowered
                                 value.div (10.power 200)
                                 power.minus 200
                               value.div (10.power power)
@@ -202,7 +202,7 @@
     | > @
       0
       0
-  next. >> matched
+  earliest. >> matched
     match.
       regex.
         "/".chained
@@ -216,7 +216,7 @@
     T
   [^text position accumulated found pending] >> tokenize
     if. > @
-      position.gte text.text.length
+      position.gte text.format.length
       pending.if *1
         T "The format string ends with a dangling percent and no specifier after it"
         accumulated
@@ -224,7 +224,7 @@
       pending.if
         if.
           eq.
-            text.text.slice position 1 >> ch
+            text.format.slice position 1 >> ch
             "%"
           text.tokenize
             position.plus 1
@@ -276,7 +276,7 @@
               position.plus 1
               accumulated.chained
                 *
-                  if. > [ch] >> escaped
+                  if. > [c] >> escaped
                     contains.
                       *
                         "\\"
@@ -294,10 +294,10 @@
                         "{"
                         "}"
                         "/"
-                      ch
+                      c
                     "\\".chained
-                      * ch
-                    ch
+                      * c
+                    c
                   | ch
               found
               false

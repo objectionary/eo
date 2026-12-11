@@ -27,7 +27,7 @@
           0
           found
     -1
-  [^text idx] >> rec-index-of
+  [^search idx] >> rec-index-of
     if. > @
       0.eq idx
       if.
@@ -38,7 +38,7 @@
         -1
       includes.if
         idx
-        text.rec-index-of (idx.plus -1).as-number
+        search.rec-index-of (idx.plus -1).as-number
 
   eq. ++> can-find-no-last-index-of-an-absent-substring
     -1

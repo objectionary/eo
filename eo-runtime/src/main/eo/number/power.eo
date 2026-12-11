@@ -32,17 +32,17 @@
 +version 0.0.0
 
 [^num b] > power
-  [^owner expo base] >>
+  [^owner degree radix] >>
     if. > @
-      expo.eq 0
+      degree.eq 0
       1
       if.
-        base.is-nan.or expo.is-nan
+        radix.is-nan.or degree.is-nan
         nan
-        expo.is-finite.if
-          base.is-finite.if
+        degree.is-finite.if
+          radix.is-finite.if
             if.
-              base.eq 0
+              radix.eq 0
               if. > [bits expo odd] >> zeroed
                 and.
                   bits.eq 80-00-00-00-00-00-00-00
@@ -55,8 +55,8 @@
                   expo.gt 0
                   0
                   pinf
-              | base.as-bytes expo (expo.is-integer.and (expo.div 2).is-integer.not)
-              expo.is-integer.if
+              | radix.as-bytes degree (degree.is-integer.and (degree.div 2).is-integer.not)
+              degree.is-integer.if
                 [^pw base expo] >> integral
                   if. > @
                     answer.is-finite.and
@@ -85,14 +85,14 @@
                       expo.lt 0
                       ipow (1.div base) expo.abs
                       ipow base expo.abs
-                | base expo
+                | radix degree
                 [^pw base expo] >> fractional
                   if. > @
                     base.gt 0
-                    [^num y] >> expon
+                    [^ y] >> expon
                       times. > @
                         times.
-                          [^num n] >> scaled
+                          [^ n] >> scaled
                             if. > @
                               n.lt 0
                               1.div
@@ -101,13 +101,13 @@
                           |
                             number
                               floor. ((number k).div 2) >> half!
-                          if. > [^num j] >> fraction
+                          if. > [^series j] >> fraction
                             j.gt 20
                             1
                             1.plus
                               times.
                                 ((number arg).minus (number k)).div j
-                                num.fraction (j.plus 1)
+                                series.fraction (j.plus 1)
                           | 1
                         scaled
                           minus.
@@ -120,7 +120,7 @@
                             number half
                     | (expo.times base.ln)
                     nan
-                | base expo
+                | radix degree
             if. > [base expo odd] >> infinite
               base.gt 0
               if.
@@ -131,7 +131,7 @@
                 expo.gt 0
                 odd.if ninf pinf
                 odd.if 0.neg 0
-            | base expo (expo.is-integer.and (expo.div 2).is-integer.not)
+            | radix degree (degree.is-integer.and (degree.div 2).is-integer.not)
           if. > [base expo] >> unbounded
             expo.gt 0
             if.
@@ -148,14 +148,14 @@
                 base.abs.eq 1
                 nan
                 pinf
-          | base expo
+          | radix degree
   | > @
     if.
       b.as-bytes.size.eq 8
       number b.as-bytes
       T "the 'b' attribute must be a number"
     number num.as-bytes
-  [^num factor n] >> ipow
+  [^power factor n] >> ipow
     if. > @
       n.eq 0
       1
@@ -164,15 +164,15 @@
           n.div 2
         times.
           number
-            num.ipow >> half!
+            power.ipow >> half!
               factor
               n.div 2
           number half
         factor.times
-          num.ipow
+          power.ipow
             factor
             n.minus 1
-  [^num x y] >> joined
+  [^ x y] >> joined
     paired > @
       hi
       minus.
@@ -207,7 +207,7 @@
                 y.slice 0 8
             slip
           product
-    [^num a] >> halved
+    [^ a] >> halved
       a.minus top > foot
       spread.is-finite.if > top
         minus.
@@ -221,7 +221,7 @@
             broad.minus shrunk
           268435456
   hi.as-bytes.concat lo.as-bytes > [hi lo] >> paired
-  [^num factor n] >> wide
+  [^power factor n] >> wide
     if. > @
       n.eq 0
       paired 1 0
@@ -229,11 +229,11 @@
         is-integer.
           n.div 2
         joined
-          num.wide >> half!
+          power.wide >> half!
             factor
             n.div 2
           half
-        joined (paired factor 0) (num.wide factor (n.minus 1))!
+        joined (paired factor 0) (power.wide factor (n.minus 1))!
 
   lt. ++> can-raise-e-to-a-fractional-power
     abs.

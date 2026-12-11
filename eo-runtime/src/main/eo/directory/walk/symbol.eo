@@ -25,7 +25,7 @@
       single
       if.
         char.eq "/"
-        folder.escaped path.separator >> literal
+        folder.escaped path.delimiter >> literal
         folder.plain char braced
 
   eq. ++> can-escape-a-regex-character-in-a-glob

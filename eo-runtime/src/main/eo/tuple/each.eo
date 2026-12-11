@@ -11,17 +11,17 @@
 
 [^list func] > each
   list.eachi > @
-    list.func x > [^list x i] >>
+    each.func x > [^each x i] >>
 
   ++> can-iterate-over-a-list
     eq. > @
-      malloc.for
-        0
-        [x]
+      malloc.of
+        8
+        [sum]
           each. > @
             * 1 2 3
-            ^.x.put > [^ x] >>
-              ^.x.as-number.plus x
+            ^.sum.put > [^ x] >>
+              ^.sum.as-number.plus x
       6
 
   eq. ++> can-return-the-result-of-the-last-call
@@ -35,24 +35,24 @@
 
   ++> can-sum-many-numbers
     eq. > @
-      malloc.for
-        0
-        [x]
+      malloc.of
+        8
+        [sum]
           each. > @
             * 10 20 30
-            ^.x.put > [^ x] >>
-              ^.x.as-number.plus x
+            ^.sum.put > [^ x] >>
+              ^.sum.as-number.plus x
       60
 
   ++> can-walk-a-single-element-list
     eq. > @
-      malloc.for
-        0
-        [x]
+      malloc.of
+        8
+        [sum]
           each. > @
             * 7
-            ^.x.put > [^ x] >>
-              ^.x.as-number.plus x
+            ^.sum.put > [^ x] >>
+              ^.sum.as-number.plus x
       7
 
   tuple.empty.each ++> can-walk-an-empty-list

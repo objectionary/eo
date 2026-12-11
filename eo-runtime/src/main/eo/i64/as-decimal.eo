@@ -37,13 +37,13 @@
             low
           --
       written
-  [^num upper lower acc] >> digits
+  [^decimal upper lower acc] >> digits
     if. > @
       and.
         upper.eq 0
         lower.eq 0
       acc
-      num.digits
+      decimal.digits
         number
           floor. >> upperq!
             upper.div 10

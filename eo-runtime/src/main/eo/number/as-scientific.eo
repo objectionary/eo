@@ -25,7 +25,7 @@
         num.lt 0
         "-infinity".as-bytes
         "infinity".as-bytes
-    [^num scaled tiny] >> written
+    [^ scaled tiny] >> written
       if. > @
         or.
           eq.
@@ -63,7 +63,7 @@
           1.div boost
         not.
           num.eq 0
-  if. > [^num m count] >> rec-exponent
+  if. > [^scientific m count] >> rec-exponent
     or.
       m.eq 0
       and.
@@ -72,11 +72,11 @@
     count
     if.
       m.lt 1
-      num.rec-exponent
+      scientific.rec-exponent
         m.times 10
         as-number.
           count.minus 1
-      num.rec-exponent
+      scientific.rec-exponent
         m.div 10
         as-number.
           count.plus 1

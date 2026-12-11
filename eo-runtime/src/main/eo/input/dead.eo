@@ -14,7 +14,7 @@
   [size] > read
     [^source] >> input-block
       -- > @
-      block.source.input-block > [^block size] > read
+      block.source.input-block > [^block amount] > next
     | > @
 
   eq. ++> can-be-taken-off-any-input
@@ -28,7 +28,7 @@
     and. > @
       i1.eq --
       eq.
-        i1.read 10
+        i1.next 10
         --
     read. > i1
       dead.

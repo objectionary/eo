@@ -94,18 +94,18 @@
       if. > @
         n.lt 3
         small n
-        if. > [^ n minus1 minus2] >> rec
-          n.eq 3
+        if. > [^ k minus1 minus2] >> rec
+          k.eq 3
           minus1.plus minus2
           ^.rec
-            n.minus 1
+            k.minus 1
             minus1.plus minus2
             minus1
         | n 1 1
-      if. > [n] > small
-        n.eq 2
+      if. > [k] > small
+        k.eq 2
         1
-        n
+        k
 
   ++> can-calculate-fibonacci-with-recursion
     eq. > @

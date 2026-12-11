@@ -13,17 +13,17 @@
 +version 0.0.0
 
 [^list func] > filteredi
-  [^list rest acc index] >> recfilter
+  [^filteredi rest acc index] >> recfilter
     if. > @
       rest.length.eq 0
       acc
       seq *
         length.
           if. >> next
-            list.func rest.head index
+            filteredi.func rest.head index
             acc.with rest.head
             acc
-        list.recfilter
+        filteredi.recfilter
           rest.tail
           next
           index.plus 1

@@ -7,13 +7,16 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[address] > path
+[route] > path
   os.is-windows.if > @
     windows
-      string address.as-bytes
+      string route.as-bytes
     unix
-      string address.as-bytes
-  [^location sys address] >> impl
+      string route.as-bytes
+  os.is-windows.if > delimiter
+    windows.separator
+    unix.separator
+  [^origin sys address] >> impl
     address > @
     directory > as-dir
       file address
@@ -113,7 +116,7 @@
         driveless.slice 0 1
         separator
     [^location] > normalized
-      location.location.impl > @
+      location.origin.impl > @
         location.sys
         if.
           result.eq
@@ -126,10 +129,10 @@
               as-bytes. >> result!
                 if.
                   location.driveless.size.eq 0
-                  if. > [drive] >> drive-or-dot
-                    drive.size.eq 0
+                  if. > [letter] >> drive-or-dot
+                    letter.size.eq 0
                     ".".as-bytes
-                    drive.as-bytes
+                    letter.as-bytes
                   | location.drive
                   if.
                     core.size.eq 0
@@ -143,11 +146,11 @@
                         ".".concat
                           if. >> closing
                             and.
-                              and. > [text separator] >> trailing
+                              and. > [text slash] >> trailing
                                 text.size.gt 0
                                 eq.
                                   text.slice (text.size.plus -1) 1
-                                  separator
+                                  slash
                               | ubts location.separator
                               not.
                                 trailing
@@ -184,7 +187,7 @@
                       core.concat closing
     [^location other] > resolved
       normalized. > @
-        location.location.impl
+        location.origin.impl
           location.sys
           string
             if. > [^owner valid] >> rebased
@@ -213,7 +216,7 @@
                         owner.location.address.concat owner.location.separator.as-bytes
                         valid.as-bytes
             | (string (location.sys.sanitized other)!)
-    sys.separator > separator
+    sys.slash > separator
     if. > share
       chunks.length.gt 3
       concat.
@@ -253,33 +256,30 @@
         location.windows
           string >> jpath
             as-bytes.
-              location.separator.joined
+              location.delimiter.joined
                 paths.filtered
                   x.size.gt 0 > [x]
         location.unix jpath
-  os.is-windows.if > separator
-    windows.separator
-    unix.separator
-  [^location address] > unix
+  [^ address] > unix
     impl > @
       sys
       address
     "/" > separator
     [^location] > sys
-      "" > [address] > drive
+      "" > [text] > drive
       I > sanitized
-      location.separator > separator
-  [^location address] > windows
+      location.separator > slash
+  [^ address] > windows
     impl > @
       sys
       sys.sanitized address
     "\\" > separator
     [^location] > sys
-      if. > [address] > drive
-        as-bool. ("/^[a-zA-Z]:/".regex.match address).next.exists
-        address.slice 0 2
+      if. > [text] > drive
+        as-bool. ("/^[a-zA-Z]:/".regex.match text).earliest.exists
+        text.slice 0 2
         ""
-      [^location x] > sanitized
+      [^host x] > sanitized
         if. > @
           eq.
             index-of.
@@ -288,8 +288,8 @@
             -1
           string
             x >> ubts!
-          string (pth.replaced "/\\//".regex location.separator)!
-      location.separator > separator
+          string (pth.replaced "/\\//".regex host.slash)!
+      location.separator > slash
 
   and. ++> can-classify-a-drive-relative-win32-path-as-non-absolute
     and.
@@ -331,7 +331,7 @@
       is-absolute.
         path.windows "C:\\foo"
 
-  path.separator.eq ++> can-determine-the-separator-from-the-os
+  path.delimiter.eq ++> can-determine-the-separator-from-the-os
     os.is-windows.if
       path.windows.separator
       path.unix.separator
@@ -660,7 +660,7 @@
           "var"
           "www"
           "html"
-          path.separator
+          path.delimiter
     "html"
 
   eq. ++> can-return-the-basename-ignoring-repeated-trailing-separators
@@ -734,7 +734,7 @@
         *
           "var"
           "www"
-          path.separator
+          path.delimiter
     "var"
 
   eq. ++> can-return-the-dirname-of-a-drive-relative-win32-path
@@ -871,5 +871,5 @@
         *
           "var"
           "www"
-          path.separator
+          path.delimiter
     ""

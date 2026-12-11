@@ -12,17 +12,18 @@
 +version 0.0.0
 
 [^source] > length
-  [^source origin length] >> rec-read
-    if. > @
-      portion.size.eq 0
-      length
-      source.rec-read
-        portion
-        length.plus
-          size.
-            ^. (origin.read 1048576).read >> portion
+  if. > [^probe block length] >> rec-read
+    block.size.eq 0
+    length
+    probe.rec-read
+      ^.
+        next.
+          block.next 1048576
+      length.plus block.size
   | > @
-    source
+    ^.
+      next.
+        source.read 1048576
     0
 
   eq. ++> can-read-all-bytes-and-return-the-length

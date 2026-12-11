@@ -7,8 +7,8 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^ start length] > slot
-  [^ parent start length] >> window
+[^ lead span] > slot
+  [^ parent head extent] >> window
     get > @
     [^ source target count] > copy
       seq * > @
@@ -32,18 +32,18 @@
           0.lte offset
           lte.
             offset.plus length
-            ^.length
+            ^.extent
       ^.parent.read
-        ^.start.plus offset
+        ^.head.plus offset
         length
       cant-read
         "Can't read %f bytes from slot offset %f, because the slot has length %f".printf
-          * length offset ^.length
+          * length offset ^.extent
     T > [^ capacity] > resized
       "Can't resize a chunk slot of length %f".printf
-        * ^.length
+        * ^.extent
     ^.valid.if > [^] > size
-      ^.length
+      ^.extent
       T "Can't get the size of an invalid chunk slot"
     ^.^.window > [^ begin width] > slot
       ^
@@ -53,13 +53,13 @@
       and.
         and.
           and.
-            ^.start.is-finite.and ^.start.is-integer
-            0.lte ^.start
+            ^.head.is-finite.and ^.head.is-integer
+            0.lte ^.head
           and.
-            ^.length.is-finite.and ^.length.is-integer
-            0.lte ^.length
+            ^.extent.is-finite.and ^.extent.is-integer
+            0.lte ^.extent
         lte.
-          ^.start.plus ^.length
+          ^.head.plus ^.extent
           ^.parent.size
       false
     if. > [^ offset data] > write
@@ -68,17 +68,17 @@
           0.lte offset
           lte.
             offset.plus data.size
-            ^.length
+            ^.extent
       ^.parent.write
-        ^.start.plus offset
+        ^.head.plus offset
         data
       T
         "Can't write %f bytes at slot offset %f, because the slot has length %f".printf
-          * data.size offset ^.length
+          * data.size offset ^.extent
   | > @
     ^
-    start
-    length
+    lead
+    span
 
   ++> can-compose-offsets-through-three-nested-slots
     eq. > @
