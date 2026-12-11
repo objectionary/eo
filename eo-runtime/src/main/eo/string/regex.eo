@@ -99,7 +99,7 @@
                 size.gt index
                 if.
                   --.eq
-                    parsing.compilation.regex.flag
+                    parsing.compilation.owner.flag
                       raw.slice index 1
                   false
                   parsing.legal
@@ -115,13 +115,13 @@
                       size.minus (closes.plus 1)
                   "' must be a sequence of 'd', 'i', 'm', 's', 'u' and 'x'".as-bytes
             checked.
-              compilation.regex.pattern
+              compilation.owner.pattern
                 raw.slice
                   1
                   closes.plus -1
                 flags
               parsing.cant > [^parsing reason offset] >>
-                parsing.compilation.regex.worded offset reason
+                parsing.compilation.owner.worded offset reason
       |
         number
           slashed >> last!
