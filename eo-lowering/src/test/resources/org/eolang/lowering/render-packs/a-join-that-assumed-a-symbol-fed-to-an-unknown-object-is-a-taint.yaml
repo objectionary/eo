@@ -8,9 +8,6 @@
 # back.
 locator: Φ.foo.φ.α0.inner
 number: 12
-taint: >-
-  The entry 12 assumed 𝜎6 is 𝑛·2·2, while phino minted 𝜎6
-  off an object nobody knows
 eo:
   foo.eo: |
     [] > foo

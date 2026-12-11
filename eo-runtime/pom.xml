@@ -232,6 +232,12 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <skipTests>${skipUTs}</skipTests>
+          <!--
+          Unlike the other modules, the methods of a class here run one after
+          another: in parallel they gain nothing, since the classes already
+          fill every core, and twice as many tests outlive "eo.deadline" and
+          are skipped.
+          -->
           <runOrder>random</runOrder>
           <argLine>
             @{argLine} -Xmx${heap-size} -Xss${stack-size} -Duser.language=ru -Duser.region=RU
@@ -289,7 +295,7 @@
           <transpile.deadline>${eo.deadline}</transpile.deadline>
           <transpile.memory>${eo.maxmem}</transpile.memory>
           <!-- The seconds one run of phino may take on one entry of 'eo:lower'. -->
-          <lower.budget>30</lower.budget>
+          <lower.budget>5</lower.budget>
           <!-- The largest memory one run of phino may take in 'eo:lower'. -->
           <lower.memory>2G</lower.memory>
           <!-- The largest number of nested steps one run of phino may take in 'eo:lower'. -->

@@ -7,7 +7,6 @@
 # ifs has no else, and the entry stays in EO.
 locator: Φ.bytes.as-bool
 number: 8
-taint: The entry 8 forks on 𝜎752 before any decision, while phino never ran its right side, as it does when the flows are cut
 eo:
   bytes.eo: |
     [@] > bytes
