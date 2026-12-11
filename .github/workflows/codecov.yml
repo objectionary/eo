@@ -32,7 +32,7 @@ jobs:
       # and this job is the one that always builds with lowering on.
       - uses: objectionary/phino@8389c57d0936e2d48fdc15cd9cd029b608e9b8a3  # master
         with:
-          version: 0.0.174
+          version: 0.0.175
       - run: mvn install '-Deo.transpile.coverage=true' '-Deo.lower.bypass=false'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
