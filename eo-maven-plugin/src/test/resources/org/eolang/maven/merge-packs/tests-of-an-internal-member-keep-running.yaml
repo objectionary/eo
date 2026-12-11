@@ -3,7 +3,8 @@
 ---
 # The tests of an internal member are lifted to the object like the tests of
 # any other member, and keep the name of the file that wrote them in front of
-# their own, not the hidden name. The member becomes an attribute of the class
+# their own, not the hidden name. A test that calls the member by its bare name
+# reads it under the hidden name. The member becomes an attribute of the class
 # of its object under the hidden name.
 eo:
   number.eo: |
@@ -16,10 +17,11 @@ eo:
     [n x] > lt
       n.gt x > @
 
-      number 2 ++> can-be-reached-through-the-object
+      lt 2 1 ++> can-be-reached-through-the-object
 xmir:
   number.eo:
-    - "/object/o[@name='number']/o[@name='p🌵lt-can-be-reached-through-the-object']"
+    - "/object/o[@name='number']/o[@name='p🌵lt-can-be-reached-through-the-object']//o[@base='Φ.number.a🌵lt']"
+    - "/object[not(//o[@base='Φ.number.lt'])]"
 java:
   number.eo:
     - 'this.add("a🌵lt"'
