@@ -71,8 +71,8 @@
                 as-number.
                   attempt.conn.sock.sys.connect >>!
                     attempt.conn.sock.sd
-                    attempt.conn.sock.sockaddr
-                    attempt.conn.sock.sockaddr.size
+                    attempt.conn.sock.service
+                    attempt.conn.sock.ip
                 -1
               attempt.cant-connect
                 "Couldn't connect to %s:%d on socket #%d because %s".printf
@@ -84,6 +84,11 @@
               attempt.scope
                 attempt.conn.sock.scoped-socket attempt.conn.sock.sd
           cant-connect
+      as-i32. > ip
+        if.
+          addr.gt 2147483647
+          addr.minus 4294967296
+          addr
       [^host scope cant-listen] > listen
         host.safe-socket > @
           [^setup] >>
@@ -92,8 +97,8 @@
                 as-number.
                   setup.host.sock.sys.bind >>!
                     setup.host.sock.sd
-                    setup.host.sock.sockaddr
-                    setup.host.sock.sockaddr.size
+                    setup.host.sock.service
+                    setup.host.sock.ip
                 -1
               setup.cant-listen
                 "Couldn't bind the socket #%d to %s:%d because %s".printf
@@ -121,7 +126,7 @@
                       if. > @
                         not.
                           eq.
-                            number (incoming.ready.setup.host.sock.sys.accept incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.sockaddr incoming.ready.setup.host.sock.sockaddr.size)! >> client
+                            number (incoming.ready.setup.host.sock.sys.accept incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.service incoming.ready.setup.host.sock.ip)! >> client
                             -1
                         incoming.ready.setup.host.sock.guarded
                           callback
@@ -186,20 +191,23 @@
           sys.inet
           sys.stream
           sys.tcp
-      sys.sockaddr-in > sockaddr
-        sys.inet.as-i16
-        sock.htons sock.checked-port
-        as-i32.
-          if.
-            addr.gt 2147483647
-            addr.minus 4294967296
-            addr
+      sock.htons sock.checked-port > service
       kernel > sys
     |
       []
         win32 > @
-        win32.accept > accept
-        win32.bind > bind
+        [descriptor service ip] > accept
+          win32.accept > @
+            descriptor
+            sockaddr
+            size.
+              win32.sockaddr-in win32.inet.as-i16 service ip >> sockaddr
+        [descriptor service ip] > bind
+          win32.bind > @
+            descriptor
+            sockaddr
+            size.
+              win32.sockaddr-in win32.inet.as-i16 service ip >> sockaddr
         if. > cleanup
           eq.
             as-number.
@@ -208,7 +216,12 @@
           T "Couldn't clean up the sockets subsystem"
           true
         win32.closesocket > close
-        win32.connect > connect
+        [descriptor service ip] > connect
+          win32.connect > @
+            descriptor
+            sockaddr
+            size.
+              win32.sockaddr-in win32.inet.as-i16 service ip >> sockaddr
         win32.listen > listen
         "WSA error code %d".printf > message
           * win32.wsa-get-last-error
@@ -220,11 +233,26 @@
     impl
       []
         posix > @
-        posix.accept > accept
-        posix.bind > bind
+        [descriptor service ip] > accept
+          posix.accept > @
+            descriptor
+            sockaddr
+            size.
+              posix.sockaddr-in posix.inet.as-i16 service ip >> sockaddr
+        [descriptor service ip] > bind
+          posix.bind > @
+            descriptor
+            sockaddr
+            size.
+              posix.sockaddr-in posix.inet.as-i16 service ip >> sockaddr
         true > cleanup
         posix.close > close
-        posix.connect > connect
+        [descriptor service ip] > connect
+          posix.connect > @
+            descriptor
+            sockaddr
+            size.
+              posix.sockaddr-in posix.inet.as-i16 service ip >> sockaddr
         posix.listen > listen
         posix.strerror posix.errno > message
         posix.recv > recv
