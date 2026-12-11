@@ -14,11 +14,11 @@
 [^data] > hash
   size. >> length!
     data.as-bytes >> b!
-  if. > [^data acc index] >> rec-hash-code
+  if. > [^hash acc index] >> rec-hash-code
     index.eq
       number length
     acc.as-number
-    data.rec-hash-code
+    hash.rec-hash-code
       plus.
         31.as-i64.times acc
         as-i64.

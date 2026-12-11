@@ -12,11 +12,11 @@
 +version 0.0.0
 
 [^source] > length
-  [^source origin length] >> rec-read
+  [^probe origin length] >> rec-read
     if. > @
       portion.size.eq 0
       length
-      source.rec-read
+      probe.rec-read
         portion
         length.plus
           size.

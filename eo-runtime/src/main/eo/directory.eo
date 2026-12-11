@@ -37,7 +37,7 @@
         retry.opened chosen
     | 0 > @
     [^retry index] > candidate
-      path.separator.joined > @
+      path.delimiter.joined > @
         *
           retry.dir
           "%d-%d-%d-%f".printf >>!
@@ -55,7 +55,7 @@
         plus.
           win32.rdonly.plus win32.creat
           win32.exclusive
-        win32.mode
+        win32.rights
       posix.open
         name
         plus.
@@ -142,7 +142,7 @@
       not.
         exists.
           file
-            path.separator.joined
+            path.delimiter.joined
               *
                 parent.pathname
                 "%d-%d-%d-%f".printf
@@ -172,7 +172,7 @@
       parent.deleted
       valid
     file > collision
-      path.separator.joined
+      path.delimiter.joined
         *
           parent.pathname
           "%d-%d-%d-%f".printf
@@ -189,7 +189,7 @@
     mktemp.tmpfile.deleted.as-path.as-dir.made > parent
     created.as-bytes.eq > valid!
       as-bytes.
-        path.separator.joined
+        path.delimiter.joined
           *
             parent.pathname
             "%d-%d-%d-%f".printf

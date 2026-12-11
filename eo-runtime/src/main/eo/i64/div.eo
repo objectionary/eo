@@ -121,9 +121,9 @@
 
   ++> can-divide-by-one
     eq. > @
-      dividend.div 1.as-i64
-      dividend
-    -235.as-i64 > dividend
+      numerator.div 1.as-i64
+      numerator
+    -235.as-i64 > numerator
 
   eq. ++> can-divide-i64-with-a-terminator-for-the-error
     div.

@@ -21,16 +21,16 @@
 
 [^text] > turkish
   text > @
-  lower. > [^text] > lower
+  lower. > [^turkish] > lower
     english.
       replaced.
-        text.text.replaced "/I/".regex "ı"
+        turkish.text.replaced "/I/".regex "ı"
         "/İ/".regex
         "i"
-  upper. > [^text] > upper
+  upper. > [^turkish] > upper
     english.
       replaced.
-        text.text.replaced "/i/".regex "İ"
+        turkish.text.replaced "/i/".regex "İ"
         "/ı/".regex
         "I"
 

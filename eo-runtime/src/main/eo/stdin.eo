@@ -46,12 +46,12 @@
 [] > stdin
   all-lines > @
   [^stream] > all-lines
-    [^stream scan text is-first] >> rec-read
+    [^lines scan text is-first] >> rec-read
       scan.eof.if > @
         string text
         seq *
           scan.line
-          stream.rec-read
+          lines.rec-read
             stdin.line-or-eof
             is-first.if
               text.concat scan.line.as-bytes

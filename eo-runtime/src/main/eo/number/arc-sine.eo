@@ -27,7 +27,7 @@
             2.times
               [point] >> series
                 times. > @
-                  if. > [^point depth] >> poly
+                  if. > [^curve depth] >> poly
                     depth.gt 30
                     1
                     1.plus
@@ -41,7 +41,7 @@
                           times.
                             depth.times 2
                             plus. (depth.times 2) 1
-                        point.poly (depth.plus 1)
+                        curve.poly (depth.plus 1)
                   | 1
                   number
                     point >> bts!

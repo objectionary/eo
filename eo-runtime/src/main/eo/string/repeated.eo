@@ -24,7 +24,7 @@
           *
             string times.as-scientific
     string
-      [^text n] >> rec-repeated
+      [^repeated n] >> rec-repeated
         if. > @
           0.eq n
           --
@@ -34,8 +34,8 @@
             twice
             concat.
               half.concat >> twice
-                text.rec-repeated (n.div 2).floor >> half!
-              text.text.as-bytes
+                repeated.rec-repeated (n.div 2).floor >> half!
+              repeated.text.as-bytes
       | times
 
   eq. ++> can-format-the-error-message-of-a-negative-count

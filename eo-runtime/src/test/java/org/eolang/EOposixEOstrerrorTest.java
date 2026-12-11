@@ -29,13 +29,13 @@ final class EOposixEOstrerrorTest {
                 () -> new Dataized(
                     new PhApplication(
                         new EOposix$EOstrerror(),
-                        new Bind("errno", new Data.ToPhi(2.5))
+                        new Bind("code", new Data.ToPhi(2.5))
                     )
                 ).take(),
-                "a fractional 'errno' attribute was expected to fail"
+                "a fractional 'code' attribute was expected to fail"
             ).getMessage(),
             Matchers.allOf(
-                Matchers.containsString("'errno' attribute"),
+                Matchers.containsString("'code' attribute"),
                 Matchers.containsString("integer")
             )
         );
@@ -51,12 +51,12 @@ final class EOposixEOstrerrorTest {
                 () -> new Dataized(
                     new PhApplication(
                         new EOposix$EOstrerror(),
-                        new Bind("errno", new Data.ToPhi(3.0e9))
+                        new Bind("code", new Data.ToPhi(3.0e9))
                     )
                 ).take(),
-                "an 'errno' attribute past the int range was expected to fail"
+                "a 'code' attribute past the int range was expected to fail"
             ).getMessage(),
-            Matchers.containsString("'errno' attribute")
+            Matchers.containsString("'code' attribute")
         );
     }
 }

@@ -92,7 +92,7 @@
                         req.pick.entry.pathname
                         message.
                           called. >> opened
-                            syscall.open
+                            syscall.opening
                               req.pick.entry.pathname
                               plus.
                                 plus.
@@ -104,7 +104,7 @@
                                     existing.not.if syscall.creat 0
                                   truncate.if syscall.trunc 0
                                 appending.if syscall.append 0
-                              syscall.mode
+                              syscall.rights
                   if.
                     not.
                       recovered
@@ -124,14 +124,14 @@
                 []
                   win32 > @
                   win32.close > close
-                  win32.open > open
+                  win32.open > opening
                   win32.read > read
                   win32.write > write
               open-through
                 []
                   posix > @
                   posix.close > close
-                  posix.open > open
+                  posix.open > opening
                   posix.read > read
                   posix.write > write
           entry
@@ -372,7 +372,7 @@
   ++> can-resolve-a-path-and-touch-it
     resolved.as-dir.made.tmpfile.exists.and > @
       resolved.contains
-        path.separator.joined
+        path.delimiter.joined
           * "foo" "bar"
     mktemp.as-path.resolved "foo/bar" > resolved
 

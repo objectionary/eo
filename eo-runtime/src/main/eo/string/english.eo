@@ -19,11 +19,11 @@
 
 [^text] > english
   text > @
-  [^text] > lower
+  [^english] > lower
     string > @
-      text.as-bytes.array.reduced
+      english.as-bytes.array.reduced
         --
-        [^text a x] >>
+        [^ a x] >>
           a.concat > @
             if.
               and.
@@ -37,11 +37,11 @@
                 1
               x
     number "A".as-ascii! >> mincode
-  [^text] > upper
+  [^english] > upper
     string > @
-      text.as-bytes.array.reduced
+      english.as-bytes.array.reduced
         --
-        [^text a x] >>
+        [^ a x] >>
           a.concat > @
             if.
               and.

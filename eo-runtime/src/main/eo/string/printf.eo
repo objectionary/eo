@@ -44,30 +44,30 @@
 
 [^text args] > printf
   string > @
-    [^text index auto acc] >> walk
+    [^printf index auto acc] >> walk
       if. > @
         gt.
-          number text.span
+          number printf.span
           number
             index >> cursor!
         if.
           25-.eq
             slice. >> char!
-              bytes text.raw
+              bytes printf.raw
               number cursor
               1
-          text.walk
+          printf.walk
             next.
-              text.spec >> step
+              printf.spec >> step
                 number cursor
                 auto
-                text.args.at
+                printf.args.at
                   number
                     idx.
-                      text.spec (number cursor) auto
+                      printf.spec (number cursor) auto
             step.counter
             acc.concat step.piece
-          text.walk
+          printf.walk
             plus.
               number cursor
               1

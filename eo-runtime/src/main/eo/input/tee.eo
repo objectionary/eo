@@ -30,11 +30,11 @@
         tee.sink
         --
       size
-    [^op origin sink content] > input-block
+    [^op origin drain content] > input-block
       content > @
       [^block size] > read
         seq * > @
-          ^. (block.sink.write portion).write >> written
+          ^. (block.drain.write portion).write >> written
           block.op.input-block
             portion
             written
@@ -78,10 +78,10 @@
               read.
                 tee.
                   input
-                    ^.source.tee m2.to-output
+                    ^.origin.tee m2.to-output
                   ^.m1.to-output
                 5
               ^.m1.write 5 2A-
               ^.m1
-          input 01-02-03-04-05.as-input > source
+          input 01-02-03-04-05.as-input > origin
       01-02-03-04-05-2A

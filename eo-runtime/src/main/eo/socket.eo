@@ -55,13 +55,13 @@
       as-number. > addr
         sys.inet-addr >>!
           sock.address
-      if. > [^sock descriptor] > closed-socket
+      if. > [^owner descriptor] > closed-socket
         eq.
-          sock.sys.close descriptor
+          owner.sys.close descriptor
           -1
         T
           "Couldn't close the socket #%d because %s".printf
-            * descriptor sock.sys.message
+            * descriptor owner.sys.message
         true
       [^conn scope cant-connect] > connect
         conn.safe-socket > @
@@ -117,14 +117,14 @@
                 setup.scope
                   [^ready] >>
                     ready.setup.host.sock.scoped-socket ready.setup.host.sock.sd > @
-                    [^incoming scope cant-accept] > accept
+                    [^incoming callback cant-accept] > accept
                       if. > @
                         not.
                           eq.
                             number (incoming.ready.setup.host.sock.sys.accept incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.sockaddr incoming.ready.setup.host.sock.sockaddr.size)! >> client
                             -1
                         incoming.ready.setup.host.sock.guarded
-                          scope
+                          callback
                             incoming.ready.setup.host.sock.scoped-socket client
                           incoming.ready.setup.host.sock.closed-socket client
                         cant-accept
@@ -156,30 +156,30 @@
               prep.closed-socket prep.sd
           prep.sys.cleanup
       [^peer descriptor] > scoped-socket
-        peer.sock.as-input recv > as-input
-        peer.sock.as-output send > as-output
-        [^inlet size cant-receive] > recv
+        peer.sock.inlet recv > as-input
+        peer.sock.outlet send > as-output
+        [^link size cant-receive] > recv
           if. > @
             received.code.eq -1
             cant-receive
               "Failed to receive data from the socket #%d because %s".printf
-                * inlet.descriptor inlet.peer.sys.message
+                * link.descriptor link.peer.sys.message
             received.data
           called. > received
-            inlet.peer.sys.recv inlet.descriptor size 0
-        [^outlet payload cant-send] > send
+            link.peer.sys.recv link.descriptor size 0
+        [^link payload cant-send] > send
           if. > @
             eq.
               number >> sent
-                outlet.peer.sys.send >>!
-                  outlet.descriptor
+                link.peer.sys.send >>!
+                  link.descriptor
                   payload >> buff!
                   buff.size
                   0
               -1
             cant-send
               "Failed to send a message through the socket #%d because %s".printf
-                * outlet.descriptor outlet.peer.sys.message
+                * link.descriptor link.peer.sys.message
             sent
       as-number. > sd
         sys.sock >>!
@@ -216,7 +216,7 @@
         win32.send > send
         win32.sock > sock
         as-number. > startup
-          win32.wsa-startup win32.version >>!
+          win32.wsa-startup win32.winsock >>!
     impl
       []
         posix > @
@@ -231,35 +231,6 @@
         posix.send > send
         posix.sock > sock
         0 > startup
-  [recv] > as-input
-    [^stream size] > read
-      read. > @
-        input-block --
-        size
-      [^block content] > input-block
-        content > @
-        [^cursor size] > read
-          seq * > @
-            as-bytes. >> portion
-              cursor.block.stream.recv size
-            cursor.block.input-block portion
-  [send] > as-output
-    [^sink payload] > write
-      output-block.write payload > @
-      [^block] > output-block
-        true > @
-        [^tail payload] > write
-          seq * > @
-            sent
-            if.
-              lt.
-                tail.block.sink.send payload >> sent
-                payload.size
-              tail.block.output-block.write
-                payload.slice
-                  sent
-                  payload.size.minus sent
-              tail.block.output-block
   endpoint.port.is-integer.not.if > [^endpoint] > checked-port
     T
       endpoint.port.is-finite.if
@@ -283,17 +254,46 @@
         true
       cleanup
       value
-  [port] > htons
+  [bits] > htons
     as-i16. > @
       or.
         left.
           and.
-            port.as-i32.as-bytes.slice 2 2 >> b
+            bits.as-i32.as-bytes.slice 2 2 >> b
             00-FF
           8
         and.
           b.right 8
           00-FF
+  [recv] > inlet
+    [^stream size] > read
+      read. > @
+        input-block --
+        size
+      [^block content] > input-block
+        content > @
+        [^cursor size] > read
+          seq * > @
+            as-bytes. >> portion
+              cursor.block.stream.recv size
+            cursor.block.input-block portion
+  [send] > outlet
+    [^sink payload] > write
+      output-block.write payload > @
+      [^block] > output-block
+        true > @
+        [^tail payload] > write
+          seq * > @
+            sent
+            if.
+              lt.
+                tail.block.sink.send payload >> sent
+                payload.size
+              tail.block.output-block.write
+                payload.slice
+                  sent
+                  payload.size.minus sent
+              tail.block.output-block
 
   ++> can-accept-a-connection-and-receive-what-it-sent
     os.is-windows.or > @
@@ -350,7 +350,7 @@
   eq. ++> can-read-what-the-receiver-gives
     as-bytes.
       read.
-        as-input.
+        inlet.
           socket "127.0.0.1" 0
           "hello".as-bytes > [size]
         5
@@ -373,9 +373,10 @@
           socket "127.0.0.1" 0
           receiving
         6D-0E-B3
-    x.recv > [x] > receiving
+    6D-0E-B3 > [x] > failed
+    x.recv > [^ x] > receiving
       9
-      6D-0E-B3 > [x]
+      ^.failed
 
   ++> can-report-a-connection-nobody-accepts
     os.is-windows.or > @
@@ -394,7 +395,7 @@
         [c]
           seq * > @
             write.
-              socket.as-output
+              socket.outlet
                 partial-send c
               01-02
             c.get

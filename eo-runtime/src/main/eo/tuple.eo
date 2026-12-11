@@ -33,15 +33,15 @@
               string
                 as-scientific.
                   number i! >> idx
-      if. > [^list tup] >> at-fast
+      if. > [^lookup tup] >> at-fast
         0.eq tup.length
-        list.fallback failure
+        lookup.fallback failure
         if.
           eq.
             tup.length.plus -1
             index
           tup.head
-          list.at-fast tup.tail
+          lookup.at-fast tup.tail
       | list
   tuple > empty
     T "Can't get tail from the empty tuple"
@@ -50,12 +50,12 @@
   [^list b] > eq
     and. > @
       list.length.eq b.length
-      if. > [^list first second] >> receq
+      if. > [^comparison first second] >> receq
         first.length.eq 0
         true
         if.
           first.head.eq second.head
-          list.receq first.tail second.tail
+          comparison.receq first.tail second.tail
           false
       | list b
   last > head

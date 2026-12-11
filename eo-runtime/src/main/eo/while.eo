@@ -58,17 +58,17 @@
 
   ++> can-iterate-a-tuple-with-an-external-iterator
     eq. > @
-      malloc.for
-        0
-        [^ x] >>
+      malloc.of
+        8
+        [^ sum] >>
           malloc.for > @
             0
             [^ x] >>
               while > @
                 ^.^.^.array.length.gt ^.x.as-number > [^ i] >>
                 seq * > [^ i] >>
-                  ^.^.x.put
-                    ^.^.x.as-number.plus (^.^.^.array.at ^.x.as-number)
+                  ^.^.sum.put
+                    ^.^.sum.as-number.plus (^.^.^.array.at ^.x.as-number)
                   ^.x.put
                     ^.x.as-number.plus 1
       array.length
@@ -80,22 +80,22 @@
 
   ++> can-iterate-a-tuple-with-an-internal-iterator
     eq. > @
-      malloc.for
-        0
-        [^ x] >>
+      malloc.of
+        8
+        [^ sum] >>
           malloc.for > @
             0
             [^ x] >>
               if. > @
                 ^.^.array.length.eq 0
-                ^.x.put
-                  ^.x.as-number.plus
+                ^.sum.put
+                  ^.sum.as-number.plus
                     ^.^.array.at 0
                 while
                   ^.^.^.array.length.gt ^.x.as-number > [^ i] >>
                   seq * > [^ i] >>
-                    ^.^.x.put
-                      ^.^.x.as-number.plus (^.^.^.array.at i)
+                    ^.^.sum.put
+                      ^.^.sum.as-number.plus (^.^.^.array.at i)
                     ^.x.put (^.x.as-number.plus 1)
       array.length
     * > array
@@ -106,9 +106,9 @@
 
   ++> can-iterate-a-tuple-without-a-body-many-times
     eq. > @
-      malloc.for
-        0
-        [^ x] >>
+      malloc.of
+        8
+        [^ sum] >>
           malloc.for > @
             0
             [^ x] >>
@@ -117,13 +117,13 @@
                   if. > [^ i] >>
                     ^.^.^.array.length.gt ^.x.as-number
                     seq *
-                      ^.^.x.put
-                        ^.^.x.as-number.plus (^.^.^.array.at ^.x.as-number)
+                      ^.^.sum.put
+                        ^.^.sum.as-number.plus (^.^.^.array.at ^.x.as-number)
                       ^.x.put (^.x.as-number.plus 1)
                       true
                     false
                   true > [i]
-                ^.x
+                ^.sum
       array.length
     * > array
       1
@@ -132,9 +132,9 @@
 
   ++> can-iterate-a-tuple-without-a-body-once
     eq. > @
-      malloc.for
-        0
-        [^ x] >>
+      malloc.of
+        8
+        [^ sum] >>
           malloc.for > @
             0
             [^ x] >>
@@ -143,13 +143,13 @@
                   if. > [^ i] >>
                     ^.^.^.array.length.gt ^.x.as-number
                     seq *
-                      ^.^.x.put
-                        ^.^.x.as-number.plus (^.^.^.array.at ^.x.as-number)
+                      ^.^.sum.put
+                        ^.^.sum.as-number.plus (^.^.^.array.at ^.x.as-number)
                       ^.x.put (^.x.as-number.plus 1)
                       true
                     false
                   true > [i]
-                ^.x
+                ^.sum
       array.length
     * 1 > array
 
