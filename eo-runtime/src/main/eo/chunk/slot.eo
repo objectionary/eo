@@ -45,7 +45,7 @@
     view.valid.if > [^view] > size
       view.extent
       T "Can't get the size of an invalid chunk slot"
-    view.^.window > [^view begin width] > slot
+    view.^.window > [^view begin width] > subslot
       view
       begin
       width
@@ -91,8 +91,8 @@
             inner
             inner.put 0A-0B-0C-0D
             mem.read 9 4
-          middle.slot 3 8 > inner
-          outer.slot 2 12 > middle
+          middle.subslot 3 8 > inner
+          outer.subslot 2 12 > middle
           mem.slot 4 20 > outer
       0A-0B-0C-0D
 
@@ -134,7 +134,7 @@
             child
             mem.resized 8
             child.valid
-          slot. > child
+          subslot. > child
             mem.slot 4 8
             0
             4
@@ -165,7 +165,7 @@
             parent.valid.and child.valid
             mem.resized 8
             parent.valid.not.and child.valid.not
-          parent.slot 0 4 > child
+          parent.subslot 0 4 > child
           mem.slot 4 8 > parent
       true
 
@@ -209,7 +209,7 @@
     malloc.of
       16
       valid. > [mem]
-        slot.
+        subslot.
           mem.slot 0 8
           7
           2
