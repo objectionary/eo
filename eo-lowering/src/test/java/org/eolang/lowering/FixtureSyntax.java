@@ -33,6 +33,7 @@ final class FixtureSyntax {
 
     /**
      * Ctor.
+     *
      * @param program Source program
      */
     FixtureSyntax(final String program) {
@@ -41,6 +42,7 @@ final class FixtureSyntax {
 
     /**
      * Parse the fixture.
+     *
      * @return Canonical XMIR document
      * @throws IOException If reading the source fails
      */
