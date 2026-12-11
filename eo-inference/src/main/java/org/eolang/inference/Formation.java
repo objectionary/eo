@@ -99,6 +99,17 @@ final class Formation {
     }
 
     /**
+     * Whether its attribute of this name is a member its package keeps to
+     * itself, one that says {@code +internal}.
+     *
+     * @param name The name
+     * @return TRUE if it is, FALSE if not or if there is none
+     */
+    boolean internal(final String name) {
+        return this.attrs.containsKey(name) && this.attrs.get(name).internal();
+    }
+
+    /**
      * The formation its attribute of this name is declared to hold.
      *
      * @param name The name

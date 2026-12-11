@@ -48,6 +48,39 @@ final class RolesTest {
     }
 
     @Test
+    void takesFormationWithOnlyInternalMembersAsDecorator(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a formation whose only member is internal must be a decorator, but it wasnt",
+            new Roles(
+                new Sources(temp)
+                    .with("frame.eo", "[picture] > frame", "  picture > @")
+                    .with(
+                        "frame/border.eo", "+internal", "+package frame", "",
+                        "[width] > border", "  width > @"
+                    )
+                    .program()
+            ).decorator("Φ.frame"),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void doesNotTakeFormationWithPublicMemberAsDecorator(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a formation with a public member must not be a decorator, but it was",
+            new Roles(
+                new Sources(temp)
+                    .with("frame.eo", "[picture] > frame", "  picture > @")
+                    .with("frame/border.eo", "+package frame", "", "[width] > border", "  width > @")
+                    .program()
+            ).decorator("Φ.frame"),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
     void findsVoidObjectPassesOn(@Mktmp final Path temp) throws IOException {
         MatcherAssert.assertThat(
             "an object whose @ is its own void must pass that void on, but it didnt",
