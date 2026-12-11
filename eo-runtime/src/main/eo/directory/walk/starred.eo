@@ -1,35 +1,41 @@
 # Translates the double star at the position of the flags `f` into a regular
 # expression, which is any run of characters across names. A slash after it
 # goes along, so that `**/` matches no directory at all as well. Any other
-# character goes to `symbol`. It is a helper of `walk`, the object
-# `directory.walk.starred`. Here `braced` says that the character is inside a
-# brace group.
+# character goes to `symbol`. It is an internal helper of `walk`, hidden
+# from everything outside the package `directory.walk`. Here `braced` says
+# that the character is inside a brace group.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
++internal
 +package directory.walk
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^folder f braced] > starred
+[^folder glob f braced] > starred
   f.slashed.if > @
     "".joined
       *
         "(?:.*"
-        folder.symbol "/" braced
+        folder.symbol
+          glob
+          "/"
+          braced
         ")?"
     f.double.if
       ".*"
-      folder.symbol f.char braced
+      folder.symbol
+        glob
+        f.char
+        braced
 
-  ++> can-turn-a-double-star-into-any-text
-    eq. > @
-      w.starred
-        w.flags 0 false
-        false
-      ".*"
-    walk. > w
-      directory
-        file "."
+  eq. ++> can-turn-a-double-star-into-any-text
+    starred
       "**"
+      flags
+        "**"
+        0
+        false
+      false
+    ".*"

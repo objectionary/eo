@@ -1,30 +1,30 @@
-# Adds the entry at the path `rel`, relative to the walked directory, to the
-# tuple `accum` of files found so far, when the glob matches that path, and
-# gives back `accum` untouched otherwise. It is a helper of `walk`, the object
-# `directory.walk.picked`, and the walk asks it about every entry it finds.
+# Adds the file at the path `location` to the tuple `accum` of files found so
+# far, when the glob matches `rel`, the same path relative to the walked
+# directory, and gives back `accum` untouched otherwise. It is an internal
+# helper of `walk`, hidden from everything outside the package
+# `directory.walk`, and the walk asks it about every entry it finds.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
++internal
 +package directory.walk
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^folder accum rel] > picked
+[^folder glob accum rel location] > picked
   if. > @
-    folder.matched rel
-    accum.with
-      as-file.
-        folder.base.resolved rel
+    folder.matched
+      glob
+      rel
+    accum.with location.as-file
     accum
 
   eq. ++> can-skip-a-name-the-glob-does-not-match
     length.
-      picked.
-        walk.
-          directory
-            file "."
-          "*.txt"
+      picked
+        "*.txt"
         *
+        "a.log"
         "a.log"
     0
