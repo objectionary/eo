@@ -55,10 +55,7 @@ final class RolesTest {
             new Roles(
                 new Sources(temp)
                     .with("frame.eo", "[picture] > frame", "  picture > @")
-                    .with(
-                        "frame/border.eo", "+internal", "+package frame", "",
-                        "[width] > border", "  width > @"
-                    )
+                    .with("frame/border.eo", "+internal", "+package frame", "", "[] > border")
                     .program()
             ).decorator("Φ.frame"),
             Matchers.is(true)
@@ -73,7 +70,7 @@ final class RolesTest {
             new Roles(
                 new Sources(temp)
                     .with("frame.eo", "[picture] > frame", "  picture > @")
-                    .with("frame/border.eo", "+package frame", "", "[width] > border", "  width > @")
+                    .with("frame/border.eo", "+package frame", "", "[] > border")
                     .program()
             ).decorator("Φ.frame"),
             Matchers.is(false)
