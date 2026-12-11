@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# Only the reads that land on the object are renamed. A read of an inner
+# attribute that happens to share the name of the member, a dispatch on an
+# object that is not the object, and a read that only passes by on its way to
+# another name all stay as the parser wrote them.
+eo:
+  number.eo: |
+    [bts] > number
+      bts > as-bytes
+      as-bytes > @
+      [] > inner
+        [x] > lt
+          x > @
+        [^me] > probe
+          me.lt 1 > @
+      [x] > other
+        lt. > @
+          x.plus 1
+          5
+      [^me x] > passing
+        me.as-bytes.lt x > @
+  number/lt.eo: |
+    +internal
+    +package number
+
+    [n x] > lt
+      n.gt x > @
+xmir:
+  number.eo:
+    - "//o[@name='inner']/o[@name='lt']"
+    - "//o[@name='probe']/o[@name='φ' and @base='ξ.ρ.lt']"
+    - "//o[@name='other']/o[@name='φ' and @base='.lt']"
+    - "//o[@name='passing']/o[@name='φ' and @base='ξ.ρ.as-bytes.lt']"

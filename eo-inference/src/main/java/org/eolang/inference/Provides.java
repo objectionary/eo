@@ -163,7 +163,7 @@ final class Provides implements Section {
             for (final XML formation : made) {
                 Provides.fill(rows, slots, new Xnav(formation.inner()));
             }
-            new Packages(world.owners(), world.roots()).fill(rows);
+            new Packages(world.owners(), world.roots(), world.internals()).fill(rows);
             Provides.mark(rows);
             return new Grouped(rows, "objects").directives()
                 .append(slots)

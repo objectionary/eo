@@ -21,8 +21,6 @@
 +version 0.0.0
 
 [^folder glob] > walk
-  folder.as-path > base
-  glob > pattern
   [^tour dir prefix accum] >> walked
     [^state rest] >> stepped
       if. > @
@@ -30,7 +28,11 @@
         if.
           state.prefix.length.eq 0
           state.accum
-          state.tour.picked state.accum state.prefix
+          state.tour.picked
+            state.tour.glob
+            state.accum
+            state.prefix
+            state.dir.as-path
         if.
           and.
             is-directory.
@@ -47,28 +49,16 @@
               path.delimiter.joined
                 * state.prefix rest.head
             state.stepped rest.tail >> earlier
-          state.tour.picked earlier sub
+          state.tour.picked
+            state.tour.glob
+            earlier
+            sub
+            child
     | dir.listed > @
   | > @
     folder
     ""
     *
-
-  eq. ++> can-keep-the-glob-of-a-walk
-    pattern.
-      walk.
-        directory
-          file "."
-        "*.txt"
-    "*.txt"
-
-  eq. ++> can-keep-the-path-of-the-walked-directory
-    base.
-      walk.
-        directory
-          file "x"
-        "*"
-    "x"
 
   ++> can-walk-a-directory-before-its-children
     seq * > @

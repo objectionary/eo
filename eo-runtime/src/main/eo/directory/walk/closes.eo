@@ -1,41 +1,37 @@
 # Tells whether a `]` that closes a character class comes in the glob at the
-# position `from` or later. It is a helper of `walk`, the object
-# `directory.walk.closes`, and `flags` asks it whether a `[` opens a class or
-# is only a character, because a `[` that nothing closes is a mistake in the
-# glob.
+# position `from` or later. It is an internal helper of `walk`, hidden from
+# everything outside the package `directory.walk`, and `flags` asks it
+# whether a `[` opens a class or is only a character, because a `[` that
+# nothing closes is a mistake in the glob.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
++internal
 +package directory.walk
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^folder from] > closes
+[^folder glob from] > closes
   if. > @
-    from.gte folder.pattern.length
+    from.gte glob.length
     false
     if.
       eq.
-        folder.pattern.at
+        glob.at
           from
           "" > [x]
         "]"
       true
       folder.closes
+        glob
         from.plus 1
 
-  closes. ++> can-find-the-bracket-that-closes-a-glob-class
-    walk.
-      directory
-        file "."
-      "[a]"
+  closes ++> can-find-the-bracket-that-closes-a-glob-class
+    "[a]"
     1
 
   not. ++> can-miss-a-bracket-the-glob-never-closes
-    closes.
-      walk.
-        directory
-          file "."
-        "[a"
+    closes
+      "[a"
       1

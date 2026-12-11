@@ -1,12 +1,13 @@
 # Tells whether the glob, right after the character `char`, is inside a
 # character class, which is a list of characters in square brackets, such as
-# `[abc]`. It is a helper of `walk`, the object `directory.walk.inside`, and
-# `translated` asks it once for every character of the glob. Here `opening`
-# says that `char` opens a class, and `classed` says that the glob was inside
-# a class before `char`.
+# `[abc]`. It is an internal helper of `walk`, hidden from everything outside
+# the package `directory.walk`, and `translated` asks it once for every
+# character of the glob. Here `opening` says that `char` opens a class, and
+# `classed` says that the glob was inside a class before `char`.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
++internal
 +package directory.walk
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
@@ -22,11 +23,7 @@
       classed
 
   not. ++> can-leave-a-glob-class-at-its-closing-bracket
-    inside.
-      walk.
-        directory
-          file "."
-        "[a]"
+    inside
       "]"
       false
       true

@@ -1,18 +1,19 @@
 # Tells whether the path `text`, relative to the walked directory, matches the
 # glob. The glob is translated into a regular expression that must match the
 # whole path, where a dot matches a line break too. A glob that does not make
-# a valid expression terminates the walk. It is a helper of `walk`, the object
-# `directory.walk.matched`, and `picked` asks it about every entry the walk
-# finds.
+# a valid expression terminates the walk. It is an internal helper of `walk`,
+# hidden from everything outside the package `directory.walk`, and `picked`
+# asks it about every entry the walk finds.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
++internal
 +package directory.walk
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^folder text] > matched
+[^folder glob text] > matched
   as-bool. > @
     exists.
       earliest.
@@ -24,16 +25,13 @@
                   "".joined
                     *
                       "/^"
-                      folder.translated 0 "" false false
+                      folder.translated glob 0 "" false false
                       "$/s"
             T > [^owner x] >>
               "Can't parse '%s' as a glob pattern, %s".printf
-                * owner.folder.pattern x
+                * owner.glob x
           text
 
-  matched. ++> can-match-a-name-against-a-glob
-    walk.
-      directory
-        file "."
-      "*.txt"
+  matched ++> can-match-a-name-against-a-glob
+    "*.txt"
     "a.txt"
