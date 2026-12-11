@@ -36,10 +36,10 @@
 #  `+internal` and passing it `raw`, `given`, and `span` as voids of its own
 #  lets `printf` hide all three, so `eo:vet` stops warning about it. Done
 #  now, it costs nineteen tests of `string`, mostly of `scanf`, their memory:
-#  once `printf` is a decorator, `eo:lower` turns six helpers of
-#  `string.slice` into Java atoms, and each of them dataizes the whole text
-#  again on every step, which takes more than the 1GB a test may allocate.
-#  Make the change once lowering keeps those helpers cheap.
+#  once `printf` is a decorator, `eo:lower` turns six more helpers of
+#  `string.slice` into Java atoms, and those tests then allocate more than
+#  the 1GB a test may take. Why these atoms cost so much is not known yet.
+#  Find out, make them cheap, and then make the change.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
