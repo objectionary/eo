@@ -23,7 +23,6 @@ import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
 import org.eolang.cache.GcShared;
 import org.eolang.cache.GlobalCache;
-import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.hamcrest.io.FileMatchers;
@@ -641,7 +640,7 @@ final class MorphingTest {
                 Files.write(
                     Files.createDirectories(temp.resolve("sources")).resolve("broken.xmir"),
                     new Dealphaed(
-                        new EoSyntax(String.format("[] > broken%n  T \"%s\" > @%n", message))
+                        new FixtureSyntax(String.format("[] > broken%n  T \"%s\" > @%n", message))
                             .parsed().toString(),
                         new MapOf<>(new MapEntry<>("Φ.broken.φ.α0", "x"))
                     ).value().getBytes(StandardCharsets.UTF_8)
@@ -689,7 +688,7 @@ final class MorphingTest {
         );
         Files.write(
             Files.createDirectories(temp.resolve("1-planting")).resolve("len.xmir"),
-            new EoSyntax(String.format("[a] > len%n  a.size > @%n")).parsed()
+            new FixtureSyntax(String.format("[a] > len%n  a.size > @%n")).parsed()
                 .toString().getBytes(StandardCharsets.UTF_8)
         );
         MorphingTest.xmir(
@@ -736,7 +735,7 @@ final class MorphingTest {
         Files.write(
             sources.resolve("twice.xmir"),
             new Dealphaed(
-                new EoSyntax(String.format("+package number%n%n[^] > twice%n  ^.plus ^ > @%n"))
+                new FixtureSyntax(String.format("+package number%n%n[^] > twice%n  ^.plus ^ > @%n"))
                     .parsed().toString(),
                 new MapOf<>(new MapEntry<>("Φ.number.twice.φ.α0", "v🌵b"))
             ).value().getBytes(StandardCharsets.UTF_8)
@@ -744,7 +743,7 @@ final class MorphingTest {
         Files.write(
             sources.resolve("both.xmir"),
             new Dealphaed(
-                new EoSyntax(
+                new FixtureSyntax(
                     String.format("+package number%n%n[^ b] > both%n  ^.twice.plus b.twice > @%n")
                 ).parsed().toString(),
                 new MapOf<>(new MapEntry<>("Φ.number.both.φ.α0", "v🌵b"))
@@ -822,7 +821,7 @@ final class MorphingTest {
         Files.write(
             Files.createDirectories(temp.resolve("1-planting")).resolve("gap.xmir"),
             new Dealphaed(
-                new EoSyntax(String.format("[a b] > gap%n  a.plus b > @%n")).parsed()
+                new FixtureSyntax(String.format("[a b] > gap%n  a.plus b > @%n")).parsed()
                     .toString(),
                 new MapOf<>(new MapEntry<>("Φ.gap.φ.α0", "v🌵b"))
             ).value().getBytes(StandardCharsets.UTF_8)

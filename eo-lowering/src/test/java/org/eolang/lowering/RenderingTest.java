@@ -27,7 +27,6 @@ import org.cactoos.list.ListOf;
 import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
 import org.eolang.jucs.ClasspathSource;
-import org.eolang.parser.EoSyntax;
 import org.eolang.xax.XtSticky;
 import org.eolang.xax.XtYaml;
 import org.eolang.xax.Xtory;
@@ -420,7 +419,7 @@ final class RenderingTest {
         Files.write(
             Files.createDirectories(temp.resolve("1-planting"))
                 .resolve(String.format("%s.xmir", name)),
-            new EoSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
+            new FixtureSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
         );
         return new Inferred(
             temp.resolve("engine"),
@@ -507,7 +506,7 @@ final class RenderingTest {
         if (name.endsWith(".xmir")) {
             xmir = text;
         } else {
-            xmir = new EoSyntax(text).parsed().toString();
+            xmir = new FixtureSyntax(text).parsed().toString();
         }
         return xmir;
     }

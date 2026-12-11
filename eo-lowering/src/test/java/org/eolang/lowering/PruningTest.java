@@ -17,7 +17,6 @@ import java.util.Map;
 import org.cactoos.list.ListOf;
 import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
-import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.hamcrest.io.FileMatchers;
@@ -344,7 +343,7 @@ final class PruningTest {
 
     private static Path parsed(final Path file, final String program) throws IOException {
         return Files.write(
-            file, new EoSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
+            file, new FixtureSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
         );
     }
 
@@ -353,7 +352,7 @@ final class PruningTest {
     ) throws IOException {
         return Files.write(
             file,
-            new Dealphaed(new EoSyntax(program).parsed().toString(), names).value()
+            new Dealphaed(new FixtureSyntax(program).parsed().toString(), names).value()
                 .getBytes(StandardCharsets.UTF_8)
         );
     }
