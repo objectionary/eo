@@ -15,7 +15,7 @@
   if. > @
     eq.
       num.as-bytes >> mine!
-      b >> other!
+      b.as-bytes >> other!
     num.is-nan.not
     and.
       or.

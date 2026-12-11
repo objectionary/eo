@@ -361,7 +361,7 @@
     file "recovered"
     mktemp.tmpfile.deleted.open
       "r"
-      I
+      true > [x]
       file "recovered" > [x]
 
   eq. ++> can-represent-a-file-as-a-path
@@ -547,11 +547,11 @@
 
   mktemp.tmpfile.deleted.open --> stops-on-reading-from-a-missing-file
     "r"
-    I
+    true > [x]
 
   mktemp.tmpfile.deleted.open --> stops-on-reading-or-writing-a-missing-file
     "r+"
-    I
+    true > [x]
 
   --> stops-on-touching-a-temp-file-in-an-absent-directory
     mktemp.tmpfile.deleted.as-path.as-dir.tmpfile > @
