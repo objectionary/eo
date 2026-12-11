@@ -13,14 +13,14 @@
 [^list start func] > reducedi
   list.is-empty.if > @
     start
-    if. > [^reducedi tup] >> rec-reducedi
+    if. > [^owner tup] >> rec-reducedi
       tup.length.eq 1
-      reducedi.func
-        reducedi.start
+      owner.func
+        owner.start
         tup.head
         0
-      reducedi.func
-        reducedi.rec-reducedi tup.tail
+      owner.func
+        owner.rec-reducedi tup.tail
         tup.head
         tup.tail.length
     | list
@@ -104,9 +104,9 @@
         0
         [a x i]
           check x > @
-          if. > [^ el] > check
-            ^.x.lt 100
-            ^.a.plus ^.x
-            ^.a.minus ^.x
+          if. > [^fn el] > check
+            fn.x.lt 100
+            fn.a.plus fn.x
+            fn.a.minus fn.x
       10.plus
         0.minus 500

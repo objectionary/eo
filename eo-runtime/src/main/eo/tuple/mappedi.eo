@@ -13,8 +13,8 @@
 [^list func] > mappedi
   list.reducedi > @
     *
-    a.with > [^mappedi a x i] >>
-      mappedi.func x i
+    a.with > [^owner a x i] >>
+      owner.func x i
 
   eq. ++> can-map-a-list-with-indexes
     mappedi.

@@ -23,7 +23,7 @@
       T "Given index is out of tuple bounds"
       list.reducedi
         *
-        if. > [^ a x i] >>
+        if. > [^owner a x i] >>
           index.eq i
           a
           a.with x

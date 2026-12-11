@@ -11,7 +11,7 @@
 
 [] > true
   bool > @
-    left > [^pick left right]
+    left > [left right]
 
   true.and true ++> can-conjoin-true-with-true
 

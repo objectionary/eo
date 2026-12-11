@@ -774,7 +774,7 @@
           no start "Character class intersections are not supported"
           regex.entry start bits
   [] >> empty
-    k > [^node s position captures k] > run
+    k > [s position captures k] > run
       position
       captures
   if. > [^regex value] > encoded
@@ -1217,7 +1217,7 @@
                 C3-BF
                 c
       c
-  [^regex c] > lowered-cyrillic
+  [c] > lowered-cyrillic
     if. > @
       eq.
         and.
@@ -1246,7 +1246,7 @@
       CE-.concat
         b.or 20-
       regex.lowered-greek-tail c
-  [^regex c] > lowered-greek-tail
+  [c] > lowered-greek-tail
     if. > @
       or.
         eq.
@@ -1262,7 +1262,7 @@
           b.and 0F-
           80-
       c
-  [^regex c] > lowered-latin
+  [c] > lowered-latin
     if. > @
       and.
         eq.
@@ -1369,7 +1369,7 @@
           offset
           hit
         hunt.missing position
-    [^hunt ordinal] > missing
+    [ordinal] > missing
       T "Matched block does not exist, can't get count" > count
       T "Matched block does not exist, can't get groups" > existing
       start.gte 0 > exists
@@ -1835,7 +1835,7 @@
                     49-
                     if. (c.eq C5-BF) 53- c
       c
-  [^regex c] > raised-cyrillic
+  [c] > raised-cyrillic
     if. > @
       eq.
         and.
@@ -1845,7 +1845,7 @@
       D0-.concat
         b.and DF-
       c
-  [^regex c] > raised-cyrillic-tail
+  [c] > raised-cyrillic-tail
     if. > @
       eq.
         and.
@@ -1855,7 +1855,7 @@
       D0-.concat
         b.or 20-
       c
-  [^regex c] > raised-greek
+  [c] > raised-greek
     if. > @
       and.
         eq.
@@ -1868,7 +1868,7 @@
       CE-.concat
         b.and DF-
       c
-  [^regex c] > raised-greek-tail
+  [c] > raised-greek-tail
     if. > @
       eq.
         c.slice 1 1 >> b
@@ -1887,7 +1887,7 @@
             b.and 0F-
             A0-
         c
-  [^regex c] > raised-latin
+  [c] > raised-latin
     if. > @
       and.
         eq.

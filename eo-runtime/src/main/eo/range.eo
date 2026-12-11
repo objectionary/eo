@@ -50,9 +50,9 @@
       range
         []
           build 1 > @
-          [^ i] > build
+          [^owner i] > build
             i > @
-            ^.build > next
+            owner.build > next
               1.plus i
         10
       *
@@ -71,9 +71,9 @@
       range
         []
           x 1 > @
-          [^ i] > x
+          [^owner i] > x
             i > @
-            ^.x > next
+            owner.x > next
               0.5.plus i
         5
       *
@@ -91,9 +91,9 @@
       range
         []
           b 1 > @
-          [^ num] > b
+          [^owner num] > b
             num > @
-            ^.b > next
+            owner.b > next
               5.plus num
         10
       * 1 6

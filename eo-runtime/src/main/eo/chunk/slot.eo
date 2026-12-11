@@ -7,76 +7,76 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^ lead span] > slot
+[^whole lead span] > slot
   [^ parent head extent] >> window
     get > @
-    [^ source target count] > copy
+    [^view source target count] > copy
       seq * > @
-        ^.read source count >> data!
-        ^.write target data
+        view.read source count >> data!
+        view.write target data
     read > get
       0
       size
     parent.id > id
-    if. > [^ object] > put
+    if. > [^view object] > put
       and.
-        ^.size.gt 0
-        object.size.gt ^.size
+        view.size.gt 0
+        object.size.gt view.size
       T
         "Can't put %d bytes into a chunk sized %d bytes; call .resized first to grow it".printf
-          * object.size ^.size
-      ^.write 0 object
-    if. > [^ offset length cant-read] > read
-      ^.valid.and
+          * object.size view.size
+      view.write 0 object
+    if. > [^view offset length cant-read] > read
+      view.valid.and
         and.
           0.lte offset
           lte.
             offset.plus length
-            ^.extent
-      ^.parent.read
-        ^.head.plus offset
+            view.extent
+      view.parent.read
+        view.head.plus offset
         length
       cant-read
         "Can't read %f bytes from slot offset %f, because the slot has length %f".printf
-          * length offset ^.extent
-    T > [^ capacity] > resized
+          * length offset view.extent
+    T > [^view capacity] > resized
       "Can't resize a chunk slot of length %f".printf
-        * ^.extent
-    ^.valid.if > [^] > size
-      ^.extent
+        * view.extent
+    view.valid.if > [^view] > size
+      view.extent
       T "Can't get the size of an invalid chunk slot"
-    ^.^.window > [^ begin width] > slot
-      ^
+    view.^.window > [^view begin width] > slot
+      view
       begin
       width
-    ^.parent.valid.if > [^] > valid
+    view.parent.valid.if > [^view] > valid
       and.
         and.
           and.
-            ^.head.is-finite.and ^.head.is-integer
-            0.lte ^.head
+            view.head.is-finite.and view.head.is-integer
+            0.lte view.head
           and.
-            ^.extent.is-finite.and ^.extent.is-integer
-            0.lte ^.extent
+            view.extent.is-finite.and view.extent.is-integer
+            0.lte view.extent
         lte.
-          ^.head.plus ^.extent
-          ^.parent.size
+          view.head.plus view.extent
+          view.parent.size
       false
-    if. > [^ offset data] > write
-      ^.valid.and
+    if. > [^view offset data] > write
+      view.valid.and
         and.
           0.lte offset
           lte.
             offset.plus data.size
-            ^.extent
-      ^.parent.write
-        ^.head.plus offset
+            view.extent
+      view.parent.write
+        view.head.plus offset
         data
       T
         "Can't write %f bytes at slot offset %f, because the slot has length %f".printf
-          * data.size offset ^.extent
+          * data.size offset view.extent
   | > @
-    ^
+    whole
     lead
     span
 

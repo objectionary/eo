@@ -13,8 +13,8 @@
 [^text target replacement] > replaced
   matched.exists.not.if > @
     text
-    block.exists.if > [^replaced block accum start] >> rec-replaced
-      replaced.rec-replaced
+    block.exists.if > [^owner block accum start] >> rec-replaced
+      owner.rec-replaced
         block.next
         concat.
           accum.concat
@@ -22,7 +22,7 @@
               reinit.slice
                 start
                 block.from.minus start
-          replaced.replacement.as-bytes
+          owner.replacement.as-bytes
         block.to
       string
         accum.concat

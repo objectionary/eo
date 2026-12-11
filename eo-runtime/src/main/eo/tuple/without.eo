@@ -10,8 +10,8 @@
 [^list element] > without
   list.reduced > @
     *
-    if. > [^without a x] >>
-      without.element.eq x
+    if. > [^owner a x] >>
+      owner.element.eq x
       a
       a.with x
 

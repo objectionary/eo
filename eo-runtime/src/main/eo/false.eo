@@ -11,7 +11,7 @@
 
 [] > false
   bool > @
-    right > [^state left right]
+    right > [left right]
 
   eq. ++> can-avoid-evaluating-the-left-argument
     false.if

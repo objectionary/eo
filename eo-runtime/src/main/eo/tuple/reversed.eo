@@ -8,14 +8,14 @@
 +version 0.0.0
 
 [^list] > reversed
-  [^reversed rest acc] >> rec
+  [^owner rest acc] >> rec
     if. > @
       rest.length.eq 0
       acc
       seq *
         length.
           acc.with rest.head >> next
-        reversed.rec rest.tail next
+        owner.rec rest.tail next
   | > @
     list
     *

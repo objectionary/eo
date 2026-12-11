@@ -82,12 +82,12 @@
 
 [^text] > regex
   compile > @
-  [^regex cant-compile] > compile
+  [^owner cant-compile] > compile
     if. > @
       if.
-        regex.text.as-bytes.size.gt 0
+        owner.text.as-bytes.size.gt 0
         2F-.eq
-          regex.text.as-bytes.slice 0 1
+          owner.text.as-bytes.slice 0 1
         false
       [^compilation closes cant] >> parsed
         if. > @
@@ -127,7 +127,7 @@
           slashed >> last!
             plus.
               size. >> size
-                regex.text.as-bytes >> raw
+                owner.text.as-bytes >> raw
               -1
         cant-compile
       cant-compile "regex is missing the opening slash"
@@ -140,18 +140,18 @@
         index
         compilation.slashed
           index.plus -1
-  [^regex acc value] >> decimal
+  [^owner acc value] >> decimal
     if. > @
       10.gt value
       concat.
-        slice. > [^own digit] >> cipher
+        slice. > [digit] >> cipher
           as-bytes.
             digit.plus 16
           1
           1
         | value
         acc
-      regex.decimal
+      owner.decimal
         concat.
           cipher
             value.minus
@@ -180,13 +180,13 @@
               b.eq 78-
               20-
               --
-  if. > [^regex count value] >> tens
+  if. > [^owner count value] >> tens
     10.gt value
     count
-    regex.tens
+    owner.tens
       count.plus 1
       value.minus 10
-  [^regex offset reason] > worded
+  [^owner offset reason] > worded
     string > @
       if.
         0.gt offset
@@ -832,8 +832,8 @@
             "0123456789".repeated 10
         0
       100
-    block.exists.if > [^ block count] > walked
-      ^.walked
+    block.exists.if > [^owner block count] > walked
+      owner.walked
         block.next
         count.plus 1
       count

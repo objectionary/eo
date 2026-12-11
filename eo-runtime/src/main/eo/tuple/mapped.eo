@@ -11,7 +11,7 @@
 
 [^list func] > mapped
   list.mappedi > @
-    mapped.func x > [^mapped x i] >>
+    owner.func x > [^owner x i] >>
 
   eq. ++> can-map-a-list
     mapped.

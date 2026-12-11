@@ -79,7 +79,7 @@
       touched.
         mktemp.tmpfile.open
           "w"
-          x.write "Hello, world!" > [^ x]
+          x.write "Hello, world!" > [x]
 
   ++> can-return-itself-after-touching
     temp.deleted.touched.pathname.eq temp.pathname > @
@@ -116,7 +116,7 @@
       seq *
         target.as-file.open
           "w"
-          x.write "seed-content" > [^ x]
+          x.write "seed-content" > [x]
         code.
           posix.symlink target link
         link.as-file.touched.exists.and

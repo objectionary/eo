@@ -224,16 +224,16 @@
     seq * > before!
       posix.close first
       first
-    if. > [^ n] > drain
+    if. > [^owner n] > drain
       n.lte 0
       true
       seq *
         recovered
-          ^.tmp.open
+          owner.tmp.open
             "r"
             T "boom" > [x]
           true
-        ^.drain
+        owner.drain
           n.minus 1
     code. > first!
       posix.open
@@ -310,7 +310,7 @@
                 "w"
                 x.write "Hello, world" > [x]
               "r"
-              ^.m.put > [^ x] >>
+              owner.m.put > [^owner x] >>
                 x.read 12
             m
       "Hello, world"
@@ -326,7 +326,7 @@
                 "w"
                 x.write "Hello, world" > [x]
               "r"
-              ^.m.put > [^ x] >>
+              owner.m.put > [^owner x] >>
                 next.
                   x.read 7
                   5
@@ -341,12 +341,12 @@
       "Shrek is love".eq
         malloc.of
           13
-          [^ m] >>
+          [^outer m] >>
             seq * > @
               open.
-                file ^.temp.pathname
+                file outer.temp.pathname
                 "r"
-                ^.m.put > [^ x] >>
+                owner.m.put > [^owner x] >>
                   x.read 13
               m
     mktemp.tmpfile > temp
@@ -381,9 +381,9 @@
       open.
         mktemp.tmpfile.open
           "w"
-          x.write "Hello, world" > [^ x]
+          x.write "Hello, world" > [x]
         "w+"
-        x.write "Hi" > [^ x]
+        x.write "Hi" > [x]
     2
 
   ++> can-tell-that-a-dangling-symbolic-link-exists
@@ -480,9 +480,9 @@
             open.
               mktemp.tmpfile.open
                 "w"
-                x.write "Hello, world" > [^ x]
+                x.write "Hello, world" > [x]
               "r+"
-              ^.m.put > [^ x] >>
+              owner.m.put > [^owner x] >>
                 seq *
                   x.write "HELLO"
                   x.read 5
@@ -517,12 +517,12 @@
       eq.
         malloc.of
           14
-          [^ m] >>
+          [^outer m] >>
             seq * > @
               open.
-                file ^.source
+                file outer.source
                 "r"
-                ^.m.put > [^ x] >>
+                owner.m.put > [^owner x] >>
                   x.read 14
               m
         "Shrek is love!"

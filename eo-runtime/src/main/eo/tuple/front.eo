@@ -22,10 +22,10 @@
         if.
           idx.gte list.length
           list
-          if. > [^front tup] >> rechead
+          if. > [^owner tup] >> rechead
             tup.length.eq idx
             tup
-            front.rechead tup.tail
+            owner.rechead tup.tail
           | list
     T "Given index must be an integer"
 
