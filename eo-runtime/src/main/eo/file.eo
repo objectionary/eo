@@ -145,10 +145,10 @@
           mode.eq "a"
     [^desc syscall descriptor] > stream
       [^chan size] > read
-        read. > @
+        next. > @
           [^piece content] >> input-block
             content > @
-            [^slot size] > read
+            [^slot amount] > next
               readable.not.if > @
                 T
                   "Can't read from file with provided access mode '%s'".printf
@@ -159,16 +159,16 @@
                     T "Failed to read from file"
                     data.
                       called. >> received
-                        slot.piece.chan.syscall.read slot.piece.chan.descriptor size
+                        slot.piece.chan.syscall.read slot.piece.chan.descriptor amount
                   received
                   slot.piece.input-block portion
           | --
           size
       [^flow payload] > write
-        write. > @
+        next. > @
           [^sink] >> output-block
             true > @
-            [^spot payload] > write
+            [^spot part] > next
               writable.not.if > @
                 T
                   "Can't write to file with provided access mode '%s'".printf
@@ -181,10 +181,10 @@
                   code
                   if.
                     lt.
-                      number (spot.sink.flow.syscall.write spot.sink.flow.descriptor payload payload.size)! >> code
-                      payload.size
-                    spot.sink.output-block.write
-                      payload.slice code (payload.size.minus code)
+                      number (spot.sink.flow.syscall.write spot.sink.flow.descriptor part part.size)! >> code
+                      part.size
+                    spot.sink.output-block.next
+                      part.slice code (part.size.minus code)
                     spot.sink.output-block
           payload
     not. >> writable
@@ -327,7 +327,7 @@
                 x.write "Hello, world" > [x]
               "r"
               ^.m.put > [^ x] >>
-                read.
+                next.
                   x.read 7
                   5
             m
@@ -500,7 +500,7 @@
     size.
       mktemp.tmpfile.open
         "a+"
-        write. > [x]
+        next. > [x]
           x.write "Hello, world"
           "!"
     13

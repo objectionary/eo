@@ -13,7 +13,7 @@
   [payload] > write
     [^sink] >> output-block
       true > @
-      block.sink.output-block > [^block payload] > write
+      block.sink.output-block > [^block part] > next
     | > @
 
   malloc.of ++> can-be-taken-off-any-output

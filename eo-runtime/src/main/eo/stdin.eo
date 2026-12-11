@@ -75,13 +75,13 @@
             or.
               and.
                 char.eq "\r"
-                next.as-bytes.eq "\n"
+                ahead.as-bytes.eq "\n"
               char.eq "\n"
           string text
           probe.rec-read
-            next
+            ahead
             text.concat char
+        source.next 1 > ahead
         source.as-bytes > char
-        source.read 1 > next
       | first --
   stream.line-or-eof.line > [^stream] > next-line

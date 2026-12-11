@@ -267,32 +267,32 @@
           00-FF
   [recv] > inlet
     [^stream size] > read
-      read. > @
+      next. > @
         input-block --
         size
       [^block content] > input-block
         content > @
-        [^cursor size] > read
+        [^cursor amount] > next
           seq * > @
             as-bytes. >> portion
-              cursor.block.stream.recv size
+              cursor.block.stream.recv amount
             cursor.block.input-block portion
   [send] > outlet
     [^sink payload] > write
-      output-block.write payload > @
+      output-block.next payload > @
       [^block] > output-block
         true > @
-        [^tail payload] > write
+        [^tail part] > next
           seq * > @
             sent
             if.
               lt.
-                tail.block.sink.send payload >> sent
-                payload.size
-              tail.block.output-block.write
-                payload.slice
+                tail.block.sink.send part >> sent
+                part.size
+              tail.block.output-block.next
+                part.slice
                   sent
-                  payload.size.minus sent
+                  part.size.minus sent
               tail.block.output-block
 
   ++> can-accept-a-connection-and-receive-what-it-sent
