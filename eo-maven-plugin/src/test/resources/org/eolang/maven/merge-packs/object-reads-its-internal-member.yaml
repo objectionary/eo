@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# The object still reaches its internal member, from any depth of its own file,
+# because the merge renames every read that climbs to the object through `ρ`
+# hops and asks it for the member. The read is found the way the parser finds
+# a read of a void: each hop climbs to the formation around, and only a read
+# that lands on the object is renamed. A call in the method form, `lt. me x`,
+# is folded by the parser into the same path, so it is renamed as well.
+eo:
+  number.eo: |
+    [as-bytes] > number
+      as-bytes > @
+      [^me x] > below
+        me.lt x > @
+      [^me x] > under
+        lt. > @
+          me
+          x
+      [^me] > deep
+        [^up x] > inner
+          up.me.lt x > @
+  number/lt.eo: |
+    +internal
+    +package number
+
+    [n x] > lt
+      n.gt x > @
+xmir:
+  number.eo:
+    - "//o[@name='below']/o[@name='φ' and @base='ξ.ρ.a🌵lt']"
+    - "//o[@name='under']/o[@name='φ' and @base='ξ.ρ.a🌵lt']"
+    - "//o[@name='inner']/o[@name='φ' and @base='ξ.ρ.ρ.a🌵lt']"
