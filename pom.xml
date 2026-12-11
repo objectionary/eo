@@ -419,6 +419,14 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <configuration>
             <skipTests>${skipUTs}</skipTests>
+            <!--
+            The parent asks for a random order, which surefire turns into
+            JUnit's random method orderer, and any method orderer makes the
+            methods of a class run one after another, on one thread. The
+            order of the file system leaves the orderers out, so the methods
+            run concurrently, as the parameters below ask.
+            -->
+            <runOrder>filesystem</runOrder>
             <systemPropertyVariables>
               <basedir>${project.basedir}</basedir>
             </systemPropertyVariables>

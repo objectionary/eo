@@ -66,9 +66,11 @@ final class OyConfigured implements Scalar<Objectionary> {
                     new Proxies(new Unchecked<>(this.settings).value()).value();
                 this.origin = new OyIndexed(
                     new OyCached(
-                        new OyRemote(
-                            revision,
-                            proxies
+                        new OyRetried(
+                            new OyRemote(
+                                revision,
+                                proxies
+                            )
                         )
                     ),
                     ObjectsIndex.from(
@@ -76,7 +78,9 @@ final class OyConfigured implements Scalar<Objectionary> {
                             final UrlOy archive = new UrlOy(
                                 "https://codeload.github.com/objectionary/home/zip/%s", revision
                             );
-                            return new OyRemote(archive, archive, proxies).get("").stream();
+                            return new OyRetried(
+                                new OyRemote(archive, archive, proxies)
+                            ).get("").stream();
                         }
                     )
                 );
