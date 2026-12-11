@@ -42,10 +42,12 @@ import org.w3c.dom.NodeList;
  * <p>The one exception is a member that says {@code +internal}. It is meant
  * for its package alone, the way an attribute written with {@code >>} is
  * meant for its file alone, so it arrives hidden the same way: {@code lt}
- * becomes {@code a🌵lt}, and every locator under it and every read of it
- * inside the object are renamed with it (#10172). Nobody can write the
- * cactus in a name, so a read from outside the package finds no {@code lt}
- * and fails. An internal member reads nothing of its object but what it is
+ * becomes {@code a🌵lt}, and every read of it inside the object is renamed
+ * with it (#10172). Nobody can write the cactus in a name, so a read from
+ * outside the package finds no {@code lt} and fails. Its locators stay as
+ * they were, {@code Φ.number.lt}, because inference keys its answers on the
+ * locators the parser set, file by file, and dealpha finds them again by
+ * those. An internal member reads nothing of its object but what it is
  * given, like any other member, so its object passes it what it needs as
  * arguments.</p>
  *

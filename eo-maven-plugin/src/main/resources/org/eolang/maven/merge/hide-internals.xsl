@@ -7,10 +7,9 @@
   <!--
   Here we hide every member that says "+internal" from the readers outside
   of its package, the way the parser hides an attribute written with ">>"
-  (#10172). The member "lt" of "number" becomes "a🌵lt", keeps "lt" in
-  "@local", and every locator under it moves from "Φ.number.lt" to
-  "Φ.number.a🌵lt". Every read of the member inside the merged object is
-  renamed with it: a path that starts at "ξ" and climbs only through "ρ"
+  (#10172). The member "lt" of "number" becomes "a🌵lt" and keeps "lt" in
+  "@local". Every read of the member inside the merged object is renamed
+  with it: a path that starts at "ξ" and climbs only through "ρ"
   hops to the object, like "ξ.ρ.lt" in a sibling member or "ξ.ρ.ρ.lt" deep
   inside the object's own file, a dispatch of "lt" made on such a path, and
   the full name "Φ.number.lt". A path is followed the way the parser
@@ -20,6 +19,12 @@
   happens to be called "lt", stays as written. So does a read from outside
   the package: it finds no attribute "lt" and fails with the error a typo
   gets.
+  The locators stay as the parser set them, "Φ.number.lt" and everything
+  under it, just like the locators of the tests the merge lifts. Inference
+  reads every file as the parser wrote it, keys what it learns on those
+  locators, and dealpha finds it again by them, so a moved locator would
+  lose every answer about the member. Inference learns that the member is
+  internal from its "+internal" meta instead.
   -->
   <xsl:import href="/org/eolang/parser/_funcs.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
@@ -28,7 +33,7 @@
   <xsl:variable name="mark" select="concat('a', $eo:cactoos)"/>
   <xsl:variable name="top" as="element(o)" select="/object/o"/>
   <xsl:variable name="home" select="concat($top/@loc, '.')"/>
-  <!-- The name a member's locator or a full name takes once its member is hidden. -->
+  <!-- The full name of an object of the package, once its member is hidden. -->
   <xsl:function name="eo:moved" as="xs:string">
     <xsl:param name="loc" as="xs:string"/>
     <xsl:variable name="rest" select="substring-after($loc, $home)"/>
@@ -41,9 +46,6 @@
       <xsl:attribute name="local" select="@name"/>
       <xsl:apply-templates select="node()"/>
     </xsl:copy>
-  </xsl:template>
-  <xsl:template match="o/@loc">
-    <xsl:attribute name="loc" select="eo:moved(string(.))"/>
   </xsl:template>
   <xsl:template match="o/@base[starts-with(., $home)]">
     <xsl:attribute name="base" select="eo:moved(string(.))"/>
