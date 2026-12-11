@@ -13,8 +13,7 @@ sources:
     [fraction] > retried
       fraction > @
   five.eo: |
-    [z] > five
-      number z > @
+    [@] > five
   other.eo: |
     [x] > other
       x > @

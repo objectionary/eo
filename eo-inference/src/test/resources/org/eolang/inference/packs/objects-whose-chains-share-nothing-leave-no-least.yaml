@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of keep gets a box in x and another gets a crate. The box holds an
+# oak and the crate holds a pine, so the chain of the box is the box and the
+# oak, and the chain of the crate is the crate and the pine. The two chains
+# share no object, so the least is absent.
+sources:
+  oak.eo: |
+    [] > oak
+  pine.eo: |
+    [] > pine
+  box.eo: |
+    [@] > box
+  crate.eo: |
+    [@] > crate
+  keep.eo: |
+    [x] > keep
+      x > @
+  app.eo: |
+    [] > app
+      keep > first
+        box oak
+      keep > second
+        crate pine
+answers:
+  - /answers/o[@loc='Φ.box.φ']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.crate.φ']/is[@loc='Φ.pine']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.box']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.crate']
+  - /answers[not(o[@loc='Φ.keep.v🌵x']/least)]

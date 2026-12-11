@@ -21,12 +21,12 @@ import org.apache.maven.plugins.annotations.Parameter;
  *
  * <p>EO has no types, so a void that one caller gives a number and another
  * one gives a string is no mistake. Yet {@code lower} assumes that a void
- * holds the object most of its copies bind, unless every object bound there
- * decorates bytes, a string, a number or a tuple, and the atom it builds
- * may be wrong for the other callers (#10150). So every void that the
- * copies bind to objects of more than one kind, as {@link Mixed} finds
- * them, gets one warning in the log, and the EO code that binds it can be
- * fixed later.</p>
+ * holds the object most of its copies bind, unless the least object of the
+ * void, the one every object bound there can be seen as, is bytes, a
+ * string, a number or a tuple, and the atom it builds may be wrong for the
+ * other callers (#10150). So every void that the copies bind to objects of
+ * more than one kind, as {@link Mixed} finds them, gets one warning in the
+ * log, and the EO code that binds it can be fixed later.</p>
  *
  * <p>This is no verdict on the program, so by default nothing of it fails
  * the build. With {@link #rigid} set, the build fails once every warning is
@@ -35,12 +35,15 @@ import org.apache.maven.plugins.annotations.Parameter;
  *
  * @since 0.64.0
  * @todo #10167:90min Turn {@code vet.rigid} on in {@code eo-runtime/pom.xml},
- *  once {@code vet} warns of no void there. It still warns of 78 of them.
- *  Of those, 41 are bound to implementations of one interface, such as the
- *  readers of {@code input} and the writers of {@code output}, which share
- *  no object they all decorate. The other 37 mix data with other objects,
- *  in voids that take any object, such as the elements of {@code tuple}
- *  and the keys of {@code map}.
+ *  once {@code vet} warns of no void there. It still warns of 117 of them.
+ *  Of those, 50 are bound to a copy of {@code string.printf} next to other
+ *  objects, mostly strings, such as the paths of {@code posix}: the copy has
+ *  a void of its own, {@code args}, so it is not seen as the string it
+ *  decorates. Another 26 are inside {@code string.regex}, whose pattern
+ *  nodes share no object they all decorate. The other 41 mix data with
+ *  other objects, such as a {@code bool} with its void {@code fork} or the
+ *  readers of {@code input}, in voids that take any object, such as the
+ *  elements of {@code tuple}.
  */
 @Mojo(
     name = "vet",

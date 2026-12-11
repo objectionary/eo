@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The copies of retried put a number into fraction twice and the formation
+# five once. Five decorates a number, so its chain reaches the number the
+# other copies put there. Yet five has a void of its own, z, so it cannot be
+# seen as that number, though it is no bare formation, since zed is an
+# attribute of its own, and fraction has no least.
+sources:
+  retried.eo: |
+    [fraction] > retried
+      fraction > @
+  five.eo: |
+    [z] > five
+      number z > @
+      z > zed
+  app.eo: |
+    [] > app
+      retried 1 > first
+      retried 2 > second
+      retried five > third
+      five 1 > filled
+answers:
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='2']/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='1']/is[@loc='Φ.five']
+  - /answers/o[@loc='Φ.five.φ']/is[@loc='Φ.number']
+  - /answers[not(o[@loc='Φ.retried.v🌵fraction']/least)]
