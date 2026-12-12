@@ -53,7 +53,7 @@ import java.util.List;
  * {@link Openness#OPEN} and flags the level {@link Level#star()}, so its
  * deeper-indent lines are absorbed into a {@code Φ.tuple} as §3.9 does
  * for a bare {@link LnCompactTuple} rather than
- * {@link Lhs#bare(Tokens, Value, boolean)} reading the {@code *} as a
+ * {@link Lhs#bare()} reading the {@code *} as a
  * completed empty-tuple argument.</p>
  *
  * <p>This iteration accepts identifier and root LHS heads with
@@ -170,27 +170,15 @@ final class LnOnlyPhi implements Line {
     ) {
         final Lhs lhs = new Lhs(inner);
         final int stars = lhs.stars();
-        final Tokens tokens = lhs.tokens(stars);
-        final boolean open;
-        final boolean reversed;
-        if (stars >= 0) {
-            open = true;
-            reversed = false;
-        } else {
-            final Value head = tokens.readValue();
-            reversed = tokens.reversedAhead(head);
-            open = lhs.bare(tokens, head, reversed);
-        }
-        final Level level = this.transition(stack, suffix, open, emit);
-        if (!reversed) {
+        final Level level = this.transition(stack, suffix, stars >= 0 || lhs.bare(), emit);
+        if (stars >= 0 || !lhs.reversed()) {
             level.consumeReceiver();
         }
-        tokens.seek(0);
         if (stars >= 0) {
             level.compact(stars);
             level.markStar();
         }
-        return tokens;
+        return lhs.tokens(stars);
     }
 
     private static int shorthandArrow(final String body) {
