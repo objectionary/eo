@@ -1,5 +1,7 @@
 # Tuple.
 # An ordered, immutable collection of elements.
+# Each link skips one block of the skew-binary expansion of its length.
+# Its destination length is available before the link itself is followed.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -12,10 +14,7 @@
     if. > @
       or.
         not.
-          eq.
-            floor.
-              number ((0.gt idx).if (list.length.plus idx) idx)! >> index
-            index
+          index.floor.eq index
         or.
           0.gt index
           list.length.lte index
@@ -37,12 +36,18 @@
         0.eq tup.length
         lookup.fallback failure
         if.
-          eq.
-            tup.length.plus -1
-            index
+          tup.length.eq target
           tup.head
-          lookup.at-fast tup.tail
+          lookup.at-fast
+            if.
+              target.lte tup.jump.destination
+              tup.jump
+              tup.tail
       | list
+    number >> target
+      plus. >>!
+        number ((0.gt idx).if (list.length.plus idx) idx)! >> index
+        1
   tuple > empty
     T "Can't get tail from the empty tuple"
     T "Can't get head from the empty tuple"
@@ -59,6 +64,43 @@
           false
       | list b
   last > head
+  [cell size distance] >>
+    as-number. > destination
+      size.minus distance
+    if. > [^link tup] >> seek
+      tup.length.eq link.destination
+      tup
+      link.seek tup.tail
+    | cell > @
+  | > jump
+    $
+    length
+    as-number.
+      if. > [^cell size w] >> span
+        or.
+          size.eq w
+          size.eq
+            w.times 2
+        w
+        cell.span
+          as-number.
+            if.
+              size.lt w
+              size
+              size.minus w
+          as-number.
+            times.
+              w.plus -1
+              0.5
+      |
+        length
+        [^cell size power] >> weight
+          if. > @
+            size.lt
+              number (power.times 2)! >> twice
+            power.plus -1
+            cell.weight size twice
+        | (length.plus 1) 1
   count > length
   prior > tail
   tuple > [^list x] > with
@@ -205,6 +247,9 @@
       2
       3
 
+  tuple.empty.jump.destination.eq ++> can-get-the-jump-distance-of-an-empty-tuple
+    0
+
   tuple.empty.length.eq 0 ++> can-get-the-length-of-an-empty-tuple
 
   tuple.empty.length.eq ++> can-get-the-length-of-an-empty-tuple-through-special-syntax
@@ -213,10 +258,108 @@
   tuple.empty.length.eq ++> can-get-the-length-of-an-empty-tuple-without-an-extra-object
     0
 
+  ++> can-index-a-long-tuple-literal
+    eq. > @
+      *
+        1
+        16
+        32
+        16
+      *
+        values.at 0
+        values.at 15
+        values.at 31
+        values.at -17
+    * > values
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+
+  ++> can-index-a-long-tuple-of-appended-items
+    eq. > @
+      *
+        1
+        16
+        32
+        16
+      *
+        values.at -32
+        values.at 15
+        values.at -1
+        values.at -17
+    if. > [^owner size] > build
+      size.eq 0
+      *
+      with.
+        owner.build
+          size.plus -1
+        size
+    build 32 > values
+
+  ++> can-jump-by-skew-binary-distances
+    check *1 > @
+      *
+        1
+        2
+        3
+        4
+        5
+        6
+        7
+      1
+      1
+      3
+      1
+      1
+      3
+      7
+    distances.is-empty.if > [^owner cell distances] > check
+      true
+      and.
+        eq.
+          cell.length.minus cell.jump.destination
+          distances.head
+        owner.check cell.tail distances.tail
+
   eq. ++> can-make-a-tuple-through-special-syntax
     length.
       * 1 2
     2
+
+  eq. ++> can-pass-the-empty-tuple-error-to-the-fallback
+    "Given index 0.000000 is out of tuple bounds"
+    tuple.empty.at
+      0
+      I
 
   eq. ++> can-recover-from-a-fractional-index
     "recovered"
