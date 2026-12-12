@@ -40,7 +40,7 @@
           tup.head
           lookup.at-fast
             if.
-              target.lte tup.jump.length
+              target.lte tup.jump.destination
               tup.jump
               tup.tail
       | list
@@ -65,10 +65,10 @@
       | list b
   last > head
   [cell size distance] >>
-    as-number. > length
+    as-number. > destination
       size.minus distance
     if. > [^link tup] >> seek
-      tup.length.eq link.length
+      tup.length.eq link.destination
       tup
       link.seek tup.tail
     | cell > @
@@ -247,7 +247,7 @@
       2
       3
 
-  tuple.empty.jump.length.eq 0 ++> can-get-the-jump-distance-of-an-empty-tuple
+  tuple.empty.jump.destination.eq 0 ++> can-get-the-jump-distance-of-an-empty-tuple
 
   tuple.empty.length.eq 0 ++> can-get-the-length-of-an-empty-tuple
 
@@ -345,7 +345,7 @@
       true
       and.
         eq.
-          cell.length.minus cell.jump.length
+          cell.length.minus cell.jump.destination
           distances.head
         owner.check cell.tail distances.tail
 
