@@ -77,9 +77,9 @@ lands in:
 The row of a void also says the least object, the one every object its sets
 name can be seen as: each of them walks the φ chain of its own through the
 rows of the φ attributes of the same table, itself being the first step of
-its own chain, and the nearest object that every chain reaches is written as
-the least, here a number, since the number is what the callers pass and the
-`random` gives:
+its own chain, and the nearest of these objects that every chain reaches is
+written as the least, here a number, since the number is what the callers
+pass and the `random` gives:
 
 ```xml
 <o loc="Φ.directory.retried.v🌵fraction" copies="4">
@@ -95,10 +95,20 @@ the least, here a number, since the number is what the callers pass and the
 </o>
 ```
 
-The least is absent when the chains share no object, as with a number next
-to a bool. It says what every bound object can be seen as, not that they all
-behave alike: an attribute that an object on the way down a chain overrides
-answers differently in the objects above it.
+When none of these objects is reached by every chain, the least is the
+nearest object that every chain reaches, though no copy binds it to the
+void. A number next to a string has bytes as the least, since both of them
+decorate bytes. Such an object comes second to one the sets name, even when
+it is nearer: every other object that all the chains reach is on the chain
+of the named one too, so the named one decorates them all. The least is
+absent when the chains share no object, as with a number next to an object
+that decorates nothing, and when two objects that no copy binds are equally
+near. It is absent as well when one of the named objects has a void other
+than `φ`, such as the `x` of `42 > [x]`, a fallback a caller hands over: an
+object with a void of its own cannot be seen as the object it decorates,
+even when every chain reaches it. It says what every bound object can be
+seen as, not that they all behave alike: an attribute that an object on the
+way down a chain overrides answers differently in the objects above it.
 
 A copy is named by its formation, but a copy of a decorator is named by what
 its `@` gives. Two rows are the exception and name the formation of each

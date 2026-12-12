@@ -6,16 +6,21 @@
 # reaches the bottom there and keeps only the condition under which the run
 # would end, so the atom would lose that branch, the way `bytes.as-i64` once
 # lost its `cant-convert`. The formation gets no entry and stays in EO as its
-# author wrote it. `app` hands `gap` a number for `a` twice, but a number for
-# `b` once and a string the other time, so the engine names two objects for
-# `b`, and each of them is bound by one copy.
+# author wrote it. `app` hands `gap` a number for `a` three times, but a
+# number for `b` once, a string once and a `dot` the third time, so the
+# engine names three objects for `b`. Since `dot` decorates nothing, they
+# have no least object, and the two carriers among them are bound by one
+# copy each.
 eo:
   gap.eo: |
     [a b] > gap
       a.plus b > @
+  dot.eo: |
+    [] > dot
   app.eo: |
     [] > app
       gap 1 2 > first
       gap 3 "four" > second
+      gap 5 dot > third
 xmir:
   - "/object/o[@name='l🌵'][not(o[starts-with(@name, 'e')])]"

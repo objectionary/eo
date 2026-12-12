@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# `app` hands `gap` a number for `b` once and a string the other time.
+# Neither of them decorates the other, but both decorate bytes, so the least
+# object of `b` is `bytes`, though no copy binds bytes there. The planting
+# takes that least object, since a number atom would be wrong for the copy
+# that binds a string, and a string atom for the copy that binds a number.
+eo:
+  gap.eo: |
+    [a b] > gap
+      a.plus b > @
+  app.eo: |
+    [] > app
+      gap 1 2 > first
+      gap 3 "four" > second
+xmir:
+  - "//o[@name='e1']/o[@as='v🌵b' and @base='Φ.bytes']\
+    /o[@as='φ']/o[@name='λ' and text()='𝜎2']"
+voids:
+  - "𝜎1\t1\tv🌵a\tnumber"
+  - "𝜎2\t1\tv🌵b\tbytes"

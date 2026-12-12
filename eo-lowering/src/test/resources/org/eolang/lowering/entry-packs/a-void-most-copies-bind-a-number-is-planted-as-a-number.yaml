@@ -1,20 +1,23 @@
 # SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 ---
-# `app` hands `gap` a number for `b` twice and a string once, so the engine
-# names two objects for `b`. EO has no types, and the tables are right, but
-# the planting assumes that `b` holds the carrier the most copies bind there,
-# a number, and plants it so. The atom may then be wrong for the copy that
-# binds a string, which is a problem of that EO code, not of the planting.
+# `app` hands `gap` a number for `b` twice and a `dot` once, so the engine
+# names two objects for `b`, and since `dot` decorates nothing, they have no
+# least object. EO has no types, and the tables are right, but the planting
+# assumes that `b` holds the carrier the most copies bind there, a number,
+# and plants it so. The atom may then be wrong for the copy that binds a
+# `dot`, which is a problem of that EO code, not of the planting.
 eo:
   gap.eo: |
     [a b] > gap
       a.plus b > @
+  dot.eo: |
+    [] > dot
   app.eo: |
     [] > app
       gap 1 2 > first
       gap 3 4 > second
-      gap 5 "six" > third
+      gap 5 dot > third
 xmir:
   - "//o[@name='e1']/o[@as='v🌵b' and @base='Φ.number']\
     /o[@as='φ' and @base='Φ.bytes']/o[@as='φ']/o[@name='λ' and text()='𝜎2']"

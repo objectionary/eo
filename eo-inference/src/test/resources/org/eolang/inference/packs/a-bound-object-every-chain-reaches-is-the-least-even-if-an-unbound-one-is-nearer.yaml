@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of keep gets a pallet in x and another gets a box. A pallet holds
+# an oak in one copy and a crate in another, and the crate holds a box, which
+# holds an oak. So the chain of the pallet reaches the oak in one step and
+# the box in two, while the chain of the box reaches the oak in one step.
+# The oak is nearer, but nobody binds it to x, while the box is bound, so the
+# box is the least.
+sources:
+  oak.eo: |
+    [] > oak
+  box.eo: |
+    [@] > box
+  crate.eo: |
+    [@] > crate
+  pallet.eo: |
+    [@] > pallet
+  keep.eo: |
+    [x] > keep
+      x > @
+  app.eo: |
+    [] > app
+      pallet oak > first
+      keep > second
+        pallet
+          crate
+            box oak
+      keep > third
+        box oak
+answers:
+  - /answers/o[@loc='Φ.pallet.φ']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.pallet.φ']/set[@copies='1']/is[@loc='Φ.crate']
+  - /answers/o[@loc='Φ.crate.φ']/is[@loc='Φ.box']
+  - /answers/o[@loc='Φ.box.φ']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.pallet']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.box']
+  - /answers/o[@loc='Φ.keep.v🌵x']/least[@loc='Φ.box']
