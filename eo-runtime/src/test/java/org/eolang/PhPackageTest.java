@@ -11,6 +11,7 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -172,6 +173,20 @@ final class PhPackageTest {
     }
 
     @Test
+    @Timeout(30L)
+    void suggestsFullyQualifiedObjectsFromDirectories() {
+        MatcherAssert.assertThat(
+            "The first suggestion must retain the complete package name",
+            Assertions.assertThrows(
+                ExFailure.class,
+                () -> new PhPackage("Φ.org.eolang").take("dumy"),
+                "The misspelled object must fail to load"
+            ).getMessage(),
+            Matchers.containsString(String.format("%n%nDid you mean?%n  - org.eolang.dummy"))
+        );
+    }
+
+    @Test
     void throwsExceptionIfCantFindPackageInfo() {
         MatcherAssert.assertThat(
             "Exception message must mention missing package-info.class",
@@ -180,7 +195,7 @@ final class PhPackageTest {
                 () -> Phi.Φ.take("test.package-info"),
                 "We should throw if package-info.class is missing"
             ).getMessage(),
-            Matchers.equalTo(
+            Matchers.startsWith(
                 "Couldn't find object 'Φ.test' because there's no class 'org.eolang.EOtest' or package-info class: 'org.eolang.EO_test.package-info', at least one of them must exist"
             )
         );
