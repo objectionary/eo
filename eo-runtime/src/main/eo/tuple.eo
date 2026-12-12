@@ -247,7 +247,8 @@
       2
       3
 
-  tuple.empty.jump.destination.eq 0 ++> can-get-the-jump-distance-of-an-empty-tuple
+  tuple.empty.jump.destination.eq ++> can-get-the-jump-distance-of-an-empty-tuple
+    0
 
   tuple.empty.length.eq 0 ++> can-get-the-length-of-an-empty-tuple
 
