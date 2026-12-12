@@ -30,9 +30,9 @@
         "Can't convert number %s to i64 because it's out of i64 bounds".printf
           *
             string
-              if. > [value exp negative written] >> shown
-                exp.eq 1086
-                negative.if
+              if. > [value exponent signed written] >> shown
+                exponent.eq 1086
+                signed.if
                   "-".as-bytes.concat written
                   written
                 value.as-scientific
@@ -40,13 +40,13 @@
                 owner.num
                 exp
                 negative
-                [^num upper lower acc] >> digits
+                [^convert upper lower acc] >> digits
                   if. > @
                     and.
                       upper.eq 0
                       lower.eq 0
                     acc
-                    num.digits
+                    convert.digits
                       number (upper.div 10).floor!
                       number
                         floor. ((number rem).div 10) >> lowerq!

@@ -18,11 +18,11 @@
     size.
       called. >> info
         os.is-windows.if
-          win32.stat64 entry.path
-          posix.stat entry.path
+          win32.stat64 entry.pathname
+          posix.stat entry.pathname
     cant-measure
       "Can't measure the file '%s': %s".printf
-        * entry.path info.message
+        * entry.pathname info.message
 
   eq. ++> can-ignore-the-fallback-when-a-file-exists
     0
@@ -41,9 +41,9 @@
       open.
         mktemp.tmpfile.open
           "w"
-          x.write "Hello" > [^ x]
+          x.write "Hello" > [x]
         "a"
-        x.write ", world" > [^ x]
+        x.write ", world" > [x]
 
   eq. ++> can-measure-a-file-after-truncating-it
     0
@@ -51,16 +51,16 @@
       open.
         mktemp.tmpfile.open
           "w"
-          x.write "Hello, world" > [^ x]
+          x.write "Hello, world" > [x]
         "w"
-        true > [^ x]
+        true > [x]
 
   eq. ++> can-measure-a-file-with-content
     12
     size.
       mktemp.tmpfile.open
         "w"
-        x.write "Hello, world" > [^ x]
+        x.write "Hello, world" > [x]
 
   ++> can-measure-a-symbolic-link-by-its-target-size
     os.is-windows.or > @
@@ -79,7 +79,7 @@
     starts-with. > @
       f.size I
       "Can't measure the file '%s': ".printf
-        * f.path
+        * f.pathname
     mktemp.tmpfile.deleted > f
 
   eq. ++> can-recover-from-sizing-an-absent-file

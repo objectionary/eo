@@ -94,30 +94,30 @@
       if. > @
         n.lt 3
         small n
-        if. > [^ n minus1 minus2] >> rec
-          n.eq 3
+        if. > [^owner k minus1 minus2] >> rec
+          k.eq 3
           minus1.plus minus2
-          ^.rec
-            n.minus 1
+          owner.rec
+            k.minus 1
             minus1.plus minus2
             minus1
         | n 1 1
-      if. > [n] > small
-        n.eq 2
+      if. > [k] > small
+        k.eq 2
         1
-        n
+        k
 
   ++> can-calculate-fibonacci-with-recursion
     eq. > @
       fibo 4
       3
-    if. > [^ n] > fibo
+    if. > [^owner n] > fibo
       n.lt 3
       1
       plus.
-        ^.fibo
+        owner.fibo
           n.minus 1
-        ^.fibo
+        owner.fibo
           n.minus 2
 
   42.as-bytes.eq 42 ++> can-compare-its-bytes-to-an-integer

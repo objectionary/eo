@@ -23,7 +23,6 @@ import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
 import org.eolang.cache.GcShared;
 import org.eolang.cache.GlobalCache;
-import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.hamcrest.io.FileMatchers;
@@ -587,7 +586,7 @@ final class MorphingTest {
 
     @Test
     void morphsTheWorldThePinnedPhinoFolds(@Mktmp final Path temp) throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.174");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
@@ -606,7 +605,7 @@ final class MorphingTest {
 
     @Test
     void writesTheMinutesThePinnedPhinoFolds(@Mktmp final Path temp) throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.174");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
@@ -628,7 +627,7 @@ final class MorphingTest {
     @Test
     void stopsAtTheThrowWithTheWholeMessageThePinnedPhinoKeeps(@Mktmp final Path temp)
         throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.174");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
@@ -641,7 +640,7 @@ final class MorphingTest {
                 Files.write(
                     Files.createDirectories(temp.resolve("sources")).resolve("broken.xmir"),
                     new Dealphaed(
-                        new EoSyntax(String.format("[] > broken%n  T \"%s\" > @%n", message))
+                        new FixtureSyntax(String.format("[] > broken%n  T \"%s\" > @%n", message))
                             .parsed().toString(),
                         new MapOf<>(new MapEntry<>("Φ.broken.φ.α0", "x"))
                     ).value().getBytes(StandardCharsets.UTF_8)
@@ -682,14 +681,14 @@ final class MorphingTest {
 
     @Test
     void answersTheAtomOfBytesThePinnedPhinoReaches(@Mktmp final Path temp) throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.174");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
         );
         Files.write(
             Files.createDirectories(temp.resolve("1-planting")).resolve("len.xmir"),
-            new EoSyntax(String.format("[a] > len%n  a.size > @%n")).parsed()
+            new FixtureSyntax(String.format("[a] > len%n  a.size > @%n")).parsed()
                 .toString().getBytes(StandardCharsets.UTF_8)
         );
         MorphingTest.xmir(
@@ -727,7 +726,7 @@ final class MorphingTest {
     @Test
     void firesTheRowOfAFormationThePinnedPhinoReaches(@Mktmp final Path temp)
         throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.174");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
@@ -736,7 +735,7 @@ final class MorphingTest {
         Files.write(
             sources.resolve("twice.xmir"),
             new Dealphaed(
-                new EoSyntax(String.format("+package number%n%n[^] > twice%n  ^.plus ^ > @%n"))
+                new FixtureSyntax(String.format("+package number%n%n[^] > twice%n  ^.plus ^ > @%n"))
                     .parsed().toString(),
                 new MapOf<>(new MapEntry<>("Φ.number.twice.φ.α0", "v🌵b"))
             ).value().getBytes(StandardCharsets.UTF_8)
@@ -744,7 +743,7 @@ final class MorphingTest {
         Files.write(
             sources.resolve("both.xmir"),
             new Dealphaed(
-                new EoSyntax(
+                new FixtureSyntax(
                     String.format("+package number%n%n[^ b] > both%n  ^.twice.plus b.twice > @%n")
                 ).parsed().toString(),
                 new MapOf<>(new MapEntry<>("Φ.number.both.φ.α0", "v🌵b"))
@@ -776,7 +775,7 @@ final class MorphingTest {
             Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
-            "the run must fire the row of the formation the body reached instead of folding its body, but it didnt",
+            "the run must fire the stub of the formation the body reached instead of folding its body, but it didnt",
             MorphingTest.text(temp.resolve("2-protocols/number/both.xml")),
             Matchers.containsString("<evaluate λ=\"L_number_twice\"")
         );
@@ -822,7 +821,7 @@ final class MorphingTest {
         Files.write(
             Files.createDirectories(temp.resolve("1-planting")).resolve("gap.xmir"),
             new Dealphaed(
-                new EoSyntax(String.format("[a b] > gap%n  a.plus b > @%n")).parsed()
+                new FixtureSyntax(String.format("[a b] > gap%n  a.plus b > @%n")).parsed()
                     .toString(),
                 new MapOf<>(new MapEntry<>("Φ.gap.φ.α0", "v🌵b"))
             ).value().getBytes(StandardCharsets.UTF_8)

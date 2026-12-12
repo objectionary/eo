@@ -13,8 +13,8 @@
     value.
       called. >> result
         os.is-windows.if
-          win32.getenv name
-          posix.getenv name
+          win32.env name
+          posix.env name
     cant-get
 
   not. ++> can-distinguish-different-fallbacks-for-different-missing-variables

@@ -7,13 +7,14 @@
 +package output
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
++unlint no-attribute-formation
 +version 0.0.0
 
-[^] > dead
-  [buffer] > write
+[] > dead
+  [payload] > write
     [^sink] >> output-block
       true > @
-      block.sink.output-block > [^block buffer] > write
+      block.sink.output-block > [^block part] > next
     | > @
 
   malloc.of ++> can-be-taken-off-any-output

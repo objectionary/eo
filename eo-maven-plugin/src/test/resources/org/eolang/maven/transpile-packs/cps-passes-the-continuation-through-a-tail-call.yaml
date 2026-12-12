@@ -6,9 +6,9 @@ sheets:
   - /org/eolang/maven/transpile/recursion-to-cps.xsl
 asserts:
   - /object[not(errors)]
-  - //o[@name='rec']/o[@name='φ']/o[@as='α1' and @base='.if']/o[@as='α0' and @base='ξ.ρ.rec' and @again='true' and count(o)=2]/o[@as='α1' and @base='ξ.k🌵']
-  - //o[@name='rec']/o[@name='φ']/o[@as='α1' and @base='.if']/o[@as='α1' and @base='ξ.ρ.rec' and @again='true']/o[@as='α1' and @base='ξ.c🌵1']
-  - //o[@name='rec']/o[@name='φ']/o[@as='α0' and @base='ξ.k🌵' and @again='true']
+  - //o[@name='rec🌵cps']/o[@name='φ']/o[@as='α1' and @base='.if']/o[@as='α0' and @base='ξ.ρ.rec🌵cps' and @again='true' and count(o)=2]/o[@as='α1' and @base='ξ.k🌵']
+  - //o[@name='rec🌵cps']/o[@name='φ']/o[@as='α1' and @base='.if']/o[@as='α1' and @base='ξ.ρ.rec🌵cps' and @again='true']/o[@as='α1' and @base='ξ.c🌵1']
+  - //o[@name='rec🌵cps']/o[@name='φ']/o[@as='α0' and @base='ξ.k🌵' and @again='true']
 input: |
   [] > main
     [i] > rec

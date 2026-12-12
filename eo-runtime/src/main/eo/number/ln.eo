@@ -1,5 +1,5 @@
 # Natural logarithm of `num` with base `e` as `number`. The argument
-# is folded into [1/e, e] by peeling powers of `e` that double at each step
+# is folded into `[1/e, e]` by peeling powers of `e` that double at each step
 # (e, e^2, e^4, ..., e^512), so the depth is bounded regardless of how large
 # the argument is, then the remainder is summed with the area-hyperbolic-
 # tangent series. The limiting cases follow the usual conventions: zero is
@@ -35,34 +35,34 @@
           [p] >> lnp
             if. > @
               p.gte e
-              if. > [^fold level p] >> climb
+              if. > [^fold level x] >> climb
                 level.lt 0
-                series p
+                series x
                 if.
-                  p.gte
+                  x.gte
                     epow level
                   plus.
                     fold.climb
                       level.minus 1
-                      p.div (epow level)
+                      x.div (epow level)
                     step level
-                  fold.climb (level.minus 1) p
+                  fold.climb (level.minus 1) x
               | 9 p
               if.
                 p.lt
                   1.div e
-                if. > [^fold level p] >> descend
+                if. > [^fold level x] >> descend
                   level.lt 0
-                  series p
+                  series x
                   if.
-                    p.lt
+                    x.lt
                       1.div (epow level)
                     minus.
                       fold.descend
                         level.minus 1
-                        p.times (epow level)
+                        x.times (epow level)
                       step level
-                    fold.descend (level.minus 1) p
+                    fold.descend (level.minus 1) x
                 | 9 p
                 [m] >> series
                   2.times > @

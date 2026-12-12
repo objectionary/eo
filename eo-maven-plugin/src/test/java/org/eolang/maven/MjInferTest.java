@@ -127,7 +127,7 @@ final class MjInferTest {
                     .resolve("answers.xml")
             ),
             XhtmlMatchers.hasXPath(
-                "/answers/o[@loc='Φ.number.φ' and count(*)=1]/is[@loc='Φ.bytes']"
+                "/answers/o[@loc='Φ.number.φ' and count(*)=2]/is[@loc='Φ.bytes']"
             )
         );
     }
@@ -151,7 +151,7 @@ final class MjInferTest {
                     .resolve("answers.xml")
             ),
             XhtmlMatchers.hasXPath(
-                "/answers/o[@loc='Φ.number.φ' and count(*)=1]/is[@loc='Φ.bytes']"
+                "/answers/o[@loc='Φ.number.φ' and count(*)=2]/is[@loc='Φ.bytes']"
             )
         );
     }

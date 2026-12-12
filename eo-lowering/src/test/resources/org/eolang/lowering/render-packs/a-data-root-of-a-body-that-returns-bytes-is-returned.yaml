@@ -69,11 +69,21 @@ java: |
           return new Data.ToPhi(this.𝜎2());
       }
 
+      private byte[] 𝜎1;
+
       private byte[] 𝜎1() {
-          return new Dataized(this.take("ρ").take("v🌵q")).take();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵q")).take();
       }
 
+      private byte[] 𝜎2;
+
       private byte[] 𝜎2() {
-          return new BytesOf(this.𝜎1()).and(new BytesOf(new byte[] {(byte) 0xFF})).take();
+          if (this.𝜎2 != null) {
+              return this.𝜎2;
+          }
+          return this.𝜎2 = new BytesOf(this.𝜎1()).and(new BytesOf(new byte[] {(byte) 0xFF})).take();
       }
   }

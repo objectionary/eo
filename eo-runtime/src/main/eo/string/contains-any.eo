@@ -10,7 +10,7 @@
 [^text substrings] > contains-any
   reduced. > @
     substrings.mapped
-      text.text.contains x > [^text x] >>
+      search.text.contains x > [^search x] >>
     false
     x.or a > [a x]
 

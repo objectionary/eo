@@ -1,0 +1,77 @@
+# Reads the glob at the position `index` and names what starts there: `char`
+# is the character itself, `double` is a double star, `slashed` is a double
+# star with a slash after it, `opening` is a `[` that opens a character class,
+# and `negated` is a `[!` that opens a negated one. It is an internal helper
+# of `walk`, hidden from everything outside the package `directory.walk`,
+# and `translated` reads it once for every step it takes. Here `classed` says
+# that the position is inside a class already, where a star or a bracket is
+# only a character.
+
++architect yegor256@gmail.com
++home https://github.com/objectionary/eo
++internal
++package directory.walk
++spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
++spdx SPDX-License-Identifier: MIT
++version 0.0.0
+
+[^folder glob index classed] > flags
+  glob.at index > char
+  classed.not.and > double
+    and.
+      char.eq "*"
+      eq.
+        glob.at
+          index.plus 1
+          "" > [x]
+        "*"
+  opening.and > negated
+    eq.
+      glob.at
+        index.plus 1
+        "" > [x]
+      "!"
+  classed.not.and > opening
+    and.
+      char.eq "["
+      folder.closes
+        glob
+        index.plus 1
+  double.and > slashed
+    eq.
+      glob.at
+        index.plus 2
+        "" > [x]
+      "/"
+
+  opening. ++> can-flag-a-bracket-that-opens-a-glob-class
+    flags
+      "[a]"
+      0
+      false
+
+  double. ++> can-flag-a-double-star
+    flags
+      "**"
+      0
+      false
+
+  slashed. ++> can-flag-a-double-star-with-a-slash
+    flags
+      "**/a"
+      0
+      false
+
+  negated. ++> can-flag-a-negated-glob-class
+    flags
+      "[!a]"
+      0
+      false
+
+  eq. ++> can-flag-the-character-at-a-position
+    char.
+      flags
+        "a?"
+        1
+        false
+    "?"

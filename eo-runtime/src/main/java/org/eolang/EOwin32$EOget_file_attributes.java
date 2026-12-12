@@ -24,14 +24,14 @@ public final class EOwin32$EOget_file_attributes extends PhDefault implements At
      * Ctor.
      */
     public EOwin32$EOget_file_attributes() {
-        super(new Attrs(new Attr("path")));
+        super(new Attrs(new Attr("pathname")));
     }
 
     @Override
     public Phi lambda() {
         return new Data.ToPhi(
             Kernel32.INSTANCE.GetFileAttributesW(
-                new WString(new Cstring(this.expected("path")).it())
+                new WString(new Cstring(this.expected("pathname")).it())
             )
         );
     }

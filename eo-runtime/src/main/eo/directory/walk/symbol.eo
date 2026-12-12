@@ -1,0 +1,41 @@
+# Translates the character `char` of the glob, outside a character class,
+# into a regular expression. A star is any run of characters within one name,
+# a question mark is any one of them, and a slash is the path separator of
+# the system, while `plain` translates everything else. It is an internal
+# helper of `walk`, hidden from everything outside the package
+# `directory.walk`. Here `braced` says that the character is inside a brace
+# group.
+
++architect yegor256@gmail.com
++home https://github.com/objectionary/eo
++internal
++package directory.walk
++spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
++spdx SPDX-License-Identifier: MIT
++version 0.0.0
+
+[^folder glob char braced] > symbol
+  if. > @
+    char.eq "*"
+    "".joined
+      *
+        "".joined >> single
+          * "[^" literal "]"
+        "*"
+    if.
+      char.eq "?"
+      single
+      if.
+        char.eq "/"
+        folder.escaped path.delimiter >> literal
+        folder.plain
+          glob
+          char
+          braced
+
+  eq. ++> can-escape-a-regex-character-in-a-glob
+    symbol
+      "a+b"
+      "+"
+      false
+    "\\+"

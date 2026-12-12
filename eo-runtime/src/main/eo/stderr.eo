@@ -23,11 +23,11 @@
     write.
       os.is-windows.if
         [sys] >> impl
-          [^device buffer] > write
-            write. > @
+          [^device payload] > write
+            next. > @
               [^sink] >> output-block
                 true > @
-                [^block buffer] > write
+                [^block part] > next
                   seq * > @
                     if. >>!
                       code.eq -1
@@ -36,19 +36,19 @@
                     code
                     if.
                       lt.
-                        number (block.sink.device.sys.write block.sink.device.sys.descriptor buffer buffer.size)! >> code
-                        buffer.size
-                      block.sink.output-block.write
-                        buffer.slice code (buffer.size.minus code)
+                        number (block.sink.device.sys.write block.sink.device.sys.descriptor part part.size)! >> code
+                        part.size
+                      block.sink.output-block.next
+                        part.slice code (part.size.minus code)
                       block.sink.output-block
-              buffer
+              payload
         |
           []
-            win32.stderr > descriptor
+            win32.err > descriptor
             win32.write > write
         impl
           []
-            posix.stderr > descriptor
+            posix.err > descriptor
             posix.write > write
       text
     true

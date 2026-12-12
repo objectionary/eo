@@ -24,9 +24,11 @@ import org.w3c.dom.Node;
  * <p>The engine writes a row per place, with the sets of labels its copies
  * say and how many copies say each set; a row whose copies all say one set
  * holds that set's labels right under it. What a formation reduces to is in
- * the row too, and the report leaves it out. A label is counted in the copies
- * of every set that holds it, so a place where 119 copies say {@code T} and
- * {@code Φ.bool} and 112 copies say {@code Φ.bool} alone says
+ * the row too, and the report leaves it out. The least object of a void,
+ * which every object its labels name can be seen as, is in the row too; it
+ * is no label, so the report reads it on its own. A label is counted in the
+ * copies of every set that holds it, so a place where 119 copies say
+ * {@code T} and {@code Φ.bool} and 112 copies say {@code Φ.bool} alone says
  * {@code Φ.bool} in 231 copies.</p>
  *
  * <p>Each element is read back into the engine's own label:
@@ -72,6 +74,12 @@ final class Table {
     private final List<Map<String, Integer>> studies;
 
     /**
+     * The least object of each void that has one, read on the first question
+     * and kept for the rest.
+     */
+    private final List<Map<String, String>> leasts;
+
+    /**
      * Ctor.
      *
      * @param answers The document {@code answers.xml}
@@ -80,6 +88,7 @@ final class Table {
         this.answers = answers;
         this.read = new ArrayList<>(1);
         this.studies = new ArrayList<>(1);
+        this.leasts = new ArrayList<>(1);
     }
 
     /**
@@ -143,6 +152,28 @@ final class Table {
         return this.studies.get(0).getOrDefault(place, 0);
     }
 
+    /**
+     * The least object of the void, which every object its labels name can
+     * be seen as.
+     *
+     * @param place The locator of the void
+     * @return The locator of the object, empty when its row names none
+     */
+    String least(final String place) {
+        if (this.leasts.isEmpty()) {
+            this.leasts.add(
+                this.answers.element("answers").elements(Filter.withName("o"))
+                    .filter(row -> row.elements(Filter.withName("least")).count() > 0).collect(
+                        Collectors.toMap(
+                            row -> new Noted(row).says("loc"),
+                            row -> new Noted(row.element("least")).says("loc")
+                        )
+                    )
+            );
+        }
+        return this.leasts.get(0).getOrDefault(place, "");
+    }
+
     private Map<Set<String>, Integer> sets(final String place) {
         if (this.read.isEmpty()) {
             this.read.add(this.rows());
@@ -178,6 +209,7 @@ final class Table {
         return group.elements()
             .filter(item -> item.node().getNodeType() == Node.ELEMENT_NODE)
             .filter(item -> !"reduced".equals(item.node().getNodeName()))
+            .filter(item -> !"least".equals(item.node().getNodeName()))
             .map(Table::label)
             .collect(Collectors.toCollection(LinkedHashSet::new));
     }

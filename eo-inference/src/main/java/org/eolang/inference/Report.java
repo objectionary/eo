@@ -44,11 +44,18 @@ import org.w3c.dom.Node;
  * two can be compared with {@code diff -r}. That is why the files are sorted
  * by code point, why the stylesheets are run by Saxon, which writes the bytes
  * {@code xsltproc} writes when told to put no {@code Content-Type} into the
- * head, and why every file ends with a line feed. The names an author gave
- * the objects the parser hides are the one thing the Python report does not
- * draw: {@link Handles} puts them on a page, and every page carries the
- * style they are drawn in. The directory is emptied first, so the page of a
- * deleted source goes with it.</p>
+ * head, and why every file ends with a line feed. The Python report does
+ * not draw three things. One is the names an author gave the objects the
+ * parser hides: {@link Handles} puts them on a page, and every page carries
+ * the style they are drawn in. Another is the least object of a void,
+ * which ends the list under its mark. The last is the footer that ends
+ * every page and the index: it names the version of {@code eo-maven-plugin}
+ * that drew them and the time of the run, in ISO 8601 and in UTC, since the
+ * pages outlive the build and a reader must tell a fresh report from one an
+ * older build left behind. Both come into the constructor as they are to be
+ * printed, so that every page of a run says the same time, and a test can
+ * fix them. The directory is emptied first, so the page of a deleted source
+ * goes with it.</p>
  *
  * @since 0.70.0
  */
@@ -70,14 +77,28 @@ public final class Report {
     private final Path answers;
 
     /**
+     * The version of {@code eo-maven-plugin} that draws the pages.
+     */
+    private final String version;
+
+    /**
+     * The time of the run, in ISO 8601 and in UTC.
+     */
+    private final String time;
+
+    /**
      * Ctor.
      *
      * @param xmirs The directory with the prepared XMIR files
      * @param table The file {@code answers.xml}
+     * @param release The version of {@code eo-maven-plugin} that draws the pages
+     * @param when The time of the run, in ISO 8601 and in UTC
      */
-    public Report(final Path xmirs, final Path table) {
+    public Report(final Path xmirs, final Path table, final String release, final String when) {
         this.prepared = xmirs;
         this.answers = table;
+        this.version = release;
+        this.time = when;
     }
 
     /**
@@ -117,15 +138,16 @@ public final class Report {
         final Map<String, Map<String, Integer>> tallies = new LinkedHashMap<>(0);
         for (final Map.Entry<String, Xnav> root : roots.entrySet()) {
             final Document page = Report.document();
-            final Element drawn = new Page(root.getValue(), root.getKey(), table, shapes)
-                .drawn(page);
+            final Element drawn = this.signed(
+                new Page(root.getValue(), root.getKey(), table, shapes).drawn(page)
+            );
             handles.spelled(drawn);
             page.appendChild(drawn);
             Report.styled(sheet, page, out.resolve(root.getKey().concat(Report.PAGE)));
             tallies.put(root.getKey(), Report.tally(drawn));
         }
         final Document index = Report.document();
-        final Element listed = Report.listed(index, tallies);
+        final Element listed = this.signed(Report.listed(index, tallies));
         index.appendChild(listed);
         Report.styled(Report.sheet("index.xsl"), index, out.resolve("index.html"));
         return Report.tally(listed);
@@ -141,6 +163,12 @@ public final class Report {
                 Files.delete(page);
             }
         }
+    }
+
+    private Element signed(final Element root) {
+        root.setAttribute("version", this.version);
+        root.setAttribute("time", this.time);
+        return root;
     }
 
     private Map<String, Xnav> roots() throws IOException {

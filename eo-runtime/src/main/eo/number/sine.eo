@@ -1,10 +1,10 @@
 # Sine of `num` radians as `number`.
 #
 # The angle is reduced twice: whole turns come off it first, which leaves
-# it in [-pi, pi], and then quarter turns, which leaves it in
-# [-pi/4, pi/4]. The answer is the sine or the cosine of what is left, with
+# it in `[-pi, pi]`, and then quarter turns, which leaves it in
+# `[-pi/4, pi/4]`. The answer is the sine or the cosine of what is left, with
 # the sign the quarter asks for. One reduction is not enough: an angle near
-# a multiple of pi lands at the edge of [-pi, pi], where the Taylor series
+# a multiple of pi lands at the edge of `[-pi, pi]`, where the Taylor series
 # of the sine cancels its leading digits and keeps almost none of them, so
 # `pi.sine` came back as `6.98e-16` against the `1.22e-16` it is, and
 # `355.sine` was two hundred thousand of its last places out (#9279).
@@ -51,8 +51,8 @@
 #
 # Two doubles carry about 106 bits, so the reduction holds to a few ULP for
 # as long as `turns times two pi` needs no more than that, which is |num| up
-# to `1e15`. Past it the reduced angle drifts out of [-pi, pi] and the series
-# is summed so far from zero that it answers outside [-1, 1], which is no
+# to `1e15`. Past it the reduced angle drifts out of `[-pi, pi]` and the series
+# is summed so far from zero that it answers outside `[-1, 1]`, which is no
 # sine of anything: `1e300` came back as infinity. A finite angle above
 # `1e15` therefore terminates, rather than answering a number a sine cannot
 # be. Holding the whole range of a double would take Payne-Hanek reduction,
@@ -137,7 +137,7 @@
                               steps.times (2.4492935982947064e-16.div 4)
                           small
                         2
-                      if. > [^num depth] >> cosine
+                      if. > [^owner depth] >> cosine
                         depth.gt 15
                         1
                         1.minus
@@ -146,11 +146,11 @@
                               small.times small
                               ((depth.times 2).minus 1).times
                                 depth.times 2
-                            num.cosine (depth.plus 1)
+                            owner.cosine (depth.plus 1)
                       | 2
                 neg.
                   small.times >> sined
-                    if. > [^num depth] >> factor
+                    if. > [^owner depth] >> factor
                       depth.gt 15
                       1
                       1.minus
@@ -160,7 +160,7 @@
                             times.
                               depth.times 2
                               plus. (depth.times 2) 1
-                          num.factor (depth.plus 1)
+                          owner.factor (depth.plus 1)
                     | 1
         picked
 

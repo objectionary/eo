@@ -52,13 +52,13 @@
           "-".as-bytes.concat
             if. >> spelled
               num.abs.floor.lt 10000000000
-              [^num m] >> quick
+              [^decimal m] >> quick
                 if. > @
                   m.lt 10
                   as-char.
                     m.plus 48
                   concat.
-                    num.quick head
+                    decimal.quick head
                     as-char.
                       plus.
                         m.minus

@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # The body is the value of one variable of the environment, named by its
-# void. The posix getenv answers a record of two fields, a flag and the
+# void. The posix env answers a record of two fields, a flag and the
 # value, and its one firing mints a symbol for each of them out of the name
 # it dataized. The local of the lambda that keeps the record asks the C
 # library with that name, read off the void, and the method of the value
@@ -14,12 +14,12 @@ number: 2
 eo:
   env.eo: |
     [name] > env
-      string (posix.getenv name).value > @
+      string (posix.env name).value > @
   posix.eo: |
     [] > posix
-      [] > getenv /Q.posix.getenv-return(Q.bool,Q.string)
+      [] > env /Q.posix.env-return(Q.bool,Q.string)
         ? > name /Q.string
-      [cde vle] > getenv-return
+      [cde vle] > env-return
         cde > code
         vle > value
 voids:
@@ -29,9 +29,9 @@ protocol: |
     <dataize at="Φ.l🌵.e2">
       <boxed meta="𝑛·0·1">Φ.l🌵.e2.φ</boxed>
       <morph at="𝑛·0·1">
-        <applied meta="𝑛·1·4" by="morph" at="Φ.a🌵1" of="Φ.posix.getenv"><symbol attr="name">𝜎1</symbol></applied>
+        <applied meta="𝑛·1·4" by="morph" at="Φ.a🌵1" of="Φ.posix.env"><symbol attr="name">𝜎1</symbol></applied>
         <applied meta="𝑛·1·5" by="morph" at="Φ.a🌵1" of="Φ.string"><meta attr="φ">𝑛·1·4.value</meta></applied>
-        <evaluate λ="L_posix_getenv" by="morph" at="Φ.a🌵1.φ">
+        <evaluate λ="L_posix_env" by="morph" at="Φ.a🌵1.φ">
           <dataize at="Φ.a🌵2">
             <manufactured meta="𝛿·2·1">𝜎1</manufactured>
           </dataize>
@@ -71,12 +71,17 @@ java: |
 
       @Override
       public Phi lambda() {
-          final Phi 𝜎2$record = new PhLazy(() -> new PhApplication(new EOposix$EOgetenv(), "name", new Data.ToPhi(this.𝜎1())).take(Phi.LAMBDA));
+          final Phi 𝜎2$record = new PhLazy(() -> new PhApplication(new EOposix$EOenv(), "name", new Data.ToPhi(this.𝜎1())).take(Phi.LAMBDA));
           return new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(this.𝜎3(𝜎2$record)));
       }
 
+      private byte[] 𝜎1;
+
       private byte[] 𝜎1() {
-          return new Dataized(this.take("ρ").take("v🌵name")).take();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵name")).take();
       }
 
       private byte[] 𝜎3(final Phi 𝜎2$record) {

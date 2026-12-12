@@ -23,9 +23,9 @@
         span.end.abs.lt safe
     range
       [^chain] >>
-        [^chain num] >> build
+        [^origin num] >> build
           num > @
-          chain.build > next
+          origin.build > next
             1.plus num
         | chain.span.start > @
       span.end

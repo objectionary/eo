@@ -222,7 +222,7 @@
     <dependency>
       <groupId>codes.ivanov</groupId>
       <artifactId>ephpo</artifactId>
-      <version>1.0.4</version>
+      <version>1.0.5</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -232,6 +232,12 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <skipTests>${skipUTs}</skipTests>
+          <!--
+          Unlike the other modules, the methods of a class here run one after
+          another: in parallel they gain nothing, since the classes already
+          fill every core, and twice as many tests outlive "eo.deadline" and
+          are skipped.
+          -->
           <runOrder>random</runOrder>
           <argLine>
             @{argLine} -Xmx${heap-size} -Xss${stack-size} -Duser.language=ru -Duser.region=RU
@@ -289,7 +295,7 @@
           <transpile.deadline>${eo.deadline}</transpile.deadline>
           <transpile.memory>${eo.maxmem}</transpile.memory>
           <!-- The seconds one run of phino may take on one entry of 'eo:lower'. -->
-          <lower.budget>30</lower.budget>
+          <lower.budget>5</lower.budget>
           <!-- The largest memory one run of phino may take in 'eo:lower'. -->
           <lower.memory>2G</lower.memory>
           <!-- The largest number of nested steps one run of phino may take in 'eo:lower'. -->
@@ -298,6 +304,8 @@
           <lower.minutes>true</lower.minutes>
           <!-- Every positional argument must be named by 'eo:dealpha'; none may be left. -->
           <dealpha.rigid>true</dealpha.rigid>
+          <!-- Voids bound to more than one kind of object are still left, so 'eo:vet' only warns of them. -->
+          <vet.rigid>false</vet.rigid>
         </configuration>
         <executions>
           <execution>
@@ -307,6 +315,7 @@
               <goal>format</goal>
               <goal>compile</goal>
               <goal>infer</goal>
+              <goal>vet</goal>
               <goal>dealpha</goal>
               <goal>render</goal>
               <goal>lower</goal>
@@ -529,7 +538,7 @@
               <dependency>
                 <groupId>org.apache.groovy</groupId>
                 <artifactId>groovy-xml</artifactId>
-                <version>6.0.0</version>
+                <version>6.0.1</version>
               </dependency>
             </dependencies>
           </plugin>

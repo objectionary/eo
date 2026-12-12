@@ -116,8 +116,9 @@ final class Telling {
         }
         final Map<String, Map<String, Integer>> groups = new LinkedHashMap<>(0);
         final Map<String, Integer> study = new HashMap<>(0);
+        final Set<String> voids = new HashSet<>(0);
         for (final int copy : copies) {
-            this.group(copy, groups, holders);
+            this.group(copy, groups, holders, voids);
             if (this.state.kept(copy)) {
                 study.merge(this.world.value(copy).form(), 1, Integer::sum);
             }
@@ -127,7 +128,7 @@ final class Telling {
         }
         final Map<String, Map<String, Integer>> reduction = this.reduction();
         reduction.putAll(holders);
-        return new Told(sets, reduction, this.state.lands(), study);
+        return new Told(sets, reduction, this.state.lands(), study, voids);
     }
 
     private boolean counted(final int ctx) {
@@ -203,14 +204,16 @@ final class Telling {
 
     private void group(
         final int copy, final Map<String, Map<String, Integer>> groups,
-        final Map<String, Map<String, Integer>> holders
+        final Map<String, Map<String, Integer>> holders, final Set<String> voids
     ) {
         final String form = this.world.value(copy).form();
         final Formation shape = this.world.form(form);
         Telling.count(groups, form, form);
         for (final String name : shape.order()) {
+            final String place = String.join(".", form, name);
+            voids.add(place);
             Telling.count(
-                groups, String.join(".", form, name), String.join("\t", this.said(copy, name))
+                groups, place, String.join("\t", this.said(copy, name))
             );
         }
         if (shape.open("ρ")) {

@@ -12,15 +12,15 @@
 +version 0.0.0
 
 [^list func] > eachi
-  if. > [^list rest index] >> rec
+  if. > [^owner rest index] >> rec
     rest.length.eq 0
     true
     if.
       rest.length.eq 1
-      list.func rest.head index
+      owner.func rest.head index
       seq *
-        list.func rest.head index
-        list.rec
+        owner.func rest.head index
+        owner.rec
           rest.tail
           index.plus 1
   | > @
@@ -29,13 +29,13 @@
 
   ++> can-iterate-over-a-list-with-indexes
     eq. > @
-      malloc.for
-        0
-        [x]
+      malloc.of
+        8
+        [sum]
           eachi. > @
             * 1 2 3
-            ^.x.put > [^ x i] >>
+            owner.sum.put > [^owner x i] >>
               plus.
-                ^.x.as-number.plus x
+                owner.sum.as-number.plus x
                 i
       9

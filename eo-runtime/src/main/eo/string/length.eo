@@ -25,147 +25,111 @@
 [^text] > length
   if. > @
     eq.
-      text.as-bytes.size >> size!
+      number text.as-bytes.size! >> size
       0
     0
-    [^text index accum] >> reclen
+    [^root index accum] >> reclen
       if. > @
         index.eq size
         accum
         if.
           eq.
             and.
-              text.text.as-bytes.slice index 1
+              root.text.as-bytes.slice index 1
               80-
             00-
-          text.reclen
+          root.reclen
             index.plus 1
             accum.plus 1
-          [^owner index accum lead] >> wide
+          [^owner offset total head] >> wide
             if. > @
               eq.
-                lead.and E0-
+                head.and E0-
                 C0-
-              if. > [^owner idx csize valid accum] >> step
+              if. > [^probe idx csize valid tally] >> step
                 gt.
                   idx.plus csize
                   size
                 T
                   "Expected %d byte character at %d index, but there are not enough bytes for it: %x".printf
-                    * csize idx owner.owner.text.text.as-bytes
+                    * csize idx probe.owner.root.text.as-bytes
                 valid.if
-                  owner.owner.text.reclen
+                  probe.owner.root.reclen
                     idx.plus csize
-                    accum.plus 1
+                    tally.plus 1
                   T
                     "Malformed UTF-8 sequence (%x) at %d index".printf
                       *
-                        owner.owner.text.text.as-bytes.slice idx csize
+                        probe.owner.root.text.as-bytes.slice idx csize
                         idx
-              | index 2 (owner.text.two-ok lead (owner.text.text.as-bytes.slice (index.plus 1) 1)) accum
+              |
+                offset
+                2
+                and. > [^check lead b1] >> two-ok
+                  not. ((lead.and FE-).eq C0-)
+                  cont b1
+                | head (owner.root.text.as-bytes.slice (offset.plus 1) 1)
+                total
               if.
                 eq.
-                  lead.and F0-
+                  head.and F0-
                   E0-
                 step
-                  index
+                  offset
                   3
-                  owner.text.three-ok
-                    lead
-                    owner.text.text.as-bytes.slice (index.plus 1) 1
-                    owner.text.text.as-bytes.slice (index.plus 2) 1
-                  accum
+                  and. > [^check lead b1 b2] >> three-ok
+                    cont b2
+                    if.
+                      lead.eq E0-
+                      eq. (b1.and E0-) A0-
+                      if.
+                        lead.eq ED-
+                        eq. (b1.and E0-) 80-
+                        cont b1
+                  | head (owner.root.text.as-bytes.slice (offset.plus 1) 1) (owner.root.text.as-bytes.slice (offset.plus 2) 1)
+                  total
                 if.
-                  eq. (lead.and F8-) F0-
+                  eq. (head.and F8-) F0-
                   step
-                    index
+                    offset
                     4
-                    owner.text.four-ok
-                      lead
-                      owner.text.text.as-bytes.slice (index.plus 1) 1
-                      owner.text.text.as-bytes.slice (index.plus 2) 1
-                      owner.text.text.as-bytes.slice (index.plus 3) 1
-                    accum
+                    [^check lead b1 b2 b3] >> four-ok
+                      and. > @
+                        and.
+                          cont b2
+                          cont b3
+                        if. > [^quad first second] >> four-lead
+                          first.eq F0-
+                          or.
+                            eq. (second.and F0-) 90-
+                            eq. (second.and E0-) A0-
+                          if.
+                            first.eq F4-
+                            eq. (second.and F0-) 80-
+                            and.
+                              or.
+                                first.eq F1-
+                                or.
+                                  first.eq F2-
+                                  first.eq F3-
+                              cont second
+                        | lead b1
+                    | head (owner.root.text.as-bytes.slice (offset.plus 1) 1) (owner.root.text.as-bytes.slice (offset.plus 2) 1) (owner.root.text.as-bytes.slice (offset.plus 3) 1)
+                    total
                   T
                     "Unknown byte format (%x), can't recognize character".printf
-                      * lead
-          | index accum (text.text.as-bytes.slice index 1)
+                      * head
+            eq. > [b] >> cont
+              b.and C0-
+              80-
+          | index accum (root.text.as-bytes.slice index 1)
     | 0 0
-  eq. > [^text b] > cont
-    b.and C0-
-    80-
-  if. > [^text lead b1] > four-lead
-    lead.eq F0-
-    or.
-      eq.
-        b1.and F0-
-        90-
-      eq.
-        b1.and E0-
-        A0-
-    if.
-      lead.eq F4-
-      eq.
-        b1.and F0-
-        80-
-      and.
-        or.
-          lead.eq F1-
-          or.
-            lead.eq F2-
-            lead.eq F3-
-        text.cont b1
-  and. > [^text lead b1 b2 b3] > four-ok
-    and.
-      text.cont b2
-      text.cont b3
-    text.four-lead
-      lead
-      b1
-  and. > [^text lead b1 b2] > three-ok
-    text.cont b2
-    if.
-      lead.eq E0-
-      eq.
-        b1.and E0-
-        A0-
-      if.
-        lead.eq ED-
-        eq.
-          b1.and E0-
-          80-
-        text.cont b1
-  and. > [^text lead b1] > two-ok
-    not.
-      eq.
-        lead.and FE-
-        C0-
-    text.cont b1
 
-  "".length.cont 80- ++> can-accept-a-continuation-byte
+  "😀".length.eq 1 ++> can-count-a-lone-four-byte-character
 
-  four-ok. ++> can-accept-a-four-byte-character
-    "".length
-    F0-
-    9F-
-    98-
-    80-
+  "€".length.eq 1 ++> can-count-a-lone-three-byte-character
 
-  four-lead. ++> can-accept-a-four-byte-lead
-    "".length
-    F0-
-    9F-
-
-  three-ok. ++> can-accept-a-three-byte-character
-    "".length
-    E2-
-    82-
-    AC-
-
-  two-ok. ++> can-accept-a-two-byte-character
-    "".length
-    C3-
-    A9-
+  "é".length.eq 1 ++> can-count-a-lone-two-byte-character
 
   " ".length.eq 1 ++> can-count-a-text-of-spaces-only
 

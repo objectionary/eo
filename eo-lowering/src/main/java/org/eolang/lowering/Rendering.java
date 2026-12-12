@@ -61,11 +61,20 @@ import org.cactoos.text.TextOf;
  * only by the stylesheet {@code rendering.xsl}, one protocol at a time.
  * This class only finds what the stylesheet needs to know about the
  * entry: its number, its locator, the top object it is inside, and the
- * package of that object. The stylesheet also reads {@code rows.tsv},
- * which {@link Planting} writes: a symbol that the λ of a row made is
- * turned into a call of the object the row is about, with its inputs
+ * package of that object. The stylesheet also reads {@code stubs.tsv},
+ * which {@link Planting} writes: a symbol that the λ of a stub made is
+ * turned into a call of the object the stub is about, with its inputs
  * wrapped back into their types, and that call dataizes the object,
- * whether it became an atom or stayed in EO.</p>
+ * whether it became an atom or stayed in EO. The entries of the objects
+ * with stubs are rendered before all the others, each after the stubs it
+ * fires, as {@link Ordered} puts them, and when the protocol of
+ * such an object comes down to one expression of operations over the
+ * inputs of the stub, the stylesheet gives that expression back, and every
+ * later entry computes a symbol of that stub by it, with no object built.
+ * Such an expression stays in use even when the atom of its own entry is
+ * dropped later, because two entries ask for one class: it is made of the
+ * protocol, which is right all the same. The list of rendered entries
+ * keeps the order of the entries.</p>
  *
  * <p>An entry that phino did not run has no protocol, so it is skipped.
  * When the stylesheet finds that an entry is a taint, this class only
@@ -190,22 +199,22 @@ final class Rendering implements Proc<Path> {
             "/org/eolang/lowering/rendering.xsl"
         ).with(new Hrefs())
             .with("voids", home.resolve("voids.tsv").toUri().toString())
-            .with("rows", home.resolve("rows.tsv").toUri().toString())
+            .with("stubs", home.resolve("stubs.tsv").toUri().toString())
             .with("inference", this.tables.toUri().toString());
         final Path atoms = new Seqdir(home, 1).dirs().once("atoms");
         Rendering.clean(atoms);
         final Collection<String> rendered = new ArrayList<>(0);
         final Map<String, Collection<String>> claims = new HashMap<>(0);
         final Collection<String> tainted = new ArrayList<>(0);
-        for (final String row : new Filtered<>(
-            line -> !line.isEmpty(),
-            new Mapped<>(Text::asString, new Split(new TextOf(entries), "\\R"))
-        )) {
+        final Collection<String> lines = Rendering.lines(entries);
+        final Collection<String> folds = new ArrayList<>(0);
+        for (final String row : new Ordered(home.resolve("stubs.tsv"), protocols, lines)) {
             final String[] cells = row.split("\t", -1);
             final Path protocol = protocols.resolve(new Locator(cells[1]).protocol());
             if (Files.exists(protocol)) {
                 final String top = Rendering.top(tops, cells[1]);
                 final XML out = sheet
+                    .with("folds", String.join("", folds))
                     .with("number", cells[0])
                     .with("locator", cells[1])
                     .with("top", top)
@@ -228,6 +237,7 @@ final class Rendering implements Proc<Path> {
                         out.xpath("/rendered/atom/text()").get(0).getBytes(StandardCharsets.UTF_8)
                     );
                     rendered.add(String.format("%s%n", row));
+                    folds.addAll(Rendering.folds(out));
                     claims.computeIfAbsent(
                         out.xpath("/rendered/atom/@file").get(0), key -> new ArrayList<>(1)
                     ).add(String.format("%s%n", row));
@@ -251,7 +261,13 @@ final class Rendering implements Proc<Path> {
         tainted.addAll(this.unshared(atoms, claims, rendered));
         Files.write(
             home.resolve("rendered.tsv"),
-            String.join("", rendered).getBytes(StandardCharsets.UTF_8)
+            String.join(
+                "",
+                new Filtered<>(
+                    rendered::contains,
+                    new Mapped<>(line -> String.format("%s%n", line), lines)
+                )
+            ).getBytes(StandardCharsets.UTF_8)
         );
         this.summarize(atoms, rendered, tainted, System.currentTimeMillis() - start);
     }
@@ -307,6 +323,36 @@ final class Rendering implements Proc<Path> {
             }
         }
         return dropped;
+    }
+
+    private static Collection<String> folds(final XML out) {
+        return new ListOf<>(
+            new Mapped<>(
+                fold -> String.format(
+                    "%s\t%s\t%s\t%s%n",
+                    fold.xpath("@λ").get(0),
+                    fold.xpath("@type").get(0),
+                    fold.xpath("@args").get(0),
+                    fold.xpath("text()").get(0)
+                ),
+                out.nodes("/rendered/fold")
+            )
+        );
+    }
+
+    private static Collection<String> lines(final Path table) {
+        final Collection<String> lines;
+        if (Files.exists(table)) {
+            lines = new ListOf<>(
+                new Filtered<>(
+                    line -> !line.isEmpty(),
+                    new Mapped<>(Text::asString, new Split(new TextOf(table), "\\R"))
+                )
+            );
+        } else {
+            lines = new ListOf<>();
+        }
+        return lines;
     }
 
     private static String top(final Map<String, Path> tops, final String locator) {

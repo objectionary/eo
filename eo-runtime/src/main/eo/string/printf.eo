@@ -31,6 +31,15 @@
 # The attributes `raw`, `span`, and `given` are public, because `spec`,
 # living in another file, reads the format and the count of arguments
 # through them.
+#
+# @todo #10172:90min Make `printf` a decorator. Marking `printf/spec.eo` with
+#  `+internal` and passing it `raw`, `given`, and `span` as voids of its own
+#  lets `printf` hide all three, so `eo:vet` stops warning about it. Done
+#  now, it costs nineteen tests of `string`, mostly of `scanf`, their memory:
+#  once `printf` is a decorator, `eo:lower` turns six more helpers of
+#  `string.slice` into Java atoms, and those tests then allocate more than
+#  the 1GB a test may take. Why these atoms cost so much is not known yet.
+#  Find out, make them cheap, and then make the change.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -44,29 +53,30 @@
 
 [^text args] > printf
   string > @
-    [^text index auto acc] >> walk
+    [^owner index auto acc] >> walk
       if. > @
         gt.
-          number text.span
+          number owner.span
           number
             index >> cursor!
         if.
           25-.eq
             slice. >> char!
-              bytes text.raw
+              bytes owner.raw
               number cursor
               1
-          text.walk
+          owner.walk
             next.
-              text.spec >> step
+              owner.spec >> step
                 number cursor
                 auto
-                text.args.at
-                  idx.
-                    text.spec (number cursor) auto
+                owner.args.at
+                  number
+                    idx.
+                      owner.spec (number cursor) auto
             step.counter
             acc.concat step.piece
-          text.walk
+          owner.walk
             plus.
               number cursor
               1
@@ -101,7 +111,7 @@
     "abcd"
     "%s".printf
       *
-        "ab".concat "cd"
+        "ab".concat "cd".as-bytes
 
   eq. ++> can-format-objects-of-every-type
     "string Jeff, bytes 4A-65-66-66, float 42.300000, int 14, bool false"

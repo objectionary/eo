@@ -9,13 +9,13 @@
 #   *
 #     i                 # error
 #     i.read 4 > i1     # 01-02-03-04
-#     i1.read 4 > i2    # 05-06-07-08
-#     i2.read 4 > i3    # F5-F6
-#     i3.read 3 > i4    # --
+#     i1.next 4 > i2    # 05-06-07-08
+#     i2.next 4 > i3    # F5-F6
+#     i3.next 3 > i4    # --
 # ```
 # Here every `read` object returns input block.
 # Every input block is a requested portion of bytes, so it's dataizable.
-# Also every input block has object `read` which allows to get
+# Also every input block has object `next` which allows to get
 # next input block with next potion of bytes.
 # If requested amount of bytes is more than amount
 # of available bytes - only available bytes are included.
@@ -30,33 +30,33 @@
 
 [^data] > as-input
   [^source size] > read
-    read. > @
+    next. > @
       input-block source.data --
       size
-    [^piece data buffer] > input-block
-      buffer > @
-      number data.size! >> available
-      [^block size] > read
+    [^piece rest content] > input-block
+      content > @
+      number rest.size! >> available
+      [^block amount] > next
         if. > @
-          size.is-finite.not.or
-            size.is-integer.not.or
-              0.gt size
+          amount.is-finite.not.or
+            amount.is-integer.not.or
+              0.gt amount
           T "Can't read a non-integer, non-finite, or negative byte count"
           if.
             available.eq 0
             block.piece.input-block -- --
             block.piece.input-block
               as-bytes.
-                block.data.slice
-                  number >> next
+                block.rest.slice
+                  number >> taken
                     if. >>!
                       available.gt
-                        number size! >> requested
+                        number amount! >> requested
                       requested
                       available
-                  available.minus next
+                  available.minus taken
               as-bytes.
-                block.data.slice 0 next
+                block.rest.slice 0 taken
 
   ++> can-make-an-input-from-bytes-and-read-it
     and. > @
@@ -66,14 +66,14 @@
           i2.eq 05-06-07-08
         i3.eq F5-F6
       eq.
-        i3.read 2
+        i3.next 2
         --
     01-02-03-04-05-06-07-08-F5-F6.as-input.read 4 > i1
-    i1.read 4 > i2
-    i2.read 4 > i3
+    i1.next 4 > i2
+    i2.next 4 > i3
 
   eq. ++> can-read-from-exhausted-input
-    read.
+    next.
       01-02-03.as-input.read 3
       2
     --
@@ -87,7 +87,7 @@
     01-02-03
 
   eq. --> stops-on-a-fractional-byte-count-after-exhaustion
-    read.
+    next.
       01-02-03.as-input.read 3
       0.5
     --
@@ -98,7 +98,7 @@
     --.as-input.read 0.5
     --
 
-  read. --> stops-on-a-fractional-byte-count-in-a-chained-read
+  next. --> stops-on-a-fractional-byte-count-in-a-chained-read
     01-02-03-04-05-06.as-input.read 3
     1.5
 
@@ -107,7 +107,7 @@
     01-02-03
 
   eq. --> stops-on-a-nan-byte-count-after-exhaustion
-    read.
+    next.
       01-02-03.as-input.read 3
       nan
     --
@@ -117,13 +117,13 @@
     --
 
   eq. --> stops-on-a-nan-byte-count-in-a-chained-read
-    read.
+    next.
       01-02-03-04-05-06.as-input.read 3
       nan
     04-05-06
 
   eq. --> stops-on-a-negative-byte-count-after-exhaustion
-    read.
+    next.
       01-02-03.as-input.read 3
       -5
     --
@@ -132,7 +132,7 @@
     --.as-input.read -5
     --
 
-  read. --> stops-on-a-negative-byte-count-in-a-chained-read
+  next. --> stops-on-a-negative-byte-count-in-a-chained-read
     01-02-03-04-05-06.as-input.read 3
     -5
 
@@ -141,7 +141,7 @@
     01-02-03
 
   eq. --> stops-on-an-infinite-byte-count-after-exhaustion
-    read.
+    next.
       01-02-03.as-input.read 3
       pinf
     --
@@ -151,7 +151,7 @@
     --
 
   eq. --> stops-on-an-infinite-byte-count-in-a-chained-read
-    read.
+    next.
       01-02-03-04-05-06.as-input.read 3
       pinf
     04-05-06

@@ -58,24 +58,24 @@
             gte.
               number num.as-bytes >> dividend
               0
-            [^num] >> abs-mod
-              [^num chunk rest] >> shrink
+            [^owner] >> abs-mod
+              [^modulo part rest] >> shrink
                 if. > @
-                  chunk.lt divisor.abs
+                  part.lt divisor.abs
                   rest
-                  num.shrink
-                    number (chunk.div 2)!
-                    number ((rest.gte chunk).if (rest.minus chunk) rest)!
+                  modulo.shrink
+                    number (part.div 2)!
+                    number ((rest.gte part).if (rest.minus part) rest)!
               | > @
-                [^num chunk] >> grow
+                [^modulo part] >> grow
                   if. > @
                     or.
-                      chunk.gte dividend.abs
+                      part.gte dividend.abs
                       not.
                         is-finite.
-                          number (chunk.plus chunk)! >> next
-                    chunk
-                    num.grow next
+                          number (part.plus part)! >> next
+                    part
+                    modulo.grow next
                 | divisor.abs
                 dividend.abs
             abs-mod.neg
@@ -123,11 +123,11 @@
   ++> can-stay-compatible-with-division
     eq. > @
       plus.
-        dividend.mod divisor
-        divisor.times (dividend.div divisor).as-i64.as-number
-      dividend
-    -13 > dividend
-    5 > divisor
+        numerator.mod denominator
+        denominator.times (numerator.div denominator).as-i64.as-number
+      numerator
+    5 > denominator
+    -13 > numerator
 
   is-nan. ++> can-take-a-modulo-by-nan
     5.mod nan

@@ -32,13 +32,13 @@
               string
                 as-scientific.
                   number i! >> idx
-      if. > [^list tup] >> at-fast
+      if. > [^lookup tup] >> at-fast
         0.eq tup.length
-        list.fallback failure
+        lookup.fallback failure
         if.
           tup.length.eq target
           tup.head
-          list.at-fast
+          lookup.at-fast
             if.
               target.lte tup.jump.length
               tup.jump
@@ -55,12 +55,12 @@
   [^list b] > eq
     and. > @
       list.length.eq b.length
-      if. > [^list first second] >> receq
+      if. > [^comparison first second] >> receq
         first.length.eq 0
         true
         if.
           first.head.eq second.head
-          list.receq first.tail second.tail
+          comparison.receq first.tail second.tail
           false
       | list b
   last > head

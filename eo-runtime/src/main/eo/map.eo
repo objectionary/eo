@@ -62,7 +62,7 @@
         | store.entries
       hash. >> hash!
         key.as-bytes >> kbts!
-      [^store] > not-found
+      [^] > not-found
         false > exists
         cant-get > [^res cant-get] > get
           recovered
@@ -77,7 +77,7 @@
     entries.length > size
     entries.mapped > values
       x.value > [x]
-    [^store key value] > with
+    [^store label datum] > with
       map.ctor > @
         with.
           store.entries.filtered
@@ -88,10 +88,10 @@
           [^merge] >>
             merge.hash > hash
             merge.kbts > kbts
-            merge.key > key
-            merge.value > value
+            merge.label > key
+            merge.datum > value
       hash. >> hash!
-        key.as-bytes >> kbts!
+        label.as-bytes >> kbts!
     [^store key] > without
       map.ctor > @
         store.entries.filtered

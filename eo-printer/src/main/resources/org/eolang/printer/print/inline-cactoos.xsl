@@ -128,7 +128,10 @@
   const argument cannot spell (see "eo:vertical-const" below). A const read
   from inside a deeper formation is kept for a fourth (#9122): folded there, it
   is dataized again in every copy of that formation, while its `!` promises a
-  single dataization in its owner (see "eo:nested-const" below).
+  single dataization in its owner (see "eo:nested-const" below). A handle read
+  from inside a deeper formation is kept for a fifth when its value reads an
+  anonymous sibling that stays behind, such as a vertical const (see
+  "eo:tethered" below, #10182).
 
   The inlined value keeps the target's obfuscated cactus `@name` only when
   the name is still meaningful downstream: an abstract formation, whose name
@@ -150,7 +153,7 @@
     <xsl:variable name="target" select="eo:owned-target(.)"/>
     <xsl:variable name="keep-name" as="xs:boolean" select="exists($target) and (eo:abstract($target) or ($target/@base = '.as-bytes' and $target/o[1]/@base = 'Φ.dataized' and eo:abstract($target/o[1]/o[1])))"/>
     <xsl:choose>
-      <xsl:when test="exists($target) and not(eo:recursive($target, $name)) and not(eo:vertical-const($target)) and not(eo:nested-const($target, $name)) and not(eo:multi-referenced($target, $name) and eo:rebuilt($target)) and not(eo:reapplied($target, $name)) and not(eo:too-deep($target, $name))">
+      <xsl:when test="exists($target) and not(eo:recursive($target, $name)) and not(eo:vertical-const($target)) and not(eo:nested-const($target, $name)) and not(eo:multi-referenced($target, $name) and eo:rebuilt($target)) and not(eo:reapplied($target, $name)) and not(eo:too-deep($target, $name)) and not(eo:tethered($target, $name))">
         <xsl:choose>
           <!--
           The reference is the base of an application — it carries its own
@@ -403,7 +406,9 @@
   into that scope where its pipe's `ρ` climb would orphan the reference
   (#6021), keep a based application handle reached by a further
   application (see `eo:reapplied`), which has no inline spelling as the head of
-  another application and is left standing rather than folded (#5952), and keep
+  another application and is left standing rather than folded (#5952), keep a
+  handle read from a deeper formation whose value reads an anonymous sibling
+  that stays behind (see `eo:tethered`, #10182), and keep
   a binding that a surviving method dispatch still reaches through its name.
   Such a dispatch reference (`ξ.<name>.<seg>`) is not
   inlined above — its receiver is buried in a dotted base — so dropping the
@@ -722,7 +727,33 @@
   <xsl:function name="eo:kept-binding" as="xs:boolean">
     <xsl:param name="target" as="element()"/>
     <xsl:param name="name" as="xs:string"/>
-    <xsl:sequence select="eo:recursive($target, $name) or eo:dispatched($target, $name) or eo:vertical-const($target) or eo:nested-const($target, $name) or eo:unreferenced($target, $name) or (eo:multi-referenced($target, $name) and eo:rebuilt($target)) or eo:piped($target, $name) or eo:arg-applied($target, $name) or eo:nested-applied($target, $name) or eo:reapplied($target, $name) or eo:too-deep($target, $name)"/>
+    <xsl:sequence select="eo:recursive($target, $name) or eo:dispatched($target, $name) or eo:vertical-const($target) or eo:nested-const($target, $name) or eo:unreferenced($target, $name) or (eo:multi-referenced($target, $name) and eo:rebuilt($target)) or eo:piped($target, $name) or eo:arg-applied($target, $name) or eo:nested-applied($target, $name) or eo:reapplied($target, $name) or eo:too-deep($target, $name) or eo:tethered($target, $name)"/>
+  </xsl:function>
+  <!--
+  Whether the based handle `$target` is read bare from inside a formation
+  deeper than its owner while its value reads an anonymous sibling that stays
+  behind in the owner. The parser lifts an anonymous const such as `b.size!`
+  out of `number b.size! &gt;&gt; n` as a sibling with no "@local", so no
+  readable name (a named const carries it on the value it wraps), which a
+  vertical const keeps standing (#5910) for
+  "merge-monikers" to host on its one reference inside the handle. A fold
+  carries that reference into the deeper formation, where it climbs a `ρ`
+  back to the owner, and "merge-monikers" hosts a binding only onto a
+  reference in its own scope: the const stayed behind as a nameless `&gt;&gt;!`
+  line and its reader printed as a "vL_P" nothing declares (#10182). The const
+  cannot follow the handle either, since it would be dataized again in every
+  copy of that formation (see `eo:nested-const`, #9122). The handle is kept
+  in its owner instead, and "merge-monikers" hosts the const under it and
+  rewrites the deeper reference back to the handle, the way it does for a
+  handle reached through a dispatch. The test for a deeper reader comes first
+  and guards the rest, which asks `eo:kept-binding` about the sibling: an
+  anonymous sibling is read only where it was written, so it has no deeper
+  reader and the question never comes back here.
+  -->
+  <xsl:function name="eo:tethered" as="xs:boolean">
+    <xsl:param name="target" as="element()"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:sequence select="if (eo:abstract($target) or empty(eo:references($target, $name)[eo:resolved-name(@base) = $name][eo:host-drop($target, .) gt 0])) then false() else some $ref in eo:alias-target($target, ())//o[contains(@base, $auto-dot)] satisfies (let $sibling := $target/../o[@name = substring-before(concat(eo:resolved-name($ref/@base), '.'), '.')] return exists($sibling) and not($sibling is $target) and empty(($sibling, $sibling[eo:dataized-const(.)]/o[1]/o[1])/@local) and eo:kept-binding($sibling, string($sibling/@name)))"/>
   </xsl:function>
   <!--
   Whether folding the based binding `$target` into one of its bare references

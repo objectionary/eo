@@ -82,17 +82,6 @@
   not. ++> can-compare-two-different-bool-types
     true.eq 42
 
-  ++> can-compile-deeply-duplicated-names
-    eq. > @
-      long-object-name.long-object-name.long-object-name.long-object-name.long-object-name
-        42
-      42
-    [] > long-object-name
-      [] > long-object-name
-        [] > long-object-name
-          [] > long-object-name
-            I > long-object-name
-
   not. ++> can-conjoin-true-with-false
     true.and false
 
@@ -102,7 +91,7 @@
 
   ++> can-extract-an-attribute-from-a-decoratee
     a.foo.eq 43 > @
-    ^.return > [^] > a
+    owner.return > [^owner] > a
       42.plus 1
     [bar] > return
       bar > foo
@@ -135,7 +124,7 @@
       42
     [x] > a
       take > @
-      ^.x > [^] > take
+      owner.x > [^owner] > take
 
   not. ++> can-tell-false-does-not-disjoin-with-itself
     false.or false

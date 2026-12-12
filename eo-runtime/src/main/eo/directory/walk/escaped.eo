@@ -1,0 +1,28 @@
+# Puts a backslash before the character `char` when it means something in a
+# regular expression, so that the expression matches it as it is, and gives
+# back any other character untouched. It is an internal helper of `walk`,
+# hidden from everything outside the package `directory.walk`, and `plain`
+# and `symbol` ask it for every character of the glob that must match itself.
+
++architect yegor256@gmail.com
++home https://github.com/objectionary/eo
++internal
++package directory.walk
++spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
++spdx SPDX-License-Identifier: MIT
++version 0.0.0
+
+[char] > escaped
+  if. > @
+    ".+()|^$[]\\".contains char
+    "".joined
+      * "\\" char
+    char
+
+  eq. ++> can-escape-a-dot-of-a-glob
+    escaped "."
+    "\\."
+
+  eq. ++> can-keep-a-letter-of-a-glob-as-it-is
+    escaped "a"
+    "a"

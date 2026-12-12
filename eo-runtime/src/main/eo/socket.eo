@@ -55,13 +55,13 @@
       as-number. > addr
         sys.inet-addr >>!
           sock.address
-      if. > [^sock descriptor] > closed-socket
+      if. > [^owner descriptor] > closed-socket
         eq.
-          sock.sys.close descriptor
+          owner.sys.close descriptor
           -1
         T
           "Couldn't close the socket #%d because %s".printf
-            * descriptor sock.sys.message
+            * descriptor owner.sys.message
         true
       [^conn scope cant-connect] > connect
         conn.safe-socket > @
@@ -71,8 +71,8 @@
                 as-number.
                   attempt.conn.sock.sys.connect >>!
                     attempt.conn.sock.sd
-                    attempt.conn.sock.sockaddr
-                    attempt.conn.sock.sockaddr.size
+                    attempt.conn.sock.service
+                    attempt.conn.sock.ip
                 -1
               attempt.cant-connect
                 "Couldn't connect to %s:%d on socket #%d because %s".printf
@@ -84,6 +84,11 @@
               attempt.scope
                 attempt.conn.sock.scoped-socket attempt.conn.sock.sd
           cant-connect
+      as-i32. > ip
+        if.
+          addr.gt 2147483647
+          addr.minus 4294967296
+          addr
       [^host scope cant-listen] > listen
         host.safe-socket > @
           [^setup] >>
@@ -92,8 +97,8 @@
                 as-number.
                   setup.host.sock.sys.bind >>!
                     setup.host.sock.sd
-                    setup.host.sock.sockaddr
-                    setup.host.sock.sockaddr.size
+                    setup.host.sock.service
+                    setup.host.sock.ip
                 -1
               setup.cant-listen
                 "Couldn't bind the socket #%d to %s:%d because %s".printf
@@ -117,14 +122,14 @@
                 setup.scope
                   [^ready] >>
                     ready.setup.host.sock.scoped-socket ready.setup.host.sock.sd > @
-                    [^incoming scope cant-accept] > accept
+                    [^incoming callback cant-accept] > accept
                       if. > @
                         not.
                           eq.
-                            number (incoming.ready.setup.host.sock.sys.accept incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.sockaddr incoming.ready.setup.host.sock.sockaddr.size)! >> client
+                            number (incoming.ready.setup.host.sock.sys.accept incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.service incoming.ready.setup.host.sock.ip)! >> client
                             -1
                         incoming.ready.setup.host.sock.guarded
-                          scope
+                          callback
                             incoming.ready.setup.host.sock.scoped-socket client
                           incoming.ready.setup.host.sock.closed-socket client
                         cant-accept
@@ -156,50 +161,53 @@
               prep.closed-socket prep.sd
           prep.sys.cleanup
       [^peer descriptor] > scoped-socket
-        peer.sock.as-input recv > as-input
-        peer.sock.as-output send > as-output
-        [^inlet size cant-receive] > recv
+        peer.sock.inlet recv > as-input
+        peer.sock.outlet send > as-output
+        [^link size cant-receive] > recv
           if. > @
             received.code.eq -1
             cant-receive
               "Failed to receive data from the socket #%d because %s".printf
-                * inlet.descriptor inlet.peer.sys.message
+                * link.descriptor link.peer.sys.message
             received.data
           called. > received
-            inlet.peer.sys.recv inlet.descriptor size 0
-        [^outlet buffer cant-send] > send
+            link.peer.sys.recv link.descriptor size 0
+        [^link payload cant-send] > send
           if. > @
             eq.
               number >> sent
-                outlet.peer.sys.send >>!
-                  outlet.descriptor
-                  buffer >> buff!
+                link.peer.sys.send >>!
+                  link.descriptor
+                  payload >> buff!
                   buff.size
                   0
               -1
             cant-send
               "Failed to send a message through the socket #%d because %s".printf
-                * outlet.descriptor outlet.peer.sys.message
+                * link.descriptor link.peer.sys.message
             sent
       as-number. > sd
-        sys.socket >>!
+        sys.sock >>!
           sys.inet
           sys.stream
           sys.tcp
-      sys.sockaddr-in > sockaddr
-        sys.inet.as-i16
-        sock.htons sock.checked-port
-        as-i32.
-          if.
-            addr.gt 2147483647
-            addr.minus 4294967296
-            addr
+      sock.htons sock.checked-port > service
       kernel > sys
     |
       []
         win32 > @
-        win32.accept > accept
-        win32.bind > bind
+        [descriptor service ip] > accept
+          win32.accept > @
+            descriptor
+            sockaddr
+            size.
+              win32.sockaddr-in win32.inet.as-i16 service ip >> sockaddr
+        [descriptor service ip] > bind
+          win32.bind > @
+            descriptor
+            sockaddr
+            size.
+              win32.sockaddr-in win32.inet.as-i16 service ip >> sockaddr
         if. > cleanup
           eq.
             as-number.
@@ -208,58 +216,49 @@
           T "Couldn't clean up the sockets subsystem"
           true
         win32.closesocket > close
-        win32.connect > connect
+        [descriptor service ip] > connect
+          win32.connect > @
+            descriptor
+            sockaddr
+            size.
+              win32.sockaddr-in win32.inet.as-i16 service ip >> sockaddr
         win32.listen > listen
         "WSA error code %d".printf > message
           * win32.wsa-get-last-error
         win32.recv > recv
         win32.send > send
-        win32.socket > socket
+        win32.sock > sock
         as-number. > startup
-          win32.wsa-startup win32.version >>!
+          win32.wsa-startup win32.winsock >>!
     impl
       []
         posix > @
-        posix.accept > accept
-        posix.bind > bind
+        [descriptor service ip] > accept
+          posix.accept > @
+            descriptor
+            sockaddr
+            size.
+              posix.sockaddr-in posix.inet.as-i16 service ip >> sockaddr
+        [descriptor service ip] > bind
+          posix.bind > @
+            descriptor
+            sockaddr
+            size.
+              posix.sockaddr-in posix.inet.as-i16 service ip >> sockaddr
         true > cleanup
         posix.close > close
-        posix.connect > connect
+        [descriptor service ip] > connect
+          posix.connect > @
+            descriptor
+            sockaddr
+            size.
+              posix.sockaddr-in posix.inet.as-i16 service ip >> sockaddr
         posix.listen > listen
         posix.strerror posix.errno > message
         posix.recv > recv
         posix.send > send
-        posix.socket > socket
+        posix.sock > sock
         0 > startup
-  [recv] > as-input
-    [^stream size] > read
-      read. > @
-        input-block --
-        size
-      [^block buffer] > input-block
-        buffer > @
-        [^cursor size] > read
-          seq * > @
-            as-bytes. >> chunk
-              cursor.block.stream.recv size
-            cursor.block.input-block chunk
-  [send] > as-output
-    [^sink buffer] > write
-      output-block.write buffer > @
-      [^block] > output-block
-        true > @
-        [^tail buffer] > write
-          seq * > @
-            sent
-            if.
-              lt.
-                tail.block.sink.send buffer >> sent
-                buffer.size
-              tail.block.output-block.write
-                buffer.slice
-                  sent
-                  buffer.size.minus sent
-              tail.block.output-block
   endpoint.port.is-integer.not.if > [^endpoint] > checked-port
     T
       endpoint.port.is-finite.if
@@ -283,17 +282,46 @@
         true
       cleanup
       value
-  [port] > htons
+  [bits] > htons
     as-i16. > @
       or.
         left.
           and.
-            port.as-i32.as-bytes.slice 2 2 >> b
+            bits.as-i32.as-bytes.slice 2 2 >> b
             00-FF
           8
         and.
           b.right 8
           00-FF
+  [recv] > inlet
+    [^stream size] > read
+      next. > @
+        input-block --
+        size
+      [^block content] > input-block
+        content > @
+        [^cursor amount] > next
+          seq * > @
+            as-bytes. >> portion
+              cursor.block.stream.recv amount
+            cursor.block.input-block portion
+  [send] > outlet
+    [^sink payload] > write
+      output-block.next payload > @
+      [^block] > output-block
+        true > @
+        [^tail part] > next
+          seq * > @
+            sent
+            if.
+              lt.
+                tail.block.sink.send part >> sent
+                part.size
+              tail.block.output-block.next
+                part.slice
+                  sent
+                  part.size.minus sent
+              tail.block.output-block
 
   ++> can-accept-a-connection-and-receive-what-it-sent
     os.is-windows.or > @
@@ -304,18 +332,18 @@
           taken
         01-02-03
     00- > [x] > failed
-    x.recv > [^ x] > receiving
+    x.recv > [^owner x] > receiving
       3
-      ^.failed
-    x.send > [^ x] > sending
+      owner.failed
+    x.send > [^owner x] > sending
       01-02-03
-      ^.failed
-    seq * > [^ x] > serving
+      owner.failed
+    seq * > [^owner x] > serving
       connect.
         socket "127.0.0.1" 47231
-        ^.sending
-        ^.failed
-      x.accept ^.receiving ^.failed
+        owner.sending
+        owner.failed
+      x.accept owner.receiving owner.failed
     01-02-03 > [x] > taken
 
   ++> can-bind-and-listen-on-an-ephemeral-loopback-port
@@ -350,7 +378,7 @@
   eq. ++> can-read-what-the-receiver-gives
     as-bytes.
       read.
-        as-input.
+        inlet.
           socket "127.0.0.1" 0
           "hello".as-bytes > [size]
         5
@@ -373,9 +401,10 @@
           socket "127.0.0.1" 0
           receiving
         6D-0E-B3
-    x.recv > [x] > receiving
+    6D-0E-B3 > [x] > failed
+    x.recv > [^owner x] > receiving
       9
-      6D-0E-B3 > [x]
+      owner.failed
 
   ++> can-report-a-connection-nobody-accepts
     os.is-windows.or > @
@@ -394,14 +423,14 @@
         [c]
           seq * > @
             write.
-              socket.as-output
+              socket.outlet
                 partial-send c
               01-02
             c.get
-          seq * > [acc buffer] > partial-send
+          seq * > [acc payload] > partial-send
             acc.write
-              2.minus buffer.size
-              buffer.slice 0 1
+              2.minus payload.size
+              payload.slice 0 1
             1
       01-02
 

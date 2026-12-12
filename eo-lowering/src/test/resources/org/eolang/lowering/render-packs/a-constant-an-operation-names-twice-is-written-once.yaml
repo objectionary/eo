@@ -67,12 +67,22 @@ java: |
           return new Data.ToPhi(this.𝜎2());
       }
 
+      private byte[] 𝜎1;
+
       private byte[] 𝜎1() {
-          return new Dataized(this.take("ρ").take("v🌵x")).take();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵x")).take();
       }
 
+      private byte[] 𝜎2;
+
       private byte[] 𝜎2() {
+          if (this.𝜎2 != null) {
+              return this.𝜎2;
+          }
           final byte[] 𝜎2$2 = new byte[] {(byte) 0x61, (byte) 0x62};
-          return java.nio.ByteBuffer.allocate(this.𝜎1().length + 𝜎2$2.length).put(this.𝜎1()).put(𝜎2$2).array();
+          return this.𝜎2 = java.nio.ByteBuffer.allocate(this.𝜎1().length + 𝜎2$2.length).put(this.𝜎1()).put(𝜎2$2).array();
       }
   }

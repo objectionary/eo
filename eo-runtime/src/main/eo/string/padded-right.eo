@@ -32,7 +32,7 @@
             fill
     if.
       width.gt
-        text.length >> len!
+        number text.length! >> len
       string
         text.as-bytes.concat
           as-bytes.

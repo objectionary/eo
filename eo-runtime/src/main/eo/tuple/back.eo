@@ -16,7 +16,7 @@
       list
       list.reducedi
         *
-        if. > [^list a x i] >>
+        if. > [^owner a x i] >>
           i.gte start
           a.with x
           a

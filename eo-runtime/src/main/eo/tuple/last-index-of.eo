@@ -9,13 +9,13 @@
 +version 0.0.0
 
 [^list wanted] > last-index-of
-  if. > [^list t] >> rec
+  if. > [^search t] >> rec
     t.length.eq 0
     -1
     if.
-      t.head.eq list.wanted
+      t.head.eq search.wanted
       t.length.minus 1
-      list.rec t.tail
+      search.rec t.tail
   | list > @
 
   eq. ++> can-find-the-last-index-of-an-item

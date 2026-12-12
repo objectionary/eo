@@ -1,0 +1,65 @@
+# Translates the glob, from the position `index` to its end, into a regular
+# expression, and appends it to `acc`, the expression translated so far. It is
+# an internal helper of `walk`, hidden from everything outside the package
+# `directory.walk`, and it calls itself once for every step, whose length
+# `step` counts. Here `braced` says that the position is inside a brace group,
+# and `classed` says that it is inside a character class, where only a `]`
+# ends the class, and where a backslash, a `[` and a `&` must match
+# themselves. A brace group that is still open at the end of the glob is a
+# mistake, so the walk terminates.
+
++architect yegor256@gmail.com
++home https://github.com/objectionary/eo
++internal
++package directory.walk
++spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
++spdx SPDX-License-Identifier: MIT
++version 0.0.0
+
+[^folder glob index acc braced classed] > translated
+  if. > @
+    index.gte glob.length
+    braced.if
+      T
+        "Can't parse '%s' as a glob pattern, Missing '}'".printf
+          * glob
+      acc
+    folder.translated
+      glob
+      index.plus
+        folder.step f
+      "".joined
+        *
+          acc
+          classed.if
+            if.
+              f.char.eq "]"
+              "]"
+              if. > [char] >> classified
+                "\\[&".contains char
+                "".joined
+                  * "\\" char
+                char
+              |
+                char.
+                  folder.flags glob index classed >> f
+            f.opening.if
+              f.negated.if "[^" "["
+              folder.starred glob f braced
+      folder.rebraced
+        f.char
+        braced
+        classed
+      folder.inside
+        f.char
+        f.opening
+        classed
+
+  eq. ++> can-translate-a-brace-group-into-a-regex-group
+    translated
+      "{a,b}"
+      0
+      ""
+      false
+      false
+    "(a|b)"

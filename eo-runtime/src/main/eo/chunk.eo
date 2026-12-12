@@ -74,11 +74,11 @@
     ? > capacity /Q.number
   [] > size /Q.number
     ? > ^
-  true > [^] > valid
+  true > valid
   [] > write /Q.bytes
     ? > ^
     ? > offset /Q.number
-    ? > data
+    ? > data /Q.bytes
 
   eq. ++> can-copy-bytes-within-itself
     malloc.of

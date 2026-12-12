@@ -12,11 +12,11 @@
 # to start at zero and end at the length of the text, so a pattern that
 # covers only part of it answers `false`.
 # `match` searches instead: it hands back a cursor that holds no block of
-# its own, whose `next` is the first block found anywhere in the text, and
+# its own, whose `earliest` is the first block found anywhere in the text, and
 # the `next` of a block is the one after it.
 # ```
 # (`Q.string.regex "/[a-z]+/").compiled.matches "1abc"  # false
-# ((`Q.string.regex "/[a-z]+/").compiled.match "1abc").next  # block "abc"
+# ((`Q.string.regex "/[a-z]+/").compiled.match "1abc").earliest  # block "abc"
 # ```
 #
 # Supported flags:
@@ -34,7 +34,7 @@
 # when the body parses and applies the fallback to the construct the
 # parser choked on and to the character offset it sits at otherwise, worded
 # as `java.util.regex` words it, so `/a**/` is refused with "Dangling meta
-# character '*'" at offset 2 whatever the flags are.
+# character `*`" at offset 2 whatever the flags are.
 #
 # The parser walks the body as bytes, since every metacharacter is ASCII
 # and a multi-byte character is copied whole, and turns it once into a tree
@@ -82,27 +82,27 @@
 
 [^text] > regex
   compile > @
-  [^regex cant-compile] > compile
+  [^owner cant-compile] > compile
     if. > @
       if.
-        regex.text.as-bytes.size.gt 0
+        owner.text.as-bytes.size.gt 0
         2F-.eq
-          regex.text.as-bytes.slice 0 1
+          owner.text.as-bytes.slice 0 1
         false
-      [^regex closes cant] >> parsed
+      [^compilation closes cant] >> parsed
         if. > @
           1.gt closes
           cant "regex is missing the closing slash"
           if.
             not.
-              if. > [^regex index] >> legal
+              if. > [^parsing index] >> legal
                 size.gt index
                 if.
                   --.eq
-                    regex.regex.regex.flag
+                    parsing.compilation.owner.flag
                       raw.slice index 1
                   false
-                  regex.legal
+                  parsing.legal
                     index.plus 1
                 true
               | (closes.plus 1)
@@ -115,43 +115,43 @@
                       size.minus (closes.plus 1)
                   "' must be a sequence of 'd', 'i', 'm', 's', 'u' and 'x'".as-bytes
             checked.
-              regex.regex.pattern
+              compilation.owner.pattern
                 raw.slice
                   1
                   closes.plus -1
                 flags
-              regex.cant > [^regex reason offset] >>
-                regex.regex.regex.worded offset reason
+              parsing.cant > [^parsing reason offset] >>
+                parsing.compilation.owner.worded offset reason
       |
         number
           slashed >> last!
             plus.
               size. >> size
-                regex.text.as-bytes >> raw
+                owner.text.as-bytes >> raw
               -1
         cant-compile
       cant-compile "regex is missing the opening slash"
-    if. > [^regex index] >> slashed
+    if. > [^compilation index] >> slashed
       1.gt index
       0
       if.
         2F-.eq
           raw.slice index 1
         index
-        regex.slashed
+        compilation.slashed
           index.plus -1
-  [^regex acc value] >> decimal
+  [^owner acc value] >> decimal
     if. > @
       10.gt value
       concat.
-        slice. > [^own value] >> cipher
+        slice. > [digit] >> cipher
           as-bytes.
-            value.plus 16
+            digit.plus 16
           1
           1
         | value
         acc
-      regex.decimal
+      owner.decimal
         concat.
           cipher
             value.minus
@@ -180,13 +180,13 @@
               b.eq 78-
               20-
               --
-  if. > [^regex count value] >> tens
+  if. > [^owner count value] >> tens
     10.gt value
     count
-    regex.tens
+    owner.tens
       count.plus 1
       value.minus 10
-  [^regex offset reason] > worded
+  [^owner offset reason] > worded
     string > @
       if.
         0.gt offset
@@ -201,11 +201,11 @@
 
   eq. ++> can-advance-after-a-zero-width-match
     1
-    from. ("/a*/".regex.match "xa").next.next
+    from. ("/a*/".regex.match "xa").earliest.next
 
   eq. ++> can-answer-an-empty-string-for-a-non-participating-group
     group.
-      next.
+      earliest.
         "/(a)(b)?/".regex.match "a"
       2
     ""
@@ -233,29 +233,29 @@
   eq. ++> can-count-groups-without-a-non-capturing-one
     2
     count.
-      next.
+      earliest.
         "/(?:a)(b)/".regex.match "ab"
 
   ++> can-count-supplementary-characters-as-one-position
     and. > @
       and.
-        0.eq first.from
-        1.eq first.to
+        0.eq one.from
+        1.eq one.to
       and.
         1.eq second.from
         2.eq second.to
-    next. > first
+    earliest. > one
       "/./".regex.compiled.match "😀x"
-    first.next > second
+    one.next > second
 
   not. ++> can-expose-group-exists-for-a-non-participating-group
     group-exists.
-      next.
+      earliest.
         "/(x)?y/".regex.compiled.match "y"
       1
 
   group-exists. ++> can-expose-group-exists-for-a-participating-group
-    next.
+    earliest.
       "/(x*)y/".regex.compiled.match "y"
     1
 
@@ -263,12 +263,12 @@
     and. > @
       and.
         and.
-          first.count.eq 3
+          one.count.eq 3
           eq.
-            first.group 1
+            one.group 1
             "hello"
         eq.
-          first.group 2
+          one.group 2
           "1"
       and.
         and.
@@ -279,28 +279,32 @@
         eq.
           second.group 2
           "2"
-    next. > first
+    earliest. > one
       "/([a-z]+)([1-9]{1})/".regex.compiled.match "!hello1!world2"
-    first.next > second
+    one.next > second
 
-  1.eq ("/\\B/".regex.match "ab cd").next.from ++> can-find-a-non-word-border
+  eq. ++> can-find-a-non-word-border
+    1
+    from.
+      earliest.
+        "/\\B/".regex.match "ab cd"
 
-  3.eq ("/\\bc/".regex.match "ab cd").next.from ++> can-find-a-word-border
+  3.eq ("/\\bc/".regex.match "ab cd").earliest.from ++> can-find-a-word-border
 
   exists. ++> can-find-the-end-anchor-before-a-final-line-terminator
-    next.
+    earliest.
       "/a$/".regex.match "a\n"
 
   exists. ++> can-find-the-input-end-anchor-before-a-final-line-terminator
-    next.
+    earliest.
       "/a\\Z/".regex.match "a\n"
 
   exists. ++> can-find-the-multiline-begin-anchor-after-a-carriage-return
-    next.
+    earliest.
       "/^b/m".regex.match "a\rb"
 
   exists. ++> can-find-the-multiline-end-anchor-inside-the-text
-    next.
+    earliest.
       "/a$/m".regex.match "a\nb"
 
   matches. ++> can-fold-a-class-onto-the-dotted-capital-i-under-unicode-folding
@@ -345,7 +349,7 @@
 
   eq. ++> can-keep-a-slot-for-a-non-participating-group
     count.
-      next.
+      earliest.
         "/(a)(b)?/".regex.match "a"
     3
 
@@ -355,7 +359,7 @@
 
   eq. ++> can-keep-the-position-of-a-missing-block
     position.
-      next.
+      earliest.
         "/[0-9]/".regex.match "abc"
     1
 
@@ -392,7 +396,7 @@
   eq. ++> can-match-a-lazy-quantifier-minimally
     "a"
     text.
-      next.
+      earliest.
         "/a+?/".regex.match "aaa"
 
   matches. ++> can-match-a-negated-class-against-a-multibyte-character
@@ -710,12 +714,12 @@
       and.
         1.eq n.from
         6.eq n.to
-    next. > n
+    earliest. > n
       "/[a-z]+/".regex.match "!hello!"
 
   eq. ++> can-return-the-matched-string-sequence
     text.
-      next.
+      earliest.
         "/[a-z]+/".regex.match "!hello!"
     "hello"
 
@@ -730,7 +734,7 @@
         second.from.eq 7
       second.to.eq 12
     next. > second
-      next.
+      earliest.
         "/[a-z]+/".regex.match "!hello!world!"
 
   "/(?i:a)b/".regex.compiled.matches "Ab" ++> can-scope-an-inline-flag-group
@@ -752,7 +756,7 @@
       1
 
   not. ++> can-stop-at-a-terminal-zero-width-match
-    exists. ("/$/".regex.match "x").next.next
+    exists. ("/$/".regex.match "x").earliest.next
 
   not. ++> can-tell-a-bounded-repetition-stops-at-its-maximum
     "/^a{2,3}$/".regex.compiled.matches "aaaa"
@@ -762,7 +766,7 @@
 
   not. ++> can-tell-a-group-repeated-zero-times-does-not-participate
     group-exists.
-      next.
+      earliest.
         "/(a){0}b/".regex.match "b"
       1
 
@@ -798,22 +802,22 @@
 
   not. ++> can-tell-the-end-anchor-needs-the-end-of-the-text
     exists.
-      next.
+      earliest.
         "/a$/".regex.match "a\nb"
 
   not. ++> can-tell-the-input-begin-anchor-needs-the-start-of-the-text
     exists.
-      next.
+      earliest.
         "/\\Ab/m".regex.match "a\nb"
 
   not. ++> can-tell-the-input-end-anchor-needs-the-end-of-the-text
     exists.
-      next.
+      earliest.
         "/a\\z/".regex.match "a\n"
 
   not. ++> can-tell-the-unix-lines-flag-ignores-a-carriage-return
     exists.
-      next.
+      earliest.
         "/^b/dm".regex.match "a\rb"
 
   eq. ++> can-turn-a-flag-letter-into-a-bit
@@ -823,13 +827,13 @@
   ++> can-walk-a-hundred-blocks-without-parsing-again
     eq. > @
       walked
-        next.
+        earliest.
           "/[0-9]/".regex.match
             "0123456789".repeated 10
         0
       100
-    block.exists.if > [^ block count] > walked
-      ^.walked
+    block.exists.if > [^owner block count] > walked
+      owner.walked
         block.next
         count.plus 1
       count
@@ -847,7 +851,7 @@
   "/[a-z/".regex.compile --> stops-on-compiling-an-invalid-pattern
 
   exists. --> stops-on-matching-with-a-body-that-does-not-compile
-    next.
+    earliest.
       match.
         regex.pattern "[a-z".as-bytes --
         "hello"
@@ -865,18 +869,18 @@
     -1
 
   group-exists. --> stops-on-taking-a-group-exists-of-an-unmatched-block
-    next.
+    earliest.
       "/[a-z]+/".regex.match "123"
     1
 
   group. --> stops-on-taking-a-group-of-a-terminal-zero-width-match
     next.
-      next.
+      earliest.
         "/$/".regex.match "x"
     1
 
   group. --> stops-on-taking-a-group-of-an-unmatched-block
-    next.
+    earliest.
       "/[a-z]+/".regex.match "123"
     1
 
@@ -884,40 +888,40 @@
     "/[a-z/".regex
 
   to. --> stops-on-taking-the-end-position-of-an-unmatched-block
-    next.
+    earliest.
       "/[a-z]+/".regex.match "123"
 
   count. --> stops-on-taking-the-group-count-of-a-terminal-zero-width-match
     next.
-      next.
+      earliest.
         "/$/".regex.match "x"
 
   count. --> stops-on-taking-the-group-count-of-an-unmatched-block
-    next.
+    earliest.
       "/[a-z]+/".regex.match "123"
 
   groups. --> stops-on-taking-the-groups-of-an-unmatched-block
-    next.
+    earliest.
       "/[a-z]+/".regex.match "123"
 
   next. --> stops-on-taking-the-next-of-a-terminal-zero-width-match
     next.
-      next.
+      earliest.
         "/$/".regex.match "x"
 
   next. --> stops-on-taking-the-next-of-an-unmatched-block
-    next.
+    earliest.
       "/[a-z]+/".regex.match "123"
 
   from. --> stops-on-taking-the-start-position-of-an-unmatched-block
-    next.
+    earliest.
       "/[a-z]+/".regex.match "123"
 
   text. --> stops-on-taking-the-text-of-a-terminal-zero-width-match
     next.
-      next.
+      earliest.
         "/$/".regex.match "x"
 
   text. --> stops-on-taking-the-text-of-an-unmatched-block
-    next.
+    earliest.
       "/[a-z]+/".regex.match "123"

@@ -54,23 +54,24 @@
         [x]
           while > @
             i.eq 0 > [i]
-            ^.x.put i > [^ i] >>
+            owner.x.put i > [^owner i] >>
 
   ++> can-iterate-a-tuple-with-an-external-iterator
     eq. > @
-      malloc.for
-        0
-        [^ x] >>
+      malloc.of
+        8
+        [^ sum] >>
           malloc.for > @
             0
             [^ x] >>
               while > @
-                ^.^.^.array.length.gt ^.x > [^ i] >>
-                seq * > [^ i] >>
-                  ^.^.x.put
-                    ^.^.x.as-number.plus (^.^.^.array.at ^.x)
-                  ^.x.put
-                    ^.x.as-number.plus 1
+                owner.^.^.array.length.gt owner.x.as-number > [^owner i] >>
+                seq * > [^owner i] >>
+                  owner.^.sum.put
+                    owner.^.sum.as-number.plus
+                      owner.^.^.array.at owner.x.as-number
+                  owner.x.put
+                    owner.x.as-number.plus 1
       array.length
     * > array
       1
@@ -80,23 +81,23 @@
 
   ++> can-iterate-a-tuple-with-an-internal-iterator
     eq. > @
-      malloc.for
-        0
-        [^ x] >>
+      malloc.of
+        8
+        [^ sum] >>
           malloc.for > @
             0
-            [^ x] >>
+            [^outer x] >>
               if. > @
-                ^.^.array.length.eq 0
-                ^.x.put
-                  ^.x.as-number.plus
-                    ^.^.array.at 0
+                outer.^.array.length.eq 0
+                outer.sum.put
+                  outer.sum.as-number.plus
+                    outer.^.array.at 0
                 while
-                  ^.^.^.array.length.gt ^.x > [^ i] >>
-                  seq * > [^ i] >>
-                    ^.^.x.put
-                      ^.^.x.as-number.plus (^.^.^.array.at i)
-                    ^.x.put (^.x.as-number.plus 1)
+                  owner.outer.^.array.length.gt owner.x.as-number > [^owner i] >>
+                  seq * > [^owner i] >>
+                    owner.outer.sum.put
+                      owner.outer.sum.as-number.plus (owner.outer.^.array.at i)
+                    owner.x.put (owner.x.as-number.plus 1)
       array.length
     * > array
       1
@@ -106,24 +107,25 @@
 
   ++> can-iterate-a-tuple-without-a-body-many-times
     eq. > @
-      malloc.for
-        0
-        [^ x] >>
+      malloc.of
+        8
+        [^ sum] >>
           malloc.for > @
             0
-            [^ x] >>
+            [^outer x] >>
               seq * > @
                 while
-                  if. > [^ i] >>
-                    ^.^.^.array.length.gt ^.x
+                  if. > [^owner i] >>
+                    owner.outer.^.array.length.gt owner.x.as-number
                     seq *
-                      ^.^.x.put
-                        ^.^.x.as-number.plus (^.^.^.array.at ^.x.as-number)
-                      ^.x.put (^.x.as-number.plus 1)
+                      owner.outer.sum.put
+                        owner.outer.sum.as-number.plus
+                          owner.outer.^.array.at owner.x.as-number
+                      owner.x.put (owner.x.as-number.plus 1)
                       true
                     false
                   true > [i]
-                ^.x
+                outer.sum
       array.length
     * > array
       1
@@ -132,24 +134,25 @@
 
   ++> can-iterate-a-tuple-without-a-body-once
     eq. > @
-      malloc.for
-        0
-        [^ x] >>
+      malloc.of
+        8
+        [^ sum] >>
           malloc.for > @
             0
-            [^ x] >>
+            [^outer x] >>
               seq * > @
                 while
-                  if. > [^ i] >>
-                    ^.^.^.array.length.gt ^.x
+                  if. > [^owner i] >>
+                    owner.outer.^.array.length.gt owner.x.as-number
                     seq *
-                      ^.^.x.put
-                        ^.^.x.as-number.plus (^.^.^.array.at ^.x.as-number)
-                      ^.x.put (^.x.as-number.plus 1)
+                      owner.outer.sum.put
+                        owner.outer.sum.as-number.plus
+                          owner.outer.^.array.at owner.x.as-number
+                      owner.x.put (owner.x.as-number.plus 1)
                       true
                     false
                   true > [i]
-                ^.x
+                outer.sum
       array.length
     * 1 > array
 
@@ -159,8 +162,8 @@
         true
         [x]
           while > @
-            ^.x > [^ i] >>
-            ^.x.put false > [^ i] >>
+            owner.x > [^owner i] >>
+            owner.x.put false > [^owner i] >>
       false
 
   ++> can-loop-over-a-simple-iteration
@@ -170,7 +173,7 @@
         [x]
           while > @
             i.lt 10 > [i]
-            ^.x.put i > [^ i] >>
+            owner.x.put i > [^owner i] >>
       9
 
   not. ++> can-loop-when-the-condition-is-false-first
@@ -184,9 +187,9 @@
         0
         [x]
           while > @
-            2.gt ^.x > [^ i] >>
-            ^.x.put > [^ i] >>
-              ^.x.as-number.plus 1
+            2.gt owner.x.as-number > [^owner i] >>
+            owner.x.put > [^owner i] >>
+              owner.x.as-number.plus 1
       2
 
   not. ++> can-return-the-last-dataized-object-with-a-false-condition
@@ -198,11 +201,11 @@
     1.eq > @
       malloc.for
         0
-        [^ x]
+        [x]
           while > @
-            ^.x.as-number.eq 0 > [^ i] >>
-            ^.x.put > [^ i] >>
-              ^.x.as-number.plus 1
+            owner.x.as-number.eq 0 > [^owner i] >>
+            owner.x.put > [^owner i] >>
+              owner.x.as-number.plus 1
 
   ++> can-run-hundreds-of-cycles
     199.eq > @
@@ -211,14 +214,14 @@
         [x]
           while > @
             i.lt 200 > [i]
-            ^.x.put i > [^ i] >>
+            owner.x.put i > [^owner i] >>
 
   ++> can-stop-before-a-body-whose-memory-condition-is-false
     6.eq > @
       malloc.for
         2
-        [^ x]
+        [x]
           while > @
-            ^.x.as-number.lt 6 > [^ i] >>
-            ^.x.put > [^ i] >>
-              ^.x.as-number.plus 1
+            owner.x.as-number.lt 6 > [^owner i] >>
+            owner.x.put > [^owner i] >>
+              owner.x.as-number.plus 1

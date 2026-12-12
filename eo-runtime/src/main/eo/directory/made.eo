@@ -27,15 +27,15 @@
       folder
       T
         "Can't make the directory '%s': a file already occupies that path".printf
-          * folder.path
+          * folder.pathname
     seq *
       if.
-        folder.path.eq
-          path.
+        folder.pathname.eq
+          pathname.
             file folder.as-path.dirname >> above
         T
           "Can't make the directory '%s': it has no parent".printf
-            * folder.path
+            * folder.pathname
         made.
           directory above
       if.
@@ -50,15 +50,15 @@
         T
           "Can't make the directory '%s': %s".printf
             *
-              folder.path
+              folder.pathname
               message.
                 called. >> created
                   os.is-windows.if
-                    win32.mkdir folder.path
-                    posix.mkdir folder.path posix.permissions
+                    win32.mkdir folder.pathname
+                    posix.mkdir folder.pathname posix.permissions
 
   ++> can-make-a-directory-and-return-the-same-path
-    dir.made.path.eq dir.path > @
+    dir.made.pathname.eq dir.pathname > @
     as-dir. > dir
       mktemp.tmpfile.deleted.as-path.resolved "foo-same"
 

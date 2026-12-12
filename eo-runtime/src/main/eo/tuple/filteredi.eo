@@ -13,17 +13,17 @@
 +version 0.0.0
 
 [^list func] > filteredi
-  [^list rest acc index] >> recfilter
+  [^owner rest acc index] >> recfilter
     if. > @
       rest.length.eq 0
       acc
       seq *
         length.
           if. >> next
-            list.func rest.head index
+            owner.func rest.head index
             acc.with rest.head
             acc
-        list.recfilter
+        owner.recfilter
           rest.tail
           next
           index.plus 1

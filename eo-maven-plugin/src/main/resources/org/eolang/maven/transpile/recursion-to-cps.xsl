@@ -197,6 +197,24 @@
     <xsl:variable name="f" select="eo:formation($ref)"/>
     <xsl:sequence select="if (matches($ref/@base, '^ξ(\.ρ)*\.[^.]+$') and exists($f) and empty($ref/ancestor::o[. is $f]) and eo:cps($f)) then $f else ()"/>
   </xsl:function>
+  <!--
+  The name of the twin of the formation named $name: the rewritten copy of
+  it, which takes the continuation, while the formation itself stays as it
+  was written.
+  -->
+  <xsl:function name="eo:twin" as="xs:string">
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:sequence select="concat($name, '🌵cps')"/>
+  </xsl:function>
+  <!--
+  The base $base of the reference $ref, aimed at the twin when $ref applies
+  a rewritten formation from outside of it.
+  -->
+  <xsl:function name="eo:aimed" as="xs:string">
+    <xsl:param name="base" as="xs:string"/>
+    <xsl:param name="ref" as="element()"/>
+    <xsl:sequence select="if (exists(eo:target($ref))) then eo:twin($base) else $base"/>
+  </xsl:function>
   <!-- The name of the continuation $c among the continuations of the formation it sits in -->
   <xsl:function name="eo:cont" as="xs:string">
     <xsl:param name="c" as="element()"/>
@@ -217,32 +235,50 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <!-- The formation: one more void, the continuation, and a rewritten φ -->
+  <!--
+  The formation, as it was written, and its twin: one more void, the
+  continuation, and a rewritten φ. The formation stays, since a caller the
+  rewrite does not see, such as an atom, applies it to its own voids only.
+  -->
   <xsl:template match="o[not(@base) and @name][eo:cps(.)]">
     <xsl:variable name="f" select="."/>
     <xsl:variable name="calls" select="$f//o[@base = concat('ξ.ρ.', $f/@name)]"/>
     <xsl:variable name="tainted" select="eo:tainted($f, $calls)"/>
+    <xsl:next-match/>
+    <xsl:variable name="twin" as="element()">
+      <xsl:copy>
+        <xsl:apply-templates select="@*"/>
+        <xsl:attribute name="name" select="eo:twin($f/@name)"/>
+        <xsl:apply-templates select="o[@base='∅']"/>
+        <o base="∅" name="{$eo:k}">
+          <xsl:copy-of select="@line|@pos"/>
+        </o>
+        <xsl:apply-templates select="o[not(@base='∅') and not(@name='φ')] except $tainted"/>
+        <xsl:apply-templates select="o[@name='φ']" mode="body">
+          <xsl:with-param name="f" select="$f"/>
+          <xsl:with-param name="depth" select="0"/>
+          <xsl:with-param name="slot" select="concat('α', count(o[@base='∅' and not(@name='ρ')]))"/>
+          <xsl:with-param name="calls" select="$calls"/>
+          <xsl:with-param name="done" select="()"/>
+          <xsl:with-param name="tainted" select="$tainted"/>
+        </xsl:apply-templates>
+      </xsl:copy>
+    </xsl:variable>
+    <xsl:apply-templates select="$twin" mode="unlocated"/>
+  </xsl:template>
+  <!-- A copy of the twin without the locators it took from the formation, so that set-locators.xsl gives it locators of its own -->
+  <xsl:template match="@loc" mode="unlocated"/>
+  <xsl:template match="node()|@*" mode="unlocated">
     <xsl:copy>
-      <xsl:apply-templates select="@*"/>
-      <xsl:apply-templates select="o[@base='∅']"/>
-      <o base="∅" name="{$eo:k}">
-        <xsl:copy-of select="@line|@pos"/>
-      </o>
-      <xsl:apply-templates select="o[not(@base='∅') and not(@name='φ')] except $tainted"/>
-      <xsl:apply-templates select="o[@name='φ']" mode="body">
-        <xsl:with-param name="f" select="$f"/>
-        <xsl:with-param name="depth" select="0"/>
-        <xsl:with-param name="slot" select="concat('α', count(o[@base='∅' and not(@name='ρ')]))"/>
-        <xsl:with-param name="calls" select="$calls"/>
-        <xsl:with-param name="done" select="()"/>
-        <xsl:with-param name="tainted" select="$tainted"/>
-      </xsl:apply-templates>
+      <xsl:apply-templates select="node()|@*" mode="unlocated"/>
     </xsl:copy>
   </xsl:template>
-  <!-- An application of a rewritten formation from outside: the identity continuation -->
+  <!-- An application of a rewritten formation from outside: its twin, with the identity continuation -->
   <xsl:template match="o[@base]">
     <xsl:copy>
-      <xsl:apply-templates select="node()|@*"/>
+      <xsl:apply-templates select="@*"/>
+      <xsl:attribute name="base" select="eo:aimed(@base, .)"/>
+      <xsl:apply-templates select="node()"/>
       <xsl:call-template name="eo:identity">
         <xsl:with-param name="f" select="eo:target(.)"/>
       </xsl:call-template>
@@ -372,7 +408,7 @@
         <xsl:copy>
           <xsl:apply-templates select="@* except (@as, @name)"/>
           <xsl:copy-of select="$head"/>
-          <xsl:attribute name="base" select="eo:up($f/@name, $depth + 1)"/>
+          <xsl:attribute name="base" select="eo:up(eo:twin($f/@name), $depth + 1)"/>
           <xsl:attribute name="again">true</xsl:attribute>
           <xsl:apply-templates select="node()" mode="hop">
             <xsl:with-param name="f" select="$f"/>
@@ -389,7 +425,7 @@
       <xsl:when test="exists($left)">
         <xsl:variable name="call" select="$left[1]"/>
         <xsl:variable name="opened" select="($done, $call)"/>
-        <o base="{eo:up($f/@name, $depth + 1)}" again="true">
+        <o base="{eo:up(eo:twin($f/@name), $depth + 1)}" again="true">
           <xsl:copy-of select="$head"/>
           <xsl:copy-of select="$call/@line|$call/@pos"/>
           <xsl:apply-templates select="$call/node()" mode="hop">
@@ -433,7 +469,7 @@
           <xsl:copy>
             <xsl:apply-templates select="@* except (@as, @name)"/>
             <xsl:if test="@base">
-              <xsl:attribute name="base" select="eo:hopped(@base, 0, $depth, $f, $calls, $done, $tainted)"/>
+              <xsl:attribute name="base" select="eo:aimed(eo:hopped(@base, 0, $depth, $f, $calls, $done, $tainted), .)"/>
             </xsl:if>
             <xsl:attribute name="as">α0</xsl:attribute>
             <xsl:apply-templates select="node()" mode="hop">
@@ -477,7 +513,7 @@
         <xsl:copy>
           <xsl:apply-templates select="@*"/>
           <xsl:if test="@base">
-            <xsl:attribute name="base" select="eo:hopped(@base, $nesting, $depth, $f, $calls, $done, $tainted)"/>
+            <xsl:attribute name="base" select="eo:aimed(eo:hopped(@base, $nesting, $depth, $f, $calls, $done, $tainted), .)"/>
           </xsl:if>
           <xsl:apply-templates select="node()" mode="hop">
             <xsl:with-param name="f" select="$f"/>

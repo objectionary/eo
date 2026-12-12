@@ -20,32 +20,32 @@
 +version 0.0.0
 
 [^block] > to-output
-  [^output buffer] > write
-    write. > @
+  [^outlet payload] > write
+    next. > @
       [^sink offset] >> output-block
         true > @
-        seq * > [^block buffer] > write
+        seq * > [^tail part] > next
           if.
             gt.
-              block.offset.plus buffer.size
-              block.sink.output.block.size
+              tail.offset.plus part.size
+              tail.sink.outlet.block.size
             write.
-              block.sink.output.block.resized
-                block.offset.plus buffer.size
-              block.offset
-              buffer
-            block.sink.output.block.write block.offset buffer
-          block.sink.output-block
-            block.offset.plus buffer.size
+              tail.sink.outlet.block.resized
+                tail.offset.plus part.size
+              tail.offset
+              part
+            tail.sink.outlet.block.write tail.offset part
+          tail.sink.output-block
+            tail.offset.plus part.size
       | 0
-      buffer
+      payload
 
   eq. ++> can-make-an-output-from-malloc-and-write-to-it
     malloc.of
       10
       seq * > [mem]
-        write.
-          write.
+        next.
+          next.
             mem.to-output.write 01-02-03
             04-05-06-07
           08-09-A0

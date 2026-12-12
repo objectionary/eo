@@ -1,5 +1,5 @@
 # Tee input is an input that reads from the input it is taken off, writes to
-# provided `output` and behaves as that same input. It is a method of
+# provided `sink` and behaves as that same input. It is a method of
 # `input`.
 # To copy bytes input to memory you can do:
 # ```
@@ -22,24 +22,27 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^source output] > tee
-  [^tee size] > read
-    read. > @
+[^source sink] > tee
+  [^owner size] > read
+    seq * > @
+      ^. >> mirror
+        next.
+          owner.sink.write head
       input-block
-        tee.source
-        tee.output
-        --
-      size
-    [^op input output buffer] > input-block
-      buffer > @
-      [^block size] > read
+        head
+        mirror
+        as-bytes.
+          ^. (owner.source.read size).next >> head
+    [^op origin drain content] > input-block
+      content > @
+      [^block amount] > next
         seq * > @
-          ^. (block.output.write chunk).write >> written
+          ^. (block.drain.next portion).next >> written
           block.op.input-block
-            chunk
+            portion
             written
             as-bytes.
-              ^. (block.input.read size).read >> chunk
+              ^. (block.origin.next amount).next >> portion
 
   eq. ++> can-read-from-bytes-and-write-to-memory
     malloc.of
@@ -55,8 +58,8 @@
     malloc.of
       5
       seq * > [m]
-        read.
-          read.
+        next.
+          next.
             read.
               tee.
                 input 01-02-03-04-05.as-input
@@ -74,14 +77,14 @@
         [m1]
           malloc.of > @
             5
-            seq * > [^ m2] >>
+            seq * > [^owner m2] >>
               read.
                 tee.
                   input
-                    ^.source.tee m2.to-output
-                  ^.m1.to-output
+                    owner.origin.tee m2.to-output
+                  owner.m1.to-output
                 5
-              ^.m1.write 5 2A-
-              ^.m1
-          input 01-02-03-04-05.as-input > source
+              owner.m1.write 5 2A-
+              owner.m1
+          input 01-02-03-04-05.as-input > origin
       01-02-03-04-05-2A

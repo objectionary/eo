@@ -59,7 +59,7 @@ import org.eolang.cache.GlobalCache;
  * the file {@code atoms.yaml}, such as adding two numbers. {@link Planting}
  * writes that file into the directory of the world, next to where phino
  * answers: the operations of the atoms of the library, from the resources
- * of the module, and one row for every object the planting gave a row
+ * of the module, and one stub for every object the planting gave a stub
  * to. When phino meets an atom that is not in the file, it leaves that
  * atom as it is. Then the entry becomes a taint: nothing is guessed about
  * it, and nothing about it is turned into Java.</p>

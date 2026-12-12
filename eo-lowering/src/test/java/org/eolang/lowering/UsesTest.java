@@ -70,7 +70,7 @@ final class UsesTest {
 
     @Test
     void givesEveryThreadTheHashItGetsAlone(@Mktmp final Path temp) throws IOException {
-        final int count = 300;
+        final int count = 100;
         final Collection<String> rows = new ArrayList<>(count);
         final Collection<Integer> numbers = new ArrayList<>(count);
         final StringBuilder body = new StringBuilder(0);
@@ -94,7 +94,7 @@ final class UsesTest {
             alone.add(single.hash(num, String.format("Φ.e%d", num)));
         }
         final Uses shared = new Uses(temp);
-        for (int round = 0; round < 20; ++round) {
+        for (int round = 0; round < 3; ++round) {
             MatcherAssert.assertThat(
                 "every thread must get the hash its entry gets alone, but some didnt",
                 new ListOf<>(

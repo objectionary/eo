@@ -30,7 +30,7 @@ final class EOposixEOlstatTest {
                 new PhApplication(
                     new EOposix$EOlstat(),
                     new Bind(
-                        "path",
+                        "pathname",
                         new Data.ToPhi(
                             Files.createSymbolicLink(
                                 temp.resolve("ярлык"),

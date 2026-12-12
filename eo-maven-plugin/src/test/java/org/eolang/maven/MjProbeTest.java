@@ -61,7 +61,9 @@ final class MjProbeTest {
         final String found = new FakeMaven(temp)
             .with("tag", tag).with(
                 "objectionary",
-                (Scalar<Objectionary>) () -> new OyIndexed(new OyRemote(new ChRemote(tag)))
+                (Scalar<Objectionary>) () -> new OyIndexed(
+                    new OyRetried(new OyRemote(new ChRemote(tag)))
+                )
             )
             .withHelloWorld()
             .execute(new PpProbe())

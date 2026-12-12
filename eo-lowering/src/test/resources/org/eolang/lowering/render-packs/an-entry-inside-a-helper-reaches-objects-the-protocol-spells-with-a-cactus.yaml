@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # The entry is a helper the parser lifted out of the body of a formation
-# with a row, so the protocol spells it with a trailing 🌵, while its
+# with a stub, so the protocol spells it with a trailing 🌵, while its
 # locator keeps the name the parser gave it. An object the protocol names
 # inside it is still inside the entry, and the atom takes it by the name
 # the program that runs knows.
@@ -57,7 +57,12 @@ java: |
           return this.𝜎134();
       }
 
+      private Phi 𝜎134;
+
       private Phi 𝜎134() {
-          return new PhApplication(this.take("ρ").take("with-delimiter"), new Bind("acc", this.take("ρ").take("v🌵items").take("head")), new Bind("tup", this.take("ρ").take("v🌵items").take("tail")));
+          if (this.𝜎134 != null) {
+              return this.𝜎134;
+          }
+          return this.𝜎134 = new PhApplication(this.take("ρ").take("with-delimiter"), new Bind("acc", this.take("ρ").take("v🌵items").take("head")), new Bind("tup", this.take("ρ").take("v🌵items").take("tail")));
       }
   }

@@ -13,26 +13,28 @@
 [^text target replacement] > replaced
   matched.exists.not.if > @
     text
-    block.exists.if > [^text block accum start] >> rec-replaced
-      text.rec-replaced
+    block.exists.if > [^owner block accum start] >> rec-replaced
+      owner.rec-replaced
         block.next
         concat.
           accum.concat
-            reinit.slice
-              start
-              block.from.minus start
-          text.replacement
+            as-bytes.
+              reinit.slice
+                start
+                block.from.minus start
+          owner.replacement.as-bytes
         block.to
       string
         accum.concat
-          reinit.slice
-            start
-            reinit.length.minus start
+          as-bytes.
+            reinit.slice
+              start
+              reinit.length.minus start
     |
       matched
       --
       start.
-        next. >> matched
+        earliest. >> matched
           target.match
             string text! >> reinit
 
