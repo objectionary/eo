@@ -158,16 +158,26 @@ final class LnMethod implements Line {
                 "method continuation not allowed after horizontal application, try vertical application instead"
             );
         }
-        if (stack.top().kind() == Kind.ONLY_PHI) {
-            throw new ParseError(
-                this.span.line(), this.span.indent(),
-                "method continuation not allowed after only-phi formation"
-            );
+        final String unwrappable = LnMethod.unwrappable(stack.top().kind());
+        if (!unwrappable.isEmpty()) {
+            throw new ParseError(this.span.line(), this.span.indent(), unwrappable);
         }
         final String refusal = stack.top().refusal();
         if (!refusal.isEmpty()) {
             throw new ParseError(this.span.line(), this.span.indent(), refusal);
         }
+    }
+
+    private static String unwrappable(final Kind kind) {
+        final String message;
+        if (kind == Kind.ONLY_PHI) {
+            message = "method continuation not allowed after only-phi formation";
+        } else if (kind == Kind.VOID) {
+            message = "method continuation not allowed after void attribute";
+        } else {
+            message = "";
+        }
+        return message;
     }
 
     private Tokens dottedTokens() {
