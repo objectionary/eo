@@ -9,11 +9,6 @@
 # above U+10FFFF (`F4` with a `90`-`BF` second byte, and `F5`-`FF` leads) are
 # rejected. A sequence that is incomplete or malformed terminates the
 # computation, exactly like `slice` does for a truncated character.
-#
-# @todo #9891:30min Stop skipping 'too-deep-object' here. The formatter folds
-#  the hidden `>>` helpers of `length` onto their first reads and nests them
-#  deeper than the linter allows. Remove the `+unlint too-deep-object` meta once
-#  the formatter keeps them shallow.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
