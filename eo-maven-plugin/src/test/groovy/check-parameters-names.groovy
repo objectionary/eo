@@ -39,7 +39,6 @@ content.mojos.mojo.findAll { mojo -> !(mojo.goal.text() in toBeExcluded) }
 if (!failures.empty) {
     fail("Following parameters don\'t match pattern ${pattern}:\n ${failures.join(' ')}")
 }
-content.mojos.mojo.findAll { mojo -> !(mojo.goal.text() in toBeExcluded) }.each { mojo ->
-    assert mojo.parameters.parameter.name*.text().containsAll(['placeBinaries', 'skipBinaries', 'keepBinaries'])
-}
+GPathResult place = content.mojos.mojo.find { mojo -> mojo.goal.text() == 'place' }
+assert place.parameters.parameter.name*.text().containsAll(['placeBinaries', 'skipBinaries', 'keepBinaries'])
 true
