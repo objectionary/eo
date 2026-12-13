@@ -7,6 +7,7 @@ package org.eolang.parser;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.IntPredicate;
 
 /**
  * A stream-style token reader over one source-line body.
@@ -637,18 +638,30 @@ final class Tokens {
      * @return Index of the suffix, or -1
      */
     static int inlinePhi(final String text) {
+        return Tokens.topLevelMarker(text, idx -> Tokens.opensPhi(text, idx));
+    }
+
+    /**
+     * Find a marker outside strings and parenthesized expressions.
+     * The marker predicate may inspect the next two characters.
+     *
+     * @param text Source text
+     * @param marker Predicate checking a candidate position
+     * @return The first matching index, or -1
+     */
+    static int topLevelMarker(final String text, final IntPredicate marker) {
         int depth = 0;
         int found = -1;
         int idx = 0;
         while (idx < text.length() - 2 && found < 0) {
             final char glyph = text.charAt(idx);
-            if (glyph == '"' && Tokens.opensString(text, idx)) {
+            if (Tokens.opensString(text, idx)) {
                 idx = Tokens.closingQuote(text, idx);
             } else if (glyph == '(') {
                 depth = depth + 1;
             } else if (glyph == ')') {
                 depth = depth - 1;
-            } else if (depth == 0 && Tokens.opensPhi(text, idx)) {
+            } else if (depth == 0 && marker.test(idx)) {
                 found = idx;
             }
             idx = idx + 1;

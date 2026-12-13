@@ -23,7 +23,7 @@ import java.util.List;
  *
  * <p>The head of the text ends at the first space that sits at paren depth
  * 0 and outside any string literal, which is what {@link #space()} finds,
- * the way {@code Eo.topLevelMarker} finds other top-level markers.</p>
+ * the way {@code Tokens.topLevelMarker} finds other top-level markers.</p>
  *
  * @since 0.75.0
  */
