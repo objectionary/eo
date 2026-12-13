@@ -78,7 +78,10 @@ final class Lhs {
         return this.reversed() && !this.rargs().isEmpty();
     }
 
-    boolean bare(final Tokens tokens, final Value head, final boolean reversed) {
+    boolean bare() {
+        final Tokens tokens = new Tokens(this.span.body(), this.span);
+        final Value head = tokens.readValue();
+        final boolean reversed = tokens.reversedAhead(head);
         final boolean chained;
         if (reversed) {
             tokens.consumeDispatch();
@@ -96,7 +99,7 @@ final class Lhs {
         return empty && (chained || !head.group());
     }
 
-    private boolean reversed() {
+    boolean reversed() {
         final Tokens tokens = new Tokens(this.span.body(), this.span);
         return tokens.reversedAhead(tokens.readValue());
     }
