@@ -38,7 +38,9 @@
     os.is-windows.or > @
       seq *
         code.
-          posix.symlink d link
+          posix.symlink
+            string d
+            string link
         d.as-file.deleted
         link.as-file.deleted
         link.as-file.exists.not
@@ -57,7 +59,9 @@
     os.is-windows.or > @
       seq *
         code.
-          posix.symlink d link
+          posix.symlink
+            string d
+            string link
         link.as-file.deleted
         link.as-file.exists.not.and d.as-file.exists
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
@@ -67,7 +71,9 @@
     os.is-windows.or > @
       seq *
         code.
-          posix.symlink f link
+          posix.symlink
+            string f
+            string link
         link.as-file.deleted
         link.as-file.exists.not.and f.as-file.exists
     mktemp.tmpfile.as-path > f

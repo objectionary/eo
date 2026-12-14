@@ -34,7 +34,8 @@
       status.code > descriptor
       os.is-windows.if win32.errno posix.errno > errno
       called. > status
-        retry.opened chosen
+        retry.opened
+          string chosen
     | 0 > @
     [^retry index] > candidate
       path.delimiter.joined > @
@@ -99,7 +100,8 @@
   ++> can-create-an-empty-tmpfile
     if. > @
       eq.
-        temp.size -1
+        temp.size
+          -1 > [x]
         0
       seq *
         temp.deleted

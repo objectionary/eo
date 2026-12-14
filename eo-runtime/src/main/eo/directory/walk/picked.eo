@@ -17,7 +17,8 @@
     folder.matched
       glob
       rel
-    accum.with location.as-file
+    accum.with
+      file location
     accum
 
   eq. ++> can-skip-a-name-the-glob-does-not-match

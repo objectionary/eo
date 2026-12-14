@@ -67,8 +67,9 @@
       seq *
         code.
           posix.symlink
-            d.resolved "missing-target-2"
-            link
+            string
+              d.resolved "missing-target-2"
+            string link
         link.as-file.touched.pathname.eq link
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
     d.resolved "broken-link-2" > link
@@ -89,7 +90,9 @@
     os.is-windows.or > @
       seq *
         code.
-          posix.symlink target link
+          posix.symlink
+            string target
+            string link
         link.as-file.touched.exists.and target.as-file.exists
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
     d.resolved "broken-link" > link
@@ -118,7 +121,9 @@
           "w"
           x.write "seed-content" > [x]
         code.
-          posix.symlink target link
+          posix.symlink
+            string target
+            string link
         link.as-file.touched.exists.and
           link.as-file.size.eq 12
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d

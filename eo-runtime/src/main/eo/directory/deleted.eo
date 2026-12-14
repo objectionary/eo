@@ -35,8 +35,9 @@
       seq *
         code.
           posix.symlink
-            target.as-path
-            dir.as-path.resolved "broken-link"
+            string target.as-path
+            string
+              dir.as-path.resolved "broken-link"
         target.deleted
         dir.deleted.exists.not
     as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
@@ -47,8 +48,9 @@
       seq *
         code.
           posix.symlink
-            target.as-path
-            dir.as-path.resolved "link"
+            string target.as-path
+            string
+              dir.as-path.resolved "link"
         dir.deleted.exists.not.and target.exists
     as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
     as-dir. (directory mktemp.tmpfile.deleted).made.as-path > target
