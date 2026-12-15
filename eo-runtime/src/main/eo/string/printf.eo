@@ -26,7 +26,8 @@
 # counter `spec` reports as `counter`, appending the text `spec` reports
 # as `piece`. Since `spec` needs the argument it formats, and only `spec`
 # knows which argument the specifier picks, `walk` makes `spec` twice:
-# once without the argument, to read `idx`, and once with it.
+# once without the argument, to read `idx`, and once with the bytes of it,
+# since `spec` reads nothing else of an argument.
 #
 # The attributes `raw`, `span`, and `given` are public, because `spec`,
 # living in another file, reads the format and the count of arguments
@@ -70,10 +71,9 @@
               owner.spec >> step
                 number cursor
                 auto
-                owner.args.at
-                  number
-                    idx.
-                      owner.spec (number cursor) auto
+                as-bytes.
+                  owner.args.at
+                    number (owner.spec (number cursor) auto).idx
             step.counter
             acc.concat step.piece
           owner.walk
