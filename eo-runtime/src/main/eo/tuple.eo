@@ -2,6 +2,9 @@
 # An ordered, immutable collection of elements.
 # Each link skips one block of the skew-binary expansion of its length.
 # Its destination length is available before the link itself is followed.
+# Two tuples are equal when they have the same length and their elements
+# are equal byte by byte, each compared with the `as-bytes` of its pair, so a
+# tuple nested inside another one cannot be compared.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -59,7 +62,7 @@
         first.length.eq 0
         true
         if.
-          first.head.eq second.head
+          first.head.eq second.head.as-bytes
           comparison.receq first.tail second.tail
           false
       | list b
@@ -226,16 +229,6 @@
       tuple.empty.with 3
       0
     3
-
-  eq. ++> can-equal-a-nested-tuple
-    *
-      * 0 1
-      * 4 0
-      * 7 3
-    *
-      * 0 1
-      * 4 0
-      * 7 3
 
   eq. ++> can-equal-another-tuple
     *
@@ -493,6 +486,14 @@
       3
       4
     -6
+
+  eq. --> stops-on-comparing-nested-tuples
+    *
+      * 0 1
+      * 7 3
+    *
+      * 0 1
+      * 7 3
 
   tuple.empty.head --> stops-on-taking-the-head-of-an-empty-tuple
 
