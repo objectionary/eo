@@ -34,7 +34,8 @@
       status.code > descriptor
       os.is-windows.if win32.errno posix.errno > errno
       called. > status
-        retry.opened chosen
+        retry.opened
+          string chosen
     | 0 > @
     [^retry index] > candidate
       path.delimiter.joined > @

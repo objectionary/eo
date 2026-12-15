@@ -223,7 +223,7 @@
         fd.gt -1
     code. > fd
       win32.open
-        mktemp.tmpfile.as-path
+        mktemp.tmpfile.pathname
         win32.wronly.plus win32.trunc
         win32.rights
 
@@ -262,7 +262,7 @@
     seq *
       code.
         win32.open
-          mktemp.tmpfile.as-path
+          mktemp.tmpfile.pathname
           plus.
             win32.rdonly.plus win32.creat
             win32.exclusive
