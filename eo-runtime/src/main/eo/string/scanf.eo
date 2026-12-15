@@ -238,7 +238,8 @@
               position.plus 1
               accumulated.chained
                 * "([+-]?\\d+)"
-              found.with "d"
+              found.chained
+                * "d"
               false
             if.
               ch.eq "f"
@@ -246,7 +247,8 @@
                 position.plus 1
                 accumulated.chained
                   * "([+-]?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)"
-                found.with "f"
+                found.chained
+                  * "f"
                 false
               if.
                 ch.eq "s"
@@ -254,7 +256,8 @@
                   position.plus 1
                   accumulated.chained
                     * "(\\S*)"
-                  found.with "s"
+                  found.chained
+                    * "s"
                   false
                 T "Unsupported format specifier"
         if.
@@ -304,7 +307,7 @@
   | >> tokens
     0
     ""
-    *
+    ""
     false
 
   eq. ++> can-scan-a-complex-format
