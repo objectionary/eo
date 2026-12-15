@@ -36,15 +36,13 @@ import org.apache.maven.plugins.annotations.Parameter;
  *
  * @since 0.64.0
  * @todo #10167:90min Turn {@code vet.rigid} on in {@code eo-runtime/pom.xml},
- *  once {@code vet} warns of no void there. It still warns of 44 of them.
- *  Of those, 15 are inside {@code string.regex}, whose character sets,
- *  parser steps and match results share no object they all decorate, as
- *  its nodes share {@code vertex}, and four more are like them elsewhere,
- *  such as the readers of {@code input}. Another 23 take any object by design, such as the
- *  elements of {@code tuple} or the two branches of a {@code bool}. The
- *  last two are the fallbacks of {@code file.size}, handed over with a void
- *  open, and a void of {@code string.chained} that gets a string and a
- *  tuple.
+ *  once {@code vet} warns of no void there. It still warns of 25 of them.
+ *  Of those, 23 take any object by design, such as the elements of
+ *  {@code tuple} or the two branches of a {@code bool}, and no object
+ *  {@code infer} makes up can help them, since their kinds already
+ *  decorate data. The last two are the fallbacks of {@code file.size},
+ *  handed over with a void open, and a void of {@code string.chained}
+ *  that gets a string and a tuple.
  */
 @Mojo(
     name = "vet",

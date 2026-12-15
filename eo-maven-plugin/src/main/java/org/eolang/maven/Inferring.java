@@ -5,14 +5,21 @@
 package org.eolang.maven;
 
 import com.jcabi.log.Logger;
+import com.jcabi.xml.XML;
 import com.jcabi.xml.XMLDocument;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
+import java.util.function.UnaryOperator;
 import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.Sorted;
 import org.eolang.inference.Answers;
+import org.eolang.inference.Decorated;
+import org.eolang.inference.Decoratees;
 import org.eolang.inference.Facts;
 import org.eolang.inference.Names;
 import org.eolang.inference.Prepared;
@@ -45,6 +52,18 @@ import org.eolang.inference.Walk;
  * {@code answers.xml} beside it: for every place, which objects it can be
  * when Java runs the program. It knows a few names of the program, the
  * {@link Names}, and nothing else of it.</p>
+ *
+ * <p>When the answers leave a void bound to kinds that share no object,
+ * {@link Decoratees} makes up one for them and writes it down in
+ * {@code decoratees.xml} beside the other two tables (#10228). The program
+ * is then not what the answers describe any more: every such kind
+ * decorates a new object. So the files are prepared again into the
+ * directory {@code decorated} beside the tables, with the kinds decorated
+ * by {@link Decorated} and the new objects among them, and the facts and
+ * the answers are written once more, over the first ones. The prepared
+ * files of the program stay as they were, and no later goal compiles the
+ * new objects: they exist only for the answers, which name them as the
+ * least objects of those voids.</p>
  *
  * @since 0.67.0
  */
@@ -80,7 +99,13 @@ final class Inferring implements Step {
     private final Names names;
 
     /**
-     * Ctor.
+     * The locators of the top-level objects the program wrote itself, the
+     * only ones whose kinds may decorate a made-up object.
+     */
+    private final Collection<String> owned;
+
+    /**
+     * Ctor, for a program that owns none of its objects.
      *
      * @param xmirs The XMIR files the facts are read from
      * @param parsed The directory those files come from
@@ -92,37 +117,48 @@ final class Inferring implements Step {
         final Iterable<Path> xmirs, final Path parsed, final Path pre, final Path rows,
         final Names known
     ) {
+        this(xmirs, parsed, pre, rows, known, Collections.emptyList());
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param xmirs The XMIR files the facts are read from
+     * @param parsed The directory those files come from
+     * @param pre The directory for the prepared XMIR files
+     * @param rows The directory for {@code facts.xml} and {@code answers.xml}
+     * @param known The names of the program the engine has to know
+     * @param own The locators of the top-level objects the program wrote
+     * @checkstyle ParameterNumberCheck (5 lines)
+     */
+    Inferring(
+        final Iterable<Path> xmirs, final Path parsed, final Path pre, final Path rows,
+        final Names known, final Collection<String> own
+    ) {
         this.sources = xmirs;
         this.input = parsed;
         this.prepared = pre;
         this.tables = rows;
         this.names = known;
+        this.owned = own;
     }
 
     @Override
     public void exec() throws IOException {
         if (Files.exists(this.input)) {
-            new Deleted(this.prepared.toFile()).get();
-            if (Files.exists(this.prepared)) {
-                throw new IOException(
-                    Logger.format(
-                        "Can't clean up %[file]s: prepared XMIRs of an earlier run are still there, and inferring them together with the current ones would describe sources that no longer exist",
-                        this.prepared
-                    )
+            this.inferred(this.prepared, UnaryOperator.identity(), Collections.emptyMap());
+            new Deleted(this.tables.resolve("decorated").toFile()).get();
+            final Path made = this.tables.resolve("decoratees.xml");
+            final int count = new Decoratees(this.tables, this.owned).write(made);
+            if (count > 0) {
+                Logger.info(
+                    this,
+                    "Made up %d object(s) for kinds that share none, they are in %[file]s",
+                    count, made
                 );
+                final Decorated decorated = new Decorated(made);
+                this.inferred(this.tables.resolve("decorated"), decorated, decorated.objects());
             }
-            Files.createDirectories(this.prepared);
-            this.ready();
-            new Facts().follow(this.prepared, this.tables);
-            final long start = System.currentTimeMillis();
-            new Answers(new Walk(this.tables.resolve("facts.xml"), this.names))
-                .write(this.tables.resolve("answers.xml"));
-            Logger.info(
-                this,
-                "The facts and the answers of the program are in %[file]s (%s), the answers took %[ms]s",
-                this.tables, new Tabled(this.tables).asString(),
-                System.currentTimeMillis() - start
-            );
         } else {
             Logger.info(
                 this, "The directory %[file]s is absent, nothing to infer from it",
@@ -131,7 +167,42 @@ final class Inferring implements Step {
         }
     }
 
-    private void ready() throws IOException {
+    private void inferred(
+        final Path home, final UnaryOperator<XML> before, final Map<String, XML> more
+    ) throws IOException {
+        new Deleted(home.toFile()).get();
+        if (Files.exists(home)) {
+            throw new IOException(
+                Logger.format(
+                    "Can't clean up %[file]s: prepared XMIRs of an earlier run are still there, and inferring them together with the current ones would describe sources that no longer exist",
+                    home
+                )
+            );
+        }
+        Files.createDirectories(home);
+        this.ready(home, before);
+        for (final Map.Entry<String, XML> object : more.entrySet()) {
+            Files.write(
+                home.resolve(
+                    String.format("%s.xmir", object.getKey().substring("Φ.".length()))
+                ),
+                new Prepared().apply(object.getValue()).toString()
+                    .getBytes(StandardCharsets.UTF_8)
+            );
+        }
+        new Facts().follow(home, this.tables);
+        final long start = System.currentTimeMillis();
+        new Answers(new Walk(this.tables.resolve("facts.xml"), this.names))
+            .write(this.tables.resolve("answers.xml"));
+        Logger.info(
+            this,
+            "The facts and the answers of the program are in %[file]s (%s), the answers took %[ms]s",
+            this.tables, new Tabled(this.tables).asString(),
+            System.currentTimeMillis() - start
+        );
+    }
+
+    private void ready(final Path home, final UnaryOperator<XML> before) throws IOException {
         final Prepared train = new Prepared();
         for (final Path source : new Sorted<>(
             new Filtered<>(
@@ -139,11 +210,12 @@ final class Inferring implements Step {
                 this.sources
             )
         )) {
-            final Path target = this.prepared.resolve(this.input.relativize(source));
+            final Path target = home.resolve(this.input.relativize(source));
             Files.createDirectories(target.getParent());
             Files.write(
                 target,
-                train.apply(new XMLDocument(source)).toString().getBytes(StandardCharsets.UTF_8)
+                train.apply(before.apply(new XMLDocument(source))).toString()
+                    .getBytes(StandardCharsets.UTF_8)
             );
         }
     }
