@@ -31,10 +31,10 @@ import javax.xml.stream.XMLStreamReader;
  * objects bound to each of them off its row in {@code answers.xml}: every
  * object any set of labels names. A terminator, an unknown and data name
  * no object, and the objects the copies reduce to are left aside, since
- * they say what the void becomes, not what it is bound to. A void whose
- * least object is {@code bytes}, {@code string}, {@code number} or
- * {@code tuple} is left aside too: every object bound to it decorates that
- * object, so the void can always be seen as it (#10151). So is a callback,
+ * they say what the void becomes, not what it is bound to. A void that
+ * has a least object is left aside too, whatever that object is: every
+ * object bound to it decorates that object, so the void can always be seen
+ * as it (#10151). So is a callback,
  * a void bound only to local formations: those written in a test, in an
  * argument, or inside an auto-named object, which no other object can reach
  * by its name. Every such formation is a kind of its own, so a void that
@@ -122,8 +122,7 @@ final class Mixed {
     private static boolean suspect(
         final String loc, final Set<String> voids, final Set<String> kinds, final String least
     ) {
-        return voids.contains(loc) && kinds.size() > 1
-            && !Set.of("Φ.bytes", "Φ.string", "Φ.number", "Φ.tuple").contains(least)
+        return voids.contains(loc) && kinds.size() > 1 && least.isEmpty()
             && !kinds.stream().allMatch(kind -> Mixed.LOCAL.matcher(kind).find());
     }
 

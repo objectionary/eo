@@ -25,8 +25,9 @@ import org.apache.maven.plugins.annotations.Parameter;
  * void, the one every object bound there can be seen as, is bytes, a
  * string, a number or a tuple, and the atom it builds may be wrong for the
  * other callers (#10150). So every void that the copies bind to objects of
- * more than one kind, as {@link Mixed} finds them, gets one warning in the
- * log, and the EO code that binds it can be fixed later.</p>
+ * more than one kind, with no least object they all can be seen as, as
+ * {@link Mixed} finds them, gets one warning in the log, and the EO code
+ * that binds it can be fixed later.</p>
  *
  * <p>This is no verdict on the program, so by default nothing of it fails
  * the build. With {@link #rigid} set, the build fails once every warning is
