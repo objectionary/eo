@@ -98,9 +98,7 @@
 
   ++> can-create-an-empty-tmpfile
     if. > @
-      eq.
-        temp.size -1
-        0
+      temp.size.eq 0
       seq *
         temp.deleted
         true
