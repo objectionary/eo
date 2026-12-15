@@ -117,6 +117,19 @@ final class Sources {
     }
 
     /**
+     * The directory with {@code facts.xml} and {@code answers.xml} of the
+     * program.
+     *
+     * @return The directory
+     * @throws IOException If a file cannot be written or read
+     */
+    Path tables() throws IOException {
+        final Path facts = this.facts();
+        new Answers(new Walk(facts, this.names)).write(facts.resolveSibling("answers.xml"));
+        return facts.getParent();
+    }
+
+    /**
      * The file {@code facts.xml} of the program.
      *
      * @return The file

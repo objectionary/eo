@@ -4,9 +4,10 @@
 # yamllint disable rule:line-length
 # The copies of retried put a number into fraction twice and the formation
 # five once. Five decorates a number, so its chain reaches the number the
-# other copies put there. Yet five has a void of its own, z, so it cannot be
-# seen as that number, though it is no bare formation, since zed is an
-# attribute of its own, and fraction has no least.
+# other copies put there. Yet five goes in as it is, with its void z open,
+# so it is still a function of z and cannot be seen as that number, though
+# it is no bare formation, since zed is an attribute of its own, and
+# fraction has no least.
 sources:
   retried.eo: |
     [fraction] > retried

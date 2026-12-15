@@ -730,19 +730,21 @@
 
   eq. ++> can-search-from-a-position
     3
-    at.
-      searched.
-        "/a/".regex.match "xaxa"
-        2
-      0
+    number
+      at.
+        searched.
+          "/a/".regex.match "xaxa"
+          2
+        0
 
   eq. ++> can-search-from-the-text-length
     3
-    at.
-      searched.
-        "/$/".regex.match "abc"
-        3
-      1
+    number
+      at.
+        searched.
+          "/$/".regex.match "abc"
+          3
+        1
 
   not. ++> can-stop-at-a-terminal-zero-width-match
     exists. ("/$/".regex.match "x").earliest.next

@@ -103,12 +103,16 @@ it is nearer: every other object that all the chains reach is on the chain
 of the named one too, so the named one decorates them all. The least is
 absent when the chains share no object, as with a number next to an object
 that decorates nothing, and when two objects that no copy binds are equally
-near. It is absent as well when one of the named objects has a void other
-than `φ`, such as the `x` of `42 > [x]`, a fallback a caller hands over: an
-object with a void of its own cannot be seen as the object it decorates,
-even when every chain reaches it. It says what every bound object can be
-seen as, not that they all behave alike: an attribute that an object on the
-way down a chain overrides answers differently in the objects above it.
+near. It is absent as well when one of the named objects is a copy that
+leaves a void other than `φ` unbound, such as `42 > [x]`, a fallback a
+caller hands over with its `x` open, or `pair 3`, which binds the `a` of
+`[a b] > pair` and leaves its `b` open: such a copy is still a function of
+that void and cannot be seen as the object it decorates, even when every
+chain reaches it. A copy that binds every void, as `five 3` binds the `z`
+of `[z] > five`, is no function any more and can. It says what every bound
+object can be seen as, not that they all behave alike: an attribute that an
+object on the way down a chain overrides answers differently in the objects
+above it.
 
 A copy is named by its formation, but a copy of a decorator is named by what
 its `@` gives. Two rows are the exception and name the formation of each
