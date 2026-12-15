@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The copies of retried put a number into fraction twice and a copy of five
+# once. Five has a void of its own, z, but the copy binds it to 3, so no void
+# of that copy is left open. The copy is no longer a function of z, it is a
+# number, the same as f(a, b) is a value once both a and b are given, and
+# the number the other copies put there is the least of fraction.
+sources:
+  retried.eo: |
+    [fraction] > retried
+      fraction > @
+  five.eo: |
+    [z] > five
+      number z > @
+      z > zed
+  app.eo: |
+    [] > app
+      retried 1 > first
+      retried 2 > second
+      retried (five 3) > third
+answers:
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='2']/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='1']/is[@loc='Φ.five']
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/least[@loc='Φ.number']

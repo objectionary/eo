@@ -18,14 +18,17 @@ import java.util.Set;
  * each argument, the one void it lands in; for each formation with
  * study copies among the copies of it that count, how many of them are
  * study copies; and the places of the voids, the {@code ρ} left out, whose
- * rows the least object of #10151 is written on.</p>
+ * rows the least object of #10151 is written on, each with the labels of
+ * its row that name a copy leaving a void other than {@code φ} unbound
+ * (#10221).</p>
  *
  * @param sets The sets of labels, by place
  * @param reduction What the copies reduce to, by formation, by {@code ^},
  *  or by object a name is read off
  * @param lands The void each argument lands in, by place
  * @param study The study copies that count, by formation
- * @param voids The places of the voids, the {@code ρ} left out
+ * @param voids The labels that name a copy with a void left unbound, by
+ *  place of a void, the {@code ρ} left out
  * @since 0.76.0
  */
 record Told(
@@ -33,6 +36,6 @@ record Told(
     Map<String, Map<String, Integer>> reduction,
     Map<String, String> lands,
     Map<String, Integer> study,
-    Set<String> voids
+    Map<String, Set<String>> voids
 ) {
 }

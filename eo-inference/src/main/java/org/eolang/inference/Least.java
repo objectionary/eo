@@ -10,7 +10,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,9 +26,12 @@ import java.util.TreeSet;
  * is the nearest of these objects that every chain reaches. When there is no
  * such object among them, it is the nearest object that all the chains
  * reach, unless two are equally near (#10194). There is no least when two or
- * more objects are named and one of them has a void other than {@code φ},
- * such as the {@code x} of {@code 42 > [x]}, since such an object cannot be
- * seen as what it decorates.</p>
+ * more objects are named and one of them is a copy that leaves a void other
+ * than {@code φ} unbound, such as {@code 42 > [x]} handed over with its
+ * {@code x} open, since such a copy is still a function of that void and
+ * cannot be seen as what it decorates. A copy that binds every void, as
+ * {@code five 3} binds the {@code z} of {@code [z] > five}, is no function
+ * any more and can (#10221).</p>
  *
  * @since 0.76.0
  */
@@ -41,9 +43,10 @@ final class Least {
     private final Map<String, Map<String, Integer>> table;
 
     /**
-     * The objects that have a void other than {@code φ}.
+     * The labels that name a copy with a void other than {@code φ} left
+     * unbound, by place of a void.
      */
-    private final Set<String> voided;
+    private final Map<String, Set<String>> open;
 
     /**
      * The labels that name no object.
@@ -57,37 +60,41 @@ final class Least {
      * @param marks The labels that name no object
      */
     Least(final Told told, final Set<String> marks) {
-        this(told.sets(), Least.owners(told.voids()), marks);
+        this(told.sets(), told.voids(), marks);
     }
 
     /**
      * Ctor.
      *
      * @param table The sets of labels, by place
-     * @param voided The objects that have a void other than {@code φ}
+     * @param open The labels that name a copy with a void left unbound, by
+     *  place of a void
      * @param marks The labels that name no object
      */
     Least(
-        final Map<String, Map<String, Integer>> table, final Set<String> voided,
+        final Map<String, Map<String, Integer>> table, final Map<String, Set<String>> open,
         final Set<String> marks
     ) {
         this.table = table;
-        this.voided = voided;
+        this.open = open;
         this.marks = marks;
     }
 
     /**
      * The least object of a void, or an empty string when there is none.
      *
-     * @param sets The sets of labels of the void, by group
+     * @param place The place of the void
      * @return The locator of the least object, or an empty string
      */
-    String of(final Map<String, Integer> sets) {
-        final List<String> objects = this.named(sets.keySet());
+    String of(final String place) {
+        final List<String> objects = this.named(
+            this.table.getOrDefault(place, Collections.emptyMap()).keySet()
+        );
+        final Set<String> functions = this.open.getOrDefault(place, Collections.emptySet());
         final String found;
         if (objects.size() == 1) {
             found = objects.get(0);
-        } else if (objects.isEmpty() || objects.stream().anyMatch(this.voided::contains)) {
+        } else if (objects.isEmpty() || objects.stream().anyMatch(functions::contains)) {
             found = "";
         } else {
             found = this.nearest(objects);
@@ -164,16 +171,5 @@ final class Least {
         return rings.headMap(Integer.MAX_VALUE).values().stream()
             .findFirst()
             .orElse(Collections.emptyList());
-    }
-
-    private static Set<String> owners(final Set<String> voids) {
-        final Set<String> found = new HashSet<>(0);
-        for (final String place : voids) {
-            final int dot = place.lastIndexOf('.');
-            if (!"φ".equals(place.substring(dot + 1))) {
-                found.add(place.substring(0, dot));
-            }
-        }
-        return found;
     }
 }

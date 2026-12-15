@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The copies of retried put a number into fraction twice and a copy of pair
+# once. Pair decorates its first void, a number here, but the copy binds
+# only a and leaves b open, so it is still a function of b, the same as
+# f(4) is still a function when f takes two arguments, and fraction has no
+# least.
+sources:
+  retried.eo: |
+    [fraction] > retried
+      fraction > @
+  pair.eo: |
+    [a b] > pair
+      a > @
+      b > second
+  app.eo: |
+    [] > app
+      retried 1 > first
+      retried 2 > second
+      retried (pair 3) > third
+answers:
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='2']/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='1']/is[@loc='Φ.pair']
+  - /answers[not(o[@loc='Φ.retried.v🌵fraction']/least)]
