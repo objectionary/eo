@@ -2,9 +2,10 @@
 # reads one specifier of the format, starting at the `%` found by `walk`,
 # and tells `walk` how to go on: `next` is the position right after the
 # specifier, `counter` is the index of the next sequential argument, and
-# `piece` is the text the specifier turns into, which is the argument `arg`
-# converted and padded. `idx` is the index of the argument the specifier
-# picks, so that `walk` can find `arg` before handing it over. Its receiver
+# `piece` is the text the specifier turns into, which is `arg`, the bytes of
+# the argument, converted and padded. `idx` is the index of the argument the
+# specifier picks, so that `walk` can find it before handing its bytes over.
+# Its receiver
 # is the `printf` it works for, so it reads the bytes of the format and the
 # count of arguments through it.
 #
