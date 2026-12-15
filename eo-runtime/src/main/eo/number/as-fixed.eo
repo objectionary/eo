@@ -20,6 +20,13 @@
 # carried through more divisions the larger `places` was. The sign is judged
 # by that same capped scale, so a negative value whose printed digits are all
 # zero drops its `-` however many places were asked for.
+#
+# The last digit is rounded half up on the exact product of the fraction
+# and the scale, not on that product rounded to a double. When the double
+# lands on a half, `halved` splits both factors by Dekker's method, as
+# `power` does, and the sign of what the multiplication dropped picks the
+# side. So `0.045` with two places becomes `0.04`, as `0.145` becomes
+# `0.14`, since both are a little below the half as doubles (#8235).
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -55,9 +62,8 @@
           if. > @
             eq.
               fixed.round >> digits
-                times.
-                  a.minus a.floor
-                  fixed.scale
+                a.minus a.floor
+                fixed.scale
               fixed.scale
             if. > [^frac unit rest] >> written
               frac.fixed.places.eq 0
@@ -110,17 +116,41 @@
                 times. (value.div 10).floor 10
             48
         acc
-  [value] > round
+  [part multiplier] > round
     if. > @
-      gte.
-        value.minus
-          number
-            value.floor >> whole!
-        0.5
+      or.
+        gt.
+          minus. >> share
+            part.times multiplier >> product
+            number whole
+          0.5
+        and.
+          share.eq 0.5
+          gte.
+            plus.
+              plus.
+                plus.
+                  minus.
+                    times.
+                      top.
+                        halved part >> left
+                      top.
+                        halved multiplier >> right
+                    product
+                  left.top.times right.foot
+                left.foot.times right.top
+              left.foot.times right.foot
+            0
       plus.
-        number whole
+        number
+          product.floor >> whole!
         1
       number whole
+    [x] >> halved
+      x.minus top > foot
+      minus. > top
+        x.times 134217729 >> spread
+        spread.minus x
   if. > [^fixed count acc] >> zeros
     count.eq 0
     acc
@@ -331,13 +361,34 @@
     string
       -0.125.as-fixed 2
 
-  eq. ++> can-round-a-scaled-decimal-half-up
-    "0.2"
+  eq. ++> can-round-a-scaled-decimal-below-half-down
+    "0.1"
     string
       0.15.as-fixed 1
+
+  eq. ++> can-round-a-fraction-scaled-onto-half-down
+    "0.04"
+    string
+      0.045.as-fixed 2
+
+  eq. ++> can-round-a-fraction-scaled-below-half-down
+    "0.14"
+    string
+      0.145.as-fixed 2
+
+  eq. ++> can-round-a-fraction-scaled-onto-half-down-like-its-neighbour
+    "0.24"
+    string
+      0.245.as-fixed 2
+
+  eq. ++> can-round-a-fraction-below-half-down-past-the-integer-part
+    "2.67"
+    string
+      2.675.as-fixed 2
 
   eq. ++> can-round-a-half-up
     3
     round.
       1.as-fixed 2
-      2.5
+      0.25
+      10
