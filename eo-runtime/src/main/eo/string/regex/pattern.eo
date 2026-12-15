@@ -11,8 +11,9 @@
 # live in `regex.eo`. Only `flag` and `worded` stay in `regex`, because
 # `compile` needs them too, so `pattern` reads them through its receiver.
 # Every node of the matcher, such as `any`, `choice`, or `literal`,
-# decorates `vertex`, a node that matches nothing, so a void that takes a
-# node, such as the `child` of `greedy`, can be seen as a `vertex`.
+# decorates `vertex`, a node whose `run` must never be called, so a void
+# that takes a node, such as the `child` of `greedy`, can be seen as a
+# `vertex`.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -2255,7 +2256,7 @@
       regex.raised c
       c
   [] >> vertex
-    nothing > [s position captures k] > run
+    T > [s position captures k] > run
   if. > [b] >> width
     00-.eq
       b.and 80-
