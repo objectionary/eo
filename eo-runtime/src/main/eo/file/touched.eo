@@ -117,6 +117,7 @@
         target.as-file.open
           "w"
           x.write "seed-content" > [x]
+          T
         code.
           posix.symlink target link
         link.as-file.touched.exists.and

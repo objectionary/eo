@@ -34,6 +34,7 @@
                 10.power
                   number raw
               6
+              T
             "10.000000".as-bytes
           as-bool.
             mantissa.eq "-10.000000".as-bytes >> carried!
