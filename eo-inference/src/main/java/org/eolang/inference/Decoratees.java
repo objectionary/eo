@@ -61,6 +61,17 @@ public final class Decoratees {
     private static final Pattern LOCAL = Pattern.compile("\\.(a🌵|p🌵|n🌵|α\\d)");
 
     /**
+     * The names a made-up object never holds: the decoratee, the atom, and
+     * the names the compiler made.
+     */
+    private static final Pattern HIDDEN = Pattern.compile("^(φ|λ|a🌵.*|p🌵.*|n🌵.*)$");
+
+    /**
+     * The end of a line in the table.
+     */
+    private static final String EOL = String.valueOf('\n');
+
+    /**
      * The directory with {@code facts.xml} and {@code answers.xml}.
      */
     private final Path tables;
@@ -97,18 +108,22 @@ public final class Decoratees {
         );
         Files.createDirectories(file.toAbsolutePath().getParent());
         try (Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            out.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<decoratees>\n");
+            out.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>").append(Decoratees.EOL)
+                .append("<decoratees>").append(Decoratees.EOL);
             for (int idx = 0; idx < groups.size(); ++idx) {
-                out.append("  <o loc=\"Φ.a🌵inf-").append(String.valueOf(idx + 1)).append("\">\n");
+                out.append("  <o loc=\"Φ.a🌵inf-").append(String.valueOf(idx + 1))
+                    .append("\">").append(Decoratees.EOL);
                 for (final String kind : groups.get(idx)) {
-                    out.append("    <kind loc=\"").append(Decoratees.quoted(kind)).append("\"/>\n");
+                    out.append("    <kind loc=\"").append(Decoratees.quoted(kind))
+                        .append("\"/>").append(Decoratees.EOL);
                 }
                 for (final String name : Decoratees.shared(groups.get(idx), names)) {
-                    out.append("    <attr name=\"").append(Decoratees.quoted(name)).append("\"/>\n");
+                    out.append("    <attr name=\"").append(Decoratees.quoted(name))
+                        .append("\"/>").append(Decoratees.EOL);
                 }
-                out.append("  </o>\n");
+                out.append("  </o>").append(Decoratees.EOL);
             }
-            out.append("</decoratees>\n");
+            out.append("</decoratees>").append(Decoratees.EOL);
         }
         return groups.size();
     }
@@ -116,42 +131,47 @@ public final class Decoratees {
     private List<Set<String>> kinds(
         final Path answers, final Map<String, Set<String>> names, final Set<String> voids
     ) throws IOException {
-        final List<Set<String>> found = new ArrayList<>(0);
         try (InputStream input = Files.newInputStream(answers)) {
-            final XMLStreamReader xml = Decoratees.reader(input);
-            final Deque<String> path = new ArrayDeque<>(0);
-            String loc = "";
-            boolean least = false;
-            Set<String> kinds = new TreeSet<>(new CodeOrder());
-            while (xml.hasNext()) {
-                final int event = xml.next();
-                if (event == XMLStreamConstants.START_ELEMENT) {
-                    if ("o".equals(xml.getLocalName())) {
-                        loc = xml.getAttributeValue(null, "loc");
-                        least = false;
-                        kinds = new TreeSet<>(new CodeOrder());
-                    } else if ("least".equals(xml.getLocalName())) {
-                        least = true;
-                    } else if ("is".equals(xml.getLocalName()) && !path.contains("reduced")) {
-                        kinds.add(xml.getAttributeValue(null, "loc"));
-                    }
-                    path.push(xml.getLocalName());
-                } else if (event == XMLStreamConstants.END_ELEMENT) {
-                    path.pop();
-                    if ("o".equals(xml.getLocalName()) && voids.contains(loc) && !least
-                        && this.lonely(kinds, names)) {
-                        found.add(kinds);
-                    }
-                }
-            }
+            return this.rows(Decoratees.reader(input), names, voids);
         } catch (final XMLStreamException ex) {
             throw new IOException(String.format("Cannot read the answers in %s", answers), ex);
+        }
+    }
+
+    private List<Set<String>> rows(
+        final XMLStreamReader xml, final Map<String, Set<String>> names, final Set<String> voids
+    ) throws XMLStreamException {
+        final List<Set<String>> found = new ArrayList<>(0);
+        final Deque<String> path = new ArrayDeque<>(0);
+        String loc = "";
+        Set<String> kinds = new TreeSet<>(new CodeOrder());
+        while (xml.hasNext()) {
+            final int event = xml.next();
+            if (event == XMLStreamConstants.START_ELEMENT) {
+                if ("o".equals(xml.getLocalName())) {
+                    loc = xml.getAttributeValue(null, "loc");
+                    kinds = new TreeSet<>(new CodeOrder());
+                } else if ("least".equals(xml.getLocalName())) {
+                    kinds.clear();
+                } else if ("is".equals(xml.getLocalName()) && !path.contains("reduced")) {
+                    kinds.add(xml.getAttributeValue(null, "loc"));
+                }
+                path.push(xml.getLocalName());
+            } else if (event == XMLStreamConstants.END_ELEMENT) {
+                path.pop();
+                if ("o".equals(xml.getLocalName())
+                    && this.lonely(voids.contains(loc), kinds, names)) {
+                    found.add(kinds);
+                }
+            }
         }
         return found;
     }
 
-    private boolean lonely(final Set<String> kinds, final Map<String, Set<String>> names) {
-        return kinds.size() > 1
+    private boolean lonely(
+        final boolean open, final Set<String> kinds, final Map<String, Set<String>> names
+    ) {
+        return open && kinds.size() > 1
             && !kinds.stream().allMatch(kind -> Decoratees.LOCAL.matcher(kind).find())
             && kinds.stream().allMatch(kind -> names.containsKey(kind) && this.own(kind));
     }
@@ -178,11 +198,15 @@ public final class Decoratees {
             groups.add(group);
         }
         final CodeOrder order = new CodeOrder();
-        groups.sort((left, right) -> order.compare(left.iterator().next(), right.iterator().next()));
+        groups.sort(
+            (left, right) -> order.compare(left.iterator().next(), right.iterator().next())
+        );
         return groups;
     }
 
-    private static Set<String> shared(final Set<String> group, final Map<String, Set<String>> names) {
+    private static Set<String> shared(
+        final Set<String> group, final Map<String, Set<String>> names
+    ) {
         final Set<String> common = new TreeSet<>(names.get(group.iterator().next()));
         for (final String kind : group) {
             common.retainAll(names.get(kind));
@@ -198,16 +222,12 @@ public final class Decoratees {
             String type = "";
             boolean complete = false;
             while (xml.hasNext()) {
-                if (xml.next() == XMLStreamConstants.START_ELEMENT) {
-                    if ("type".equals(xml.getLocalName())) {
-                        type = xml.getAttributeValue(null, "id");
-                        complete = "true".equals(xml.getAttributeValue(null, "complete"));
-                        if (complete) {
-                            names.put(type, new TreeSet<>());
-                        }
-                    } else if ("attr".equals(xml.getLocalName())) {
-                        Decoratees.attr(xml, complete, names.get(type), voids);
-                    }
+                final boolean start = xml.next() == XMLStreamConstants.START_ELEMENT;
+                if (start && "type".equals(xml.getLocalName())) {
+                    type = xml.getAttributeValue(null, "id");
+                    complete = Decoratees.typed(xml, names);
+                } else if (start && "attr".equals(xml.getLocalName())) {
+                    Decoratees.attr(xml, complete, names.get(type), voids);
                 }
             }
         } catch (final XMLStreamException ex) {
@@ -215,17 +235,25 @@ public final class Decoratees {
         }
     }
 
+    private static boolean typed(
+        final XMLStreamReader xml, final Map<String, Set<String>> names
+    ) {
+        final boolean complete = "true".equals(xml.getAttributeValue(null, "complete"));
+        if (complete) {
+            names.put(xml.getAttributeValue(null, "id"), new TreeSet<>());
+        }
+        return complete;
+    }
+
     private static void attr(
         final XMLStreamReader xml, final boolean complete, final Set<String> names,
         final Set<String> voids
     ) {
         final String name = xml.getAttributeValue(null, "name");
-        if ("true".equals(xml.getAttributeValue(null, "void"))) {
-            if (!"ρ".equals(name)) {
-                voids.add(xml.getAttributeValue(null, "type"));
-            }
-        } else if (complete && !"φ".equals(name) && !"λ".equals(name)
-            && !name.startsWith("a🌵") && !name.startsWith("p🌵") && !name.startsWith("n🌵")) {
+        final boolean empty = "true".equals(xml.getAttributeValue(null, "void"));
+        if (empty && !"ρ".equals(name)) {
+            voids.add(xml.getAttributeValue(null, "type"));
+        } else if (!empty && complete && !Decoratees.HIDDEN.matcher(name).matches()) {
             names.add(name);
         }
     }

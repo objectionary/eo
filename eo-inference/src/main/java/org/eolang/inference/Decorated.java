@@ -85,9 +85,10 @@ public final class Decorated implements UnaryOperator<XML> {
         final Map<String, XML> found = new LinkedHashMap<>(0);
         for (final XML object : this.table.value().nodes("/decoratees/o")) {
             final String loc = object.xpath("@loc").get(0);
-            final StringBuilder source = new StringBuilder("[] > a\n");
+            final StringBuilder source = new StringBuilder("[] > a")
+                .append(System.lineSeparator());
             for (final String name : object.xpath("attr/@name")) {
-                source.append("  T > ").append(name).append('\n');
+                source.append("  T > ").append(name).append(System.lineSeparator());
             }
             final Node root = new EoSyntax(source.toString()).parsed().inner();
             Decorated.renamed(root, loc);
@@ -97,18 +98,14 @@ public final class Decorated implements UnaryOperator<XML> {
     }
 
     private static void decorate(final Node node, final Map<String, String> made) {
-        if (node instanceof Element && "o".equals(node.getNodeName())) {
-            final Element elem = (Element) node;
-            if (made.containsKey(elem.getAttribute("loc")) && !elem.hasAttribute("base")
-                && !Decorated.decorates(elem)) {
-                final Element phi = elem.getOwnerDocument().createElement("o");
-                phi.setAttribute("base", made.get(elem.getAttribute("loc")));
-                phi.setAttribute("line", elem.getAttribute("line"));
-                phi.setAttribute("loc", String.join(".", elem.getAttribute("loc"), "φ"));
-                phi.setAttribute("name", "φ");
-                phi.setAttribute("pos", elem.getAttribute("pos"));
-                elem.insertBefore(phi, Decorated.after(elem));
-            }
+        if (node instanceof Element elem && Decorated.kind(elem, made)) {
+            final Element phi = elem.getOwnerDocument().createElement("o");
+            phi.setAttribute("base", made.get(elem.getAttribute("loc")));
+            phi.setAttribute("line", elem.getAttribute("line"));
+            phi.setAttribute("loc", String.join(".", elem.getAttribute("loc"), "φ"));
+            phi.setAttribute("name", "φ");
+            phi.setAttribute("pos", elem.getAttribute("pos"));
+            elem.insertBefore(phi, Decorated.after(elem));
         }
         Node kid = node.getFirstChild();
         while (kid != null) {
@@ -117,10 +114,15 @@ public final class Decorated implements UnaryOperator<XML> {
         }
     }
 
+    private static boolean kind(final Element elem, final Map<String, String> made) {
+        return "o".equals(elem.getNodeName()) && made.containsKey(elem.getAttribute("loc"))
+            && !elem.hasAttribute("base") && !Decorated.decorates(elem);
+    }
+
     private static boolean decorates(final Element elem) {
         boolean found = false;
         for (Node kid = elem.getFirstChild(); kid != null; kid = kid.getNextSibling()) {
-            if (kid instanceof Element && "φ".equals(((Element) kid).getAttribute("name"))) {
+            if (kid instanceof Element child && "φ".equals(child.getAttribute("name"))) {
                 found = true;
                 break;
             }
@@ -131,7 +133,7 @@ public final class Decorated implements UnaryOperator<XML> {
     private static Node after(final Element elem) {
         Node found = null;
         for (Node kid = elem.getFirstChild(); kid != null; kid = kid.getNextSibling()) {
-            if (kid instanceof Element && !"∅".equals(((Element) kid).getAttribute("base"))) {
+            if (kid instanceof Element child && !"∅".equals(child.getAttribute("base"))) {
                 found = kid;
                 break;
             }
@@ -140,8 +142,7 @@ public final class Decorated implements UnaryOperator<XML> {
     }
 
     private static void renamed(final Node node, final String loc) {
-        if (node instanceof Element && "o".equals(node.getNodeName())) {
-            final Element elem = (Element) node;
+        if (node instanceof Element elem && "o".equals(node.getNodeName())) {
             final String old = elem.getAttribute("loc");
             if ("Φ.a".equals(old)) {
                 elem.setAttribute("name", loc.substring(loc.lastIndexOf('.') + 1));

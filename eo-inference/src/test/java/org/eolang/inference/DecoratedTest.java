@@ -33,7 +33,9 @@ final class DecoratedTest {
                     "<decoratees><o loc='Φ.a🌵inf-3'><kind loc='Φ.rook.step'/></o></decoratees>"
                 )
             ).apply(
-                new EoSyntax(String.join("\n", "[] > rook", "  [] > step", "")).parsed()
+                new EoSyntax(
+                    String.join(System.lineSeparator(), "[] > rook", "  [] > step", "")
+                ).parsed()
             ),
             XhtmlMatchers.hasXPath(
                 "/object/o[@name='rook']/o[@name='step']/o[@name='φ' and @base='Φ.a🌵inf-3' and @loc='Φ.rook.step.φ']"
@@ -52,7 +54,9 @@ final class DecoratedTest {
         MatcherAssert.assertThat(
             "a kind decorated twice must still have one φ, but it doesnt",
             decorated.apply(
-                decorated.apply(new EoSyntax(String.join("\n", "[] > pawn", "")).parsed())
+                decorated.apply(
+                    new EoSyntax(String.join(System.lineSeparator(), "[] > pawn", "")).parsed()
+                )
             ),
             XhtmlMatchers.hasXPath("/object/o[@name='pawn' and count(o[@name='φ'])=1]")
         );

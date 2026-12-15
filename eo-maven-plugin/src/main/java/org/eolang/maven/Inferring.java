@@ -129,7 +129,6 @@ final class Inferring implements Step {
      * @param rows The directory for {@code facts.xml} and {@code answers.xml}
      * @param known The names of the program the engine has to know
      * @param own The locators of the top-level objects the program wrote
-     * @checkstyle ParameterNumberCheck (5 lines)
      */
     Inferring(
         final Iterable<Path> xmirs, final Path parsed, final Path pre, final Path rows,

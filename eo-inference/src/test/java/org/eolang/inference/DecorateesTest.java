@@ -67,11 +67,11 @@ final class DecorateesTest {
             .with("elk.eo", "[] > elk", "  [] > go")
             .with("yak.eo", "[] > yak", "  [] > go")
             .with("gnu.eo", "[] > gnu", "  [] > go")
-            .with("walk.eo", "[x] > walk", "  x.go > @")
-            .with("ride.eo", "[y] > ride", "  y.go > @")
-            .with("app.eo", "[] > app", "  walk elk > a", "  walk yak > b", "  ride yak > c", "  ride gnu > d")
+            .with("w.eo", "[x] > w", "  x.go > @")
+            .with("r.eo", "[y] > r", "  y.go > @")
+            .with("app.eo", "[] > app", "  w elk > a", "  w yak > b", "  r yak > c", "  r gnu > d")
             .tables();
-        new Decoratees(tables, List.of("Φ.elk", "Φ.yak", "Φ.gnu", "Φ.walk", "Φ.ride", "Φ.app"))
+        new Decoratees(tables, List.of("Φ.elk", "Φ.yak", "Φ.gnu", "Φ.w", "Φ.r", "Φ.app"))
             .write(tables.resolve("decoratees.xml"));
         MatcherAssert.assertThat(
             "two voids that share a kind must give one decoratee to all three kinds, but they didnt",
