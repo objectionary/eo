@@ -108,8 +108,8 @@ public final class Answers {
         }
         line.append('>').append(Answers.EOL);
         Answers.groups(sets, "\t", "    ", line);
-        if (told.voids().contains(place)) {
-            final String found = least.of(sets);
+        if (told.voids().containsKey(place)) {
+            final String found = least.of(place);
             if (!found.isEmpty()) {
                 line.append("    <least loc=\"").append(Answers.quoted(found))
                     .append("\"/>").append(Answers.EOL);
