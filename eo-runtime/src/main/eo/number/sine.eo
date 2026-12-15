@@ -14,16 +14,17 @@
 # not odd, because `floor` is not: `pi` lost a whole turn where `-pi` lost
 # none, and the two were summed at opposite ends of the range.
 #
-# The reduction takes `quarters` quarter turns off the magnitude, and the
-# accuracy of the answer is the accuracy of that one subtraction, measured
-# against the answer rather than the magnitude. Near a multiple of pi the
-# answer is many orders below the angle: `21053343141` lies `1.75e-12` from
-# one. A reduction carried in two doubles misses by about `1e-32` of the
-# magnitude, which was a million last places of that sine, and the third
-# digit of the sine of `428224593349304` (#10223). Pi over two is therefore
-# carried in three doubles, which hold it to about 160 bits: `quarter` is
-# the nearest double to it, `6.123233995736766e-17` is what that double
-# misses, and `-1.4973849048591698e-33` is what the two still miss.
+# The reduction takes `quarters` quarter turns off the magnitude, `steps` is
+# their count modulo four, and the accuracy of the answer is the accuracy of
+# that one subtraction, measured against the answer rather than the
+# magnitude. Near a multiple of pi the answer is many orders below the
+# angle: `21053343141` lies `1.75e-12` from one. A reduction carried in two
+# doubles misses by about `1e-32` of the magnitude, which was a million last
+# places of that sine, and the third digit of the sine of `428224593349304`
+# (#10223). Pi over two is therefore carried in three doubles, which hold it
+# to about 160 bits: `quarter` is the nearest double to it,
+# `6.123233995736766e-17` is what that double misses, and
+# `-1.4973849048591698e-33` is what the two still miss.
 #
 # The products of `quarters` and the first two parts are taken exactly by
 # Dekker's method: `134217729` is two to the 27th plus one, and multiplying
@@ -47,12 +48,11 @@
 # `1e-33` each at most, while no double up to `1e15` lies closer than
 # `6e-19` to a multiple of pi over two.
 #
-# `steps` is `quarters` modulo four, and `picked` reads a series off it:
-# the sine in the quarter around zero, the cosine in the one above it, and
-# the negation of either on the far side, since a sine shifted by two
-# quarters is the negation of itself. `sined` is the Taylor series of the
-# sine over `rest` and `cosined` that of the cosine, both summed through
-# Horner's scheme.
+# `sined` is the Taylor series of the sine over `rest` and `cosined` that
+# of the cosine, both summed through Horner's scheme, and `picked` reads
+# one of the two off `steps`: the sine in the quarter around zero, the
+# cosine in the one above it, and the negation of either on the far side,
+# since a sine shifted by two quarters is the negation of itself.
 #
 # The reduction holds to a last place of `rest` for |num| up to `1e15`.
 # A finite angle above it terminates, rather than answering a number the
@@ -91,21 +91,7 @@
               steps.eq 1
               cosined
               if.
-                steps.eq 2
-                neg.
-                  small.times >> sined
-                    if. > [^owner depth] >> factor
-                      depth.gt 15
-                      1
-                      1.minus
-                        times.
-                          div.
-                            small.times small
-                            times.
-                              depth.times 2
-                              plus. (depth.times 2) 1
-                          owner.factor (depth.plus 1)
-                    | 1
+                steps.eq 3
                 neg.
                   1.minus >> cosined
                     times.
@@ -172,6 +158,20 @@
                                 depth.times 2
                             owner.cosine (depth.plus 1)
                       | 2
+                neg.
+                  small.times >> sined
+                    if. > [^owner depth] >> factor
+                      depth.gt 15
+                      1
+                      1.minus
+                        times.
+                          div.
+                            small.times small
+                            times.
+                              depth.times 2
+                              plus. (depth.times 2) 1
+                          owner.factor (depth.plus 1)
+                    | 1
         picked
 
   lt. ++> can-be-accurate-near-the-documented-four-hundred-million-boundary
