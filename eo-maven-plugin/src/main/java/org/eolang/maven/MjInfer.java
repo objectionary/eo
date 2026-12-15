@@ -12,7 +12,9 @@ import java.util.List;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
+import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.Mapped;
+import org.cactoos.list.ListOf;
 import org.eolang.inference.Names;
 
 /**
@@ -61,6 +63,10 @@ import org.eolang.inference.Names;
  * The names of eo-runtime do no harm to a program that has none of these
  * objects: the canon is made only when every kind of it is there, and the
  * other names then match nothing.</p>
+ *
+ * <p>Kinds that share no object get one made up for them, but only the
+ * kinds of objects the program wrote itself, not those discovered as its
+ * dependencies (#10228). The XMIR the later goals compile stays as it is.</p>
  *
  * <p>The prepared XMIR is saved in {@link #prepared}, and {@code facts.xml}
  * and {@code answers.xml} in {@link #tables}. Nothing of it fails the
@@ -173,6 +179,12 @@ public final class MjInfer extends MjOptions {
                     MjInfer.orElse(this.canon, MjInfer.RUNTIME_CANON),
                     MjInfer.orElse(this.roots, MjInfer.RUNTIME_ROOTS),
                     MjInfer.orElse(this.scalars, MjInfer.RUNTIME_SCALARS)
+                ),
+                new ListOf<>(
+                    new Mapped<>(
+                        tojo -> String.join(".", "Φ", tojo.identifier()),
+                        new Filtered<>(tojo -> !tojo.discovered(), tojos.withXmir())
+                    )
                 )
             ).exec();
         }

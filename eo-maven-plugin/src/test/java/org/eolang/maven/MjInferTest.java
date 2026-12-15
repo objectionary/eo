@@ -181,4 +181,68 @@ final class MjInferTest {
             )
         );
     }
+
+    @Test
+    void givesKindsThatShareNoObjectObjectOfTheirOwn(@Mktmp final Path temp)
+        throws IOException {
+        final FakeMaven maven = MjInferTest.lonely(temp);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "the void must be seen as the object made up for its kinds, but it isnt",
+            new XMLDocument(
+                maven.targetPath()
+                    .resolve(maven.dirName("inference"))
+                    .resolve("answers.xml")
+            ),
+            XhtmlMatchers.hasXPath("/answers/o[@loc='Φ.app.keep.v🌵x']/least[@loc='Φ.a🌵inf-1']")
+        );
+    }
+
+    @Test
+    void writesObjectMadeUpForKindsBesideAnswers(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = MjInferTest.lonely(temp);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "the object made up for the kinds must lie in the directory of the tables, but it doesnt",
+            new XMLDocument(
+                maven.targetPath()
+                    .resolve(maven.dirName("inference"))
+                    .resolve("decorated")
+                    .resolve("a🌵inf-1.xmir")
+            ),
+            XhtmlMatchers.hasXPath("/object/o[@name='a🌵inf-1']/o[@name='run' and @base='⊥']")
+        );
+    }
+
+    @Test
+    void leavesXmirOfProgramAsItWas(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = MjInferTest.lonely(temp);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "the XMIR later goals compile must not decorate the made-up object, but it does",
+            new XMLDocument(maven.foreignTojos().find("app").xmir())
+                .nodes("//o[@base='Φ.a🌵inf-1']"),
+            Matchers.empty()
+        );
+    }
+
+    private static FakeMaven lonely(final Path temp) throws IOException {
+        return new FakeMaven(temp).withProgram(
+            String.join(
+                System.lineSeparator(),
+                "[] > app",
+                "  [] > ant",
+                "    [] > run",
+                "  [] > bee",
+                "    [] > run",
+                "  [x] > keep",
+                "    x.run > @",
+                "  keep ant > a",
+                "  keep bee > b",
+                ""
+            ),
+            "app",
+            "app.eo"
+        );
+    }
 }
