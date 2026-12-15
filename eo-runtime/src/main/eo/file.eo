@@ -252,7 +252,9 @@
     os.is-windows.or > @
       seq *
         code.
-          posix.symlink target link
+          posix.symlink
+            string target
+            string link
         link.as-file.open
           "w"
           x.write "created" > [x]
@@ -397,8 +399,9 @@
       seq *
         code.
           posix.symlink
-            d.resolved "absent"
-            link
+            string
+              d.resolved "absent"
+            string link
         link.as-file.exists
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
     d.resolved "dangling-symlink" > link
@@ -408,8 +411,9 @@
       seq *
         code.
           posix.symlink
-            d
-            d.resolved "ссылка"
+            string d
+            string
+              d.resolved "ссылка"
         not.
           d.as-file.is-symlink true
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
@@ -423,7 +427,9 @@
     os.is-windows.or > @
       seq *
         code.
-          posix.symlink d link
+          posix.symlink
+            string d
+            string link
         link.as-file.is-symlink false
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
     d.resolved "ссылка" > link

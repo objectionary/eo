@@ -32,7 +32,7 @@
             state.tour.glob
             state.accum
             state.prefix
-            state.dir.as-path
+            string state.dir.as-path
         if.
           and.
             is-directory.
@@ -53,7 +53,7 @@
             state.tour.glob
             earlier
             sub
-            child
+            string child
     | dir.listed > @
   | > @
     folder
@@ -114,8 +114,9 @@
         touched. (d.resolved "щи.txt").as-file
         code.
           posix.symlink
-            d
-            d.resolved "ссылка"
+            string d
+            string
+              d.resolved "ссылка"
         eq.
           length.
             d.as-dir.walk "**"

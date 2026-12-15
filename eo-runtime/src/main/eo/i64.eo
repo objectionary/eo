@@ -107,7 +107,7 @@
   [^num b] > lte
     or. > @
       num.lt
-        b >> value!
+        i64 b! >> value
       num.eq value
   num.plus (i64 b!).neg > [^num b] > minus
   plus. > [^num] > neg
