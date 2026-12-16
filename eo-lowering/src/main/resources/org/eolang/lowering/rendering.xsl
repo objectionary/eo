@@ -891,7 +891,9 @@
   when the formation is inside the formation of the entry or right under
   the root of the universe, or the formation taken off the "ρ" the
   record binds otherwise, since a copy of it taken off the root would
-  have no "ρ" at all.
+  have no "ρ" at all. A fresh copy of the formation of the entry itself
+  is taken off that "ρ" too, since the atom is the "φ" of that formation
+  and reaches only the copy it lives in.
   -->
   <xsl:function name="eo:declared" as="xs:string">
     <xsl:param name="record" as="element()"/>
@@ -899,7 +901,7 @@
     <xsl:variable name="path" select="eo:prototype($record)"/>
     <xsl:variable name="parent" select="$record/*[@attr = 'ρ'][1]"/>
     <xsl:choose>
-      <xsl:when test="eo:inside(eo:unstubbed($path)) or count(tokenize($path, '\.')) = 2">
+      <xsl:when test="(eo:inside(eo:unstubbed($path)) or count(tokenize($path, '\.')) = 2) and not(eo:unstubbed($path) = $locator and exists($parent))">
         <xsl:sequence select="eo:dispatched($path, $prefix)"/>
       </xsl:when>
       <xsl:when test="exists($parent)">
