@@ -43,7 +43,7 @@ final class Touches {
     /**
      * A step of a locator that only a test passes through.
      */
-    private static final Pattern TEST = Pattern.compile("\\.[pn]🌵");
+    private static final Pattern TEST = Pattern.compile("\\.[np]🌵");
 
     /**
      * The world the walk went over.
