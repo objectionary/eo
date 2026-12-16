@@ -257,6 +257,20 @@ final class World {
     }
 
     /**
+     * Whether a formation is an atom that may ask anything of the object in
+     * its void of this name, since inference cannot see into Java, unless
+     * the void carries a bare type variable, which says the atom hands the
+     * object back as it is (#10243).
+     *
+     * @param form The formation
+     * @param name The void
+     * @return TRUE if it is
+     */
+    boolean opaque(final String form, final String name) {
+        return this.roles.opaque(form, name);
+    }
+
+    /**
      * The own voids an atom gives back, in the order it names them.
      *
      * @param form The formation

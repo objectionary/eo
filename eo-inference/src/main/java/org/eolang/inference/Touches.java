@@ -105,7 +105,10 @@ final class Touches {
     }
 
     private boolean touched(final String place, final Set<String> met) {
-        boolean result = this.direct.contains(place) || this.opaque(place);
+        boolean result = this.direct.contains(place)
+            || this.world.opaque(
+                Touches.owner(place), place.substring(place.lastIndexOf('.') + 1)
+            );
         if (!result && met.add(place)) {
             for (final String next : this.handed.getOrDefault(place, Collections.emptySet())) {
                 result = this.touched(next, met);
@@ -115,12 +118,6 @@ final class Touches {
             }
         }
         return result;
-    }
-
-    private boolean opaque(final String place) {
-        final String owner = Touches.owner(place);
-        return this.world.atom(owner)
-            && !this.world.form(owner).generic(place.substring(owner.length() + 1));
     }
 
     private void find() {
@@ -155,7 +152,7 @@ final class Touches {
             final String name = Touches.target(shape, arg);
             for (final String held : this.stood(arg.loc())) {
                 if (Touches.inside(place, held)) {
-                    if (this.world.atom(form) && !shape.generic(name)) {
+                    if (this.world.opaque(form, name)) {
                         this.direct.add(held);
                     } else if (shape.open(name)) {
                         this.handed.computeIfAbsent(held, key -> new HashSet<>(1))
