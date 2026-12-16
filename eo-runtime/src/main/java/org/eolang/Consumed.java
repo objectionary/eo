@@ -74,6 +74,11 @@ final class Consumed {
     private static final Optional<ObjectName> THREADING = Consumed.threading();
 
     /**
+     * Snapshot shared between {@link #departed()} and {@link #alive()} during construction.
+     */
+    private static final ThreadLocal<Map<Long, Long>> SNAPSHOT = new ThreadLocal<>();
+
+    /**
      * The group whose threads are counted.
      */
     private final ThreadGroup group;
@@ -105,27 +110,17 @@ final class Consumed {
      * @param grp The group whose threads are counted
      */
     Consumed(final ThreadGroup grp) {
-        this(grp, new ConcurrentHashMap<>(0));
+        this(grp, Consumed.departed(), Consumed.alive());
     }
 
     /**
      * Ctor.
      *
      * @param grp The group whose threads are counted
-     * @param seen The map to populate with live stranger readings
-     */
-    private Consumed(final ThreadGroup grp, final Map<Long, Long> seen) {
-        this(grp, seen, Consumed.baseline(seen));
-    }
-
-    /**
-     * Ctor.
-     *
-     * @param grp The group whose threads are counted
-     * @param seen The readings of the threads alive right now
      * @param gone How much the threads already dead had allocated
+     * @param seen The readings of the threads alive right now
      */
-    private Consumed(final ThreadGroup grp, final Map<Long, Long> seen, final long gone) {
+    private Consumed(final ThreadGroup grp, final long gone, final Map<Long, Long> seen) {
         this.group = grp;
         this.readings = new ConcurrentHashMap<>(0);
         this.strangers = seen;
@@ -176,12 +171,12 @@ final class Consumed {
             final long[] ids = Consumed.BEAN.get().getAllThreadIds();
             final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
             whole = Consumed.whole();
-            this.record(ids, taken, mine);
+            this.store(ids, taken, mine);
         }
         return whole;
     }
 
-    private void record(final long[] ids, final long[] taken, final Collection<Long> mine) {
+    private void store(final long[] ids, final long[] taken, final Collection<Long> mine) {
         for (int idx = 0; idx < ids.length; ++idx) {
             if (taken[idx] < 0L) {
                 continue;
@@ -196,8 +191,9 @@ final class Consumed {
         }
     }
 
-    private static long baseline(final Map<Long, Long> seen) {
+    private static long departed() {
         long gone = 0L;
+        final Map<Long, Long> seen = new ConcurrentHashMap<>(0);
         if (Consumed.counting()) {
             final long whole = Consumed.whole();
             final long[] ids = Consumed.BEAN.get().getAllThreadIds();
@@ -211,7 +207,14 @@ final class Consumed {
             }
             gone = Math.max(0L, whole - live);
         }
+        Consumed.SNAPSHOT.set(seen);
         return gone;
+    }
+
+    private static Map<Long, Long> alive() {
+        final Map<Long, Long> seen = Consumed.SNAPSHOT.get();
+        Consumed.SNAPSHOT.remove();
+        return seen;
     }
 
     private Thread[] threads() {
