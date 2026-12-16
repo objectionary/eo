@@ -9,10 +9,10 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list cant-max] > maximum
-  list.is-empty.if > @
+[^items cant-max] > maximum
+  items.is-empty.if > @
     cant-max "cannot get the maximum number from an empty sequence"
-    list.reduced
+    items.reduced
       ninf
       if. > [a x]
         x.as-number.is-nan.or

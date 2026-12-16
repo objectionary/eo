@@ -1,4 +1,4 @@
-# Concatenate `list` with another collection `passed`.
+# Concatenate `items` with another collection `passed`.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -7,9 +7,9 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list passed] > concat
+[^items passed] > concat
   passed.reducedi > @
-    list
+    items
     a.with x > [a x i]
 
   ++> can-concat-two-lists

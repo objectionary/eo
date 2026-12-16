@@ -1,4 +1,4 @@
-# Create a new list without the i-th element of `list`.
+# Create a new list without the i-th element of `items`.
 # The `i` must be an integer, otherwise the object terminates. A negative
 # index counts from the end, the way `tuple.at` counts it, and an index
 # that names no element terminates too.
@@ -10,18 +10,18 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list position] > withouti
+[^items position] > withouti
   position.is-integer.if > @
     if.
       or.
         0.gt
           if. >> index
             0.gt position
-            list.length.plus position
+            items.length.plus position
             position
-        list.length.lte index
+        items.length.lte index
       T "Given index is out of tuple bounds"
-      list.reducedi
+      items.reducedi
         *
         if. > [^owner a x i] >>
           index.eq i

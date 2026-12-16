@@ -1,5 +1,5 @@
-# Returns index of the last occurrence of `wanted` in `list`.
-# If `list` has no such element, returns -1.
+# Returns index of the last occurrence of `wanted` in `items`.
+# If `items` has no such element, returns -1.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -8,7 +8,7 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list wanted] > last-index-of
+[^items wanted] > last-index-of
   if. > [^search t] >> rec
     t.length.eq 0
     -1
@@ -16,7 +16,7 @@
       t.head.eq search.wanted
       t.length.minus 1
       search.rec t.tail
-  | list > @
+  | items > @
 
   eq. ++> can-find-the-last-index-of-an-item
     1

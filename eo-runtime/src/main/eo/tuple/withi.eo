@@ -10,21 +10,21 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list index item] > withi
+[^items index item] > withi
   index.is-integer.if > @
     concat.
       with.
-        list.front
+        items.front
           if. >> bounded
             0.gt index
             0
             if.
-              index.gt list.length
-              list.length
+              index.gt items.length
+              items.length
               index
         item
-      list.back
-        list.length.minus bounded
+      items.back
+        items.length.minus bounded
     T "Given index must be an integer"
 
   eq. ++> can-clamp-a-negative-index-to-the-front-without-duplicating

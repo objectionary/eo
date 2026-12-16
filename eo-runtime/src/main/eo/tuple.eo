@@ -14,14 +14,14 @@
 +version 0.0.0
 
 [prior last count] > tuple
-  [^list i fallback] > at
+  [^items i fallback] > at
     if. > @
       or.
         not.
           index.floor.eq index
         or.
           0.gt index
-          list.length.lte index
+          items.length.lte index
       fallback
         printf. >> failure
           if.
@@ -47,18 +47,18 @@
               target.lte tup.jump.destination
               tup.jump
               tup.tail
-      | list
+      | items
     number >> target
       plus. >>!
-        number ((0.gt idx).if (list.length.plus idx) idx)! >> index
+        number ((0.gt idx).if (items.length.plus idx) idx)! >> index
         1
   tuple > empty
     T "Can't get tail from the empty tuple"
     T "Can't get head from the empty tuple"
     0
-  [^list b] > eq
+  [^items b] > eq
     and. > @
-      list.length.eq b.length
+      items.length.eq b.length
       if. > [^comparison first second] >> receq
         first.length.eq 0
         true
@@ -66,7 +66,7 @@
           first.head.as-bytes.eq second.head.as-bytes
           comparison.receq first.tail second.tail
           false
-      | list b
+      | items b
   last > head
   [cell size distance] >>
     as-number. > destination
@@ -107,11 +107,11 @@
         | (length.plus 1) 1
   count > length
   prior > tail
-  tuple > [^list x] > with
-    list
+  tuple > [^items x] > with
+    items
     x
     as-number.
-      list.length.plus 1
+      items.length.plus 1
 
   ++> can-add-an-item
     and. > @
