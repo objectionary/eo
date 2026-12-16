@@ -868,7 +868,7 @@
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
-    <xsl:variable name="object" select="if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared(eo:prototype($record), $prefix)"/>
+    <xsl:variable name="object" select="if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared($record, $prefix)"/>
     <xsl:variable name="args" select="eo:binds($record)[exists($record/@of) or starts-with(@attr, 'v🌵')] ! concat('&quot;', eo:literal(eo:unveiled(@attr)), '&quot;, ', eo:bound(., $prefix))"/>
     <xsl:sequence select="if (empty($args)) then $object else if (count($args) = 1) then 'new PhApplication(' || $object || ', ' || $args || ')' else 'new PhApplication(' || string-join(($object, $args ! ('new Bind(' || . || ')')), ', ') || ')'"/>
   </xsl:function>
@@ -886,16 +886,36 @@
     <xsl:sequence select="$found[count($found) = 1]"/>
   </xsl:function>
   <!--
-  The Java of a formation of the world a record copies: a chain of takes
-  off the "ρ" of the atom, when the formation is inside the formation of
-  the entry and outside its "φ", which the patching drops, or the object
-  "eo:dispatched" builds of its path otherwise.
+  The Java of the formation of the world a record copies, as
+  "eo:prototype" finds it: a chain of takes off the "ρ" of the atom, when
+  the formation is inside the formation of the entry and outside its
+  "φ", which the patching drops; the formation taken off the "ρ" the
+  record binds, since a copy of it taken off the root of the universe
+  would have no "ρ" at all; or the object "eo:dispatched" builds of its
+  path, when the formation is right under the root, or is inside the
+  entry where the atom cannot reach it.
   -->
   <xsl:function name="eo:declared" as="xs:string">
-    <xsl:param name="path" as="xs:string"/>
+    <xsl:param name="record" as="element()"/>
     <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="path" select="eo:prototype($record)"/>
+    <xsl:variable name="inside" select="eo:unstubbed($path) = $locator or starts-with(eo:unstubbed($path), concat($locator, '.'))"/>
     <xsl:variable name="names" select="tokenize(substring-after(eo:unstubbed($path), concat($locator, '.')), '\.')"/>
-    <xsl:sequence select="if (empty($names) or $names[1] = ('φ', 'body🌵')) then eo:dispatched($path, $prefix) else string-join(('this.take(&quot;ρ&quot;)', $names ! concat('.take(&quot;', eo:literal(.), '&quot;)')), '')"/>
+    <xsl:variable name="parent" select="$record/*[@attr = 'ρ'][1]"/>
+    <xsl:choose>
+      <xsl:when test="$inside and exists($names) and not($names[1] = ('φ', 'body🌵'))">
+        <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! concat('.take(&quot;', eo:literal(.), '&quot;)')), '')"/>
+      </xsl:when>
+      <xsl:when test="not($inside) and exists($parent)">
+        <xsl:sequence select="concat(eo:bound($parent, $prefix), '.take(&quot;', eo:literal(eo:spelled(tokenize($path, '\.')[last()])), '&quot;)')"/>
+      </xsl:when>
+      <xsl:when test="$inside or count(tokenize($path, '\.')) = 2">
+        <xsl:sequence select="eo:dispatched($path, $prefix)"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="eo:taint(concat($prefix, ' copies the formation ', $path, ' with no ρ, so the atom cannot build it'))"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:function>
   <!-- The name of the method and the field of the object a record applies, which is its meta, with no dot in it, since Java forbids one. -->
   <xsl:function name="eo:slot" as="xs:string">
