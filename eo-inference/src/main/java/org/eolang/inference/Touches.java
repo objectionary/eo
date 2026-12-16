@@ -21,11 +21,14 @@ import java.util.regex.Pattern;
  * object in it, calls that object with arguments, hands it to an atom, or
  * hands it to a void of an object known by its name that its own owner
  * touches in turn. Every void of an atom is touched, since inference cannot
- * see into Java. Handing the object to a void, as in {@code owner.func x},
- * or to an attribute read off a void, as in {@code a.with x}, touches
- * nothing, since the owner cannot know what that object does with it. Only
- * code inside the owner counts, the formations nested in it among it, but
- * not its tests, which are clients like any other.</p>
+ * see into Java, except one that carries a bare type variable, such as
+ * {@code ? > value /A?}, since the atom says this way that it hands the
+ * object back as it is and never asks it anything (#10243). Handing the
+ * object to a void, as in {@code owner.func x}, or to an attribute read off
+ * a void, as in {@code a.with x}, touches nothing, since the owner cannot
+ * know what that object does with it. Only code inside the owner counts,
+ * the formations nested in it among it, but not its tests, which are
+ * clients like any other.</p>
  *
  * <p>A place stands for a void when it reads that void off a formation, or
  * reads an attribute that stands for it, the way {@code head} stands for
@@ -102,8 +105,7 @@ final class Touches {
     }
 
     private boolean touched(final String place, final Set<String> met) {
-        boolean result = this.direct.contains(place)
-            || this.world.atom(Touches.owner(place));
+        boolean result = this.direct.contains(place) || this.opaque(place);
         if (!result && met.add(place)) {
             for (final String next : this.handed.getOrDefault(place, Collections.emptySet())) {
                 result = this.touched(next, met);
@@ -113,6 +115,12 @@ final class Touches {
             }
         }
         return result;
+    }
+
+    private boolean opaque(final String place) {
+        final String owner = Touches.owner(place);
+        return this.world.atom(owner)
+            && !this.world.form(owner).generic(place.substring(owner.length() + 1));
     }
 
     private void find() {
@@ -147,7 +155,7 @@ final class Touches {
             final String name = Touches.target(shape, arg);
             for (final String held : this.stood(arg.loc())) {
                 if (Touches.inside(place, held)) {
-                    if (this.world.atom(form)) {
+                    if (this.world.atom(form) && !shape.generic(name)) {
                         this.direct.add(held);
                     } else if (shape.open(name)) {
                         this.handed.computeIfAbsent(held, key -> new HashSet<>(1))

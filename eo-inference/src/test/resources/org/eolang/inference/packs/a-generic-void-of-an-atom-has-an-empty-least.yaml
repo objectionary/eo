@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of hold gets an oak in x and another gets a pine. Hold is an atom,
+# so inference cannot see into its code, but x carries the bare type variable
+# A, which says hold hands x back as it is and never asks it anything. So x
+# is untouched, and its least is the empty formation.
+sources:
+  oak.eo: |
+    [] > oak
+  pine.eo: |
+    [] > pine
+  hold.eo: |
+    [] > hold /A
+      ? > x /A?
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+  app.eo: |
+    [] > app
+      hold oak > first
+      hold pine > second
+answers:
+  - /answers/o[@loc='Φ.hold.v🌵x']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.hold.v🌵x']/set[@copies='1']/is[@loc='Φ.pine']
+  - /answers/o[@loc='Φ.hold.v🌵x']/least[@loc='[]']
