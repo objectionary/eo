@@ -35,10 +35,6 @@ import org.apache.maven.plugins.annotations.Parameter;
  * there is nothing to vet, and the goal only says so.</p>
  *
  * @since 0.64.0
- * @todo #10167:90min Turn {@code vet.rigid} on in {@code eo-runtime/pom.xml},
- *  once {@code vet} warns of no void there. It warns of none of them now,
- *  since {@code tuple} asks nothing of its elements and {@code list} is the
- *  one that compares them, so the flag can be turned on.
  */
 @Mojo(
     name = "vet",
