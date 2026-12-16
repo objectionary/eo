@@ -6,7 +6,7 @@
 # decorates the other, so no object bound to x is the least. A box holds an
 # oak in one copy and a pine in another, and so does a crate, so the chain of
 # each reaches the oak and the pine in one step. Nobody binds either of them
-# to x, and neither is nearer, so the least is absent.
+# to x, and neither is nearer, so the real least is absent.
 sources:
   oak.eo: |
     [] > oak
@@ -34,4 +34,4 @@ answers:
   - /answers/o[@loc='Φ.crate.φ']/set[@copies='1']/is[@loc='Φ.pine']
   - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.box']
   - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.crate']
-  - /answers[not(o[@loc='Φ.keep.v🌵x']/least)]
+  - /answers[not(o[@loc='Φ.keep.v🌵x']/least[not(@loc='[]')])]

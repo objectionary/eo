@@ -6,7 +6,7 @@
 # once. Pair decorates its first void, a number here, but the copy binds
 # only a and leaves b open, so it is still a function of b, the same as
 # f(4) is still a function when f takes two arguments, and fraction has no
-# least.
+# real least.
 sources:
   retried.eo: |
     [fraction] > retried
@@ -23,4 +23,4 @@ sources:
 answers:
   - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='2']/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='1']/is[@loc='Φ.pair']
-  - /answers[not(o[@loc='Φ.retried.v🌵fraction']/least)]
+  - /answers[not(o[@loc='Φ.retried.v🌵fraction']/least[not(@loc='[]')])]

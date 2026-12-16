@@ -131,7 +131,10 @@ final class Telling {
         }
         final Map<String, Map<String, Integer>> reduction = this.reduction();
         reduction.putAll(holders);
-        return new Told(sets, reduction, this.state.lands(), study, voids);
+        return new Told(
+            sets, reduction, this.state.lands(), study, voids,
+            new Touches(this.world, sets).untouched(voids.keySet())
+        );
     }
 
     private boolean counted(final int ctx) {

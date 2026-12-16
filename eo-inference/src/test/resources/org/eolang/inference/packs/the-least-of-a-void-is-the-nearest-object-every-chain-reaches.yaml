@@ -7,7 +7,7 @@
 # gives fraction is the number, though the chains of both go on to the bytes
 # the number takes in. the copies of other put a number and the dot into x,
 # and the dot decorates nothing, so the chains of these two share no object
-# and the least is absent.
+# and the real least is absent.
 sources:
   directory.eo: |
     [fraction] > retried
@@ -32,6 +32,6 @@ answers:
   - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='2']/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='1']/is[@loc='Φ.five']
   - /answers/o[@loc='Φ.number.φ']/least[@loc='Φ.bytes']
-  - /answers[not(o[@loc='Φ.other.v🌵x']/least)]
+  - /answers[not(o[@loc='Φ.other.v🌵x']/least[not(@loc='[]')])]
   - /answers/o[@loc='Φ.other.v🌵x']/set[@copies='1']/is[@loc='Φ.dot']
   - /answers/o[@loc='Φ.other.v🌵x']/set[@copies='1']/is[@loc='Φ.number']

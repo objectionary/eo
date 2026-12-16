@@ -117,6 +117,23 @@ final class DecorateesTest {
     }
 
     @Test
+    void groupsKindsOfVoidItsOwnerNeverTouches(@Mktmp final Path temp) throws IOException {
+        final Path tables = new Sources(temp)
+            .with("elk.eo", "[] > elk", "  [] > graze")
+            .with("yak.eo", "[] > yak", "  [] > graze")
+            .with("pen.eo", "[x] > pen", "  x > @")
+            .with("app.eo", "[] > app", "  pen elk > a", "  pen yak > b")
+            .tables();
+        new Decoratees(tables, List.of("Φ.elk", "Φ.yak", "Φ.pen", "Φ.app"))
+            .write(tables.resolve("decoratees.xml"));
+        MatcherAssert.assertThat(
+            "the kinds of a void whose least is only [] must still get a decoratee, but they didnt",
+            new XMLDocument(tables.resolve("decoratees.xml")),
+            XhtmlMatchers.hasXPath("/decoratees/o[kind[@loc='Φ.elk'] and kind[@loc='Φ.yak']]")
+        );
+    }
+
+    @Test
     void leavesOutVoidThatHasLeastObject(@Mktmp final Path temp) throws IOException {
         final Path tables = new Sources(temp)
             .with("hen.eo", "[] > hen", "  [] > lay")

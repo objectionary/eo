@@ -48,8 +48,11 @@ import javax.xml.stream.XMLStreamReader;
  * or is an atom, when any of them belongs to an object the program did not
  * write, such as one pulled from a dependency, and when all of them are
  * local formations, written in a test, an argument or an auto-named object,
- * which {@code vet} does not warn of anyway. The facts and the answers are
- * read as streams, since in eo-runtime they weigh tens of megabytes.</p>
+ * which {@code vet} does not warn of anyway. The empty formation
+ * {@code []}, the least of a void its owner never touches, is no least
+ * here, since a made-up object is a real least and wins over it (#10242).
+ * The facts and the answers are read as streams, since in eo-runtime they
+ * weigh tens of megabytes.</p>
  *
  * @since 0.64.0
  */
@@ -151,7 +154,7 @@ public final class Decoratees {
                 if ("o".equals(xml.getLocalName())) {
                     loc = xml.getAttributeValue(null, "loc");
                     kinds = new TreeSet<>(new CodeOrder());
-                } else if ("least".equals(xml.getLocalName())) {
+                } else if (Decoratees.real(xml)) {
                     kinds.clear();
                 } else if ("is".equals(xml.getLocalName()) && !path.contains("reduced")) {
                     kinds.add(xml.getAttributeValue(null, "loc"));
@@ -256,6 +259,11 @@ public final class Decoratees {
         } else if (!empty && complete && !Decoratees.HIDDEN.matcher(name).matches()) {
             names.add(name);
         }
+    }
+
+    private static boolean real(final XMLStreamReader xml) {
+        return "least".equals(xml.getLocalName())
+            && !"[]".equals(xml.getAttributeValue(null, "loc"));
     }
 
     private static String quoted(final String text) {

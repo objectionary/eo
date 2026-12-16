@@ -30,7 +30,7 @@ final class MjVetTest {
                     "  hold owl > p",
                     "  hold elk > q",
                     "  [y] > hold",
-                    "    y > @",
+                    "    y.legs > @",
                     "  [] > owl",
                     "  [] > elk",
                     ""
@@ -51,7 +51,7 @@ final class MjVetTest {
                     "  keep hen > m",
                     "  keep yak > n",
                     "  [z] > keep",
-                    "    z > @",
+                    "    z.legs > @",
                     "  [] > hen",
                     "  [] > yak",
                     ""

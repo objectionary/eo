@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of hold gets an oak in x and another gets a pine. Hold is an atom,
+# so its code is Java, which inference cannot see into. It may ask x
+# anything, and x has no least.
+sources:
+  oak.eo: |
+    [] > oak
+  pine.eo: |
+    [] > pine
+  hold.eo: |
+    [] > hold /Q.oak
+      ? > x
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+  app.eo: |
+    [] > app
+      hold oak > first
+      hold pine > second
+answers:
+  - /answers/o[@loc='Φ.hold.v🌵x']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.hold.v🌵x']/set[@copies='1']/is[@loc='Φ.pine']
+  - /answers[not(o[@loc='Φ.hold.v🌵x']/least)]

@@ -145,6 +145,16 @@ final class World {
     }
 
     /**
+     * The arguments of the call at a place, in order.
+     *
+     * @param place The place
+     * @return The arguments, none when it is not a call
+     */
+    List<Argument> arguments(final String place) {
+        return this.program.args(place);
+    }
+
+    /**
      * Whether a name is a place the facts answer: a read, a chain or a call.
      *
      * @param name The name
