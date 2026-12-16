@@ -36,10 +36,10 @@ import org.apache.maven.plugins.annotations.Parameter;
  *
  * @since 0.64.0
  * @todo #10167:90min Turn {@code vet.rigid} on in {@code eo-runtime/pom.xml},
- *  once {@code vet} warns of no void there. It still warns of 4 of them,
- *  all of {@code tuple}: its {@code last}, which {@code eq} asks for its
- *  {@code head}, the {@code x} of {@code with}, which lands in that
- *  {@code last}, and the {@code b} and {@code second} of {@code eq}.
+ *  once {@code vet} warns of no void there. It still warns of 2 of them,
+ *  both of {@code tuple}: its {@code last}, which {@code eq} asks for its
+ *  {@code as-bytes}, and the {@code x} of {@code with}, which lands in that
+ *  {@code last}.
  */
 @Mojo(
     name = "vet",
