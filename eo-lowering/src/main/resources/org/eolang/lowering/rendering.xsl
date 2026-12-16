@@ -887,35 +887,48 @@
   </xsl:function>
   <!--
   The Java of the formation of the world a record copies, as
-  "eo:prototype" finds it: a chain of takes off the "ρ" of the atom, when
-  the formation is inside the formation of the entry and outside its
-  "φ", which the patching drops; the formation taken off the "ρ" the
-  record binds, since a copy of it taken off the root of the universe
-  would have no "ρ" at all; or the object "eo:dispatched" builds of its
-  path, when the formation is right under the root, or is inside the
-  entry where the atom cannot reach it.
+  "eo:prototype" finds it: the object "eo:dispatched" builds of its path,
+  when the formation is inside the formation of the entry or right under
+  the root of the universe, or the formation taken off the "ρ" the
+  record binds otherwise, since a copy of it taken off the root would
+  have no "ρ" at all.
   -->
   <xsl:function name="eo:declared" as="xs:string">
     <xsl:param name="record" as="element()"/>
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:variable name="path" select="eo:prototype($record)"/>
-    <xsl:variable name="inside" select="eo:unstubbed($path) = $locator or starts-with(eo:unstubbed($path), concat($locator, '.'))"/>
-    <xsl:variable name="names" select="tokenize(substring-after(eo:unstubbed($path), concat($locator, '.')), '\.')"/>
     <xsl:variable name="parent" select="$record/*[@attr = 'ρ'][1]"/>
     <xsl:choose>
-      <xsl:when test="$inside and exists($names) and not($names[1] = ('φ', 'body🌵'))">
-        <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! concat('.take(&quot;', eo:literal(.), '&quot;)')), '')"/>
-      </xsl:when>
-      <xsl:when test="not($inside) and exists($parent)">
-        <xsl:sequence select="concat(eo:bound($parent, $prefix), '.take(&quot;', eo:literal(eo:spelled(tokenize($path, '\.')[last()])), '&quot;)')"/>
-      </xsl:when>
-      <xsl:when test="$inside or count(tokenize($path, '\.')) = 2">
+      <xsl:when test="eo:inside(eo:unstubbed($path)) or count(tokenize($path, '\.')) = 2">
         <xsl:sequence select="eo:dispatched($path, $prefix)"/>
+      </xsl:when>
+      <xsl:when test="exists($parent)">
+        <xsl:sequence select="concat(eo:bound($parent, $prefix), '.take(&quot;', eo:literal(eo:spelled(tokenize($path, '\.')[last()])), '&quot;)')"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="eo:taint(concat($prefix, ' copies the formation ', $path, ' with no ρ, so the atom cannot build it'))"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!-- Whether a path names the formation of the entry or an object inside it. -->
+  <xsl:function name="eo:inside" as="xs:boolean">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:sequence select="$path = $locator or starts-with($path, concat($locator, '.'))"/>
+  </xsl:function>
+  <!--
+  The Java of an object inside the formation of the entry, as a chain of
+  takes off the "ρ" of the atom, since the atom is the "φ" of that
+  formation. The formation itself, and anything inside its "φ", which
+  the patching drops, the atom cannot reach.
+  -->
+  <xsl:function name="eo:inner" as="xs:string">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="names" select="tokenize(substring-after($path, concat($locator, '.')), '\.')"/>
+    <xsl:if test="empty($names) or $names[1] = ('φ', 'body🌵')">
+      <xsl:sequence select="eo:taint(concat($prefix, ' reaches ', $path, ', which is inside ', $locator))"/>
+    </xsl:if>
+    <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! concat('.take(&quot;', eo:literal(.), '&quot;)')), '')"/>
   </xsl:function>
   <!-- The name of the method and the field of the object a record applies, which is its meta, with no dot in it, since Java forbids one. -->
   <xsl:function name="eo:slot" as="xs:string">
@@ -1136,8 +1149,8 @@
     <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
     <xsl:variable name="sides" select="if ($head = 'Φ') then () else eo:sides($raw)"/>
     <xsl:choose>
-      <xsl:when test="$head = 'Φ' and ($path = $locator or starts-with($path, concat($locator, '.')))">
-        <xsl:sequence select="eo:taint(concat($prefix, ' reaches ', $path, ', which is inside ', $locator))"/>
+      <xsl:when test="$head = 'Φ' and eo:inside($path)">
+        <xsl:sequence select="eo:inner($path, $prefix)"/>
       </xsl:when>
       <xsl:when test="$head = 'Φ'">
         <xsl:sequence select="eo:global($path)"/>
