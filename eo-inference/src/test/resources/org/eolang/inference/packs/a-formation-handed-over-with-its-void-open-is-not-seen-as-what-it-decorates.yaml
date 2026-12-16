@@ -7,7 +7,7 @@
 # other copies put there. Yet five goes in as it is, with its void z open,
 # so it is still a function of z and cannot be seen as that number, though
 # it is no bare formation, since zed is an attribute of its own, and
-# fraction has no least.
+# fraction has no real least.
 sources:
   retried.eo: |
     [fraction] > retried
@@ -26,4 +26,4 @@ answers:
   - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='2']/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.retried.v🌵fraction']/set[@copies='1']/is[@loc='Φ.five']
   - /answers/o[@loc='Φ.five.φ']/is[@loc='Φ.number']
-  - /answers[not(o[@loc='Φ.retried.v🌵fraction']/least)]
+  - /answers[not(o[@loc='Φ.retried.v🌵fraction']/least[not(@loc='[]')])]

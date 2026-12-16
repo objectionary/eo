@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of keep gets an oak in x and another gets a pine. The two share
+# no object, so x has no real least. Keep only returns x and never asks it
+# anything, so mixing the kinds cannot hurt it, and the least of x is the
+# empty formation.
+sources:
+  oak.eo: |
+    [] > oak
+  pine.eo: |
+    [] > pine
+  keep.eo: |
+    [x] > keep
+      x > @
+  app.eo: |
+    [] > app
+      keep oak > first
+      keep pine > second
+answers:
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.pine']
+  - /answers/o[@loc='Φ.keep.v🌵x']/least[@loc='[]']

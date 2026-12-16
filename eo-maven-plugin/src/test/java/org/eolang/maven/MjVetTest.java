@@ -30,7 +30,7 @@ final class MjVetTest {
                     "  hold owl > p",
                     "  hold elk > q",
                     "  [y] > hold",
-                    "    y > @",
+                    "    y.legs > @",
                     "  [] > owl",
                     "  [] > elk",
                     ""
@@ -51,13 +51,34 @@ final class MjVetTest {
                     "  keep hen > m",
                     "  keep yak > n",
                     "  [z] > keep",
-                    "    z > @",
+                    "    z.legs > @",
                     "  [] > hen",
                     "  [] > yak",
                     ""
                 )
             ).execute(MjParse.class).execute(MjInfer.class).execute(MjVet.class),
             "a void bound to two kinds of objects must not stop the build unless asked to, but it did"
+        );
+    }
+
+    @Test
+    void passesOnAVoidItsOwnerNeverTouchesWhenAsked(@Mktmp final Path temp) {
+        Assertions.assertDoesNotThrow(
+            () -> new FakeMaven(temp).withProgram(
+                String.join(
+                    System.lineSeparator(),
+                    "[] > pond",
+                    "  pass carp > r",
+                    "  pass newt > s",
+                    "  [v] > pass",
+                    "    v > @",
+                    "  [] > carp",
+                    "  [] > newt",
+                    ""
+                )
+            ).with("rigid", true).execute(MjParse.class).execute(MjInfer.class)
+                .execute(MjVet.class),
+            "a void bound to two kinds of objects its owner never touches must not stop the build, even when asked to, but it did"
         );
     }
 

@@ -5,7 +5,7 @@
 # One copy of keep gets a box in x and another gets a crate. The box holds an
 # oak and the crate holds a pine, so the chain of the box is the box and the
 # oak, and the chain of the crate is the crate and the pine. The two chains
-# share no object, so the least is absent.
+# share no object, so the real least is absent.
 sources:
   oak.eo: |
     [] > oak
@@ -29,4 +29,4 @@ answers:
   - /answers/o[@loc='Φ.crate.φ']/is[@loc='Φ.pine']
   - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.box']
   - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.crate']
-  - /answers[not(o[@loc='Φ.keep.v🌵x']/least)]
+  - /answers[not(o[@loc='Φ.keep.v🌵x']/least[not(@loc='[]')])]

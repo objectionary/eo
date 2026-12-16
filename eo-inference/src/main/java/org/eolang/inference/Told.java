@@ -20,7 +20,7 @@ import java.util.Set;
  * study copies; and the places of the voids, the {@code ρ} left out, whose
  * rows the least object of #10151 is written on, each with the labels of
  * its row that name a copy leaving a void other than {@code φ} unbound
- * (#10221).</p>
+ * (#10221), and those of them their owners never touch (#10242).</p>
  *
  * @param sets The sets of labels, by place
  * @param reduction What the copies reduce to, by formation, by {@code ^},
@@ -29,6 +29,7 @@ import java.util.Set;
  * @param study The study copies that count, by formation
  * @param voids The labels that name a copy with a void left unbound, by
  *  place of a void, the {@code ρ} left out
+ * @param idle The places of the voids their owners never touch
  * @since 0.76.0
  */
 record Told(
@@ -36,6 +37,7 @@ record Told(
     Map<String, Map<String, Integer>> reduction,
     Map<String, String> lands,
     Map<String, Integer> study,
-    Map<String, Set<String>> voids
+    Map<String, Set<String>> voids,
+    Set<String> idle
 ) {
 }

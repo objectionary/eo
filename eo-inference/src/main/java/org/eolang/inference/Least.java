@@ -33,7 +33,19 @@ import java.util.TreeSet;
  * {@code five 3} binds the {@code z} of {@code [z] > five}, is no function
  * any more and can (#10221).</p>
  *
+ * <p>A void with two or more objects and no least among them, whose owner
+ * never touches it, has the empty formation {@code []} as its least
+ * (#10242). Such an owner only returns the object, keeps it, or hands it to
+ * a void, so whatever kinds come in, none of them can hurt it, and any
+ * object can be seen as {@code []}. A real least always wins.</p>
+ *
  * @since 0.76.0
+ * @todo #10242:60min Mock a void whose least is {@code []} in lowering.
+ *  Now {@code entries.xsl} in {@code eo-lowering} reads the least only when
+ *  it is a data object, and gives such a void the kind most copies bind,
+ *  as it did before. It should mock the void with an empty formation
+ *  instead, and fail loudly if the lowered code ever dataizes that mock,
+ *  since that would contradict what inference says.
  */
 final class Least {
 
@@ -54,13 +66,18 @@ final class Least {
     private final Set<String> marks;
 
     /**
+     * The places of the voids their owners never touch.
+     */
+    private final Set<String> idle;
+
+    /**
      * Ctor.
      *
      * @param told What the walk tells
      * @param marks The labels that name no object
      */
     Least(final Told told, final Set<String> marks) {
-        this(told.sets(), told.voids(), marks);
+        this(told.sets(), told.voids(), marks, told.idle());
     }
 
     /**
@@ -70,34 +87,38 @@ final class Least {
      * @param open The labels that name a copy with a void left unbound, by
      *  place of a void
      * @param marks The labels that name no object
+     * @param idle The places of the voids their owners never touch
      */
     Least(
         final Map<String, Map<String, Integer>> table, final Map<String, Set<String>> open,
-        final Set<String> marks
+        final Set<String> marks, final Set<String> idle
     ) {
         this.table = table;
         this.open = open;
         this.marks = marks;
+        this.idle = idle;
     }
 
     /**
-     * The least object of a void, or an empty string when there is none.
+     * The least object of a void, {@code []} when there is none but its
+     * owner never touches it, or an empty string.
      *
      * @param place The place of the void
-     * @return The locator of the least object, or an empty string
+     * @return The locator of the least object, {@code []}, or an empty string
      */
     String of(final String place) {
         final List<String> objects = this.named(
             this.table.getOrDefault(place, Collections.emptyMap()).keySet()
         );
         final Set<String> functions = this.open.getOrDefault(place, Collections.emptySet());
-        final String found;
+        String found = "";
         if (objects.size() == 1) {
             found = objects.get(0);
-        } else if (objects.isEmpty() || objects.stream().anyMatch(functions::contains)) {
-            found = "";
-        } else {
+        } else if (!objects.isEmpty() && objects.stream().noneMatch(functions::contains)) {
             found = this.nearest(objects);
+        }
+        if (found.isEmpty() && objects.size() > 1 && this.idle.contains(place)) {
+            found = "[]";
         }
         return found;
     }
