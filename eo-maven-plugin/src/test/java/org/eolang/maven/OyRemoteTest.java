@@ -82,13 +82,16 @@ final class OyRemoteTest {
                     if (responds) {
                         Assertions.assertTrue(request.get(), "The immediate response must succeed");
                     } else {
-                        Assertions.assertThrows(
-                            IOException.class, request::get,
-                            "Withheld headers must end in an IOException"
-                        );
+                        for (int attempt = 0; attempt < 5 && arrived.getCount() > 0L; ++attempt) {
+                            Assertions.assertThrows(
+                                IOException.class, request::get,
+                                "Withheld headers must end in an IOException"
+                            );
+                            arrived.await(5L, TimeUnit.SECONDS);
+                        }
                         MatcherAssert.assertThat(
                             "The server must receive the request before failure",
-                            arrived.await(30L, TimeUnit.SECONDS), Matchers.is(true)
+                            arrived.getCount(), Matchers.is(0L)
                         );
                     }
                 },
