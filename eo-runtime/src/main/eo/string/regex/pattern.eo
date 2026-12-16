@@ -8,8 +8,9 @@
 # and a test here calls it directly through a `pattern` instance, such as
 # `"/x/".regex.pattern "x".as-bytes --`. The tests that build a `pattern`
 # directly live here, while the tests that go through `compile` and `match`
-# live in `regex.eo`. Only `flag` and `worded` stay in `regex`, because
-# `compile` needs them too, so `pattern` reads them through its receiver.
+# live in `regex.eo`. The `checked` object refuses flag letters it does not
+# know and a body that does not parse, and words the reason here, before its
+# fallback gets it, so `regex` keeps no helper of its own for `pattern`.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -569,11 +570,30 @@
             128
             124
             interval 432 136 rest
-  parsed.ok.if > [^regex cant-check] > checked
-    regex
-    cant-check
-      parsed.reason
-      regex.indexed parsed.at
+  [^regex cant-check] > checked
+    if. > @
+      --.eq regex.initial
+      cant-check
+        string
+          concat.
+            "regex flags '".as-bytes.concat regex.flags.as-bytes
+            "' must be a sequence of 'd', 'i', 'm', 's', 'u' and 'x'".as-bytes
+      parsed.ok.if
+        regex
+        cant-check
+          string
+            if.
+              0.gt
+                regex.indexed parsed.at >> offset
+              prefix
+              concat.
+                concat.
+                  concat.
+                    "regex syntax is invalid: ".as-bytes.concat >> prefix
+                      parsed.reason.as-bytes
+                    " at offset ".as-bytes
+                  decimal -- offset
+                " of the pattern".as-bytes
   [left right] > choice
     [^alt s position captures k] > run
       if. > @
@@ -685,8 +705,7 @@
           mode
         index
   engine.checked > compiled
-    T > [^regex reason offset] >>
-      regex.engine.worded offset reason
+    T message > [message]
   if. > [unit] > control
     unit.eq 74-
     09-
@@ -725,6 +744,27 @@
         regex.counted
           next
           index.plus 1
+  [^owner acc value] >> decimal
+    if. > @
+      10.gt value
+      concat.
+        slice. > [figure] >> cipher
+          as-bytes.
+            figure.plus 16
+          1
+          1
+        | value
+        acc
+      owner.decimal
+        concat.
+          cipher
+            value.minus
+              times.
+                number
+                  tens 0 value >> tenfold!
+                10
+          acc
+        number tenfold
   [^regex b] >> digit
     if. > @
       b.eq --
@@ -912,6 +952,25 @@
         added item none
         negated
       item
+  if. > [b] >> flag
+    b.eq 64-
+    01-
+    if.
+      b.eq 69-
+      02-
+      if.
+        b.eq 6D-
+        04-
+        if.
+          b.eq 73-
+          08-
+          if.
+            b.eq 75-
+            10-
+            if.
+              b.eq 78-
+              20-
+              --
   bit.eq > [bit mode] >> flagged
     mode.and bit
   unicode.if > [^regex c unicode] >> fold
@@ -1527,7 +1586,7 @@
       fsize.gt index
       if.
         eq.
-          regex.engine.flag >> bit
+          flag >> bit
             fraw.slice index 1
           --
         --
@@ -1588,7 +1647,7 @@
           no index "The inline modifiers 'U' and 'c' are not supported"
           if.
             eq.
-              regex.engine.flag b >> bit
+              flag b >> bit
               --
             no index "Unknown inline modifier"
             regex.modifiers
@@ -2153,6 +2212,12 @@
     T > reason
     T > text
     T > to
+  if. > [^owner count value] >> tens
+    10.gt value
+    count
+    owner.tens
+      count.plus 1
+      value.minus 10
   [^regex s at unix] > terminal
     if. > @
       1.gt
@@ -2268,18 +2333,24 @@
     content > text
     T > to
 
-  checked. ++> can-apply-the-fallback-to-the-construct-and-its-offset
+  checked. ++> can-apply-the-fallback-to-a-worded-syntax-error
     "/x/".regex.pattern
       "a**".as-bytes
       --
-    and. > [reason offset]
-      reason.eq "Dangling meta character '*'"
-      offset.eq 2
+    message.eq > [message]
+      "regex syntax is invalid: Dangling meta character '*' at offset 2 of the pattern"
+
+  checked. ++> can-apply-the-fallback-to-an-unknown-flag
+    "/x/".regex.pattern
+      "a".as-bytes
+      "q".as-bytes
+    message.eq > [message]
+      "regex flags 'q' must be a sequence of 'd', 'i', 'm', 's', 'u' and 'x'"
 
   matches. ++> can-hand-the-checked-pattern-back
     checked.
       "/x/".regex.pattern "[a-z]+".as-bytes --
-      "/x/".regex.pattern "fallback".as-bytes -- > [reason offset]
+      "/x/".regex.pattern "fallback".as-bytes -- > [message]
     "abc"
 
   exists. ++> can-match-with-a-pattern-built-from-a-body-and-flags
