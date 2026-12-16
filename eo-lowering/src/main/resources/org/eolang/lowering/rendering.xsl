@@ -1140,9 +1140,10 @@
   the entry, or a record, with the attributes taken off it one by one.
   A path that names the fork of an atom, through the attributes records
   bind, is that fork, and the attributes after it are taken off the side
-  the fork takes. A path that takes "left🌵" or "right🌵" off such a fork
-  names that side alone, whatever its condition takes, so it is the
-  argument the fork binds to that side.
+  the fork takes. A path that takes "left🌵" or "right🌵" off such a fork,
+  or off an if, names that side alone, whatever its condition takes, so
+  it is the argument the copy binds to that side, as "eo:member" finds
+  it, or the side "eo:branched" builds of the fork.
   -->
   <xsl:function name="eo:dispatched" as="xs:string">
     <xsl:param name="raw" as="xs:string"/>
@@ -1153,6 +1154,9 @@
     <xsl:variable name="side" select="tokenize($raw, '\.')[last()][. = ('left', 'right') ! concat(., $eo:cactoos)]"/>
     <xsl:variable name="fork" select="if ($head = 'Φ' or empty($side)) then () else eo:sides(replace($raw, '\.[^.]*$', ''))"/>
     <xsl:choose>
+      <xsl:when test="exists($side) and empty($sides) and eo:member($raw) != ''">
+        <xsl:sequence select="eo:computed(eo:member($raw), $prefix)"/>
+      </xsl:when>
       <xsl:when test="exists($fork) and empty($sides)">
         <xsl:sequence select="eo:branched($fork, substring-before($side, $eo:cactoos), $prefix)"/>
       </xsl:when>
@@ -1178,7 +1182,10 @@
   the record of that meta binds to another meta, or nothing. A meta that
   is only an alias of a path names what that path names. An attribute
   taken off a formation with a λ is what the λ answers, which no record
-  spells out, so such a path names nothing.
+  spells out, so such a path names nothing. A "left🌵" or a "right🌵"
+  taken off a copy of a fork, or of an if, which hands both of its
+  voids to a fork, is the argument the copy binds to the void of that
+  side, since the fork names its sides after its voids.
   -->
   <xsl:function name="eo:member" as="xs:string" cache="yes">
     <xsl:param name="path" as="xs:string"/>
@@ -1195,7 +1202,7 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:variable name="holder" select="eo:member(string-join($names[position() lt last()], '.'))"/>
-        <xsl:variable name="bind" select="eo:record($holder)[empty(@λ)]/meta[@attr = $names[last()]]"/>
+        <xsl:variable name="bind" select="eo:record($holder)[empty(@λ)]/meta[@attr = ($names[last()], $names[last()][. = ('left', 'right') ! concat(., $eo:cactoos)] ! concat('v🌵', substring-before(., $eo:cactoos)))]"/>
         <xsl:sequence select="normalize-space(string($bind[1]))"/>
       </xsl:otherwise>
     </xsl:choose>
