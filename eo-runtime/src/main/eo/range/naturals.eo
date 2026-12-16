@@ -40,8 +40,9 @@
           printed span.end
 
   eq. ++> can-build-a-range-of-negatives
-    naturals.
-      range -5 0
+    list
+      naturals.
+        range -5 0
     *
       -5
       -4
@@ -50,8 +51,9 @@
       -1
 
   eq. ++> can-build-a-range-with-a-single-element
-    naturals.
-      range 5 6
+    list
+      naturals.
+        range 5 6
     * 5
 
   is-empty. ++> can-build-an-empty-range-from-ten-to-ten
@@ -67,8 +69,9 @@
       range -1 -5
 
   eq. ++> can-build-naturals-crossing-zero
-    naturals.
-      range -2 3
+    list
+      naturals.
+        range -2 3
     *
       -2
       -1
@@ -77,8 +80,9 @@
       2
 
   eq. ++> can-build-naturals-from-one-to-ten
-    naturals.
-      range 1 10
+    list
+      naturals.
+        range 1 10
     *
       1
       2

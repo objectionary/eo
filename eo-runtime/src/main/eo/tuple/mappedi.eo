@@ -1,4 +1,4 @@
-# Map `list` with index. Here "func" must be an abstract
+# Map `items` with index. Here "func" must be an abstract
 # object with two free attributes. The first
 # one for the element of the collection, the second one
 # for the index.
@@ -10,20 +10,21 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list func] > mappedi
-  list.reducedi > @
+[^items func] > mappedi
+  items.reducedi > @
     *
     a.with > [^owner a x i] >>
       owner.func x i
 
   eq. ++> can-map-a-list-with-indexes
-    mappedi.
-      *
-        1
-        2
-        3
-        4
-      i.times x > [x i]
+    list
+      mappedi.
+        *
+          1
+          2
+          3
+          4
+        i.times x > [x i]
     *
       0
       2

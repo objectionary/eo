@@ -8,7 +8,7 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list start end] > slice
+[^items start end] > slice
   if. > @
     start.is-integer.and end.is-integer
     if.
@@ -17,26 +17,26 @@
           if. >> s!
             start.gte 0
             if.
-              start.gte list.length
-              list.length
+              start.gte items.length
+              items.length
               start
             if.
-              list.length.neg.lte start
-              start.plus list.length
+              items.length.neg.lte start
+              start.plus items.length
               0
         number
           if. >> stop!
             end.gte 0
             if.
-              end.gte list.length
-              list.length
+              end.gte items.length
+              items.length
               end
             if.
-              list.length.neg.lte end
-              end.plus list.length
+              items.length.neg.lte end
+              end.plus items.length
               0
       *
-      list.reducedi
+      items.reducedi
         *
         if. > [^owner a x i] >>
           and.
@@ -49,15 +49,16 @@
     T "Given slice start and end must both be integers"
 
   eq. ++> can-slice-a-list
-    slice.
-      *
+    list
+      slice.
+        *
+          1
+          2
+          3
+          4
+          5
         1
-        2
-        3
-        4
         5
-      1
-      5
     *
       2
       3
@@ -65,16 +66,17 @@
       5
 
   eq. ++> can-slice-with-a-negative-end
-    slice.
-      *
-        "a"
-        2
-        3
-        "xyz"
-        82.42
-        7
-      0
-      -1
+    list
+      slice.
+        *
+          "a"
+          2
+          3
+          "xyz"
+          82.42
+          7
+        0
+        -1
     *
       "a"
       2
@@ -83,122 +85,131 @@
       82.42
 
   eq. ++> can-slice-with-a-negative-start
-    slice.
-      *
-        8
-        76
-        -3
-        0
-        3
-        8
-        -12
-      -4
-      6
+    list
+      slice.
+        *
+          8
+          76
+          -3
+          0
+          3
+          8
+          -12
+        -4
+        6
     *
       0
       3
       8
 
   eq. ++> can-slice-with-a-negative-start-and-end
-    slice.
-      *
-        8
-        23
-        0
-        0
-        "foo"
-      -4
-      -1
+    list
+      slice.
+        *
+          8
+          23
+          0
+          0
+          "foo"
+        -4
+        -1
     *
       23
       0
       0
 
   eq. ++> can-slice-with-a-negative-start-not-below-the-end
-    slice.
-      *
-        "f"
-        1
-        "b"
-        2
-        "b"
+    list
+      slice.
+        *
+          "f"
+          1
+          "b"
+          2
+          "b"
+          3
+        -1
         3
-      -1
-      3
     *
 
   eq. ++> can-slice-with-a-start-below-the-negative-length
-    slice.
-      *
-        9
-        99
-        999
-        9999
-      -10
-      3
+    list
+      slice.
+        *
+          9
+          99
+          999
+          9999
+        -10
+        3
     *
       9
       99
       999
 
   eq. ++> can-slice-with-a-start-not-below-a-negative-end
-    slice.
-      *
-        8
-        -2
-        33-53
-        -1
-        33
-        "Y"
-      4
-      -5
+    list
+      slice.
+        *
+          8
+          -2
+          33-53
+          -1
+          33
+          "Y"
+        4
+        -5
     *
 
   eq. ++> can-slice-with-a-start-not-below-the-end-when-both-negative
-    slice.
-      *
-        3
-        92
-        -423
-        0
-        22
-        943
-        -22
-      -3
-      -5
+    list
+      slice.
+        *
+          3
+          92
+          -423
+          0
+          22
+          943
+          -22
+        -3
+        -5
     *
 
   eq. ++> can-slice-with-a-start-not-below-the-end-when-both-positive
-    slice.
-      *
-        3
-        "-5"
+    list
+      slice.
+        *
+          3
+          "-5"
+          0
+          "foo"
+        2
         0
-        "foo"
-      2
-      0
     *
 
   eq. ++> can-slice-with-an-end-below-the-negative-length
-    slice.
-      *
-        "A"
-        "b"
-        "C"
-        "d"
-        "E"
-      2
-      -9
+    list
+      slice.
+        *
+          "A"
+          "b"
+          "C"
+          "d"
+          "E"
+        2
+        -9
     *
 
   eq. ++> can-slice-with-an-end-beyond-the-length
-    slice.
-      *
-        "foo"
-        "bar"
-        "buzz"
-      1
-      10
+    list
+      slice.
+        *
+          "foo"
+          "bar"
+          "buzz"
+        1
+        10
     *
       "bar"
       "buzz"

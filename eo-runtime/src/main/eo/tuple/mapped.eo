@@ -1,4 +1,4 @@
-# Map `list` without index. Here "func" must be an abstract
+# Map `items` without index. Here "func" must be an abstract
 # object with one free attribute, for the element
 # of the collection.
 
@@ -9,17 +9,18 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list func] > mapped
-  list.mappedi > @
+[^items func] > mapped
+  items.mappedi > @
     owner.func x > [^owner x i] >>
 
   eq. ++> can-map-a-list
-    mapped.
-      *
-        1
-        2
-        3
-      x.times 2 > [x]
+    list
+      mapped.
+        *
+          1
+          2
+          3
+        x.times 2 > [x]
     *
       2
       4

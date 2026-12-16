@@ -291,22 +291,24 @@
       3
 
   eq. ++> can-return-the-list-of-keys
-    keys.
-      map *
-        map.entry 1 2
-        map.entry 2 3
-        map.entry 3 4
+    list
+      keys.
+        map *
+          map.entry 1 2
+          map.entry 2 3
+          map.entry 3 4
     *
       1
       2
       3
 
   eq. ++> can-return-the-list-of-values
-    values.
-      map *
-        map.entry 1 2
-        map.entry 2 3
-        map.entry 3 4
+    list
+      values.
+        map *
+          map.entry 1 2
+          map.entry 2 3
+          map.entry 3 4
     *
       2
       3

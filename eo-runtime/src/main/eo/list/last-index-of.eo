@@ -1,14 +1,14 @@
-# Returns index of the last occurrence of `wanted` in `list`.
-# If `list` has no such element, returns -1.
+# Returns index of the last occurrence of `wanted` in `items`.
+# If `items` has no such element, returns -1.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
-+package tuple
++package list
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list wanted] > last-index-of
+[^items wanted] > last-index-of
   if. > [^search t] >> rec
     t.length.eq 0
     -1
@@ -16,12 +16,12 @@
       t.head.eq search.wanted
       t.length.minus 1
       search.rec t.tail
-  | list > @
+  | items > @
 
   eq. ++> can-find-the-last-index-of-an-item
     1
     last-index-of.
-      *
+      list *
         "qwerty"
         2
         3
@@ -30,7 +30,7 @@
   eq. ++> can-find-the-last-index-of-a-repeated-item
     2
     last-index-of.
-      *
+      list *
         24
         42
         24
@@ -39,7 +39,7 @@
   eq. ++> can-find-no-last-index-of-an-absent-item
     -1
     last-index-of.
-      *
+      list *
         1
         2
         3
@@ -47,12 +47,15 @@
 
   eq. ++> can-find-no-last-index-in-an-empty-list
     -1
-    tuple.empty.last-index-of "abc"
+    last-index-of.
+      list
+        *
+      "abc"
 
   eq. ++> can-find-the-last-index-of-a-unicode-item
     3
     last-index-of.
-      *
+      list *
         "Hi"
         "Привет"
         "Hola"
@@ -63,7 +66,7 @@
   eq. ++> can-find-the-last-index-of-a-non-symmetric-match
     4
     last-index-of.
-      *
+      list *
         10
         20
         30

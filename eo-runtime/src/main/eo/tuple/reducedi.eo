@@ -10,8 +10,8 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list start func] > reducedi
-  list.is-empty.if > @
+[^items start func] > reducedi
+  items.is-empty.if > @
     start
     if. > [^owner tup] >> rec-reducedi
       tup.length.eq 1
@@ -23,7 +23,7 @@
         owner.rec-reducedi tup.tail
         tup.head
         tup.tail.length
-    | list
+    | items
 
   eq. ++> can-reduce-a-list-with-indexes
     6
