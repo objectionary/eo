@@ -28,13 +28,14 @@
     T "Given index must be an integer"
 
   eq. ++> can-clamp-a-negative-index-to-the-front-without-duplicating
-    withi.
-      *
-        1
-        2
-        3
-      -1
-      9
+    list
+      withi.
+        *
+          1
+          2
+          3
+        -1
+        9
     *
       9
       1
@@ -42,13 +43,14 @@
       3
 
   eq. ++> can-clamp-an-index-beyond-the-end-without-duplicating
-    withi.
-      *
-        1
-        2
-        3
-      5
-      9
+    list
+      withi.
+        *
+          1
+          2
+          3
+        5
+        9
     *
       1
       2
@@ -56,15 +58,16 @@
       9
 
   eq. ++> can-insert-at-a-zero-index
-    withi.
-      *
-        1
-        2
-        3
-        4
-        5
-      0
-      "hello"
+    list
+      withi.
+        *
+          1
+          2
+          3
+          4
+          5
+        0
+        "hello"
     *
       "hello"
       1
@@ -74,15 +77,16 @@
       5
 
   eq. ++> can-insert-at-an-index
-    withi.
-      *
-        1
-        2
+    list
+      withi.
+        *
+          1
+          2
+          3
+          4
+          5
         3
-        4
-        5
-      3
-      "hello"
+        "hello"
     *
       1
       2

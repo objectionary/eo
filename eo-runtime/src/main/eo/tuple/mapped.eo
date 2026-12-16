@@ -14,12 +14,13 @@
     owner.func x > [^owner x i] >>
 
   eq. ++> can-map-a-list
-    mapped.
-      *
-        1
-        2
-        3
-      x.times 2 > [x]
+    list
+      mapped.
+        *
+          1
+          2
+          3
+        x.times 2 > [x]
     *
       2
       4

@@ -203,9 +203,10 @@
       3
 
   eq. ++> can-concat-with-another-tuple
-    concat.
-      * 0 1
-      * 2 3
+    list
+      concat.
+        * 0 1
+        * 2 3
     *
       0
       1
@@ -231,7 +232,7 @@
 
   ++> can-index-a-long-tuple-literal
     eq. > @
-      *
+      list *
         1
         16
         32
@@ -277,7 +278,7 @@
 
   ++> can-index-a-long-tuple-of-appended-items
     eq. > @
-      *
+      list *
         1
         16
         32
@@ -388,11 +389,12 @@
       items > elements
 
   eq. ++> can-take-all-but-the-last-item-as-the-tail
-    tail.
-      *
-        1
-        2
-        3
+    list
+      tail.
+        *
+          1
+          2
+          3
     *
       1
       2

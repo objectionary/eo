@@ -44,10 +44,11 @@
     0
 
   eq. ++> can-rebuild-itself
-    set *
-      1
-      2
-      2
+    list
+      set *
+        1
+        2
+        2
     *
       1
       2

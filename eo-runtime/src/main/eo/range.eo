@@ -47,14 +47,15 @@
 
   ++> can-build-a-range-from-one-to-ten
     eq. > @
-      range
-        []
-          build 1 > @
-          [^owner i] > build
-            i > @
-            owner.build > next
-              1.plus i
-        10
+      list
+        range
+          []
+            build 1 > @
+            [^owner i] > build
+              i > @
+              owner.build > next
+                1.plus i
+          10
       *
         1
         2
@@ -68,14 +69,15 @@
 
   ++> can-build-a-range-of-floats-from-one-to-five
     eq. > @
-      range
-        []
-          x 1 > @
-          [^owner i] > x
-            i > @
-            owner.x > next
-              0.5.plus i
-        5
+      list
+        range
+          []
+            x 1 > @
+            [^owner i] > x
+              i > @
+              owner.x > next
+                0.5.plus i
+          5
       *
         1
         1.5
@@ -88,14 +90,15 @@
 
   ++> can-build-a-range-with-out-of-bounds-items
     eq. > @
-      range
-        []
-          b 1 > @
-          [^owner num] > b
-            num > @
-            owner.b > next
-              5.plus num
-        10
+      list
+        range
+          []
+            b 1 > @
+            [^owner num] > b
+              num > @
+              owner.b > next
+                5.plus num
+          10
       * 1 6
 
   ++> can-build-an-empty-range-from-wrong-items

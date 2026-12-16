@@ -58,22 +58,23 @@
       delimiter >> delim!
 
   eq. ++> can-recover-from-an-empty-delimiter
-    * "recovered"
+    list
+      * "recovered"
     "abc".split
       ""
       * > [x]
         "recovered"
 
   eq. ++> can-split-a-string-with-a-terminator-for-the-error
-    "a-b".split
-      "-"
-      T
+    list
+      "a-b".split "-" T
     *
       "a"
       "b"
 
   eq. ++> can-split-a-text-into-empty-strings
-    "-a-b-".split "-"
+    list
+      "-a-b-".split "-"
     *
       ""
       "a"
@@ -81,21 +82,24 @@
       ""
 
   eq. ++> can-split-a-text-on-a-dash
-    "a-b-c".split "-"
+    list
+      "a-b-c".split "-"
     *
       "a"
       "b"
       "c"
 
   eq. ++> can-split-a-text-on-a-multi-character-delimiter
-    "a::b::c".split "::"
+    list
+      "a::b::c".split "::"
     *
       "a"
       "b"
       "c"
 
   eq. ++> can-split-an-empty-text-into-one-empty-string
-    "".split "-"
+    list
+      "".split "-"
     * ""
 
   eq. ++> can-split-into-strings

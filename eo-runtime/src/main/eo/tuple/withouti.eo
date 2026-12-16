@@ -30,57 +30,59 @@
     T "Given index must be an integer"
 
   eq. ++> can-drop-an-item-by-index
-    withouti.
-      *
+    list
+      withouti.
+        *
+          1
+          2
+          3
         1
-        2
-        3
-      1
     *
       1
       3
 
   ++> can-drop-an-item-by-index-in-a-complex-list
     eq. > @
-      foo *
-        1
-        "text"
-        "f"
+      list
+        foo *
+          1
+          "text"
+          "f"
       * "text" "f"
     a.withouti 0 > [a] > foo
 
   eq. ++> can-drop-an-item-by-index-in-a-nested-list
-    withouti.
-      *
-        "smthg"
-        27
+    list
+      withouti.
         *
-          3
-          2
-          1
-      2
+          "smthg"
+          27
+          * 3 2 1
+        2
     *
       "smthg"
       27
 
   eq. ++> can-drop-the-first-item-by-a-negative-index
-    withouti.
-      *
-        1
-        2
-        3
-      -3
+    list
+      withouti.
+        *
+          1
+          2
+          3
+        -3
     *
       2
       3
 
   eq. ++> can-drop-the-last-item-by-a-negative-index
-    withouti.
-      *
-        1
-        2
-        3
-      -1
+    list
+      withouti.
+        *
+          1
+          2
+          3
+        -1
     *
       1
       2

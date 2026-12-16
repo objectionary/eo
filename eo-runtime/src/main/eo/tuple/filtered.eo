@@ -16,24 +16,26 @@
     owner.func x > [^owner x i] >>
 
   eq. ++> can-filter-a-list
-    filtered.
-      *
-        3
-        1
-        4
-        2
-        5
-      x.gt 2 > [x]
+    list
+      filtered.
+        *
+          3
+          1
+          4
+          2
+          5
+        x.gt 2 > [x]
     *
       3
       4
       5
 
   eq. ++> can-filter-bools
-    filtered.
-      *
-        true
-        false
-        true
-      x.not > [x]
+    list
+      filtered.
+        *
+          true
+          false
+          true
+        x.not > [x]
     * false

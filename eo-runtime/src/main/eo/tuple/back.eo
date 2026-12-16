@@ -23,27 +23,29 @@
     T "Given index must be an integer"
 
   eq. ++> can-take-a-back-slice
-    back.
-      *
-        1
+    list
+      back.
+        *
+          1
+          2
+          3
+          4
+          5
         2
-        3
-        4
-        5
-      2
     *
       4
       5
 
   eq. ++> can-take-a-back-slice-with-a-large-index
-    back.
-      *
-        1
-        2
-        3
-        4
-        5
-      10
+    list
+      back.
+        *
+          1
+          2
+          3
+          4
+          5
+        10
     *
       1
       2

@@ -30,48 +30,52 @@
     T "Given index must be an integer"
 
   eq. ++> can-take-a-front-slice
-    front.
-      *
+    list
+      front.
+        *
+          1
+          2
+          3
+          4
+          5
         1
-        2
-        3
-        4
-        5
-      1
     * 1
 
   eq. ++> can-take-a-front-slice-of-a-complex-list
-    front.
-      *
-        "foo"
-        2.2
-        00-01
-        "bar"
-      2
+    list
+      front.
+        *
+          "foo"
+          2.2
+          00-01
+          "bar"
+        2
     *
       "foo"
       2.2
 
   eq. ++> can-take-a-front-slice-of-a-complex-list-with-a-negative-index
-    front.
-      *
-        "foo"
-        2.2
-        00-01
-        "bar"
-      -3
+    list
+      front.
+        *
+          "foo"
+          2.2
+          00-01
+          "bar"
+        -3
     *
       2.2
       00-01
       "bar"
 
   eq. ++> can-take-a-front-slice-with-a-negative-index
-    front.
-      *
-        1
-        2
-        3
-      -1
+    list
+      front.
+        *
+          1
+          2
+          3
+        -1
     * 3
 
   is-empty. ++> can-take-a-front-slice-with-a-zero-index
@@ -83,12 +87,13 @@
       0
 
   eq. ++> can-take-a-front-slice-with-the-length-as-index
-    front.
-      *
-        1
-        2
+    list
+      front.
+        *
+          1
+          2
+          3
         3
-      3
     *
       1
       2

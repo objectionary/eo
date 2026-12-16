@@ -17,13 +17,14 @@
       owner.func x i
 
   eq. ++> can-map-a-list-with-indexes
-    mappedi.
-      *
-        1
-        2
-        3
-        4
-      i.times x > [x i]
+    list
+      mappedi.
+        *
+          1
+          2
+          3
+          4
+        i.times x > [x i]
     *
       0
       2

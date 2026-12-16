@@ -33,26 +33,28 @@
     0
 
   eq. ++> can-filter-by-a-less-than-condition
-    filteredi.
-      *
-        3
-        1
-        4
-        2
-        5
-      x.lt 3 > [x i]
+    list
+      filteredi.
+        *
+          3
+          1
+          4
+          2
+          5
+        x.lt 3 > [x i]
     *
       1
       2
 
   eq. ++> can-filter-by-string-length
-    filteredi.
-      *
-        "Hello"
-        "Name"
-        "EO"
-        "List"
-      x.length.gt 4 > [x i]
+    list
+      filteredi.
+        *
+          "Hello"
+          "Name"
+          "EO"
+          "List"
+        x.length.gt 4 > [x i]
     * "Hello"
 
   is-empty. ++> can-filter-an-empty-list
@@ -60,21 +62,23 @@
       3.gt x > [x i]
 
   eq. ++> can-filter-by-index
-    filteredi.
-      *
-        3
-        1
-        4
-      i.gt 0 > [x i]
+    list
+      filteredi.
+        *
+          3
+          1
+          4
+        i.gt 0 > [x i]
     *
       1
       4
 
   eq. ++> can-filter-bools-with-indexes
-    filteredi.
-      *
-        true
-        false
-        true
-      x.not > [x i]
+    list
+      filteredi.
+        *
+          true
+          false
+          true
+        x.not > [x i]
     * false

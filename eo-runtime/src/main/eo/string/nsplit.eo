@@ -84,22 +84,23 @@
   text.as-bytes >> bts!
 
   eq. ++> can-nsplit-a-string-with-a-terminator-for-the-error
-    "a-b-c-d".nsplit
-      "-"
-      2
-      T
+    list
+      "a-b-c-d".nsplit
+        "-"
+        2
+        T
     *
       "a"
       "b-c-d"
 
   eq. ++> can-nsplit-an-empty-text-into-one-empty-string
-    "".nsplit
-      "-"
-      3
+    list
+      "".nsplit "-" 3
     * ""
 
   eq. ++> can-recover-from-a-fractional-limit
-    * "recovered"
+    list
+      * "recovered"
     "a-b-c".nsplit
       "-"
       1.5
@@ -107,7 +108,8 @@
         "recovered"
 
   eq. ++> can-recover-from-an-empty-delimiter-when-nsplitting
-    * "recovered"
+    list
+      * "recovered"
     "abc".nsplit
       ""
       3
@@ -115,7 +117,8 @@
         "recovered"
 
   eq. ++> can-recover-from-an-infinite-limit-when-splitting
-    * "recovered"
+    list
+      * "recovered"
     "a-b-c".nsplit
       "-"
       pinf
@@ -123,7 +126,8 @@
         "recovered"
 
   eq. ++> can-recover-from-an-invalid-limit
-    * "fallback"
+    list
+      * "fallback"
     "text".nsplit
       "-"
       0
@@ -131,58 +135,51 @@
         "fallback"
 
   eq. ++> can-split-into-empty-strings
-    "-a-b-c".nsplit
-      "-"
-      3
+    list
+      "-a-b-c".nsplit "-" 3
     *
       ""
       "a"
       "b-c"
 
   eq. ++> can-split-multi-byte-characters
-    "аХбХв".nsplit
-      "Х"
-      3
+    list
+      "аХбХв".nsplit "Х" 3
     *
       "а"
       "б"
       "в"
 
   eq. ++> can-split-on-a-multi-character-delimiter
-    "a::b::c::d".nsplit
-      "::"
-      2
+    list
+      "a::b::c::d".nsplit "::" 2
     *
       "a"
       "b::c::d"
 
   eq. ++> can-split-on-dashes-with-a-limit-of-two
-    "a-b-c-d".nsplit
-      "-"
-      2
+    list
+      "a-b-c-d".nsplit "-" 2
     *
       "a"
       "b-c-d"
 
   eq. ++> can-split-with-a-high-limit
-    "a-b-c".nsplit
-      "-"
-      10
+    list
+      "a-b-c".nsplit "-" 10
     *
       "a"
       "b"
       "c"
 
   eq. ++> can-split-with-a-limit-of-one
-    "a-b-c".nsplit
-      "-"
-      1
+    list
+      "a-b-c".nsplit "-" 1
     * "a-b-c"
 
   eq. ++> can-split-with-a-limit-of-two
-    "Cookie: a=1; b=2".nsplit
-      " "
-      2
+    list
+      "Cookie: a=1; b=2".nsplit " " 2
     *
       "Cookie:"
       "a=1; b=2"
