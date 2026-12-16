@@ -20,9 +20,9 @@
         first.head.as-bytes.eq second.head.as-bytes
         comparison.receq first.tail second.tail
         false
-    | items.tup b
+    | items b
 
-  eq. ++> can-equal-a-plain-tuple
+  eq. ++> can-equal-a-tuple
     list *
       1
       2
@@ -32,54 +32,36 @@
       2
       3
 
-  eq. ++> can-equal-another-list
-    list *
-      1
-      2
-      3
-    list *
-      1
-      2
-      3
-
   eq. ++> can-equal-nan-items-byte-by-byte
     list
       * nan
     * nan
 
-  not. ++> can-tell-it-does-not-equal-a-different-list
+  not. ++> can-tell-it-does-not-equal-a-different-tuple
     eq.
       list *
         1
         2
         3
-      list *
+      *
         3
         2
         1
 
-  not. ++> can-tell-it-does-not-equal-a-longer-list
+  not. ++> can-tell-it-does-not-equal-a-longer-tuple
     eq.
       list *
         1
         2
-      list *
+      *
         1
         2
         3
 
-  eq. --> stops-on-comparing-nested-lists
+  eq. --> stops-on-comparing-nested-tuples
     list *
-      list *
-        0
-        1
-      list *
-        7
-        3
-    list *
-      list *
-        0
-        1
-      list *
-        7
-        3
+      * 0 1
+      * 7 3
+    *
+      * 0 1
+      * 7 3

@@ -22,7 +22,7 @@
           rest.head.eq search.wanted
           rest.length.minus 1
           found
-    | items.tup -1
+    | items -1
 
   eq. ++> can-find-no-index-of-an-absent-item
     -1

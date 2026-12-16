@@ -16,7 +16,7 @@
       t.head.eq search.wanted
       t.length.minus 1
       search.rec t.tail
-  | items.tup > @
+  | items > @
 
   eq. ++> can-find-the-last-index-of-an-item
     1
