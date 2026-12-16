@@ -36,12 +36,10 @@ import org.apache.maven.plugins.annotations.Parameter;
  *
  * @since 0.64.0
  * @todo #10167:90min Turn {@code vet.rigid} on in {@code eo-runtime/pom.xml},
- *  once {@code vet} warns of no void there. It still warns of 6 of them.
- *  Four belong to {@code tuple}: its {@code last}, which {@code eq} asks
- *  for its {@code head}, the {@code x} of {@code with}, which lands in
- *  that {@code last}, and the {@code b} and {@code second} of {@code eq}.
- *  The other two are the voids of the atom {@code recovered}, which
- *  inference cannot see into.
+ *  once {@code vet} warns of no void there. It still warns of 4 of them,
+ *  all of {@code tuple}: its {@code last}, which {@code eq} asks for its
+ *  {@code head}, the {@code x} of {@code with}, which lands in that
+ *  {@code last}, and the {@code b} and {@code second} of {@code eq}.
  */
 @Mojo(
     name = "vet",
