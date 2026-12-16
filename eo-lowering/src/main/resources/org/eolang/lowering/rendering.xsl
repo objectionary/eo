@@ -1140,7 +1140,9 @@
   the entry, or a record, with the attributes taken off it one by one.
   A path that names the fork of an atom, through the attributes records
   bind, is that fork, and the attributes after it are taken off the side
-  the fork takes.
+  the fork takes. A path that takes "left🌵" or "right🌵" off such a fork
+  names that side alone, whatever its condition takes, so it is the
+  argument the fork binds to that side.
   -->
   <xsl:function name="eo:dispatched" as="xs:string">
     <xsl:param name="raw" as="xs:string"/>
@@ -1148,7 +1150,12 @@
     <xsl:variable name="path" select="eo:unstubbed($raw)"/>
     <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
     <xsl:variable name="sides" select="if ($head = 'Φ') then () else eo:sides($raw)"/>
+    <xsl:variable name="side" select="tokenize($raw, '\.')[last()][. = ('left', 'right') ! concat(., $eo:cactoos)]"/>
+    <xsl:variable name="fork" select="if ($head = 'Φ' or empty($side)) then () else eo:sides(replace($raw, '\.[^.]*$', ''))"/>
     <xsl:choose>
+      <xsl:when test="exists($fork) and empty($sides)">
+        <xsl:sequence select="eo:branched($fork, substring-before($side, $eo:cactoos), $prefix)"/>
+      </xsl:when>
       <xsl:when test="$head = 'Φ' and eo:inside($path)">
         <xsl:sequence select="eo:inner($path, $prefix)"/>
       </xsl:when>
