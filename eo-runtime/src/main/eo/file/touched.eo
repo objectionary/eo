@@ -120,6 +120,7 @@
         target.as-file.open
           "w"
           x.write "seed-content" > [x]
+          T
         code.
           posix.symlink
             string target

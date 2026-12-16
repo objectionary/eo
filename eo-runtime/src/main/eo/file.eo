@@ -232,6 +232,7 @@
           owner.tmp.open
             "r"
             T "boom" > [x]
+            T
           true
         owner.drain
           n.minus 1
@@ -257,6 +258,7 @@
         link.as-file.open
           "w"
           x.write "created" > [x]
+          T
         target.as-file.exists
     mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
     d.resolved "dangling-link" > link
@@ -314,6 +316,7 @@
               "r"
               owner.m.put > [^owner x] >>
                 x.read 12
+              T
             m
       "Hello, world"
 
@@ -332,6 +335,7 @@
                 next.
                   x.read 7
                   5
+              T
             m
       "world"
 
@@ -340,6 +344,7 @@
       temp.open
         "w"
         x.write "Shrek is love" > [x]
+        T
       "Shrek is love".eq
         malloc.of
           13
@@ -350,6 +355,7 @@
                 "r"
                 owner.m.put > [^owner x] >>
                   x.read 13
+                T
               m
     mktemp.tmpfile > temp
 
@@ -492,6 +498,7 @@
                 seq *
                   x.write "HELLO"
                   x.read 5
+              T
             m
       ", wor"
 
@@ -516,10 +523,12 @@
       temp.open
         "w"
         x.write "Shrek is love" > [x]
+        T
       open.
         file source
         "a"
         x.write "!" > [x]
+        T
       eq.
         malloc.of
           14
@@ -530,6 +539,7 @@
                 "r"
                 owner.m.put > [^owner x] >>
                   x.read 14
+                T
               m
         "Shrek is love!"
     temp.pathname > source
@@ -541,6 +551,7 @@
     mktemp.tmpfile.open
       "x"
       true > [x]
+      T
     true
 
   mktemp.tmpfile.open --> stops-on-reading-a-negative-size-from-a-file

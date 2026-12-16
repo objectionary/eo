@@ -47,9 +47,11 @@
         source.open
           "w"
           x.write "first" > [x]
+          T
         copy.open
           "w"
           x.write "second" > [x]
+          T
         source.moved dest
         "first".eq
           malloc.of
@@ -61,6 +63,7 @@
                   "r"
                   owner.m.put > [^owner x] >>
                     x.read 5
+                  T
                 m
     mktemp.tmpfile > copy
     copy.pathname > dest
@@ -71,6 +74,7 @@
       temp.open
         "w"
         x.write "Hello, world" > [x]
+        T
       temp.moved dest
       "Hello, world".eq
         malloc.of
@@ -82,6 +86,7 @@
                 "r"
                 owner.m.put > [^owner x] >>
                   x.read 12
+                T
               m
     "%s.dest".printf > dest
       * temp.pathname
