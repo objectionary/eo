@@ -31,10 +31,10 @@
 # `compile` reads the expression: the slashes, the body between them and
 # the flag letters after the closing one. What comes out is a `pattern`
 # holding the body and the flags; `checked` hands the same pattern back
-# when the body parses and applies the fallback to the construct the
-# parser choked on and to the character offset it sits at otherwise, worded
-# as `java.util.regex` words it, so `/a**/` is refused with "Dangling meta
-# character `*`" at offset 2 whatever the flags are.
+# when the body parses and otherwise applies the fallback to a message that
+# names the construct the parser choked on, as `java.util.regex` words it,
+# and the character offset it sits at, so `/a**/` is refused with "Dangling
+# meta character `*`" at offset 2 whatever the flags are.
 #
 # The parser walks the body as bytes, since every metacharacter is ASCII
 # and a multi-byte character is copied whole, and turns it once into a tree
@@ -109,8 +109,7 @@
                   1
                   closes.plus -1
                 flags
-              parsing.cant > [^parsing reason offset] >>
-                parsing.compilation.owner.worded offset reason
+              parsing.cant message > [^parsing message] >>
       |
         number
           slashed >> last!
@@ -129,27 +128,6 @@
         index
         compilation.slashed
           index.plus -1
-  [^owner acc value] >> decimal
-    if. > @
-      10.gt value
-      concat.
-        slice. > [digit] >> cipher
-          as-bytes.
-            digit.plus 16
-          1
-          1
-        | value
-        acc
-      owner.decimal
-        concat.
-          cipher
-            value.minus
-              times.
-                number
-                  tens 0 value >> tenfold!
-                10
-          acc
-        number tenfold
   if. > [b] > flag
     b.eq 64-
     01-
@@ -169,24 +147,6 @@
               b.eq 78-
               20-
               --
-  if. > [^owner count value] >> tens
-    10.gt value
-    count
-    owner.tens
-      count.plus 1
-      value.minus 10
-  [^owner offset reason] > worded
-    string > @
-      if.
-        0.gt offset
-        prefix
-        concat.
-          concat.
-            concat.
-              "regex syntax is invalid: ".as-bytes.concat reason.as-bytes >> prefix
-              " at offset ".as-bytes
-            decimal -- offset
-          " of the pattern".as-bytes
 
   eq. ++> can-advance-after-a-zero-width-match
     1
@@ -830,10 +790,8 @@
       count
 
   eq. ++> can-word-a-syntax-error
-    "/x/".regex.worded
-      3
-      "oops"
-    "regex syntax is invalid: oops at offset 3 of the pattern"
+    "/a**/".regex.compile I
+    "regex syntax is invalid: Dangling meta character '*' at offset 2 of the pattern"
 
   "/pattern".regex.compiled --> stops-on-a-missing-closing-slash
 
