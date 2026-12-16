@@ -1628,10 +1628,15 @@
     <xsl:param name="path" as="xs:string"/>
     <xsl:sequence select="string-join(tokenize($path, '\.') ! eo:spelled(.), '.')"/>
   </xsl:function>
-  <!-- An object of the world, as a chain of takes off the root of the universe. -->
+  <!--
+  An object of the world, as a chain of takes off the root of the universe.
+  The "throw" the lowering keeps in "Φ.l🌵" lives only in the world phino
+  reads, while the program knows every "T" it came from as the
+  terminator, which keeps its argument as the message.
+  -->
   <xsl:function name="eo:global" as="xs:string">
     <xsl:param name="object" as="xs:string"/>
-    <xsl:sequence select="string-join(('Phi.Φ', tokenize(substring-after($object, 'Φ.'), '\.') ! concat('take(&quot;', eo:literal(eo:spelled(.)), '&quot;)')), '.')"/>
+    <xsl:sequence select="if ($object = 'Φ.l🌵.throw') then 'new PhTerminator()' else string-join(('Phi.Φ', tokenize(substring-after($object, 'Φ.'), '\.') ! concat('take(&quot;', eo:literal(eo:spelled(.)), '&quot;)')), '.')"/>
   </xsl:function>
   <!--
   The last statement of a leaf of the tree of ifs: the return of what the
