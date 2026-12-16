@@ -787,8 +787,10 @@
   double, as "Data.ToPhi" builds it, with no copy of "number" around a
   copy of "bytes", unless the double is not finite: "Data.ToPhi" hands
   back "nan", "pinf" or "ninf" for such a double, which are other
-  objects, so the record is built as any other one. Anything else
-  names an object this stage cannot build,
+  objects, so the record is built as any other one. A record that spells
+  out a copy of a formation of the world, as "eo:prototype" finds it,
+  is that formation with its voids bound, as "eo:application" builds
+  it. Anything else names an object this stage cannot build,
   since it never parses a phi-expression, so its entry is a taint, whose
   reason opens with the subject, the object that is being built.
   -->
@@ -812,8 +814,11 @@
       <xsl:when test="empty($record)">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of ', $meta, ', which no record of the protocol spells out, so the atom cannot build it'))"/>
       </xsl:when>
-      <xsl:when test="empty($record/@of)">
+      <xsl:when test="empty($record/@of) and empty(eo:prototype($record))">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of the formation ', $meta, ', which no object of the world declares, so the atom cannot build it'))"/>
+      </xsl:when>
+      <xsl:when test="empty($record/@of)">
+        <xsl:sequence select="concat('this.', eo:slot(string($record/@meta)), '()')"/>
       </xsl:when>
       <xsl:when test="exists($datum) and not(eo:octet(substring($datum, 1, 2)) mod 128 = 127 and eo:octet(substring($datum, 4, 2)) ge 240)">
         <xsl:sequence select="concat('new Data.ToPhi(', eo:literal-of($datum, 'double'), ')')"/>
@@ -854,15 +859,43 @@
   </xsl:function>
   <!--
   The Java that applies the object a record copies to every argument the
-  record binds, which the method of the record runs once.
+  record binds, which the method of the record runs once. A record that
+  spells out a copy of a formation of the world, as "eo:prototype" finds
+  it, applies that formation to the voids it binds alone, since every
+  other attribute it spells out is what the formation computes of them.
   -->
   <xsl:function name="eo:application" as="xs:string">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
-    <xsl:variable name="object" select="eo:dispatched(string($record/@of), $prefix)"/>
-    <xsl:variable name="args" select="eo:binds($record) ! concat('&quot;', eo:literal(eo:unveiled(@attr)), '&quot;, ', eo:bound(., $prefix))"/>
-    <xsl:sequence select="if (count($args) = 1) then 'new PhApplication(' || $object || ', ' || $args || ')' else 'new PhApplication(' || string-join(($object, $args ! ('new Bind(' || . || ')')), ', ') || ')'"/>
+    <xsl:variable name="object" select="if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared(eo:prototype($record), $prefix)"/>
+    <xsl:variable name="args" select="eo:binds($record)[exists($record/@of) or starts-with(@attr, 'v🌵')] ! concat('&quot;', eo:literal(eo:unveiled(@attr)), '&quot;, ', eo:bound(., $prefix))"/>
+    <xsl:sequence select="if (empty($args)) then $object else if (count($args) = 1) then 'new PhApplication(' || $object || ', ' || $args || ')' else 'new PhApplication(' || string-join(($object, $args ! ('new Bind(' || . || ')')), ', ') || ')'"/>
+  </xsl:function>
+  <!--
+  The formation of the world a record copies, when the record spells the
+  copy out as a formation of its own, with no object and no λ, or
+  nothing. phino writes every formation nested in such a copy as a path
+  to the one the world declares, which ends in the name the record binds
+  it to, so the rest of that path is the formation the record copies,
+  when every such path agrees on it.
+  -->
+  <xsl:function name="eo:prototype" as="xs:string?">
+    <xsl:param name="record" as="element()?"/>
+    <xsl:variable name="found" select="distinct-values($record[self::formed][empty(@of | @λ)]/ref[starts-with(normalize-space(.), 'Φ.')][ends-with(normalize-space(.), concat('.', @attr))] ! substring(normalize-space(.), 1, string-length(normalize-space(.)) - string-length(@attr) - 1))"/>
+    <xsl:sequence select="$found[count($found) = 1]"/>
+  </xsl:function>
+  <!--
+  The Java of a formation of the world a record copies: a chain of takes
+  off the "ρ" of the atom, when the formation is inside the formation of
+  the entry and outside its "φ", which the patching drops, or the object
+  "eo:dispatched" builds of its path otherwise.
+  -->
+  <xsl:function name="eo:declared" as="xs:string">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="names" select="tokenize(substring-after(eo:unstubbed($path), concat($locator, '.')), '\.')"/>
+    <xsl:sequence select="if (empty($names) or $names[1] = ('φ', 'body🌵')) then eo:dispatched($path, $prefix) else string-join(('this.take(&quot;ρ&quot;)', $names ! concat('.take(&quot;', eo:literal(.), '&quot;)')), '')"/>
   </xsl:function>
   <!-- The name of the method and the field of the object a record applies, which is its meta, with no dot in it, since Java forbids one. -->
   <xsl:function name="eo:slot" as="xs:string">
@@ -2124,7 +2157,7 @@
         <xsl:when test="exists($sides)">
           <xsl:sequence select="eo:forked(($sides, eo:arguments($deferred)), $subject)"/>
         </xsl:when>
-        <xsl:when test="$meta and not(contains($raw, '.')) and eo:path($raw) = '' and exists(eo:record($raw)) and empty(eo:record($raw)/(@of | @λ))">
+        <xsl:when test="$meta and not(contains($raw, '.')) and eo:path($raw) = '' and exists(eo:record($raw)) and empty(eo:record($raw)/(@of | @λ)) and empty(eo:prototype(eo:record($raw)))">
           <xsl:sequence select="eo:taint(concat($subject, ' copies the formation ', $of, ', which no object of the world declares'))"/>
         </xsl:when>
         <xsl:when test="$meta">
