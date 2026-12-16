@@ -41,7 +41,7 @@ import org.apache.maven.plugins.annotations.Parameter;
     defaultPhase = LifecyclePhase.PROCESS_SOURCES,
     threadSafe = true
 )
-public final class MjVet extends MjSafe {
+public final class MjVet extends MjExclude {
 
     /**
      * The directory with {@code facts.xml} and {@code answers.xml}, falling
