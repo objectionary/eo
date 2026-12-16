@@ -40,6 +40,12 @@ import java.util.TreeSet;
  * object can be seen as {@code []}. A real least always wins.</p>
  *
  * @since 0.76.0
+ * @todo #10242:60min Mock a void whose least is {@code []} in lowering.
+ *  Now {@code entries.xsl} in {@code eo-lowering} reads the least only when
+ *  it is a data object, and gives such a void the kind most copies bind,
+ *  as it did before. It should mock the void with an empty formation
+ *  instead, and fail loudly if the lowered code ever dataizes that mock,
+ *  since that would contradict what inference says.
  */
 final class Least {
 

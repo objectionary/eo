@@ -62,6 +62,27 @@ final class MjVetTest {
     }
 
     @Test
+    void passesOnAVoidItsOwnerNeverTouchesWhenAsked(@Mktmp final Path temp) {
+        Assertions.assertDoesNotThrow(
+            () -> new FakeMaven(temp).withProgram(
+                String.join(
+                    System.lineSeparator(),
+                    "[] > pond",
+                    "  pass carp > r",
+                    "  pass newt > s",
+                    "  [v] > pass",
+                    "    v > @",
+                    "  [] > carp",
+                    "  [] > newt",
+                    ""
+                )
+            ).with("rigid", true).execute(MjParse.class).execute(MjInfer.class)
+                .execute(MjVet.class),
+            "a void bound to two kinds of objects its owner never touches must not stop the build, even when asked to, but it did"
+        );
+    }
+
+    @Test
     void passesWithoutMixedVoidsWhenAsked(@Mktmp final Path temp) {
         Assertions.assertDoesNotThrow(
             () -> new FakeMaven(temp).withProgram(

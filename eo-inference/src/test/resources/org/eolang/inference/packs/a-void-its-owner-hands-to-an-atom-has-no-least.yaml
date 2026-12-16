@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of keep gets an oak in x and another gets a pine. Keep hands x to
+# the atom grab, whose code is Java, which may ask x anything. So keep asks x
+# something through grab, and x has no least.
+sources:
+  oak.eo: |
+    [] > oak
+  pine.eo: |
+    [] > pine
+  grab.eo: |
+    [] > grab /Q.oak
+      ? > what
+  keep.eo: |
+    [x] > keep
+      grab x > @
+  app.eo: |
+    [] > app
+      keep oak > first
+      keep pine > second
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+answers:
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.pine']
+  - /answers[not(o[@loc='Φ.keep.v🌵x']/least)]
