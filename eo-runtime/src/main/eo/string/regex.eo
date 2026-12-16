@@ -82,34 +82,16 @@
         if. > @
           1.gt closes
           cant "regex is missing the closing slash"
-          if.
-            not.
-              if. > [^parsing index] >> legal
-                size.gt index
-                if.
-                  --.eq
-                    parsing.compilation.owner.flag
-                      raw.slice index 1
-                  false
-                  parsing.legal
-                    index.plus 1
-                true
-              | (closes.plus 1)
-            cant
-              string
-                concat.
-                  "regex flags '".as-bytes.concat
-                    raw.slice >> flags
-                      closes.plus 1
-                      size.minus (closes.plus 1)
-                  "' must be a sequence of 'd', 'i', 'm', 's', 'u' and 'x'".as-bytes
-            checked.
-              compilation.owner.pattern
-                raw.slice
-                  1
-                  closes.plus -1
-                flags
-              parsing.cant message > [^parsing message] >>
+          checked.
+            compilation.owner.pattern
+              raw.slice
+                1
+                closes.plus -1
+              raw.slice
+                closes.plus 1
+                size.minus
+                  closes.plus 1
+            parsing.cant message > [^parsing message] >>
       |
         number
           slashed >> last!
@@ -128,25 +110,6 @@
         index
         compilation.slashed
           index.plus -1
-  if. > [b] > flag
-    b.eq 64-
-    01-
-    if.
-      b.eq 69-
-      02-
-      if.
-        b.eq 6D-
-        04-
-        if.
-          b.eq 73-
-          08-
-          if.
-            b.eq 75-
-            10-
-            if.
-              b.eq 78-
-              20-
-              --
 
   eq. ++> can-advance-after-a-zero-width-match
     1
@@ -770,10 +733,6 @@
     exists.
       earliest.
         "/^b/dm".regex.match "a\rb"
-
-  eq. ++> can-turn-a-flag-letter-into-a-bit
-    "/x/".regex.flag 69-
-    02-
 
   ++> can-walk-a-hundred-blocks-without-parsing-again
     eq. > @
