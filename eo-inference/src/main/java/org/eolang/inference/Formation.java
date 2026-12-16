@@ -126,6 +126,16 @@ final class Formation {
     }
 
     /**
+     * Whether its void of this name carries a type variable.
+     *
+     * @param name The name
+     * @return TRUE if it does, FALSE if not or if there is no such void
+     */
+    boolean generic(final String name) {
+        return this.attrs.containsKey(name) && !this.attrs.get(name).variable().isEmpty();
+    }
+
+    /**
      * The voids carrying a type variable.
      *
      * @param letter The variable
