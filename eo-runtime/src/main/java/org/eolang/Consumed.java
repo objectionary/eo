@@ -105,17 +105,27 @@ final class Consumed {
      * @param grp The group whose threads are counted
      */
     Consumed(final ThreadGroup grp) {
-        this(grp, Consumed.departed(), Consumed.alive());
+        this(grp, new ConcurrentHashMap<>(0));
     }
 
     /**
      * Ctor.
      *
      * @param grp The group whose threads are counted
-     * @param gone How much the threads already dead had allocated
-     * @param seen The readings of the threads alive right now
+     * @param seen The map to populate with live stranger readings
      */
-    private Consumed(final ThreadGroup grp, final long gone, final Map<Long, Long> seen) {
+    private Consumed(final ThreadGroup grp, final Map<Long, Long> seen) {
+        this(grp, seen, Consumed.baseline(seen));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param grp The group whose threads are counted
+     * @param seen The readings of the threads alive right now
+     * @param gone How much the threads already dead had allocated
+     */
+    private Consumed(final ThreadGroup grp, final Map<Long, Long> seen, final long gone) {
         this.group = grp;
         this.readings = new ConcurrentHashMap<>(0);
         this.strangers = seen;
@@ -137,8 +147,7 @@ final class Consumed {
      * @return Bytes allocated, or zero if this JVM does not count them
      */
     long bytes() {
-        final long whole = Consumed.whole();
-        this.refresh();
+        final long whole = this.sample();
         long mine = 0L;
         for (final long taken : this.readings.values()) {
             mine += taken;
@@ -154,21 +163,55 @@ final class Consumed {
      * Take a fresh reading from every thread of this machine.
      */
     void refresh() {
+        this.sample();
+    }
+
+    private long sample() {
+        long whole = 0L;
         if (Consumed.counting()) {
             final Collection<Long> mine = new HashSet<>(0);
             for (final Thread thread : this.threads()) {
                 mine.add(thread.getId());
             }
-            for (final Map.Entry<Long, Long> seen : Consumed.alive().entrySet()) {
-                final Map<Long, Long> into;
-                if (mine.contains(seen.getKey())) {
-                    into = this.readings;
-                } else {
-                    into = this.strangers;
-                }
-                into.merge(seen.getKey(), seen.getValue(), Math::max);
-            }
+            final long[] ids = Consumed.BEAN.get().getAllThreadIds();
+            final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
+            whole = Consumed.whole();
+            this.record(ids, taken, mine);
         }
+        return whole;
+    }
+
+    private void record(final long[] ids, final long[] taken, final Collection<Long> mine) {
+        for (int idx = 0; idx < ids.length; ++idx) {
+            if (taken[idx] < 0L) {
+                continue;
+            }
+            final Map<Long, Long> into;
+            if (mine.contains(ids[idx])) {
+                into = this.readings;
+            } else {
+                into = this.strangers;
+            }
+            into.merge(ids[idx], taken[idx], Math::max);
+        }
+    }
+
+    private static long baseline(final Map<Long, Long> seen) {
+        long gone = 0L;
+        if (Consumed.counting()) {
+            final long whole = Consumed.whole();
+            final long[] ids = Consumed.BEAN.get().getAllThreadIds();
+            final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
+            long live = 0L;
+            for (int idx = 0; idx < ids.length; ++idx) {
+                if (taken[idx] >= 0L) {
+                    seen.put(ids[idx], taken[idx]);
+                    live += taken[idx];
+                }
+            }
+            gone = Math.max(0L, whole - live);
+        }
+        return gone;
     }
 
     private Thread[] threads() {
@@ -205,32 +248,6 @@ final class Consumed {
             found = Optional.empty();
         }
         return found;
-    }
-
-    private static long departed() {
-        long bytes = 0L;
-        if (Consumed.counting()) {
-            long live = 0L;
-            for (final long taken : Consumed.alive().values()) {
-                live += taken;
-            }
-            bytes = Consumed.whole() - live;
-        }
-        return bytes;
-    }
-
-    private static Map<Long, Long> alive() {
-        final Map<Long, Long> seen = new ConcurrentHashMap<>(0);
-        if (Consumed.counting()) {
-            final long[] ids = Consumed.BEAN.get().getAllThreadIds();
-            final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
-            for (int idx = 0; idx < ids.length; ++idx) {
-                if (taken[idx] >= 0L) {
-                    seen.put(ids[idx], taken[idx]);
-                }
-            }
-        }
-        return seen;
     }
 
     private static Optional<ThreadMXBean> bean() {
