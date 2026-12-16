@@ -2,7 +2,6 @@
 # decorator of `number` objects. An empty sequence has no maximum, so `cant-max`
 # is dataized with an explanatory message and stands in as the result.
 
-+alias list
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
 +package list
@@ -23,67 +22,62 @@
 
   is-nan. ++> can-be-nan-when-taking-the-maximum-of-a-lone-nan
     maximum.
-      Q.list
+      list
         * nan
 
   is-nan. ++> can-be-nan-when-taking-the-maximum-of-a-nan-alongside-numbers
     maximum.
-      Q.list
-        *
-          5
-          nan
-          -3
+      list *
+        5
+        nan
+        -3
 
   eq. ++> can-recover-from-an-empty-list-when-taking-the-maximum
     42
     maximum.
-      Q.list
+      list
         *
       42 > [x]
 
   eq. ++> can-take-a-maximum-of-one-item
     maximum.
-      Q.list
+      list
         * 42
     42
 
   eq. ++> can-take-a-maximum-that-is-first
     maximum.
-      Q.list
-        *
-          25
-          12
-          -2
+      list *
+        25
+        12
+        -2
     25
 
   eq. ++> can-take-a-maximum-that-is-in-the-middle
     maximum.
-      Q.list
-        *
-          12
-          25
-          -2
+      list *
+        12
+        25
+        -2
     25
 
   eq. ++> can-take-a-maximum-that-is-last
     maximum.
-      Q.list
-        *
-          12
-          -2
-          25
+      list *
+        12
+        -2
+        25
     25
 
   eq. ++> can-take-a-maximum-with-a-terminator-for-the-error
     25
     maximum.
-      Q.list
-        *
-          12
-          25
-          -2
+      list *
+        12
+        25
+        -2
       T
 
   maximum. --> stops-on-an-empty-list-when-taking-the-maximum
-    Q.list
+    list
       *

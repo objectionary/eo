@@ -1,7 +1,6 @@
 # Returns index of the last occurrence of `wanted` in `items`.
 # If `items` has no such element, returns -1.
 
-+alias list
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
 +package list
@@ -22,60 +21,55 @@
   eq. ++> can-find-the-last-index-of-an-item
     1
     last-index-of.
-      Q.list
-        *
-          "qwerty"
-          2
-          3
+      list *
+        "qwerty"
+        2
+        3
       2
 
   eq. ++> can-find-the-last-index-of-a-repeated-item
     2
     last-index-of.
-      Q.list
-        *
-          24
-          42
-          24
+      list *
+        24
+        42
+        24
       24
 
   eq. ++> can-find-no-last-index-of-an-absent-item
     -1
     last-index-of.
-      Q.list
-        *
-          1
-          2
-          3
+      list *
+        1
+        2
+        3
       0
 
   eq. ++> can-find-no-last-index-in-an-empty-list
     -1
     last-index-of.
-      Q.list
+      list
         *
       "abc"
 
   eq. ++> can-find-the-last-index-of-a-unicode-item
     3
     last-index-of.
-      Q.list
-        *
-          "Hi"
-          "Привет"
-          "Hola"
-          "Привет"
-          "こんにちわ"
+      list *
+        "Hi"
+        "Привет"
+        "Hola"
+        "Привет"
+        "こんにちわ"
       "Привет"
 
   eq. ++> can-find-the-last-index-of-a-non-symmetric-match
     4
     last-index-of.
-      Q.list
-        *
-          10
-          20
-          30
-          40
-          20
+      list *
+        10
+        20
+        30
+        40
+        20
       20

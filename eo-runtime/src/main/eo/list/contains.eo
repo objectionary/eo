@@ -1,6 +1,5 @@
 # Returns `true` if `items` contains `element`, `false` otherwise.
 
-+alias list
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
 +package list
@@ -14,29 +13,26 @@
       items.index-of element
 
   contains. ++> can-contain-a-number
-    Q.list
-      *
-        "qwerty"
-        "asdfgh"
-        3
-        "qwerty"
+    list *
+      "qwerty"
+      "asdfgh"
+      3
+      "qwerty"
     3
 
   contains. ++> can-contain-a-string
-    Q.list
-      *
-        "qwerty"
-        "asdfgh"
-        3
-        "qwerty"
+    list *
+      "qwerty"
+      "asdfgh"
+      3
+      "qwerty"
     "qwerty"
 
   not. ++> can-tell-it-does-not-contain-an-absent-item
     contains.
-      Q.list
-        *
-          "Привет"
-          "asdfgh"
-          3
-          "qwerty"
+      list *
+        "Привет"
+        "asdfgh"
+        3
+        "qwerty"
       "Hi"

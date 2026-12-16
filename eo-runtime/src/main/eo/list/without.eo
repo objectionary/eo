@@ -1,6 +1,5 @@
 # Create a new list without all occurrences of `element` in `items`.
 
-+alias list
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
 +package list
@@ -9,7 +8,7 @@
 +version 0.0.0
 
 [^items element] > without
-  Q.list > @
+  list > @
     items.reduced
       *
       if. > [^owner a x] >>
@@ -19,18 +18,16 @@
 
   eq. ++> can-drop-an-item
     without.
-      Q.list
-        *
-          1
-          2
-          1
-          2
-          1
-          5
-      2
-    Q.list
-      *
+      list *
         1
+        2
         1
+        2
         1
         5
+      2
+    list *
+      1
+      1
+      1
+      5
