@@ -273,9 +273,10 @@ final class RenderingTest {
     }
 
     @Test
-    void callsTheStubOfAFormationThatForks(@Mktmp final Path temp) throws IOException {
+    void foldsTheStubOfAFormationThatForksIntoATernary(@Mktmp final Path temp)
+        throws IOException {
         MatcherAssert.assertThat(
-            "a symbol of a stub whose formation forks must dataize the stub, but it didnt",
+            "a symbol of a stub whose formation forks must be computed by a Java ternary, but it wasnt",
             Files.readString(
                 RenderingTest.folded(
                     temp,
@@ -297,7 +298,39 @@ final class RenderingTest {
                 ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
                 StandardCharsets.UTF_8
             ),
-            Matchers.containsString(".take(\"minus\")")
+            Matchers.containsString(
+                "return this.𝜎3 = ((java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎2()).asNumber()).array(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00})) ? new BytesOf(this.𝜎1()).asNumber() : new BytesOf(this.𝜎2()).asNumber());"
+            )
+        );
+    }
+
+    @Test
+    void foldsAJoinedBoolOfAStubIntoItsCondition(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a stub whose formation joins true and false on a condition must be computed by that condition, but it wasnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_gt\" by=\"dataize\" at=\"Φ.a🌵1\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound>",
+                        "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·1·2\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿2·1\">𝛿·1·2</bound><minted symbol=\"𝜎7\">𝜎4 𝜎5</minted></evaluate>",
+                        "<symbolized symbol=\"𝜎9\">FF-</symbolized><symbolized symbol=\"𝜎10\">00-</symbolized>",
+                        "<evaluate λ=\"L_fork\" by=\"dataize\" at=\"Φ.a🌵4\">",
+                        "<dataize at=\"Φ.a🌵5\"><manufactured meta=\"𝛿·2·1\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<joined symbol=\"𝜎8\" on=\"𝛿1·2\" left=\"𝜎9\" right=\"𝜎10\"/></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = new byte[] {(byte) ((new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber()) ? 0xFF : 0x00)};"
+            )
         );
     }
 
