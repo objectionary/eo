@@ -187,7 +187,7 @@
   <xsl:key name="eo:joined" match="joined" use="@symbol"/>
   <xsl:key name="eo:symbolized" match="symbolized" use="@symbol"/>
   <xsl:key name="eo:number" match="dataized[@number] | symbolized[@number]" use="upper-case(normalize-space(.))"/>
-  <xsl:key name="eo:deferred" match="deferred | looped[@symbol]" use="@symbol"/>
+  <xsl:key name="eo:deferred" match="deferred | looped[@symbol] | fed" use="@symbol"/>
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
   <xsl:key name="eo:aliased" match="answered | morphed | bound | shared | evaluated | remembered[@meta]" use="@meta"/>
   <xsl:key name="eo:binding" match="bound" use="@meta"/>
@@ -491,7 +491,7 @@
     <xsl:if test="empty($eo:run)">
       <xsl:sequence select="eo:taint(concat('The protocol of the entry ', $number, ' holds no run, while phino writes the dataization of every run'))"/>
     </xsl:if>
-    <xsl:for-each-group select="$eo:doc//(minted | joined | symbolized | deferred | looped)/@symbol" group-by=".">
+    <xsl:for-each-group select="$eo:doc//(minted | joined | symbolized | deferred | looped | fed)/@symbol" group-by=".">
       <xsl:if test="count(current-group()) &gt; 1">
         <xsl:sequence select="eo:taint(concat('The symbol ', current-grouping-key(), ' of the entry ', $number, ' is defined ', count(current-group()), ' times, while phino mints every symbol once'))"/>
       </xsl:if>
@@ -1145,7 +1145,8 @@
   the fork takes. A path that takes "left🌵" or "right🌵" off such a fork,
   or off an if, names that side alone, whatever its condition takes, so
   it is the argument the copy binds to that side, as "eo:member" finds
-  it, or the side "eo:branched" builds of the fork.
+  it, or the side "eo:branched" builds of the fork. A symbol is the
+  object a copy reads it as, as "eo:argument" builds it.
   -->
   <xsl:function name="eo:dispatched" as="xs:string">
     <xsl:param name="raw" as="xs:string"/>
@@ -1173,6 +1174,9 @@
       </xsl:when>
       <xsl:when test="contains($raw, '.')">
         <xsl:sequence select="concat(eo:dispatched(replace($raw, '\.[^.]*$', ''), $prefix), '.take(&quot;', eo:literal(eo:spelled(tokenize($raw, '\.')[last()])), '&quot;)')"/>
+      </xsl:when>
+      <xsl:when test="matches($raw, '^𝜎\d+$')">
+        <xsl:sequence select="eo:argument($raw)"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="eo:computed($raw, $prefix)"/>
@@ -1376,14 +1380,14 @@
   computes them before it throws. Whether the record can be built at all
   is not asked here, since a record that cannot says so where it is built,
   and its entry is a taint either way. A record that names the fork of an
-  atom names the symbols the fork reads.
+  atom names the symbols the fork reads, and a symbol names itself.
   -->
   <xsl:function name="eo:borne" as="xs:string*">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="sides" select="eo:sides($meta)"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="binds" select="$record/*[not(@attr = 'ρ')]"/>
-    <xsl:sequence select="if (exists($sides)) then eo:branching($sides) else (eo:path($meta) ! tokenize(., '\.')[1][. != 'Φ'] ! eo:borne(.), $record/@of ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($binds))"/>
+    <xsl:sequence select="if (matches($meta, '^𝜎\d+$')) then $meta else if (exists($sides)) then eo:branching($sides) else (eo:path($meta) ! tokenize(., '\.')[1][. != 'Φ'] ! eo:borne(.), $record/@of ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($binds))"/>
   </xsl:function>
   <!-- The symbols the message a flow throws is built from, or nothing when it throws none. -->
   <xsl:function name="eo:bearing" as="xs:string*">
@@ -1684,11 +1688,12 @@
   neither is a root that is a constant. A joined symbol reads its
   condition and both of its branches, and a deferred one the arguments it
   binds that are no voids, since a void bound to a copy is the object it
-  is as well. A symbol that nothing defines, or one that reads itself
+  is as well. A symbol phino fed arguments to is deferred too, and reads
+  the record it copies. A symbol that nothing defines, or one that reads itself
   through the symbols it reads, leaves the atom nothing to compute it by.
   -->
   <xsl:function name="eo:reached" as="xs:string*">
-    <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped)/@symbol, map:keys($eo:voids)))"/>
+    <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped | fed)/@symbol, map:keys($eo:voids)))"/>
     <xsl:variable name="seeds" as="xs:string*" select="distinct-values((map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
     <xsl:variable name="reached" select="map:keys(eo:closure(map:merge($seeds ! map:entry(string(.), true())), $seeds ! string(.), map:merge($all ! map:entry(string(.), true()))))"/>
     <xsl:for-each select="$reached[not(. = $all)][1]">
@@ -1922,7 +1927,9 @@
   cut that stands for the entry itself, one level deeper, as
   "eo:repeated" finds, is the object a "Level" of that copy gives, as
   "eo:leveled" explains, which the atom builds only when a reader first
-  asks it for anything, since EO dataizes the copy only then.
+  asks it for anything, since EO dataizes the copy only then. A symbol
+  phino fed arguments to, which it writes as "fed", is the copy its record
+  spells out: the object of the symbol it applied, applied to them.
   -->
   <xsl:function name="eo:copied" as="xs:string">
     <xsl:param name="deferred" as="element()"/>
@@ -2199,7 +2206,7 @@
     <xsl:if test="$deferred[self::looped][empty(@object)]">
       <xsl:sequence select="eo:taint(concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number, ' stands for a cut phino names no object of'))"/>
     </xsl:if>
-    <xsl:variable name="raw" select="string(($deferred/@object, $deferred[self::deferred]/@of)[1])"/>
+    <xsl:variable name="raw" select="string(($deferred/@object, $deferred[self::deferred or self::fed]/@of)[1])"/>
     <xsl:variable name="of" select="eo:unstubbed($raw)"/>
     <xsl:variable name="names" select="tokenize(substring-after($of, concat($locator, '.')), '\.')"/>
     <xsl:variable name="subject" select="concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
