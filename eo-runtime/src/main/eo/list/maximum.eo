@@ -2,9 +2,10 @@
 # decorator of `number` objects. An empty sequence has no maximum, so `cant-max`
 # is dataized with an explanatory message and stands in as the result.
 
++alias list
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
-+package tuple
++package list
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
@@ -22,56 +23,67 @@
 
   is-nan. ++> can-be-nan-when-taking-the-maximum-of-a-lone-nan
     maximum.
-      * nan
+      Q.list
+        * nan
 
   is-nan. ++> can-be-nan-when-taking-the-maximum-of-a-nan-alongside-numbers
     maximum.
-      *
-        5
-        nan
-        -3
+      Q.list
+        *
+          5
+          nan
+          -3
 
   eq. ++> can-recover-from-an-empty-list-when-taking-the-maximum
     42
-    tuple.empty.maximum
+    maximum.
+      Q.list
+        *
       42 > [x]
 
   eq. ++> can-take-a-maximum-of-one-item
     maximum.
-      * 42
+      Q.list
+        * 42
     42
 
   eq. ++> can-take-a-maximum-that-is-first
     maximum.
-      *
-        25
-        12
-        -2
+      Q.list
+        *
+          25
+          12
+          -2
     25
 
   eq. ++> can-take-a-maximum-that-is-in-the-middle
     maximum.
-      *
-        12
-        25
-        -2
+      Q.list
+        *
+          12
+          25
+          -2
     25
 
   eq. ++> can-take-a-maximum-that-is-last
     maximum.
-      *
-        12
-        -2
-        25
+      Q.list
+        *
+          12
+          -2
+          25
     25
 
   eq. ++> can-take-a-maximum-with-a-terminator-for-the-error
     25
     maximum.
-      *
-        12
-        25
-        -2
+      Q.list
+        *
+          12
+          25
+          -2
       T
 
-  tuple.empty.maximum --> stops-on-an-empty-list-when-taking-the-maximum
+  maximum. --> stops-on-an-empty-list-when-taking-the-maximum
+    Q.list
+      *

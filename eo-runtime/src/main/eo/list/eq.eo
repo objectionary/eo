@@ -1,0 +1,89 @@
+# Two lists are equal when they have the same length and their elements
+# are equal byte by byte: the `as-bytes` of each one is compared with the
+# `as-bytes` of its pair, so a list nested inside another one cannot be
+# compared. The `b` may be a `list` or a plain `tuple`.
+
++alias list
++architect yegor256@gmail.com
++home https://github.com/objectionary/eo
++package list
++spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
++spdx SPDX-License-Identifier: MIT
++version 0.0.0
+
+[^items b] > eq
+  and. > @
+    items.length.eq b.length
+    if. > [^comparison first second] >> receq
+      first.length.eq 0
+      true
+      if.
+        first.head.as-bytes.eq second.head.as-bytes
+        comparison.receq first.tail second.tail
+        false
+    | items.tup b
+
+  eq. ++> can-equal-a-plain-tuple
+    Q.list
+      *
+        1
+        2
+        3
+    *
+      1
+      2
+      3
+
+  eq. ++> can-equal-another-list
+    Q.list
+      *
+        1
+        2
+        3
+    Q.list
+      *
+        1
+        2
+        3
+
+  eq. ++> can-equal-nan-items-byte-by-byte
+    Q.list
+      * nan
+    * nan
+
+  not. ++> can-tell-it-does-not-equal-a-different-list
+    eq.
+      Q.list
+        *
+          1
+          2
+          3
+      Q.list
+        *
+          3
+          2
+          1
+
+  not. ++> can-tell-it-does-not-equal-a-longer-list
+    eq.
+      Q.list
+        * 1 2
+      Q.list
+        *
+          1
+          2
+          3
+
+  eq. --> stops-on-comparing-nested-lists
+    Q.list
+      *
+        Q.list
+          * 0 1
+        Q.list
+          * 7 3
+    Q.list
+      *
+        Q.list
+          * 0 1
+        Q.list
+          * 7 3

@@ -2,9 +2,10 @@
 # decorator of `number` objects. An empty sequence has no minimum, so `cant-min`
 # is dataized with an explanatory message and stands in as the result.
 
++alias list
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
-+package tuple
++package list
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
@@ -22,56 +23,67 @@
 
   is-nan. ++> can-be-nan-when-taking-the-minimum-of-a-lone-nan
     minimum.
-      * nan
+      Q.list
+        * nan
 
   is-nan. ++> can-be-nan-when-taking-the-minimum-of-a-nan-alongside-numbers
     minimum.
-      *
-        5
-        nan
-        -3
+      Q.list
+        *
+          5
+          nan
+          -3
 
   eq. ++> can-recover-from-an-empty-list-when-taking-the-minimum
     42
-    tuple.empty.minimum
+    minimum.
+      Q.list
+        *
       42 > [x]
 
   eq. ++> can-take-a-minimum-of-one-item
     minimum.
-      * 42
+      Q.list
+        * 42
     42
 
   eq. ++> can-take-a-minimum-that-is-first
     minimum.
-      *
-        -2
-        25
-        12
+      Q.list
+        *
+          -2
+          25
+          12
     -2
 
   eq. ++> can-take-a-minimum-that-is-in-the-middle
     minimum.
-      *
-        12
-        -2
-        25
+      Q.list
+        *
+          12
+          -2
+          25
     -2
 
   eq. ++> can-take-a-minimum-that-is-last
     minimum.
-      *
-        12
-        25
-        -2
+      Q.list
+        *
+          12
+          25
+          -2
     -2
 
   eq. ++> can-take-a-minimum-with-a-terminator-for-the-error
     -2
     minimum.
-      *
-        12
-        -2
-        25
+      Q.list
+        *
+          12
+          -2
+          25
       T
 
-  tuple.empty.minimum --> stops-on-an-empty-list-when-taking-the-minimum
+  minimum. --> stops-on-an-empty-list-when-taking-the-minimum
+    Q.list
+      *
