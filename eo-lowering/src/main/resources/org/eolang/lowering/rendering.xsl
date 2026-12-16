@@ -267,16 +267,18 @@
   The operation of the stub of the formation of this entry, when Java can
   spell it as one expression over the operands of the stub, or nothing.
   That is when no λ spells the stub yet, the run never forked or threw,
-  and its root is a symbol some operation computed, whose operands are,
-  all the way down, constants, voids the stub dataizes, or symbols other
-  operations computed. A void is the hole of the operand of the stub that
-  reads it, and an operation nests inside another one in parentheses.
+  and its root is a symbol some operation computed, or a joined one,
+  whose operands are, all the way down, constants, voids the stub
+  dataizes, symbols other operations computed, or joined symbols. A void
+  is the hole of the operand of the stub that reads it, an operation nests
+  inside another one in parentheses, and a joined symbol is a Java ternary
+  over its condition, as "eo:spelled-out" writes it.
   -->
   <xsl:function name="eo:fold" as="element()?">
     <xsl:variable name="lambda" select="(if (unparsed-text-available($stubs)) then unparsed-text-lines($stubs) else ())[tokenize(., '&#9;')[2] = $locator] ! tokenize(., '&#9;')[1]"/>
     <xsl:variable name="operands" select="$lambda ! subsequence($eo:stubs(.), 2)"/>
     <xsl:variable name="root" select="if (count($lambda) = 1 and empty($eo:operations[@λ = $lambda]) and map:size($eo:nodes) = 0 and empty(eo:thrown($eo:run))) then eo:root($eo:run) else ()"/>
-    <xsl:variable name="type" select="$root[not(eo:constant(.))] ! eo:computing(.)"/>
+    <xsl:variable name="type" select="$root[not(eo:constant(.))] ! eo:folding-as(.)"/>
     <xsl:variable name="java" select="$type ! eo:spelled-out($root, ., $operands)"/>
     <xsl:if test="exists($java)">
       <fold λ="{$lambda}" type="{$type}" args="{string-join($operands ! eo:held-as(substring-after(., ':')), ' ')}">
@@ -287,7 +289,12 @@
   <!--
   The Java of a token as a value of a type, in the holes of the operands
   of a stub, or nothing when the token is none of the things "eo:fold"
-  folds, or Java cannot read it as a value of that type.
+  folds, or Java cannot read it as a value of that type. A joined symbol
+  is its condition when its sides are true and false, the negation of its
+  condition when they are false and true, and a Java ternary otherwise,
+  which computes only the side its condition takes, as the fork in EO
+  does. A joined symbol with a terminator on a side is not folded, since
+  that side throws.
   -->
   <xsl:function name="eo:spelled-out" as="xs:string?">
     <xsl:param name="token" as="xs:string"/>
@@ -307,6 +314,54 @@
         <xsl:if test="count($parts) = count($wants)">
           <xsl:sequence select="eo:recast(concat('(', fold-left(1 to count($parts), replace(string(eo:operation($token)), '⟨([0-9]+)⟩', '⟪$1⟫'), function($java, $i) { replace($java, '⟪' || $i || '⟫', $parts[$i], 'q') }), ')'), eo:computing($token), $want)"/>
         </xsl:if>
+      </xsl:when>
+      <xsl:when test="exists(key('eo:joined', $token, $eo:doc)[1][empty(@terminator)])">
+        <xsl:variable name="joined" select="key('eo:joined', $token, $eo:doc)[1]"/>
+        <xsl:variable name="type" select="eo:folding-as($token)"/>
+        <xsl:variable name="condition" select="eo:spelled-out(eo:condition($joined), 'boolean', $operands)"/>
+        <xsl:variable name="sides" select="('left', 'right') ! eo:branch($joined, .)"/>
+        <xsl:variable name="bits" select="$sides ! (if (eo:constant(.)) then upper-case(eo:bytes(.)) else '')"/>
+        <xsl:variable name="parts" as="xs:string*" select="$type ! (for $side in $sides return eo:spelled-out($side, ., $operands))"/>
+        <xsl:choose>
+          <xsl:when test="empty($condition) or empty($type)"/>
+          <xsl:when test="$type = 'boolean' and deep-equal($bits, ('FF-', '00-'))">
+            <xsl:sequence select="eo:recast($condition, 'boolean', $want)"/>
+          </xsl:when>
+          <xsl:when test="$type = 'boolean' and deep-equal($bits, ('00-', 'FF-'))">
+            <xsl:sequence select="eo:recast(concat('!', $condition), 'boolean', $want)"/>
+          </xsl:when>
+          <xsl:when test="count($parts) = 2">
+            <xsl:sequence select="eo:recast(concat('(', $condition, ' ? ', $parts[1], ' : ', $parts[2], ')'), $type, $want)"/>
+          </xsl:when>
+        </xsl:choose>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
+  <!--
+  The Java type a token is folded as, or nothing when "eo:fold" cannot
+  fold it: the type its operation computes, the type of the operand of the
+  stub a void is, a boolean for a constant of true or false, a double for
+  a constant of eight bytes, bytes for any other constant, and, for a
+  joined symbol, the one type both of its sides are folded as, or bytes
+  when they disagree.
+  -->
+  <xsl:function name="eo:folding-as" as="xs:string?">
+    <xsl:param name="token" as="xs:string"/>
+    <xsl:variable name="joined" select="key('eo:joined', $token, $eo:doc)[1]"/>
+    <xsl:variable name="types" select="$joined ! (for $side in ('left', 'right') return eo:folding-as(eo:branch(., $side)))"/>
+    <xsl:choose>
+      <xsl:when test="eo:constant($token)">
+        <xsl:variable name="bits" select="upper-case(eo:bytes($token))"/>
+        <xsl:sequence select="if ($bits = ('FF-', '00-')) then 'boolean' else if (matches($bits, '^([0-9A-F]{2}-){7}[0-9A-F]{2}$')) then 'double' else 'byte[]'"/>
+      </xsl:when>
+      <xsl:when test="map:contains($eo:voids, $token)">
+        <xsl:sequence select="eo:held-as($eo:voids($token)[2])"/>
+      </xsl:when>
+      <xsl:when test="exists($joined) and count($types) = 2">
+        <xsl:sequence select="if ($types[1] = $types[2]) then $types[1] else 'byte[]'"/>
+      </xsl:when>
+      <xsl:when test="empty($joined)">
+        <xsl:sequence select="eo:computing($token)"/>
       </xsl:when>
     </xsl:choose>
   </xsl:function>
