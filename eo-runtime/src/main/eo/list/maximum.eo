@@ -14,18 +14,18 @@
     cant-max "cannot get the maximum number from an empty sequence"
     items.reduced
       ninf
-      if. > [a x]
-        x.as-number.is-nan.or
-          x.as-number.gt a
+      if?. > [a x]
+        x?.as-number?.is-nan?.or
+          x?.as-number?.gt a
         x
         a
 
-  is-nan. ++> can-be-nan-when-taking-the-maximum-of-a-lone-nan
+  is-nan?. ++> can-be-nan-when-taking-the-maximum-of-a-lone-nan
     maximum.
       list
         * nan
 
-  is-nan. ++> can-be-nan-when-taking-the-maximum-of-a-nan-alongside-numbers
+  is-nan?. ++> can-be-nan-when-taking-the-maximum-of-a-nan-alongside-numbers
     maximum.
       list *
         5
@@ -39,13 +39,13 @@
         *
       42 > [x]
 
-  eq. ++> can-take-a-maximum-of-one-item
+  eq?. ++> can-take-a-maximum-of-one-item
     maximum.
       list
         * 42
     42
 
-  eq. ++> can-take-a-maximum-that-is-first
+  eq?. ++> can-take-a-maximum-that-is-first
     maximum.
       list *
         25
@@ -53,7 +53,7 @@
         -2
     25
 
-  eq. ++> can-take-a-maximum-that-is-in-the-middle
+  eq?. ++> can-take-a-maximum-that-is-in-the-middle
     maximum.
       list *
         12
@@ -61,7 +61,7 @@
         -2
     25
 
-  eq. ++> can-take-a-maximum-that-is-last
+  eq?. ++> can-take-a-maximum-that-is-last
     maximum.
       list *
         12

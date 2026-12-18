@@ -16,9 +16,9 @@
       items
       items.reducedi
         *
-        if. > [^owner a x i] >>
-          i.gte start
-          a.with x
+        if?. > [^owner a x i] >>
+          i?.gte start
+          a?.with x
           a
     T "Given index must be an integer"
 
@@ -53,7 +53,7 @@
       4
       5
 
-  is-empty. ++> can-take-a-back-slice-with-a-zero-index
+  is-empty?. ++> can-take-a-back-slice-with-a-zero-index
     back.
       *
         1

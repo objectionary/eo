@@ -120,31 +120,31 @@
           | index accum (root.text.as-bytes.slice index 1)
     | 0 0
 
-  "😀".length.eq 1 ++> can-count-a-lone-four-byte-character
+  "😀".length?.eq 1 ++> can-count-a-lone-four-byte-character
 
-  "€".length.eq 1 ++> can-count-a-lone-three-byte-character
+  "€".length?.eq 1 ++> can-count-a-lone-three-byte-character
 
-  "é".length.eq 1 ++> can-count-a-lone-two-byte-character
+  "é".length?.eq 1 ++> can-count-a-lone-two-byte-character
 
-  " ".length.eq 1 ++> can-count-a-text-of-spaces-only
+  " ".length?.eq 1 ++> can-count-a-text-of-spaces-only
 
   ++> can-count-four-byte-characters
-    and. > @
-      str.length.eq 11
+    and?. > @
+      str.length?.eq 11
       str.as-bytes.size.eq 14
     "The 😀 smile" > str
 
-  "Hello, world!".length.eq 13 ++> can-count-the-characters-of-the-origin-text
+  "Hello, world!".length?.eq 13 ++> can-count-the-characters-of-the-origin-text
 
   ++> can-count-three-byte-characters
-    and. > @
-      str.length.eq 16
+    and?. > @
+      str.length?.eq 16
       str.as-bytes.size.eq 18
     "The अ devanagari" > str
 
   ++> can-count-two-byte-characters
-    and. > @
-      str.length.eq 12
+    and?. > @
+      str.length?.eq 12
       str.as-bytes.size.eq 16
     "Hello, друг!" > str
 

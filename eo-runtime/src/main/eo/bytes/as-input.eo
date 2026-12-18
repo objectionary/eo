@@ -37,9 +37,9 @@
       content > @
       number rest.size! >> available
       [^block amount] > next
-        if. > @
-          amount.is-finite.not.or
-            amount.is-integer.not.or
+        if?. > @
+          amount?.is-finite?.not?.or
+            amount?.is-integer?.not?.or
               0.gt amount
           T "Can't read a non-integer, non-finite, or negative byte count"
           if.
@@ -59,20 +59,20 @@
                 block.rest.slice 0 taken
 
   ++> can-make-an-input-from-bytes-and-read-it
-    and. > @
-      and.
-        and.
+    and?. > @
+      and?.
+        and?.
           i1.eq 01-02-03-04
-          i2.eq 05-06-07-08
-        i3.eq F5-F6
-      eq.
-        i3.next 2
+          i2?.eq 05-06-07-08
+        i3?.eq F5-F6
+      eq?.
+        i3?.next 2
         --
     01-02-03-04-05-06-07-08-F5-F6.as-input.read 4 > i1
     i1.next 4 > i2
-    i2.next 4 > i3
+    i2?.next 4 > i3
 
-  eq. ++> can-read-from-exhausted-input
+  eq?. ++> can-read-from-exhausted-input
     next.
       01-02-03.as-input.read 3
       2
@@ -86,7 +86,7 @@
     01-02-03.as-input.read 3.5
     01-02-03
 
-  eq. --> stops-on-a-fractional-byte-count-after-exhaustion
+  eq?. --> stops-on-a-fractional-byte-count-after-exhaustion
     next.
       01-02-03.as-input.read 3
       0.5
@@ -106,7 +106,7 @@
     01-02-03.as-input.read nan
     01-02-03
 
-  eq. --> stops-on-a-nan-byte-count-after-exhaustion
+  eq?. --> stops-on-a-nan-byte-count-after-exhaustion
     next.
       01-02-03.as-input.read 3
       nan
@@ -116,13 +116,13 @@
     --.as-input.read nan
     --
 
-  eq. --> stops-on-a-nan-byte-count-in-a-chained-read
+  eq?. --> stops-on-a-nan-byte-count-in-a-chained-read
     next.
       01-02-03-04-05-06.as-input.read 3
       nan
     04-05-06
 
-  eq. --> stops-on-a-negative-byte-count-after-exhaustion
+  eq?. --> stops-on-a-negative-byte-count-after-exhaustion
     next.
       01-02-03.as-input.read 3
       -5
@@ -140,7 +140,7 @@
     01-02-03.as-input.read pinf
     01-02-03
 
-  eq. --> stops-on-an-infinite-byte-count-after-exhaustion
+  eq?. --> stops-on-an-infinite-byte-count-after-exhaustion
     next.
       01-02-03.as-input.read 3
       pinf
@@ -150,7 +150,7 @@
     --.as-input.read pinf
     --
 
-  eq. --> stops-on-an-infinite-byte-count-in-a-chained-read
+  eq?. --> stops-on-an-infinite-byte-count-in-a-chained-read
     next.
       01-02-03-04-05-06.as-input.read 3
       pinf

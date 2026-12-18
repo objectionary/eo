@@ -9,13 +9,13 @@
 
 [^items] > reversed
   [^owner rest acc] >> rec
-    if. > @
-      rest.length.eq 0
+    if?. > @
+      rest?.length?.eq 0
       acc
       seq *
         length.
-          acc.with rest.head >> next
-        owner.rec rest.tail next
+          acc.with rest?.head >> next
+        owner.rec rest?.tail next
   | > @
     items
     *
@@ -32,4 +32,4 @@
       2
       1
 
-  0.eq tuple.empty.reversed.length ++> can-reverse-an-empty-tuple
+  0.eq tuple.empty.reversed?.length ++> can-reverse-an-empty-tuple

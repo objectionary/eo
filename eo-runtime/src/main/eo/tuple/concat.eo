@@ -8,21 +8,21 @@
 +version 0.0.0
 
 [^items passed] > concat
-  passed.reducedi > @
+  passed?.reducedi > @
     items
-    a.with x > [a x i]
+    a?.with x > [a x i]
 
   ++> can-concat-two-lists
     and. > @
       1.eq
-        list3.at 0
+        list3?.at 0
       eq.
         list list3
         *
           1
           2
           3
-    withouti. > list3
+    withouti?. > list3
       concat.
         * 0 1
         * 2 3

@@ -14,10 +14,10 @@
 +version 0.0.0
 
 [^folder glob text] > matched
-  as-bool. > @
-    exists.
-      earliest.
-        match.
+  as-bool?. > @
+    exists?.
+      earliest?.
+        match?.
           compile.
             regex.
               string

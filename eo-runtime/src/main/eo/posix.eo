@@ -20,7 +20,7 @@
   [] > access /Q.number
     ? > pathname /Q.string
     ? > mode /Q.number
-  os.is-macos.if > append
+  os.is-macos?.if > append
     8
     1024
   [] > bind /Q.number
@@ -35,7 +35,7 @@
     ? > descriptor /Q.number
     ? > sockaddr /Q.posix.sockaddr-in
     ? > length /Q.number
-  os.is-macos.if > creat
+  os.is-macos?.if > creat
     512
     64
   [cde nme] > dir-return
@@ -57,7 +57,7 @@
     vle > value
   2 > err
   [] > errno /Q.number
-  os.is-macos.if > exclusive
+  os.is-macos?.if > exclusive
     2048
     128
   [] > getpid /Q.number
@@ -122,10 +122,10 @@
     domain > family
     00-00-00-00-00-00-00-00 > padding
     service > port
-    plus. > size
-      plus.
-        domain.size.plus service.size
-        host.size
+    plus?. > size
+      plus?.
+        domain?.size?.plus service?.size
+        host?.size
       padding.size
   [] > stat /Q.posix.stat-return(Q.number,Q.string,Q.number,Q.number)
     ? > pathname /Q.string
@@ -160,7 +160,7 @@
     cde > code
     mcrs > micros
     scnds > seconds
-  os.is-macos.if > trunc
+  os.is-macos?.if > trunc
     1024
     512
   [] > unlink /Q.posix.status-return(Q.number,Q.string)
@@ -173,7 +173,7 @@
   1 > wronly
 
   ++> can-close-a-tcp-socket
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         sd
         not.
@@ -186,7 +186,7 @@
         posix.stream
         posix.tcp
 
-  eq. ++> can-compute-the-size-of-a-sockaddr-in
+  eq?. ++> can-compute-the-size-of-a-sockaddr-in
     size.
       posix.sockaddr-in
         i16 00-00
@@ -194,23 +194,23 @@
         i32 00-00-00-00
     16
 
-  os.is-windows.or ++> can-convert-the-limited-broadcast-address-without-an-error
+  os.is-windows?.or ++> can-convert-the-limited-broadcast-address-without-an-error
     seq *
       posix.access "/there-is-no-such-path" 0
       posix.inet-addr "255.255.255.255"
       posix.errno.eq posix.enoent
 
-  os.is-windows.or ++> can-invoke-getpid
+  os.is-windows?.or ++> can-invoke-getpid
     posix.getpid.gt 0
 
-  os.is-windows.or ++> can-leave-errno-alone-after-converting-an-address
+  os.is-windows?.or ++> can-leave-errno-alone-after-converting-an-address
     seq *
       posix.access "/there-is-no-such-path" 0
       posix.inet-addr "127.0.0.1"
       posix.errno.eq posix.enoent
 
   ++> can-open-a-file-with-the-append-flag
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         posix.close fd
         fd.gt -1
@@ -221,7 +221,7 @@
         0
 
   ++> can-open-a-file-with-the-trunc-flag
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         posix.close fd
         fd.gt -1
@@ -232,10 +232,10 @@
         0
 
   ++> can-open-a-tcp-socket
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         posix.close sd
-        sd.gt 0
+        sd?.gt 0
     as-number. > sd
       posix.sock >>!
         posix.inet
@@ -243,7 +243,7 @@
         posix.tcp
 
   ++> can-open-and-close-a-file-through-a-syscall
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         fd.gt -1
         not.
@@ -256,12 +256,12 @@
         0
         0
 
-  os.is-windows.or ++> can-report-an-address-it-cannot-convert-as-invalid
+  os.is-windows?.or ++> can-report-an-address-it-cannot-convert-as-invalid
     seq *
       posix.inet-addr "nope"
       posix.errno.eq posix.einval
 
-  os.is-windows.or ++> can-report-eexist-when-creating-an-existing-file-exclusively
+  os.is-windows?.or ++> can-report-eexist-when-creating-an-existing-file-exclusively
     seq *
       code.
         posix.open
@@ -272,17 +272,17 @@
           posix.private
       posix.errno.eq posix.eexist
 
-  os.is-windows.or ++> can-return-an-inet-address-above-the-signed-range
+  os.is-windows?.or ++> can-return-an-inet-address-above-the-signed-range
     eq.
       posix.inet-addr "10.0.0.200"
       3355443210
 
-  os.is-windows.or ++> can-return-an-inet-address-for-localhost
+  os.is-windows?.or ++> can-return-an-inet-address-for-localhost
     eq.
       posix.inet-addr "127.0.0.1"
       16777343
 
-  os.is-windows.or ++> can-return-the-limited-broadcast-address
+  os.is-windows?.or ++> can-return-the-limited-broadcast-address
     eq.
       posix.inet-addr "255.255.255.255"
       posix.unresolved
@@ -293,7 +293,7 @@
       D0-B6-21
     D0-B6-21
 
-  os.is-windows.or ++> can-stat-the-size-of-dev-null
+  os.is-windows?.or ++> can-stat-the-size-of-dev-null
     eq.
       size.
         posix.stat "/dev/null"

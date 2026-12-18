@@ -14,7 +14,7 @@
       if. > [^owner a x] >>
         owner.element.eq x
         a
-        a.with x
+        a?.with x
 
   eq. ++> can-drop-an-item
     without.

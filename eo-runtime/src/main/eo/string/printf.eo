@@ -71,7 +71,7 @@
               owner.spec >> step
                 number cursor
                 auto
-                as-bytes.
+                as-bytes?.
                   owner.args.at
                     number (owner.spec (number cursor) auto).idx
             step.counter

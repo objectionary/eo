@@ -86,131 +86,131 @@
       0
       42 > [x]
 
-  is-nan. ++> can-return-nan-when-the-dividend-is-infinite
+  is-nan?. ++> can-return-nan-when-the-dividend-is-infinite
     pinf.mod 5
 
-  is-nan. ++> can-return-nan-when-the-dividend-is-nan
+  is-nan?. ++> can-return-nan-when-the-dividend-is-nan
     nan.mod 5
 
-  is-nan. ++> can-return-nan-when-the-divisor-is-nan
+  is-nan?. ++> can-return-nan-when-the-divisor-is-nan
     5.mod nan
 
-  eq. ++> can-return-negative-zero-for-negative-zero-dividend-and-a-finite-divisor
-    as-bytes.
+  eq?. ++> can-return-negative-zero-for-negative-zero-dividend-and-a-finite-divisor
+    as-bytes?.
       0.neg.mod 3
     80-00-00-00-00-00-00-00
 
-  eq. ++> can-return-negative-zero-for-negative-zero-dividend-and-negative-infinite-divisor
-    as-bytes.
+  eq?. ++> can-return-negative-zero-for-negative-zero-dividend-and-negative-infinite-divisor
+    as-bytes?.
       0.neg.mod ninf
     80-00-00-00-00-00-00-00
 
-  eq. ++> can-return-negative-zero-for-negative-zero-dividend-and-positive-infinite-divisor
-    as-bytes.
+  eq?. ++> can-return-negative-zero-for-negative-zero-dividend-and-positive-infinite-divisor
+    as-bytes?.
       0.neg.mod pinf
     80-00-00-00-00-00-00-00
 
-  eq. ++> can-return-positive-zero-when-dividend-is-zero
-    as-bytes.
+  eq?. ++> can-return-positive-zero-when-dividend-is-zero
+    as-bytes?.
       0.mod 3
     0.as-bytes
 
-  eq. ++> can-return-positive-zero-when-dividend-is-zero-and-divisor-is-negative
-    as-bytes.
+  eq?. ++> can-return-positive-zero-when-dividend-is-zero-and-divisor-is-negative
+    as-bytes?.
       0.mod -3
     0.as-bytes
 
   ++> can-stay-compatible-with-division
-    eq. > @
-      plus.
+    eq?. > @
+      plus?.
         numerator.mod denominator
-        denominator.times (numerator.div denominator).as-i64.as-number
+        denominator.times (numerator.div denominator).as-i64?.as-number
       numerator
     5 > denominator
     -13 > numerator
 
-  is-nan. ++> can-take-a-modulo-by-nan
+  is-nan?. ++> can-take-a-modulo-by-nan
     5.mod nan
 
-  eq. ++> can-take-a-modulo-by-one
+  eq?. ++> can-take-a-modulo-by-one
     133.mod 1
     0
 
-  eq. ++> can-take-a-modulo-of-a-dividend-below-the-divisor
+  eq?. ++> can-take-a-modulo-of-a-dividend-below-the-divisor
     -1.mod 5
     -1
 
-  eq. ++> can-take-a-modulo-of-a-large-dividend-by-a-fractional-divisor
+  eq?. ++> can-take-a-modulo-of-a-large-dividend-by-a-fractional-divisor
     1000000000000000.mod 0.1
     0.04448884876874218
 
-  eq. ++> can-take-a-modulo-of-a-negative-by-positive-infinity
+  eq?. ++> can-take-a-modulo-of-a-negative-by-positive-infinity
     -5.mod pinf
     -5
 
-  eq. ++> can-take-a-modulo-of-a-negative-large-dividend-by-a-fractional-divisor
+  eq?. ++> can-take-a-modulo-of-a-negative-large-dividend-by-a-fractional-divisor
     -1000000000000000.mod 0.1
     -0.04448884876874218
 
-  eq. ++> can-take-a-modulo-of-a-positive-by-negative-infinity
+  eq?. ++> can-take-a-modulo-of-a-positive-by-negative-infinity
     5.mod ninf
     5
 
-  eq. ++> can-take-a-modulo-of-a-positive-by-positive-infinity
+  eq?. ++> can-take-a-modulo-of-a-positive-by-positive-infinity
     5.mod pinf
     5
 
-  eq. ++> can-take-a-modulo-of-minus-one-by-seven
+  eq?. ++> can-take-a-modulo-of-minus-one-by-seven
     -1.mod 7
     -1
 
-  eq. ++> can-take-a-modulo-of-minus-seven-by-three
+  eq?. ++> can-take-a-modulo-of-minus-seven-by-three
     -7.mod 3
     -1
 
-  eq. ++> can-take-a-modulo-of-one-by-two
+  eq?. ++> can-take-a-modulo-of-one-by-two
     1.mod 2
     1
 
-  eq. ++> can-take-a-modulo-of-seven-by-three
+  eq?. ++> can-take-a-modulo-of-seven-by-three
     7.mod 3
     1
 
-  eq. ++> can-take-a-modulo-of-sixteen-by-a-large-negative
+  eq?. ++> can-take-a-modulo-of-sixteen-by-a-large-negative
     16.mod -200
     16
 
-  eq. ++> can-take-a-modulo-of-the-largest-finite-double-by-the-smallest-subnormal
+  eq?. ++> can-take-a-modulo-of-the-largest-finite-double-by-the-smallest-subnormal
     1.7976931348623157e308.mod 4.9e-324
     0
 
-  eq. ++> can-take-a-modulo-of-zero-by-a-negative
+  eq?. ++> can-take-a-modulo-of-zero-by-a-negative
     0.mod -15
     0
 
-  eq. ++> can-take-a-modulo-of-zero-by-five
+  eq?. ++> can-take-a-modulo-of-zero-by-five
     0.mod 5
     0
 
-  eq. ++> can-take-a-modulo-with-a-terminator-for-the-error
+  eq?. ++> can-take-a-modulo-with-a-terminator-for-the-error
     7.mod
       3
       T
     1
 
-  eq. ++> can-take-an-exact-modulo-of-a-large-dividend-by-thirteen
+  eq?. ++> can-take-an-exact-modulo-of-a-large-dividend-by-thirteen
     10000000000000000.mod 13
     3
 
-  eq. ++> can-take-an-exact-modulo-of-a-large-dividend-by-three
+  eq?. ++> can-take-an-exact-modulo-of-a-large-dividend-by-three
     10000000000000000.mod 3
     1
 
-  eq. ++> can-take-an-exact-modulo-of-a-very-large-dividend-by-seven
+  eq?. ++> can-take-an-exact-modulo-of-a-very-large-dividend-by-seven
     9200000000000000000.mod 7
     5
 
-  eq. ++> can-take-an-exact-modulo-of-a-very-large-dividend-by-three
+  eq?. ++> can-take-an-exact-modulo-of-a-very-large-dividend-by-three
     9200000000000000000.mod 3
     2
 

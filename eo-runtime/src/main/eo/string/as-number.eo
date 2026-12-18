@@ -15,13 +15,13 @@
 +version 0.0.0
 
 [^text cant-parse] > as-number
-  if. > @
-    not.
-      "/^[+-]?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$/".regex.compiled.matches text
+  if?. > @
+    not?.
+      "/^[+-]?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$/".regex.compiled?.matches text
     cant-parse
       "Can't convert text %s to number".printf
         * text
-    number ("%f".scanf text).head.as-bytes
+    number ("%f".scanf text).head?.as-bytes
 
   1000.eq "1e3".as-number ++> can-convert-exponent-text
 
@@ -37,7 +37,7 @@
 
   42.5.eq "42.5".as-number ++> can-convert-text-through-an-implicit-dispatch
 
-  eq. ++> can-convert-text-with-a-terminator-for-the-error
+  eq?. ++> can-convert-text-with-a-terminator-for-the-error
     "5".as-number T
     5
 

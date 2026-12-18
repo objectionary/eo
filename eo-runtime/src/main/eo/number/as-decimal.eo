@@ -57,7 +57,7 @@
                   m.lt 10
                   as-char.
                     m.plus 48
-                  concat.
+                  concat?.
                     decimal.quick head
                     as-char.
                       plus.
@@ -67,9 +67,9 @@
                             10
                         48
               | num.abs.floor
-              concat.
+              concat?.
                 quick top
-                slice.
+                slice?.
                   quick
                     10000000000.plus
                       num.abs.floor.minus
@@ -175,7 +175,7 @@
 
   eq. ++> can-write-the-minimum-signed-64-bit-value
     "-9223372036854775808"
-    string 80-00-00-00-00-00-00-00.as-i64.as-number.as-decimal
+    string 80-00-00-00-00-00-00-00.as-i64?.as-number?.as-decimal
 
   eq. ++> can-write-zero
     "0"

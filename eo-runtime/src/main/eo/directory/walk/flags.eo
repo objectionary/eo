@@ -16,30 +16,30 @@
 +version 0.0.0
 
 [^folder glob index classed] > flags
-  glob.at index > char
+  glob?.at index > char
   classed.not.and > double
-    and.
-      char.eq "*"
-      eq.
-        glob.at
+    and?.
+      char?.eq "*"
+      eq?.
+        glob?.at
           index.plus 1
           "" > [x]
         "*"
   opening.and > negated
-    eq.
-      glob.at
+    eq?.
+      glob?.at
         index.plus 1
         "" > [x]
       "!"
   classed.not.and > opening
-    and.
-      char.eq "["
+    and?.
+      char?.eq "["
       folder.closes
         glob
         index.plus 1
   double.and > slashed
-    eq.
-      glob.at
+    eq?.
+      glob?.at
         index.plus 2
         "" > [x]
       "/"
@@ -68,7 +68,7 @@
       0
       false
 
-  eq. ++> can-flag-the-character-at-a-position
+  eq?. ++> can-flag-the-character-at-a-position
     char.
       flags
         "a?"

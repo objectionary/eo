@@ -50,7 +50,7 @@
 +version 0.0.0
 
 [address port] > socket
-  os.is-windows.if > @
+  os.is-windows?.if > @
     [^sock kernel] >> impl
       as-number. > addr
         sys.inet-addr >>!
@@ -66,10 +66,10 @@
       [^conn scope cant-connect] > connect
         conn.safe-socket > @
           [^attempt] >>
-            if. > @
-              eq.
+            if?. > @
+              eq?.
                 as-number.
-                  attempt.conn.sock.sys.connect >>!
+                  attempt.conn.sock.sys?.connect >>!
                     attempt.conn.sock.sd
                     attempt.conn.sock.service
                     attempt.conn.sock.ip
@@ -80,22 +80,22 @@
                     attempt.conn.sock.address
                     attempt.conn.sock.port
                     attempt.conn.sock.sd
-                    attempt.conn.sock.sys.message
+                    attempt.conn.sock.sys?.message
               attempt.scope
                 attempt.conn.sock.scoped-socket attempt.conn.sock.sd
           cant-connect
-      as-i32. > ip
-        if.
-          addr.gt 2147483647
-          addr.minus 4294967296
+      as-i32?. > ip
+        if?.
+          addr?.gt 2147483647
+          addr?.minus 4294967296
           addr
       [^host scope cant-listen] > listen
         host.safe-socket > @
           [^setup] >>
-            if. > @
-              eq.
+            if?. > @
+              eq?.
                 as-number.
-                  setup.host.sock.sys.bind >>!
+                  setup.host.sock.sys?.bind >>!
                     setup.host.sock.sd
                     setup.host.sock.service
                     setup.host.sock.ip
@@ -106,11 +106,11 @@
                     setup.host.sock.sd
                     setup.host.sock.address
                     setup.host.sock.port
-                    setup.host.sock.sys.message
-              if.
-                eq.
+                    setup.host.sock.sys?.message
+              if?.
+                eq?.
                   as-number.
-                    setup.host.sock.sys.listen setup.host.sock.sd 2048 >>!
+                    setup.host.sock.sys?.listen setup.host.sock.sd 2048 >>!
                   -1
                 setup.cant-listen
                   "Failed to listen to %s:%d on the socket #%d because %s".printf
@@ -118,7 +118,7 @@
                       setup.host.sock.address
                       setup.host.sock.port
                       setup.host.sock.sd
-                      setup.host.sock.sys.message
+                      setup.host.sock.sys?.message
                 setup.scope
                   [^ready] >>
                     ready.setup.host.sock.scoped-socket ready.setup.host.sock.sd > @
@@ -126,7 +126,7 @@
                       if. > @
                         not.
                           eq.
-                            number (incoming.ready.setup.host.sock.sys.accept incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.service incoming.ready.setup.host.sock.ip)! >> client
+                            number (incoming.ready.setup.host.sock.sys?.accept incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.service incoming.ready.setup.host.sock.ip)! >> client
                             -1
                         incoming.ready.setup.host.sock.guarded
                           callback
@@ -134,26 +134,26 @@
                           incoming.ready.setup.host.sock.closed-socket client
                         cant-accept
                           "Failed to accept a connection on the socket #%d because %s".printf
-                            * incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.sys.message
+                            * incoming.ready.setup.host.sock.sd incoming.ready.setup.host.sock.sys?.message
           cant-listen
-      if. > [^prep scope cant] > safe-socket
-        not.
-          prep.sys.startup.eq 0
+      if?. > [^prep scope cant] > safe-socket
+        not?.
+          prep.sys.startup?.eq 0
         cant
           "Couldn't start up the sockets subsystem because %s".printf
             * prep.sys.message
         prep.sock.guarded
-          if.
-            prep.sd.eq -1
+          if?.
+            prep.sd?.eq -1
             cant
               "Couldn't create a socket because %s".printf
                 * prep.sys.message
             prep.sock.guarded
-              if.
-                and.
-                  prep.addr.eq prep.sys.unresolved
-                  not.
-                    prep.sock.address.eq "255.255.255.255"
+              if?.
+                and?.
+                  prep.addr?.eq prep.sys.unresolved
+                  not?.
+                    prep.sock.address?.eq "255.255.255.255"
                 cant
                   "Couldn't convert an IPv4 address '%s' into a 32-bit integer because %s".printf
                     * prep.sock.address prep.sys.message
@@ -208,8 +208,8 @@
             sockaddr
             size.
               win32.sockaddr-in win32.inet.as-i16 service ip >> sockaddr
-        if. > cleanup
-          eq.
+        if?. > cleanup
+          eq?.
             as-number.
               win32.wsa-cleanup >>!
             win32.failure
@@ -259,18 +259,20 @@
         posix.send > send
         posix.sock > sock
         0 > startup
-  endpoint.port.is-integer.not.if > [^endpoint] > checked-port
+  if?. > [^endpoint] > checked-port
+    endpoint.port?.is-integer?.not
     T
-      endpoint.port.is-finite.if
+      if?.
+        endpoint.port?.is-finite
         "Port must be an integer in 0 to 65535, but was %f".printf
           * endpoint.port
         "Port must be an integer in 0 to 65535, but was %s".printf
           *
-            string endpoint.port.as-scientific
-    if.
-      or.
-        endpoint.port.lt 0
-        endpoint.port.gt 65535
+            string endpoint.port?.as-scientific
+    if?.
+      or?.
+        endpoint.port?.lt 0
+        endpoint.port?.gt 65535
       T
         "Port %d is out of range; it must be 0 to 65535".printf
           * endpoint.port
@@ -283,15 +285,15 @@
       cleanup
       value
   [bits] > htons
-    as-i16. > @
-      or.
-        left.
-          and.
-            bits.as-i32.as-bytes.slice 2 2 >> b
+    as-i16?. > @
+      or?.
+        left?.
+          and?.
+            bits?.as-i32?.as-bytes?.slice 2 2 >> b
             00-FF
           8
-        and.
-          b.right 8
+        and?.
+          b?.right 8
           00-FF
   [recv] > inlet
     [^stream size] > read
@@ -313,8 +315,8 @@
         [^tail part] > next
           seq * > @
             sent
-            if.
-              lt.
+            if?.
+              lt?.
                 tail.block.sink.send part >> sent
                 part.size
               tail.block.output-block.next
@@ -324,18 +326,18 @@
               tail.block.output-block
 
   ++> can-accept-a-connection-and-receive-what-it-sent
-    os.is-windows.or > @
-      eq.
+    os.is-windows?.or > @
+      eq?.
         listen.
           socket "127.0.0.1" 47231
           serving
           taken
         01-02-03
     00- > [x] > failed
-    x.recv > [^owner x] > receiving
+    x?.recv > [^owner x] > receiving
       3
       owner.failed
-    x.send > [^owner x] > sending
+    x?.send > [^owner x] > sending
       01-02-03
       owner.failed
     seq * > [^owner x] > serving
@@ -347,8 +349,8 @@
     01-02-03 > [x] > taken
 
   ++> can-bind-and-listen-on-an-ephemeral-loopback-port
-    os.is-windows.or > @
-      as-bool.
+    os.is-windows?.or > @
+      as-bool?.
         listen.
           socket "127.0.0.1" 0
           accepting
@@ -364,18 +366,18 @@
       seq * > [x]
         socket.guarded
           x.put
-            x.as-number.plus 1
+            x.as-number?.plus 1
           true
         x.as-number
     1
 
-  eq. ++> can-guard-a-scope-and-behave-as-it
+  eq?. ++> can-guard-a-scope-and-behave-as-it
     socket.guarded
       42
       true
     42
 
-  eq. ++> can-read-what-the-receiver-gives
+  eq?. ++> can-read-what-the-receiver-gives
     as-bytes.
       read.
         inlet.
@@ -385,8 +387,8 @@
     "hello".as-bytes
 
   ++> can-recover-from-binding-to-an-address-of-another-host
-    os.is-windows.or > @
-      as-bool.
+    os.is-windows?.or > @
+      as-bool?.
         listen.
           socket "203.0.113.7" 0
           serving
@@ -395,8 +397,8 @@
     true > [x] > unbound
 
   ++> can-recover-from-receiving-on-a-socket-that-only-listens
-    os.is-windows.or > @
-      eq.
+    os.is-windows?.or > @
+      eq?.
         listen.
           socket "127.0.0.1" 0
           receiving
@@ -407,8 +409,8 @@
       owner.failed
 
   ++> can-report-a-connection-nobody-accepts
-    os.is-windows.or > @
-      as-bool.
+    os.is-windows?.or > @
+      as-bool?.
         connect.
           socket "127.0.0.1" 1
           talking
@@ -441,7 +443,7 @@
         socket.guarded
           42
           x.put
-            x.as-number.plus 1
+            x.as-number?.plus 1
         x.as-number
     1
 
@@ -451,9 +453,9 @@
       seq * > [x]
         recovered
           socket.guarded
-            2.as-i64.div 0.as-i64
+            2.as-i64?.div 0.as-i64
             x.put
-              x.as-number.plus 1
+              x.as-number?.plus 1
           true
         x.as-number
     1
@@ -484,5 +486,5 @@
       pinf
 
   socket.guarded --> stops-on-a-terminated-guarded-scope
-    2.as-i64.div 0.as-i64
+    2.as-i64?.div 0.as-i64
     true

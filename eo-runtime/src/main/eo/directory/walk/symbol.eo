@@ -15,25 +15,25 @@
 +version 0.0.0
 
 [^folder glob char braced] > symbol
-  if. > @
-    char.eq "*"
+  if?. > @
+    char?.eq "*"
     "".joined
       *
         "".joined >> single
           * "[^" literal "]"
         "*"
-    if.
-      char.eq "?"
+    if?.
+      char?.eq "?"
       single
-      if.
-        char.eq "/"
+      if?.
+        char?.eq "/"
         folder.escaped path.delimiter >> literal
         folder.plain
           glob
           char
           braced
 
-  eq. ++> can-escape-a-regex-character-in-a-glob
+  eq?. ++> can-escape-a-regex-character-in-a-glob
     symbol
       "a+b"
       "+"

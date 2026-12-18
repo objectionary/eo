@@ -20,45 +20,45 @@
 
 [pairs] > map
   ctor > @
-    if.
-      pairs.length.eq 0
+    if?.
+      pairs?.length?.eq 0
       *
       [^raw tup] >> rec-rebuild
-        if. > @
-          tup.length.eq 0
+        if?. > @
+          tup?.length?.eq 0
           *
-          with.
-            filtered.
-              raw.rec-rebuild tup.tail
-              not. > [^step x] >>
-                and.
-                  x.hash.eq hash
-                  x.kbts.eq kbts
+          with?.
+            filtered?.
+              raw.rec-rebuild tup?.tail
+              not?. > [^step x] >>
+                and?.
+                  x?.hash?.eq hash
+                  x?.kbts?.eq kbts
             [^step] >>
               step.hash > hash
               step.kbts > kbts
-              step.tup.head.key > key
-              step.tup.head.value > value
+              step.tup?.head?.key > key
+              step.tup?.head?.value > value
         hash. >> hash!
-          tup.head.key.as-bytes >> kbts!
+          tup?.head?.key?.as-bytes >> kbts!
       | pairs
   [entries] > ctor
     [^store key] > found
-      if. > @
-        store.size.eq 0
+      if?. > @
+        store.size?.eq 0
         not-found
         [^search tup] >> rec-key-search
-          if. > @
-            tup.length.eq 0
+          if?. > @
+            tup?.length?.eq 0
             search.not-found
-            if.
-              and.
-                tup.head.hash.eq hash
-                tup.head.kbts.eq kbts
+            if?.
+              and?.
+                tup?.head?.hash?.eq hash
+                tup?.head?.kbts?.eq kbts
               [^hit] >>
                 true > exists
-                res.hit.tup.head.value > [^res cant-get] > get
-              search.rec-key-search tup.tail
+                res.hit.tup?.head?.value > [^res cant-get] > get
+              search.rec-key-search tup?.tail
         | store.entries
       hash. >> hash!
         key.as-bytes >> kbts!
@@ -72,19 +72,19 @@
               * kbts
     exists. > [^store key] > has
       store.found key
-    entries.mapped > keys
-      x.key > [x]
-    entries.length > size
-    entries.mapped > values
-      x.value > [x]
+    entries?.mapped > keys
+      x?.key > [x]
+    entries?.length > size
+    entries?.mapped > values
+      x?.value > [x]
     [^store label datum] > with
       map.ctor > @
-        with.
-          store.entries.filtered
+        with?.
+          store.entries?.filtered
             not. > [^merge x] >>
               and.
-                hash.eq x.hash
-                kbts.eq x.kbts
+                hash.eq x?.hash
+                kbts.eq x?.kbts
           [^merge] >>
             merge.hash > hash
             merge.kbts > kbts
@@ -94,11 +94,11 @@
         label.as-bytes >> kbts!
     [^store key] > without
       map.ctor > @
-        store.entries.filtered
+        store.entries?.filtered
           not. > [^drop x] >>
             and.
-              hash.eq x.hash
-              kbts.eq x.kbts
+              hash.eq x?.hash
+              kbts.eq x?.kbts
       hash. >> hash!
         key.as-bytes >> kbts!
   [label content] > entry
@@ -145,7 +145,7 @@
           map.entry "three" 3
         "two"
 
-  not. ++> can-find-no-element-by-an-absent-key
+  not?. ++> can-find-no-element-by-an-absent-key
     exists.
       found.
         map *
@@ -171,13 +171,13 @@
       map.entry "two" 2
     "two"
 
-  not. ++> can-have-no-absent-key-colliding-with-a-stored-one
+  not?. ++> can-have-no-absent-key-colliding-with-a-stored-one
     has.
       map *
         map.entry "Aa" 1
       "BB"
 
-  not. ++> can-have-no-element-by-an-absent-key
+  not?. ++> can-have-no-element-by-an-absent-key
     has.
       map *
         map.entry "one" 1
@@ -224,10 +224,10 @@
           map * > mp
             map.entry
               x.put
-                x.as-number.plus 1
+                x.as-number?.plus 1
               1
 
-  eq. ++> can-recover-from-an-absent-key-among-two-entries
+  eq?. ++> can-recover-from-an-absent-key-among-two-entries
     get.
       found.
         map *
@@ -258,7 +258,7 @@
   ++> can-remove-an-element-by-a-key
     and. > @
       1.eq mp.size
-      not.
+      not?.
         mp.has "one"
     without. > mp
       map *
@@ -267,8 +267,8 @@
       "one"
 
   ++> can-remove-only-the-given-key-of-colliding-ones
-    and. > @
-      not.
+    and?. > @
+      not?.
         mp.has "Aa"
       mp.has "BB"
     without. > mp
@@ -314,7 +314,7 @@
       3
       4
 
-  eq. ++> can-stay-unchanged-without-an-absent-element
+  eq?. ++> can-stay-unchanged-without-an-absent-element
     size.
       without.
         map *

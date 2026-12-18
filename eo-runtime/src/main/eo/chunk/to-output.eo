@@ -27,16 +27,16 @@
         seq * > [^tail part] > next
           if.
             gt.
-              tail.offset.plus part.size
+              tail.offset.plus part?.size
               tail.sink.outlet.block.size
             write.
               tail.sink.outlet.block.resized
-                tail.offset.plus part.size
+                tail.offset.plus part?.size
               tail.offset
               part
             tail.sink.outlet.block.write tail.offset part
           tail.sink.output-block
-            tail.offset.plus part.size
+            tail.offset.plus part?.size
       | 0
       payload
 
@@ -44,7 +44,7 @@
     malloc.of
       10
       seq * > [mem]
-        next.
+        next?.
           next.
             mem.to-output.write 01-02-03
             04-05-06-07

@@ -13,24 +13,25 @@
   if. > @
     spelled.eq --
     "0".as-bytes
-    if. >> spelled!
-      high.as-number.lt 0 >> negative
+    if?. >> spelled!
+      lt?. >> negative
+        as-number?.
+          as-i32?. >> high
+            num.as-bytes?.slice 0 4
+        0
       "-".as-bytes.concat
         digits >> written
-          negative.if
+          negative?.if
             minus.
-              0.minus
-                as-number.
-                  as-i32. >> high
-                    num.as-bytes.slice 0 4
-              floor.
-                div.
-                  plus.
-                    as-number. (num.as-bytes.slice 4 4).as-u32 >> low
+              0.minus high?.as-number
+              floor?.
+                div?.
+                  plus?.
+                    as-number?. (num.as-bytes?.slice 4 4)?.as-u32 >> low
                     4294967295
                   4294967296
-            high.as-number
-          negative.if
+            high?.as-number
+          negative?.if
             mod.
               4294967296.minus low
               4294967296
@@ -38,28 +39,28 @@
           --
       written
   [^decimal upper lower acc] >> digits
-    if. > @
-      and.
-        upper.eq 0
-        lower.eq 0
+    if?. > @
+      and?.
+        upper?.eq 0
+        lower?.eq 0
       acc
       decimal.digits
         number
-          floor. >> upperq!
-            upper.div 10
+          floor?. >> upperq!
+            upper?.div 10
         number
           floor. >> lowerq!
             div.
               number rem
               10
-        concat.
+        concat?.
           as-char.
             plus.
               minus.
                 number
-                  plus. >> rem!
-                    times.
-                      upper.minus ((number upperq).times 10)
+                  plus?. >> rem!
+                    times?.
+                      upper?.minus ((number upperq).times 10)
                       4294967296
                     lower
                 times.
@@ -70,11 +71,11 @@
 
   eq. ++> can-write-a-negative-past-i32-min
     "-2147483649"
-    string -2147483649.as-i64.as-decimal
+    string -2147483649.as-i64?.as-decimal
 
   eq. ++> can-write-a-number-past-i32-max
     "2147483648"
-    string 2147483648.as-i64.as-decimal
+    string 2147483648.as-i64?.as-decimal
 
   eq. ++> can-write-the-maximum
     "9223372036854775807"
@@ -90,4 +91,4 @@
 
   eq. ++> can-write-zero
     "0"
-    string 0.as-i64.as-decimal
+    string 0.as-i64?.as-decimal

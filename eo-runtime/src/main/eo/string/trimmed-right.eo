@@ -37,8 +37,8 @@
                         c.eq 0C-
                         c.eq 0D-
               | (b.slice index 1)!
-              trim.first-non-ws-index (index.plus -1).as-number
-              index.plus 1
+              trim.first-non-ws-index (index?.plus -1)?.as-number
+              index?.plus 1
         |
           plus.
             number b.size! >> len

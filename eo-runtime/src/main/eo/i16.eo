@@ -8,18 +8,18 @@
 +version 0.0.0
 
 [bts] > i16
-  if. > @
-    as-bytes.size.eq 2
+  if?. > @
+    as-bytes?.size?.eq 2
     as-bytes
     T
       "An i16 needs exactly 2 bytes, got %d".printf
-        * as-bytes.size
+        * as-bytes?.size
   bts > as-bytes
   i32 > [^num] > as-i32
-    concat.
-      if.
-        eq.
-          num.as-bytes.and 80-00
+    concat?.
+      if?.
+        eq?.
+          num.as-bytes?.and 80-00
           00-00
         00-00
         FF-FF
@@ -27,122 +27,124 @@
   as-i32.as-i64 > as-i64
   as-i64.as-number > as-number
   [^num b cant-divide] > div
-    if. > @
-      eq.
-        b.as-i16 >> other
+    if?. > @
+      eq?.
+        b?.as-i16 >> other
         00-00
       cant-divide
         "Can't divide %d by i16 zero".printf
           * num.as-i32.as-i64.as-number
-      if.
-        and.
-          num.as-bytes.eq 80-00
-          other.as-bytes.eq FF-FF
+      if?.
+        and?.
+          num.as-bytes?.eq 80-00
+          other?.as-bytes?.eq FF-FF
         cant-divide "the smallest i16 divided by minus one is past the largest i16"
         i16
-          slice.
-            as-bytes.
-              num.as-i32.div other.as-i32
+          slice?.
+            as-bytes?.
+              num.as-i32.div other?.as-i32
             2
             2
-  num.as-i32.gt b.as-i16.as-i32 > [^num b] > gt
-  num.as-i32.gte b.as-i16.as-i32 > [^num b] > gte
-  num.as-i32.lt b.as-i16.as-i32 > [^num b] > lt
-  num.as-i32.lte b.as-i16.as-i32 > [^num b] > lte
-  num.plus b.as-i16.neg > [^num b] > minus
-  times -1.as-i64.as-i32.as-i16 > neg
+  num.as-i32.gt b?.as-i16?.as-i32 > [^num b] > gt
+  num.as-i32.gte b?.as-i16?.as-i32 > [^num b] > gte
+  num.as-i32.lt b?.as-i16?.as-i32 > [^num b] > lt
+  num.as-i32.lte b?.as-i16?.as-i32 > [^num b] > lte
+  num.plus b?.as-i16?.neg > [^num b] > minus
+  times -1.as-i64?.as-i32?.as-i16 > neg
   i16 > [^num b] > plus
     slice.
       as-bytes.
-        num.as-i32.plus b.as-i16.as-i32
+        num.as-i32.plus b?.as-i16?.as-i32
       2
       2
   i16 > [^num b] > times
-    slice.
+    slice?.
       as-bytes.
-        num.as-i32.times b.as-i16.as-i32
+        num.as-i32.times b?.as-i16?.as-i32
       2
       2
 
-  eq. ++> can-add-one-to-one
-    1.as-i64.as-i32.as-i16.plus 1.as-i64.as-i32.as-i16
-    2.as-i64.as-i32.as-i16
+  eq?. ++> can-add-one-to-one
+    1.as-i64?.as-i32?.as-i16?.plus 1.as-i64?.as-i32?.as-i16
+    2.as-i64?.as-i32?.as-i16
 
-  eq. ++> can-add-with-overflow
-    32767.as-i64.as-i32.as-i16.plus 1.as-i64.as-i32.as-i16
-    -32768.as-i64.as-i32.as-i16
+  eq?. ++> can-add-with-overflow
+    32767.as-i64?.as-i32?.as-i16?.plus 1.as-i64?.as-i32?.as-i16
+    -32768.as-i64?.as-i32?.as-i16
 
-  gt. ++> can-be-greater-than-a-smaller-i16
-    -200.as-i64.as-i32.as-i16
-    -1000.as-i64.as-i32.as-i16
+  gt?. ++> can-be-greater-than-a-smaller-i16
+    -200.as-i64?.as-i32?.as-i16
+    -1000.as-i64?.as-i32?.as-i16
 
-  gte. ++> can-be-greater-than-or-equal-to-a-smaller-i16
-    -1000.as-i64.as-i32.as-i16
-    -1100.as-i64.as-i32.as-i16
+  gte?. ++> can-be-greater-than-or-equal-to-a-smaller-i16
+    -1000.as-i64?.as-i32?.as-i16
+    -1100.as-i64?.as-i32?.as-i16
 
-  gte. ++> can-be-greater-than-or-equal-to-an-equal-i16
-    113.as-i64.as-i32.as-i16
-    113.as-i64.as-i32.as-i16
+  gte?. ++> can-be-greater-than-or-equal-to-an-equal-i16
+    113.as-i64?.as-i32?.as-i16
+    113.as-i64?.as-i32?.as-i16
 
-  lt. ++> can-be-less-than-a-larger-i16
-    10.as-i64.as-i32.as-i16
-    50.as-i64.as-i32.as-i16
+  lt?. ++> can-be-less-than-a-larger-i16
+    10.as-i64?.as-i32?.as-i16
+    50.as-i64?.as-i32?.as-i16
 
-  lte. ++> can-be-less-than-or-equal-to-a-larger-i16
-    -200.as-i64.as-i32.as-i16
-    -100.as-i64.as-i32.as-i16
+  lte?. ++> can-be-less-than-or-equal-to-a-larger-i16
+    -200.as-i64?.as-i32?.as-i16
+    -100.as-i64?.as-i32?.as-i16
 
-  lte. ++> can-be-less-than-or-equal-to-an-equal-i16
-    50.as-i64.as-i32.as-i16
-    50.as-i64.as-i32.as-i16
+  lte?. ++> can-be-less-than-or-equal-to-an-equal-i16
+    50.as-i64?.as-i32?.as-i16
+    50.as-i64?.as-i32?.as-i16
 
-  42.as-i16.as-number.eq 42 ++> can-convert-to-a-number
+  42.as-i16?.as-number?.eq 42 ++> can-convert-to-a-number
 
   ++> can-divide-by-one
-    eq. > @
-      dividend.div 1.as-i64.as-i32.as-i16
+    eq?. > @
+      dividend?.div 1.as-i64?.as-i32?.as-i16
       dividend
-    -32768.as-i64.as-i32.as-i16 > dividend
+    -32768.as-i64?.as-i32?.as-i16 > dividend
 
-  eq. ++> can-divide-i16-with-a-terminator-for-the-error
+  eq?. ++> can-divide-i16-with-a-terminator-for-the-error
     div.
       i16 00-0D
       i16 FF-FB
       T
     i16 FF-FE
 
-  lt. ++> can-divide-into-less-than-one
-    1.as-i64.as-i32.as-i16.div 5.as-i64.as-i32.as-i16
-    1.as-i64.as-i32.as-i16
+  lt?. ++> can-divide-into-less-than-one
+    1.as-i64?.as-i32?.as-i16?.div 5.as-i64?.as-i32?.as-i16
+    1.as-i64?.as-i32?.as-i16
 
-  eq. ++> can-divide-with-a-remainder
-    13.as-i64.as-i32.as-i16.div -5.as-i64.as-i32.as-i16
-    -2.as-i64.as-i32.as-i16
+  eq?. ++> can-divide-with-a-remainder
+    13.as-i64?.as-i32?.as-i16?.div -5.as-i64?.as-i32?.as-i16
+    -2.as-i64?.as-i32?.as-i16
 
-  123.as-i64.as-i32.as-i16.eq 123.as-i64.as-i32.as-i16 ++> can-equal-the-same-i16
+  eq?. ++> can-equal-the-same-i16
+    123.as-i64?.as-i32?.as-i16
+    123.as-i64?.as-i32?.as-i16
 
-  0.as-i64.as-i32.as-i16.eq 0.as-i64.as-i32.as-i16 ++> can-equal-zero-to-zero
+  0.as-i64?.as-i32?.as-i16?.eq 0.as-i64?.as-i32?.as-i16 ++> can-equal-zero-to-zero
 
-  42.as-i64.as-i32.as-i16.as-bytes.eq 00-2A ++> can-expose-valid-bytes
+  42.as-i64?.as-i32?.as-i16?.as-bytes?.eq 00-2A ++> can-expose-valid-bytes
 
-  eq. ++> can-expose-valid-bytes-of-a-negative
-    -200.as-i64.as-i32.as-i16.as-bytes
+  eq?. ++> can-expose-valid-bytes-of-a-negative
+    -200.as-i64?.as-i32?.as-i16?.as-bytes
     FF-38
 
-  eq. ++> can-multiply-by-zero
-    1000.as-i64.as-i32.as-i16.times 0.as-i64.as-i32.as-i16
-    0.as-i64.as-i32.as-i16
+  eq?. ++> can-multiply-by-zero
+    1000.as-i64?.as-i32?.as-i16?.times 0.as-i64?.as-i32?.as-i16
+    0.as-i64?.as-i32?.as-i16
 
-  eq. ++> can-multiply-with-overflow
-    32767.as-i64.as-i32.as-i16.times 2.as-i64.as-i32.as-i16
-    -2.as-i64.as-i32.as-i16
+  eq?. ++> can-multiply-with-overflow
+    32767.as-i64?.as-i32?.as-i16?.times 2.as-i64?.as-i32?.as-i16
+    -2.as-i64?.as-i32?.as-i16
 
-  42.as-i16.neg.eq -42.as-i16 ++> can-negate-itself
+  42.as-i16?.neg?.eq -42.as-i16 ++> can-negate-itself
 
   eq. ++> can-recover-from-division-by-zero
     i16 00-2A
-    2.as-i64.as-i32.as-i16.div
-      0.as-i64.as-i32.as-i16
+    2.as-i64?.as-i32?.as-i16?.div
+      0.as-i64?.as-i32?.as-i16
       i16 00-2A > [x]
 
   eq. ++> can-recover-from-min-divided-by-minus-one
@@ -152,54 +154,56 @@
       i16 FF-FF
       i16 00-2A > [x]
 
-  eq. ++> can-subtract-one-from-one
-    1.as-i64.as-i32.as-i16.minus 1.as-i64.as-i32.as-i16
-    0.as-i64.as-i32.as-i16
+  eq?. ++> can-subtract-one-from-one
+    1.as-i64?.as-i32?.as-i16?.minus 1.as-i64?.as-i32?.as-i16
+    0.as-i64?.as-i32?.as-i16
 
-  eq. ++> can-subtract-with-overflow
-    -32768.as-i64.as-i32.as-i16.minus 1.as-i64.as-i32.as-i16
-    32767.as-i64.as-i32.as-i16
+  eq?. ++> can-subtract-with-overflow
+    -32768.as-i64?.as-i32?.as-i16?.minus 1.as-i64?.as-i32?.as-i16
+    32767.as-i64?.as-i32?.as-i16
 
-  not. ++> can-tell-it-does-not-equal-a-different-i16
-    123.as-i64.as-i32.as-i16.eq 42.as-i64.as-i32.as-i16
+  not?. ++> can-tell-it-does-not-equal-a-different-i16
+    123.as-i64?.as-i32?.as-i16?.eq 42.as-i64?.as-i32?.as-i16
 
-  not. ++> can-tell-it-is-not-greater-than-a-larger-i16
-    0.as-i64.as-i32.as-i16.gt 100.as-i64.as-i32.as-i16
+  not?. ++> can-tell-it-is-not-greater-than-a-larger-i16
+    0.as-i64?.as-i32?.as-i16?.gt 100.as-i64?.as-i32?.as-i16
 
-  not. ++> can-tell-it-is-not-greater-than-an-equal-i16
-    0.as-i64.as-i32.as-i16.gt 0.as-i64.as-i32.as-i16
+  not?. ++> can-tell-it-is-not-greater-than-an-equal-i16
+    0.as-i64?.as-i32?.as-i16?.gt 0.as-i64?.as-i32?.as-i16
 
-  not. ++> can-tell-it-is-not-greater-than-or-equal-to-a-larger-i16
-    0.as-i64.as-i32.as-i16.gte 10.as-i64.as-i32.as-i16
+  not?. ++> can-tell-it-is-not-greater-than-or-equal-to-a-larger-i16
+    0.as-i64?.as-i32?.as-i16?.gte 10.as-i64?.as-i32?.as-i16
 
-  not. ++> can-tell-it-is-not-less-than-a-smaller-i16
-    10.as-i64.as-i32.as-i16.lt -5.as-i64.as-i32.as-i16
+  not?. ++> can-tell-it-is-not-less-than-a-smaller-i16
+    10.as-i64?.as-i32?.as-i16?.lt -5.as-i64?.as-i32?.as-i16
 
-  not. ++> can-tell-it-is-not-less-than-an-equal-i16
-    10.as-i64.as-i32.as-i16.lt 10.as-i64.as-i32.as-i16
+  not?. ++> can-tell-it-is-not-less-than-an-equal-i16
+    10.as-i64?.as-i32?.as-i16?.lt 10.as-i64?.as-i32?.as-i16
 
-  not. ++> can-tell-it-is-not-less-than-or-equal-to-a-smaller-i16
-    0.as-i64.as-i32.as-i16.lte -10.as-i64.as-i32.as-i16
+  not?. ++> can-tell-it-is-not-less-than-or-equal-to-a-smaller-i16
+    0.as-i64?.as-i32?.as-i16?.lte -10.as-i64?.as-i32?.as-i16
 
-  eq. ++> can-widen-a-negative-to-i32-with-sign-extension
-    -200.as-i64.as-i32.as-i16.as-i32.as-bytes
+  eq?. ++> can-widen-a-negative-to-i32-with-sign-extension
+    -200.as-i64?.as-i32?.as-i16?.as-i32?.as-bytes
     FF-FF-FF-38
 
-  eq. ++> can-widen-a-positive-to-i32-with-a-zero-prefix
-    42.as-i64.as-i32.as-i16.as-i32.as-bytes
+  eq?. ++> can-widen-a-positive-to-i32-with-a-zero-prefix
+    42.as-i64?.as-i32?.as-i16?.as-i32?.as-bytes
     00-00-00-2A
 
-  eq. ++> can-wrap-a-large-positive-product
-    300.as-i64.as-i32.as-i16.times 300.as-i64.as-i32.as-i16
-    24464.as-i64.as-i32.as-i16
+  eq?. ++> can-wrap-a-large-positive-product
+    300.as-i64?.as-i32?.as-i16?.times 300.as-i64?.as-i32?.as-i16
+    24464.as-i64?.as-i32?.as-i16
 
-  eq. ++> can-wrap-a-product-modulo-two-to-the-sixteenth
-    256.as-i64.as-i32.as-i16.times 256.as-i64.as-i32.as-i16
-    0.as-i64.as-i32.as-i16
+  eq?. ++> can-wrap-a-product-modulo-two-to-the-sixteenth
+    256.as-i64?.as-i32?.as-i16?.times 256.as-i64?.as-i32?.as-i16
+    0.as-i64?.as-i32?.as-i16
 
   i16 01-02-03 --> stops-on-bytes-of-the-wrong-width
 
-  2.as-i64.as-i32.as-i16.div 0.as-i64.as-i32.as-i16 --> stops-on-division-by-zero
+  div?. --> stops-on-division-by-zero
+    2.as-i64?.as-i32?.as-i16
+    0.as-i64?.as-i32?.as-i16
 
   div. --> stops-on-min-divided-by-minus-one
     i16 80-00

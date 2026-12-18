@@ -66,7 +66,7 @@
 +version 0.0.0
 
 [] > console
-  os.is-windows.if > @
+  os.is-windows?.if > @
     [sys] >> impl
       [^device size] > read
         next. > @
@@ -123,7 +123,7 @@
   ++> can-chain-writes-across-output-blocks
     seq * > @
       o1
-      o1.next "part two.\n".as-bytes
+      o1?.next "part two.\n".as-bytes
     console.write "part one, ".as-bytes > o1
 
   console.write ++> can-write-a-non-ascii-string-to-the-console

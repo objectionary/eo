@@ -16,25 +16,25 @@
 +version 0.0.0
 
 [^folder glob char braced] > plain
-  if. > @
-    char.eq "["
+  if?. > @
+    char?.eq "["
     T
       "Can't parse '%s' as a glob pattern, Missing ']'".printf
         * glob
-    if.
-      char.eq "{"
+    if?.
+      char?.eq "{"
       "("
-      if.
-        braced.and
-          char.eq "}"
+      if?.
+        braced?.and
+          char?.eq "}"
         ")"
-        if.
-          braced.and
-            char.eq ","
+        if?.
+          braced?.and
+            char?.eq ","
           "|"
           folder.escaped char
 
-  eq. ++> can-open-a-group-for-a-brace
+  eq?. ++> can-open-a-group-for-a-brace
     plain
       "{a,b}"
       "{"

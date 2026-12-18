@@ -42,18 +42,18 @@
             string
               bts.slice
                 start
-                current.minus start
+                current?.minus start
           if.
             or.
               size.eq 0
-              gt.
-                current.plus size
+              gt?.
+                current?.plus size
                 split.text.size
             split.rec-nsplit
               accum
               start
-              as-number.
-                current.plus 1
+              as-number?.
+                current?.plus 1
               count
             if.
               and.
@@ -64,17 +64,17 @@
                   minus. (number split.limit) 1
               split.rec-nsplit
                 appended
-                as-number.
-                  current.plus size
-                as-number.
-                  current.plus size
-                as-number.
-                  count.plus 1
+                as-number?.
+                  current?.plus size
+                as-number?.
+                  current?.plus size
+                as-number?.
+                  count?.plus 1
               split.rec-nsplit
                 accum
                 start
-                as-number.
-                  current.plus 1
+                as-number?.
+                  current?.plus 1
                 count
       |
         *

@@ -11,8 +11,8 @@
 
 [] > eol
   string > @
-    as-bytes.
-      os.is-windows.if "\r\n" "\n"
+    as-bytes?.
+      os.is-windows?.if "\r\n" "\n"
 
   eq. ++> can-carry-a-carriage-return-only-on-windows
     eol.starts-with "\r"
@@ -20,9 +20,9 @@
 
   eol.ends-with "\n" ++> can-end-with-a-line-feed
 
-  eol.length.gt 0 ++> can-hold-at-least-one-character
+  eol.length?.gt 0 ++> can-hold-at-least-one-character
 
-  eol.length.lt 3 ++> can-hold-fewer-than-three-characters
+  eol.length?.lt 3 ++> can-hold-fewer-than-three-characters
 
   contains. ++> can-separate-two-joined-lines
     eol.joined

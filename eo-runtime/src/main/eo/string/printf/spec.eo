@@ -116,7 +116,7 @@
           to
           plus.
             acc.times 10
-            minus.
+            minus?.
               code from
               48
       | (index.plus 1) (number dollar) 0
@@ -166,7 +166,7 @@
               " "
               I
           zero.as-bool.if
-            as-bytes. >> filled!
+            as-bytes?. >> filled!
               padded-zeros.
                 string
                   if. >> value!
@@ -233,7 +233,7 @@
                                                       index.plus 1
                                           1
                                       number dot
-                              as-bytes. > [^format text] >> capped
+                              as-bytes?. > [^format text] >> capped
                                 precise.as-bool.if
                                   (string text).truncated (number precision) I
                                   text
@@ -241,13 +241,13 @@
                                 seq *
                                   length.
                                     string
-                                      arg.as-bytes >> datum!
+                                      arg?.as-bytes >> datum!
                                   capped (string datum)
                               if.
                                 64-.eq conv
                                 if.
                                   datum.size.eq 8
-                                  as-decimal.
+                                  as-decimal?.
                                     if.
                                       or.
                                         gte.
@@ -390,7 +390,7 @@
         "second"
         3
 
-  eq. ++> can-format-a-piece
+  eq?. ++> can-format-a-piece
     piece.
       spec.
         "%s".printf
@@ -448,7 +448,7 @@
   eq. ++> can-print-an-i64-as-a-number
     "42"
     "%d".printf
-      * 42.as-i64.as-number
+      * 42.as-i64?.as-number
 
   eq. ++> can-print-an-i64-as-a-string
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000*"

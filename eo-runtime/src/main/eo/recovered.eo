@@ -15,16 +15,16 @@
   ? > value /A?
   ? > alternative /A
 
-  eq. ++> can-fall-back-to-the-alternative-when-terminated
+  eq?. ++> can-fall-back-to-the-alternative-when-terminated
     recovered
-      2.as-i64.div 0.as-i64
+      2.as-i64?.div 0.as-i64
       7
     7
 
   eq. ++> can-fall-back-when-a-step-of-a-sequence-terminates
     recovered
       seq *
-        2.as-i64.div 0.as-i64
+        2.as-i64?.div 0.as-i64
         true
       7
     7
@@ -33,7 +33,7 @@
     eq. > @
       recovered cached 7
       7
-    2.as-i64.div 0.as-i64 > cached!
+    2.as-i64?.div 0.as-i64 > cached!
 
   eq. ++> can-keep-the-value-when-not-terminated
     recovered
@@ -41,22 +41,22 @@
       7
     42
 
-  eq. ++> can-recover-an-inner-recovery
+  eq?. ++> can-recover-an-inner-recovery
     recovered
       recovered
-        2.as-i64.div 0.as-i64
-        3.as-i64.div 0.as-i64
+        2.as-i64?.div 0.as-i64
+        3.as-i64?.div 0.as-i64
       42
     42
 
   eq. ++> can-recover-when-a-provided-fallback-terminates
     recovered
-      2.as-i64.div
+      2.as-i64?.div
         0.as-i64
         T "cannot divide" > [x]
       42
     42
 
   recovered --> stops-on-both-being-terminated
-    2.as-i64.div 0.as-i64
-    5.as-i64.div 0.as-i64
+    2.as-i64?.div 0.as-i64
+    5.as-i64?.div 0.as-i64

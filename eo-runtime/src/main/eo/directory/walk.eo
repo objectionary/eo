@@ -23,38 +23,38 @@
 [^folder glob] > walk
   [^tour dir prefix accum] >> walked
     [^state rest] >> stepped
-      if. > @
-        rest.length.eq 0
-        if.
-          state.prefix.length.eq 0
+      if?. > @
+        rest?.length?.eq 0
+        if?.
+          state.prefix?.length?.eq 0
           state.accum
           state.tour.picked
             state.tour.glob
             state.accum
             state.prefix
-            string state.dir.as-path
-        if.
-          and.
-            is-directory.
-              child.as-file >> entry
+            string state.dir?.as-path
+        if?.
+          and?.
+            is-directory?.
+              child?.as-file >> entry
               false > [x]
-            not.
-              entry.is-symlink false
+            not?.
+              entry?.is-symlink false
           state.tour.walked
-            as-dir.
-              state.dir.as-path.resolved rest.head >> child
-            if. >> sub
-              state.prefix.length.eq 0
-              rest.head
-              path.delimiter.joined
-                * state.prefix rest.head
-            state.stepped rest.tail >> earlier
+            as-dir?.
+              state.dir?.as-path?.resolved rest?.head >> child
+            if?. >> sub
+              state.prefix?.length?.eq 0
+              rest?.head
+              path.delimiter?.joined
+                * state.prefix rest?.head
+            state.stepped rest?.tail >> earlier
           state.tour.picked
             state.tour.glob
             earlier
             sub
             string child
-    | dir.listed > @
+    | dir?.listed > @
   | > @
     folder
     ""
@@ -62,360 +62,360 @@
 
   ++> can-walk-a-directory-before-its-children
     seq * > @
-      made.
-        as-dir.
-          d.resolved "sub"
-      touched.
-        as-file.
-          d.resolved "sub/b.txt"
-      touched.
-        as-file.
-          d.resolved "a.txt"
+      made?.
+        as-dir?.
+          d?.resolved "sub"
+      touched?.
+        as-file?.
+          d?.resolved "sub/b.txt"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
       eq.
         ",".joined
-          d.as-dir.walk "**b*"
+          d?.as-dir?.walk "**b*"
         ",".joined
           *
-            d.resolved "sub"
-            d.resolved "sub/b.txt"
-    as-path. > d
+            d?.resolved "sub"
+            d?.resolved "sub/b.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-a-file-whose-name-has-a-line-break
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
-        touched. (d.resolved "a\nb.txt").as-file
-        eq.
-          length.
-            d.as-dir.walk "**"
+        touched?. (d?.resolved "a\nb.txt")?.as-file
+        eq?.
+          length?.
+            d?.as-dir?.walk "**"
           1
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
-  eq. ++> can-walk-an-empty-directory
-    length.
-      walk.
-        as-dir. (directory mktemp.tmpfile.deleted).made.as-path
+  eq?. ++> can-walk-an-empty-directory
+    length?.
+      walk?.
+        as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path
         "*.txt"
     0
 
-  eq. ++> can-walk-an-empty-directory-with-a-glob-matching-an-empty-path
-    length.
-      walk.
-        as-dir. (directory mktemp.tmpfile.deleted).made.as-path
+  eq?. ++> can-walk-an-empty-directory-with-a-glob-matching-an-empty-path
+    length?.
+      walk?.
+        as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path
         "*"
     0
 
   ++> can-walk-past-a-symbolic-link-to-its-own-parent
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
-        touched. (d.resolved "щи.txt").as-file
+        touched?. (d?.resolved "щи.txt")?.as-file
         code.
           posix.symlink
             string d
             string
-              d.resolved "ссылка"
-        eq.
-          length.
-            d.as-dir.walk "**"
+              d?.resolved "ссылка"
+        eq?.
+          length?.
+            d?.as-dir?.walk "**"
           2
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-recursively
     seq * > @
-      made.
-        as-dir.
-          d.resolved "foo/bar"
-      touched.
-        as-file.
-          d.resolved "foo/bar/test.txt"
-      made.
-        as-dir.
-          d.resolved "x/y/z"
-      touched.
-        as-file.
-          d.resolved "x/y/z/a.txt"
-      eq.
-        length.
-          d.as-dir.walk "**/*.txt"
+      made?.
+        as-dir?.
+          d?.resolved "foo/bar"
+      touched?.
+        as-file?.
+          d?.resolved "foo/bar/test.txt"
+      made?.
+        as-dir?.
+          d?.resolved "x/y/z"
+      touched?.
+        as-file?.
+          d?.resolved "x/y/z/a.txt"
+      eq?.
+        length?.
+          d?.as-dir?.walk "**/*.txt"
         2
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-recursively-across-nested-directories
     seq * > @
-      made.
-        as-dir.
-          d.resolved "foo/bar"
-      touched.
-        as-file.
-          d.resolved "foo/bar/test.txt"
-      made.
-        as-dir.
-          d.resolved "x/y/z"
-      touched.
-        as-file.
-          d.resolved "x/y/z/a.txt"
+      made?.
+        as-dir?.
+          d?.resolved "foo/bar"
+      touched?.
+        as-file?.
+          d?.resolved "foo/bar/test.txt"
+      made?.
+        as-dir?.
+          d?.resolved "x/y/z"
+      touched?.
+        as-file?.
+          d?.resolved "x/y/z/a.txt"
       eq.
         ",".joined
-          d.as-dir.walk "**/*.txt"
+          d?.as-dir?.walk "**/*.txt"
         ",".joined
           *
-            d.resolved "foo/bar/test.txt"
-            d.resolved "x/y/z/a.txt"
-    as-path. > d
+            d?.resolved "foo/bar/test.txt"
+            d?.resolved "x/y/z/a.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-recursively-including-direct-children
     seq * > @
-      touched.
-        as-file.
-          d.resolved "root.txt"
-      made.
-        as-dir.
-          d.resolved "sub"
-      touched.
-        as-file.
-          d.resolved "sub/nested.txt"
-      eq.
-        length.
-          d.as-dir.walk "**/*.txt"
+      touched?.
+        as-file?.
+          d?.resolved "root.txt"
+      made?.
+        as-dir?.
+          d?.resolved "sub"
+      touched?.
+        as-file?.
+          d?.resolved "sub/nested.txt"
+      eq?.
+        length?.
+          d?.as-dir?.walk "**/*.txt"
         2
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-recursively-without-including-the-walked-directory
     seq * > @
-      made.
-        as-dir.
-          d.resolved "foo/bar"
-      touched.
-        as-file.
-          d.resolved "foo/bar/test.txt"
-      made.
-        as-dir.
-          d.resolved "x/y/z"
-      touched.
-        as-file.
-          d.resolved "x/y/z/a.txt"
-      eq.
-        length.
-          d.as-dir.walk "**"
+      made?.
+        as-dir?.
+          d?.resolved "foo/bar"
+      touched?.
+        as-file?.
+          d?.resolved "foo/bar/test.txt"
+      made?.
+        as-dir?.
+          d?.resolved "x/y/z"
+      touched?.
+        as-file?.
+          d?.resolved "x/y/z/a.txt"
+      eq?.
+        length?.
+          d?.as-dir?.walk "**"
         7
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-comma-outside-a-glob-brace-group
     seq * > @
-      touched.
-        as-file.
-          d.resolved "a,b.txt"
-      touched.
-        as-file.
-          d.resolved "ab.txt"
+      touched?.
+        as-file?.
+          d?.resolved "a,b.txt"
+      touched?.
+        as-file?.
+          d?.resolved "ab.txt"
       eq.
         ",".joined
-          d.as-dir.walk "a,b.txt"
-        d.resolved "a,b.txt"
-    as-path. > d
+          d?.as-dir?.walk "a,b.txt"
+        d?.resolved "a,b.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-double-star-immediately-before-a-suffix
     seq * > @
-      made.
-        as-dir.
-          d.resolved "sub"
-      touched.
-        as-file.
-          d.resolved "sub/deep.txt"
-      touched.
-        as-file.
-          d.resolved "a.txt"
-      eq.
-        length.
-          d.as-dir.walk "**.txt"
+      made?.
+        as-dir?.
+          d?.resolved "sub"
+      touched?.
+        as-file?.
+          d?.resolved "sub/deep.txt"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
+      eq?.
+        length?.
+          d?.as-dir?.walk "**.txt"
         2
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-glob-brace-group
     seq * > @
-      touched.
-        as-file.
-          d.resolved "привет.txt"
-      touched.
-        as-file.
-          d.resolved "мир.log"
-      touched.
-        as-file.
-          d.resolved "c.md"
-      eq.
-        length.
-          d.as-dir.walk "{привет.txt,мир.log}"
+      touched?.
+        as-file?.
+          d?.resolved "привет.txt"
+      touched?.
+        as-file?.
+          d?.resolved "мир.log"
+      touched?.
+        as-file?.
+          d?.resolved "c.md"
+      eq?.
+        length?.
+          d?.as-dir?.walk "{привет.txt,мир.log}"
         2
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-glob-character-class
     seq * > @
-      touched.
-        as-file.
-          d.resolved "a.txt"
-      touched.
-        as-file.
-          d.resolved "b.txt"
-      touched.
-        as-file.
-          d.resolved "c.txt"
-      eq.
-        length.
-          d.as-dir.walk "[ab].txt"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
+      touched?.
+        as-file?.
+          d?.resolved "b.txt"
+      touched?.
+        as-file?.
+          d?.resolved "c.txt"
+      eq?.
+        length?.
+          d?.as-dir?.walk "[ab].txt"
         2
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-glob-containing-a-regex-special-character
     seq * > @
-      touched.
-        as-file.
-          d.resolved "a+b.txt"
-      touched.
-        as-file.
-          d.resolved "ab.txt"
+      touched?.
+        as-file?.
+          d?.resolved "a+b.txt"
+      touched?.
+        as-file?.
+          d?.resolved "ab.txt"
       eq.
         ",".joined
-          d.as-dir.walk "a+b.txt"
-        d.resolved "a+b.txt"
-    as-path. > d
+          d?.as-dir?.walk "a+b.txt"
+        d?.resolved "a+b.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-glob-question-mark
     seq * > @
-      touched.
-        as-file.
-          d.resolved "a.txt"
-      touched.
-        as-file.
-          d.resolved "ab.txt"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
+      touched?.
+        as-file?.
+          d?.resolved "ab.txt"
       eq.
         ",".joined
-          d.as-dir.walk "?.txt"
-        d.resolved "a.txt"
-    as-path. > d
+          d?.as-dir?.walk "?.txt"
+        d?.resolved "a.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-literal-path-separator-in-the-glob
     seq * > @
-      made.
-        as-dir.
-          d.resolved "sub"
-      touched.
-        as-file.
-          d.resolved "sub/b.txt"
-      touched.
-        as-file.
-          d.resolved "b.txt"
+      made?.
+        as-dir?.
+          d?.resolved "sub"
+      touched?.
+        as-file?.
+          d?.resolved "sub/b.txt"
+      touched?.
+        as-file?.
+          d?.resolved "b.txt"
       eq.
         ",".joined
-          d.as-dir.walk "sub/b.txt"
-        d.resolved "sub/b.txt"
-    as-path. > d
+          d?.as-dir?.walk "sub/b.txt"
+        d?.resolved "sub/b.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-negated-glob-character-class
     seq * > @
-      touched.
-        as-file.
-          d.resolved "a.txt"
-      touched.
-        as-file.
-          d.resolved "b.txt"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
+      touched?.
+        as-file?.
+          d?.resolved "b.txt"
       eq.
         ",".joined
-          d.as-dir.walk "[!a].txt"
-        d.resolved "b.txt"
-    as-path. > d
+          d?.as-dir?.walk "[!a].txt"
+        d?.resolved "b.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-plain-glob-matching-direct-children-only
     seq * > @
-      touched.
-        as-file.
-          d.resolved "a.txt"
-      made.
-        as-dir.
-          d.resolved "sub"
-      touched.
-        as-file.
-          d.resolved "sub/b.txt"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
+      made?.
+        as-dir?.
+          d?.resolved "sub"
+      touched?.
+        as-file?.
+          d?.resolved "sub/b.txt"
       eq.
         ",".joined
-          d.as-dir.walk "*.txt"
-        d.resolved "a.txt"
-    as-path. > d
+          d?.as-dir?.walk "*.txt"
+        d?.resolved "a.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-a-star-inside-a-glob-character-class
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
-        touched. (d.resolved "*.txt").as-file
-        touched. (d.resolved "a.txt").as-file
+        touched?. (d?.resolved "*.txt")?.as-file
+        touched?. (d?.resolved "a.txt")?.as-file
         eq.
           ",".joined
-            d.as-dir.walk "[*].txt"
-          d.resolved "*.txt"
-    as-path. > d
+            d?.as-dir?.walk "[*].txt"
+          d?.resolved "*.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-with-an-escaped-character-inside-a-glob-class
     seq * > @
-      touched.
-        as-file.
-          d.resolved "&.txt"
-      touched.
-        as-file.
-          d.resolved "b.txt"
+      touched?.
+        as-file?.
+          d?.resolved "&.txt"
+      touched?.
+        as-file?.
+          d?.resolved "b.txt"
       eq.
         ",".joined
-          d.as-dir.walk "[&].txt"
-        d.resolved "&.txt"
-    as-path. > d
+          d?.as-dir?.walk "[&].txt"
+        d?.resolved "&.txt"
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-walk-without-including-the-walked-directory
     seq * > @
-      made.
-        as-dir.
-          d.resolved "foo"
-      touched.
-        as-file.
-          d.resolved "a.txt"
-      eq.
-        length.
-          d.as-dir.walk "*"
+      made?.
+        as-dir?.
+          d?.resolved "foo"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
+      eq?.
+        length?.
+          d?.as-dir?.walk "*"
         2
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   walk. --> stops-on-walking-a-path-with-a-nul-character
     directory
@@ -423,44 +423,44 @@
     "*"
 
   walk. --> stops-on-walking-an-absent-directory
-    directory mktemp.tmpfile.deleted
+    directory mktemp.tmpfile?.deleted
     "**"
 
   --> stops-on-walking-with-a-glob-bracket-left-open
     seq * > @
-      touched.
-        as-file.
-          d.resolved "a.txt"
-      eq.
-        length.
-          d.as-dir.walk "[.txt"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
+      eq?.
+        length?.
+          d?.as-dir?.walk "[.txt"
         0
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   --> stops-on-walking-with-a-glob-that-is-not-a-regex
     seq * > @
-      touched.
-        as-file.
-          d.resolved "a.txt"
-      eq.
-        length.
-          d.as-dir.walk "[z-a]"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
+      eq?.
+        length?.
+          d?.as-dir?.walk "[z-a]"
         0
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   --> stops-on-walking-with-a-malformed-glob
     seq * > @
-      touched.
-        as-file.
-          d.resolved "a.txt"
-      eq.
-        length.
-          d.as-dir.walk "a{b"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
+      eq?.
+        length?.
+          d?.as-dir?.walk "a{b"
         0
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted

@@ -28,7 +28,7 @@
       "Can't convert non 8 length bytes to a number, bytes are %x".printf
         * data
 
-  eq. ++> can-convert-bytes-to-a-number-with-a-terminator-for-the-error
+  eq?. ++> can-convert-bytes-to-a-number-with-a-terminator-for-the-error
     40-45-00-00-00-00-00-00.as-number T
     42
 
@@ -37,7 +37,7 @@
     01-01-01-01.as-number
       42 > [x]
 
-  is-nan. ++> can-route-non-canonical-nan-bytes-to-nan
+  is-nan?. ++> can-route-non-canonical-nan-bytes-to-nan
     FF-F8-00-00-00-00-00-00.as-number
 
   as-number. --> stops-on-bytes-of-wrong-size-when-converting-to-a-number

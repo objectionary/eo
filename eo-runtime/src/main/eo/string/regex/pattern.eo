@@ -21,43 +21,44 @@
 +version 0.0.0
 
 [^engine body flags] > pattern
-  item.preset.if > [^regex item items] >> added
+  if?. > [^regex item items] >> added
+    item?.preset
     cluster
-      item.letter
-      item.negated
+      item?.letter
+      item?.negated
       items
     interval
-      regex.beyond item.to
-      key item.from
+      regex.beyond item?.to
+      key item?.from
       items
-  or. > [^regex c] >> alnum
+  or?. > [^regex c] >> alnum
     regex.numeric c
-    or.
+    or?.
       capital c
       small c
   [^regex acc] >> alternate
     if. > @
       eq.
         byte
-          number acc.at
+          number acc?.at
         7C-
-      n.ok.if
+      n.ok?.if
         regex.alternate
           yes
             number
               at.
                 pieces >> n
-                  plus. (number acc.at) 1
-                  acc.groups
-                  acc.mode
+                  plus. (number acc?.at) 1
+                  acc?.groups
+                  acc?.mode
             n.groups
             n.mode
-            regex.choice acc.node n.node
+            regex.choice acc?.node n.node
             --
         n
       acc
   [^regex index opened bits] >> alternatives
-    if. > @
+    if?. > @
       ok.
         pieces >> p
           index
@@ -67,12 +68,12 @@
       p
   [^regex dotall unix] > any
     [^node s position captures k] > run
-      if. > @
-        s.size.gt position
+      if?. > @
+        s.size?.gt position
         node.dotall.if
           k
             number
-              position.plus c.size >> till!
+              position?.plus c.size >> till!
             captures
           if.
             breaks
@@ -154,12 +155,12 @@
     0
     if.
       80-.eq
-        and.
-          text.slice index 1
+        and?.
+          text?.slice index 1
           C0-
       regex.back
         number
-          index.plus -1
+          index?.plus -1
         text
       index
   if. > [^regex index unit] > barred
@@ -218,20 +219,20 @@
     true > exists
     captures > marks
   [^regex negated] > border
-    if. > [^node s position captures k] > run
-      eq.
-        eq.
+    if?. > [^node s position captures k] > run
+      eq?.
+        eq?.
           if.
             1.gt position
             false
             node.regex.word
-              s.text.slice
-                position.plus -1
+              s.text?.slice
+                position?.plus -1
                 1
-          if.
-            s.size.gt position
+          if?.
+            s.size?.gt position
             node.regex.word
-              s.text.slice position 1
+              s.text?.slice position 1
             false
         node.negated
       k position captures
@@ -275,7 +276,7 @@
     T > text
     T > to
   [^regex index opened bits] > braced
-    r.ok.if > @
+    r.ok?.if > @
       if.
         eq.
           as-bytes.
@@ -288,9 +289,9 @@
             index.plus 1
           opened
           bits
-        if.
-          and.
-            r.text.eq --
+        if?.
+          and?.
+            r.text?.eq --
             or.
               eq.
                 byte
@@ -381,8 +382,8 @@
   [s at unix] > broken
     if. > @
       0A-.eq
-        s.text.slice >> p
-          at.plus -1
+        s.text?.slice >> p
+          at?.plus -1
           1
       true
       unix.if
@@ -391,32 +392,32 @@
           0D-.eq p
           not.
             0A-.eq
-              s.text.slice at 1
-          if.
-            and.
-              at.gt 1
+              s.text?.slice at 1
+          if?.
+            and?.
+              at?.gt 1
               C2-85.eq
-                s.text.slice
-                  at.plus -2
+                s.text?.slice
+                  at?.plus -2
                   2
             true
-            and.
-              at.gt 2
+            and?.
+              at?.gt 2
               or.
                 E2-80-A8.eq
-                  s.text.slice (at.plus -3) 3 >> t
+                  s.text?.slice (at?.plus -3) 3 >> t
                 E2-80-A9.eq t
-  and. > [c] >> capital
-    eq.
-      c.and E0-
+  and?. > [c] >> capital
+    eq?.
+      c?.and E0-
       40-
-    not.
-      or.
-        c.eq 40-
-        or.
-          c.eq 5B-
-          eq.
-            c.and FC-
+    not?.
+      or?.
+        c?.eq 40-
+        or?.
+          c?.eq 5B-
+          eq?.
+            c?.and FC-
             5C-
   [^regex start least] > capped
     if. > @
@@ -514,14 +515,14 @@
       closed
         index
         number
-          opened.plus 1
+          opened?.plus 1
         bits
         bits
         number
-          opened.plus 1
+          opened?.plus 1
   [^regex child index] > captured
     [^node s position captures k] > run
-      node.child.run > @
+      node.child?.run > @
         s
         position
         captures
@@ -538,21 +539,21 @@
       1.gt position
       k position captures
       node.multiline.if
-        if.
-          and.
-            s.size.gt position
+        if?.
+          and?.
+            s.size?.gt position
             node.regex.broken s position node.unix
           k position captures
           nothing
         nothing
-  if. > [^regex letter rest] > chain
-    letter.eq 64-
+  if?. > [^regex letter rest] > chain
+    letter?.eq 64-
     interval
       26
       16
       rest
-    if.
-      letter.eq 73-
+    if?.
+      letter?.eq 73-
       interval
         3.75
         3.125
@@ -578,33 +579,34 @@
           concat.
             "regex flags '".as-bytes.concat regex.flags.as-bytes
             "' must be a sequence of 'd', 'i', 'm', 's', 'u' and 'x'".as-bytes
-      parsed.ok.if
+      if?.
+        parsed?.ok
         regex
         cant-check
           string
             if.
               0.gt
-                regex.indexed parsed.at >> offset
+                regex.indexed parsed?.at >> offset
               prefix
               concat.
                 concat.
                   concat.
                     "regex syntax is invalid: ".as-bytes.concat >> prefix
-                      parsed.reason.as-bytes
+                      parsed?.reason?.as-bytes
                     " at offset ".as-bytes
                   decimal -- offset
                 " of the pattern".as-bytes
   [left right] > choice
     [^alt s position captures k] > run
-      if. > @
-        exists.
-          alt.left.run >> tried
+      if?. > @
+        exists?.
+          alt.left?.run >> tried
             s
             position
             captures
             k
         tried
-        alt.right.run
+        alt.right?.run
           s
           position
           captures
@@ -642,8 +644,8 @@
               l
               00-.eq
                 unit.and 20-
-            if.
-              eq.
+            if?.
+              eq?.
                 glyph unit >> g
                 --
               refused index unit
@@ -654,11 +656,11 @@
                 g
   plain > [^regex mode text cut] > clipped
     mode
-    text.slice
+    text?.slice
       0
       cut
   [^regex from opened bits outer index] >> closed
-    r.ok.if > @
+    r.ok?.if > @
       if.
         eq.
           byte
@@ -679,7 +681,7 @@
           --
         no raw.size "Unclosed group"
       r
-  negated.if > [^regex letter negated rest] >> cluster
+  negated?.if > [^regex letter negated rest] >> cluster
     regex.except
       regex.chain letter none
       rest
@@ -747,18 +749,18 @@
   [^owner acc value] >> decimal
     if. > @
       10.gt value
-      concat.
-        slice. > [figure] >> cipher
-          as-bytes.
-            figure.plus 16
+      concat?.
+        slice?. > [figure] >> cipher
+          as-bytes?.
+            figure?.plus 16
           1
           1
         | value
         acc
       owner.decimal
-        concat.
+        concat?.
           cipher
-            value.minus
+            value?.minus
               times.
                 number
                   tens 0 value >> tenfold!
@@ -778,7 +780,7 @@
         k.plus -16
         -1
   [^regex multiline unix] > dollar
-    if. > [^node s position captures k] > run
+    if?. > [^node s position captures k] > run
       node.multiline.if
         node.regex.starts
           s
@@ -833,8 +835,8 @@
               -128
               -192
   [^regex index mode] > entry
-    s.ok.if > @
-      s.preset.if
+    s.ok?.if > @
+      s.preset?.if
         s
         if.
           eq.
@@ -917,8 +919,8 @@
                 opened
                 bits
                 [^zed] >>
-                  if. > [^node s position captures k] > run
-                    s.size.gt position
+                  if?. > [^node s position captures k] > run
+                    s.size?.gt position
                     nothing
                     k position captures
                 --
@@ -935,14 +937,14 @@
                   --
                 refused index unit
   [inner rest] > except
-    if. > [^cover code] > has
-      cover.inner.has code
-      cover.rest.has code
+    if?. > [^cover code] > has
+      cover.inner?.has code
+      cover.rest?.has code
       true
   size. > extent
     body.as-bytes >> raw
   [^regex index opened bits negated] > first
-    item.ok.if > @
+    item.ok?.if > @
       members
         number
           at.
@@ -972,7 +974,7 @@
               20-
               --
   bit.eq > [bit mode] >> flagged
-    mode.and bit
+    mode?.and bit
   unicode.if > [^regex c unicode] >> fold
     lower
       upper c true
@@ -985,17 +987,17 @@
       text
       unicode
     [^node s position captures k] > run
-      if. > @
-        s.size.gt position
-        if.
-          eq.
+      if?. > @
+        s.size?.gt position
+        if?.
+          eq?.
             fold
               s.char position >> c!
               node.unicode
             node.norm
           k
             number
-              position.plus c.size >> till!
+              position?.plus c.size >> till!
             captures
           nothing
         nothing
@@ -1005,32 +1007,32 @@
     caps > marks
   size. >> fsize
     flags.as-bytes >> fraw
-  if. > [^regex unit] >> glyph
+  if?. > [^regex unit] >> glyph
     alnum unit
     regex.control unit
     unit
   [^regex child least most] > greedy
     [^node s position captures k] > run
       [^rep n pos held] >> step
-        if. > @
-          rep.node.most.gt n
-          if.
-            exists.
-              rep.node.child.run >> tried
+        if?. > @
+          rep.node.most?.gt n
+          if?.
+            exists?.
+              rep.node.child?.run >> tried
                 rep.s
                 pos
                 held
                 [^cont at caps] >>
-                  if. > @
-                    at.gt cont.pos
+                  if?. > @
+                    at?.gt cont.pos
                     cont.rep.step
                       number (cont.n.plus 1)!
                       number at!
                       caps
                     cont.rep.k at caps
             tried
-            if.
-              rep.node.least.gt n
+            if?.
+              rep.node.least?.gt n
               nothing
               rep.k pos held
           rep.k pos held
@@ -1046,7 +1048,7 @@
     or.
       b.eq 7C-
       b.eq 29-
-  items.has > [^regex items c] > has-cased
+  items?.has > [^regex items c] > has-cased
     key
       fold c true
   [^regex index] >> hexed
@@ -1111,11 +1113,11 @@
   [high low rest] >> interval
     if. > [^cover code] > has
       cover.low.gt code
-      cover.rest.has code
+      cover.rest?.has code
       if.
         cover.high.gt code
         true
-        cover.rest.has code
+        cover.rest?.has code
   number > [c] >> key
     slice.
       concat.
@@ -1123,36 +1125,37 @@
         00-00-00-00-00-00
       0
       8
-  marks.some.if > [^regex ordinal marks] >> latest
-    if.
-      marks.group.as-bytes.eq ordinal.as-bytes
+  if?. > [^regex ordinal marks] >> latest
+    marks?.some
+    if?.
+      marks?.group?.as-bytes?.eq ordinal.as-bytes
       marks
-      regex.latest ordinal marks.next
+      regex.latest ordinal marks?.next
     marks
   [^regex child least most] > lazy
     [^node s position captures k] > run
       [^rep n pos held] >> pace
-        if. > @
-          rep.node.least.gt n
-          rep.node.child.run
+        if?. > @
+          rep.node.least?.gt n
+          rep.node.child?.run
             rep.s
             pos
             held
             [^cont at caps] >> anew
-              if. > @
-                at.gt cont.pos
+              if?. > @
+                at?.gt cont.pos
                 cont.rep.pace
                   number (cont.n.plus 1)!
                   number at!
                   caps
                 cont.rep.k at caps
-          if.
+          if?.
             exists.
               rep.k pos held >> tried
             tried
-            if.
-              rep.node.most.gt n
-              rep.node.child.run rep.s pos held anew
+            if?.
+              rep.node.most?.gt n
+              rep.node.child?.run rep.s pos held anew
               nothing
       | > @
         0
@@ -1196,8 +1199,8 @@
                   h.text
                   false
                 h
-              if.
-                eq.
+              if?.
+                eq?.
                   glyph unit >> g
                   --
                 halted
@@ -1233,108 +1236,108 @@
       if. > @
         gt.
           number
-            position.plus node.size >> till!
+            position?.plus node.size >> till!
           s.size
         nothing
-        if.
-          eq.
-            s.text.slice position node.size
+        if?.
+          eq?.
+            s.text?.slice position node.size
             node.text
           k
             number till
             captures
           nothing
-    text.size > size
+    text?.size > size
   if. > [^regex c unicode] >> lower
-    2.gt c.size
-    if.
+    2.gt c?.size
+    if?.
       capital c
-      c.or 20-
+      c?.or 20-
       c
     unicode.if
       regex.lowered c
       c
   [^regex c] > lowered
     if. > @
-      3.gt c.size
-      if.
-        eq.
-          c.slice 0 1 >> lead
+      3.gt c?.size
+      if?.
+        eq?.
+          c?.slice 0 1 >> lead
           C3-
         regex.lowered-latin c
-        if.
-          lead.eq CE-
+        if?.
+          lead?.eq CE-
           regex.lowered-greek c
-          if.
-            lead.eq D0-
+          if?.
+            lead?.eq D0-
             regex.lowered-cyrillic c
-            if.
-              c.eq C4-B0
+            if?.
+              c?.eq C4-B0
               69-
-              if.
-                c.eq C5-B8
+              if?.
+                c?.eq C5-B8
                 C3-BF
                 c
       c
   [c] > lowered-cyrillic
-    if. > @
-      eq.
-        and.
-          c.slice 1 1 >> b
+    if?. > @
+      eq?.
+        and?.
+          c?.slice 1 1 >> b
           F0-
         90-
       D0-.concat
-        b.or 20-
-      if.
-        eq.
-          b.and F0-
+        b?.or 20-
+      if?.
+        eq?.
+          b?.and F0-
           A0-
         D1-.concat
-          b.and 8F-
+          b?.and 8F-
         c
   [^regex c] > lowered-greek
-    if. > @
-      and.
-        eq.
-          and.
-            c.slice 1 1 >> b
+    if?. > @
+      and?.
+        eq?.
+          and?.
+            c?.slice 1 1 >> b
             F0-
           90-
-        not.
-          b.eq 90-
+        not?.
+          b?.eq 90-
       CE-.concat
-        b.or 20-
+        b?.or 20-
       regex.lowered-greek-tail c
   [c] > lowered-greek-tail
-    if. > @
-      or.
-        eq.
-          and.
-            c.slice 1 1 >> b
+    if?. > @
+      or?.
+        eq?.
+          and?.
+            c?.slice 1 1 >> b
             F8-
           A0-
-        eq.
-          b.and FE-
+        eq?.
+          b?.and FE-
           A8-
       CF-.concat
-        or.
-          b.and 0F-
+        or?.
+          b?.and 0F-
           80-
       c
   [c] > lowered-latin
-    if. > @
-      and.
-        eq.
-          and.
-            c.slice 1 1 >> b
+    if?. > @
+      and?.
+        eq?.
+          and?.
+            c?.slice 1 1 >> b
             E0-
           80-
-        not.
-          or.
-            b.eq 97-
-            b.eq 9F-
+        not?.
+          or?.
+            b?.eq 97-
+            b?.eq 9F-
       C3-.concat
-        b.or 20-
+        b?.or 20-
       c
   [since index rest till present] > mark
     since > from
@@ -1348,42 +1351,42 @@
       0
       0
     [^hunt ordinal outset offset hit] > matched
-      parsed.groups.plus 1 > count
+      parsed?.groups?.plus 1 > count
       from.plus > ending!
-        hunt.subj.chars hit.begin hit.end
+        hunt.subj.chars hit?.begin hit?.end
       true > exists
       number origin > from
-      frame.groups.at index > [^frame index] > group
-      frame.existing.at index > [^frame index] > group-exists
+      frame.groups?.at index > [^frame index] > group
+      frame.existing?.at index > [^frame index] > group-exists
       if. > next
         origin.eq ending
-        if.
-          hunt.subj.size.gt hit.end
+        if?.
+          hunt.subj.size?.gt hit?.end
           hunt.matched-from-index
             position.plus 1
             to.plus 1
-            hit.end.plus
+            hit?.end?.plus
               width
-                hunt.subj.text.slice hit.end 1
+                hunt.subj.text?.slice hit?.end 1
           hunt.missing
             position.plus 1
         hunt.matched-from-index
           position.plus 1
           to
-          hit.end
+          hit?.end
       start.plus > origin!
-        hunt.subj.chars offset hit.begin
+        hunt.subj.chars offset hit?.begin
       ordinal > position
       [^frame acc index] >> presence
-        if. > @
-          frame.count.gt index
+        if?. > @
+          frame.count?.gt index
           frame.presence
             acc.with
               if. > [^own place] >> present
                 1.gt place
                 true
-                some.
-                  latest place own.frame.hit.marks
+                some?.
+                  latest place own.frame.hit?.marks
               | index
             index.plus 1
           acc
@@ -1393,23 +1396,22 @@
       outset > start
       group 0 > text
       [^frame acc index] >> texts
-        if. > @
-          frame.count.gt index
+        if?. > @
+          frame.count?.gt index
           frame.texts
             acc.with
               [^own place] >> snippet
                 if. > @
                   1.gt place
                   string
-                    own.frame.hunt.subj.text.slice
-                      own.frame.hit.begin
-                      own.frame.hit.end.minus own.frame.hit.begin
-                  m.some.if
+                    own.frame.hunt.subj.text?.slice
+                      own.frame.hit?.begin
+                      own.frame.hit?.end?.minus own.frame.hit?.begin
+                  if?.
+                    some?.
+                      latest place own.frame.hit?.marks >> m
                     string
-                      own.frame.hunt.subj.text.slice
-                        from.
-                          latest place own.frame.hit.marks >> m
-                        m.to.minus m.from
+                      own.frame.hunt.subj.text?.slice m?.from (m?.to?.minus m?.from)
                     ""
               | index
             index.plus 1
@@ -1419,7 +1421,7 @@
         0
       number ending > to
     [^hunt position start offset] > matched-from-index
-      if. > @
+      if?. > @
         exists.
           sought offset >> hit
         hunt.matched
@@ -1449,43 +1451,44 @@
             0.gt start
             start.gt hunt.total
         T "the 'start' attribute must be a non-negative integer no greater than the text length"
-        result.exists.if
+        if?.
+          exists?.
+            hunt.matched-from-index >> result
+              1
+              start
+              hunt.subj.offset start
           *
-            from.
-              hunt.matched-from-index >> result
-                1
-                start
-                hunt.subj.offset start
-            result.to
-            result.groups
-            result.existing
+            result?.from
+            result?.to
+            result?.groups
+            result?.existing
           *
     [^hunt spot] >> sought
-      if. > @
-        exists.
-          tree.run >> hit
+      if?. > @
+        exists?.
+          tree?.run >> hit
             hunt.subj
             spot
             hunt.pat.unmarked
             cont.hunt.pat.block cont.spot caps at > [^cont at caps] >>
         hit
-        if.
-          hunt.subj.size.gt spot
+        if?.
+          hunt.subj.size?.gt spot
           hunt.sought
-            spot.plus
+            spot?.plus
               width
-                hunt.subj.text.slice spot 1
+                hunt.subj.text?.slice spot 1
           nothing
-    subject txt.as-bytes > subj
-    txt.length > total
+    subject txt?.as-bytes > subj
+    txt?.length > total
   [^regex txt] > matches
-    exists. > @
-      tree.run
-        subject txt.as-bytes >> subj
+    exists?. > @
+      tree?.run
+        subject txt?.as-bytes >> subj
         0
         regex.unmarked
-        if. > [^cont at caps] >>
-          subj.size.gt at
+        if?. > [^cont at caps] >>
+          subj.size?.gt at
           nothing
           found at caps
   [^regex at count index] >> measured
@@ -1506,24 +1509,24 @@
       count
   [^regex folding items negated unicode] >> member
     [^node s position captures k] > run
-      if. > @
-        s.size.gt position
-        if.
-          eq.
-            if.
-              node.items.has
+      if?. > @
+        s.size?.gt position
+        if?.
+          eq?.
+            if?.
+              node.items?.has
                 number
                   key c >> code!
               true
               node.folding.if
-                if.
-                  node.items.has
+                if?.
+                  node.items?.has
                     number
                       key >> up!
                         upper c node.unicode
                   true
-                  if.
-                    node.items.has
+                  if?.
+                    node.items?.has
                       number
                         key >> down!
                           lower c node.unicode
@@ -1538,7 +1541,7 @@
           nothing
           k
             number
-              position.plus c.size >> till!
+              position?.plus c.size >> till!
             captures
         nothing
   [^regex index opened bits items negated] >> members
@@ -1558,7 +1561,7 @@
           negated
           flagged 10- bits
         --
-      item.ok.if
+      item.ok?.if
         regex.members
           number
             at.
@@ -1661,26 +1664,26 @@
         byte
           number
             skip >> here!
-              number acc.at
-              acc.mode
+              number acc?.at
+              acc?.mode
       yes
         number here
-        acc.groups
-        acc.mode
-        acc.node
+        acc?.groups
+        acc?.mode
+        acc?.node
         --
-      p.ok.if
+      p.ok?.if
         regex.more
           yes
             number
               at.
                 piece >> p
                   number here
-                  acc.groups
-                  acc.mode
+                  acc?.groups
+                  acc?.mode
             p.groups
             p.mode
-            sequence acc.node p.node
+            sequence acc?.node p.node
             --
         p
   [position content quotes] >> moved
@@ -1730,17 +1733,17 @@
   [position amount] > numeral
     position > at
     amount > value
-  and. > [c] > numeric
-    eq.
-      c.and F0-
+  and?. > [c] > numeric
+    eq?.
+      c?.and F0-
       30-
-    not.
-      or.
-        eq.
-          c.and FE-
+    not?.
+      or?.
+        eq?.
+          c?.and FE-
           3A-
-        eq.
-          c.and FC-
+        eq?.
+          c?.and FC-
           3C-
   slice. > [n] > octet
     as-bytes.
@@ -1755,7 +1758,7 @@
         b.eq 29-
         b.eq 7B-
   [^regex index opened bits] >> piece
-    a.ok.if > @
+    a.ok?.if > @
       if.
         regex.quantifier
           byte qat >> q
@@ -1783,7 +1786,7 @@
             if.
               gt.
                 number
-                  back (a.text.size.plus -1) a.text >> cut!
+                  back (a.text?.size?.plus -1) a.text >> cut!
                 0
               sequence
                 regex.clipped
@@ -1818,7 +1821,7 @@
         bits
         empty
         --
-      if.
+      if?.
         ok.
           piece >> p
             number here
@@ -1827,7 +1830,7 @@
         more p
         p
   if. > [^regex mode text] >> plain
-    1.gt text.size
+    1.gt text?.size
     empty
     if.
       flagged 02- mode
@@ -1838,20 +1841,21 @@
   [^regex child least most] > possessive
     [^node s position captures k] > run
       [^rep n pos held] >> drain
-        if. > @
-          rep.node.most.gt n
-          hit.exists.if
-            if.
-              hit.end.gt pos
+        if?. > @
+          rep.node.most?.gt n
+          if?.
+            exists?.
+              rep.node.child?.run rep.s pos held found >> hit
+            if?.
+              hit?.end?.gt pos
               rep.drain
                 number (n.plus 1)!
                 number
-                  hit.end >> here!
-                marks.
-                  rep.node.child.run rep.s pos held found >> hit
-              rep.k pos hit.marks
-            if.
-              rep.node.least.gt n
+                  hit?.end >> here!
+                hit?.marks
+              rep.k pos hit?.marks
+            if?.
+              rep.node.least?.gt n
               nothing
               rep.k pos held
           rep.k pos held
@@ -1868,112 +1872,112 @@
         q.eq 7B-
   [^regex c] > raised
     if. > @
-      3.gt c.size
-      if.
-        eq.
-          c.slice 0 1 >> lead
+      3.gt c?.size
+      if?.
+        eq?.
+          c?.slice 0 1 >> lead
           C3-
         regex.raised-latin c
-        if.
-          lead.eq CE-
+        if?.
+          lead?.eq CE-
           regex.raised-greek c
-          if.
-            lead.eq CF-
+          if?.
+            lead?.eq CF-
             regex.raised-greek-tail c
-            if.
-              lead.eq D0-
+            if?.
+              lead?.eq D0-
               regex.raised-cyrillic c
-              if.
-                lead.eq D1-
+              if?.
+                lead?.eq D1-
                 regex.raised-cyrillic-tail c
-                if.
-                  c.eq C2-B5
+                if?.
+                  c?.eq C2-B5
                   CE-9C
-                  if.
-                    c.eq C4-B1
+                  if?.
+                    c?.eq C4-B1
                     49-
-                    if. (c.eq C5-BF) 53- c
+                    if?. (c?.eq C5-BF) 53- c
       c
   [c] > raised-cyrillic
-    if. > @
-      eq.
-        and.
-          c.slice 1 1 >> b
+    if?. > @
+      eq?.
+        and?.
+          c?.slice 1 1 >> b
           F0-
         B0-
       D0-.concat
-        b.and DF-
+        b?.and DF-
       c
   [c] > raised-cyrillic-tail
-    if. > @
-      eq.
-        and.
-          c.slice 1 1 >> b
+    if?. > @
+      eq?.
+        and?.
+          c?.slice 1 1 >> b
           F0-
         80-
       D0-.concat
-        b.or 20-
+        b?.or 20-
       c
   [c] > raised-greek
-    if. > @
-      and.
-        eq.
-          and.
-            c.slice 1 1 >> b
+    if?. > @
+      and?.
+        eq?.
+          and?.
+            c?.slice 1 1 >> b
             F0-
           B0-
-        not.
-          b.eq B0-
+        not?.
+          b?.eq B0-
       CE-.concat
-        b.and DF-
+        b?.and DF-
       c
   [c] > raised-greek-tail
-    if. > @
-      eq.
-        c.slice 1 1 >> b
+    if?. > @
+      eq?.
+        c?.slice 1 1 >> b
         82-
       CE-A3
-      if.
-        or.
-          eq.
-            b.and F8-
+      if?.
+        or?.
+          eq?.
+            b?.and F8-
             80-
-          eq.
-            b.and FE-
+          eq?.
+            b?.and FE-
             88-
         CE-.concat
-          or.
-            b.and 0F-
+          or?.
+            b?.and 0F-
             A0-
         c
   [c] > raised-latin
-    if. > @
-      and.
-        eq.
-          and.
-            c.slice 1 1 >> b
+    if?. > @
+      and?.
+        eq?.
+          and?.
+            c?.slice 1 1 >> b
             E0-
           A0-
-        not.
-          or.
-            b.eq B7-
-            b.eq BF-
+        not?.
+          or?.
+            b?.eq B7-
+            b?.eq BF-
       C3-.concat
-        b.and DF-
-      if.
-        b.eq BF-
+        b?.and DF-
+      if?.
+        b?.eq BF-
         C5-B8
         c
   [^regex low mode] > ranged
-    u.ok.if > @
-      if.
-        u.preset.or
+    u.ok?.if > @
+      if?.
+        u.preset?.or
           gt.
-            key low.from
+            key low?.from
             key
               from.
                 single >> u
-                  plus. (number low.at) 1
+                  plus. (number low?.at) 1
                   mode
         no
           plus.
@@ -1982,7 +1986,7 @@
           "Illegal character range"
         span
           number u.at
-          low.from
+          low?.from
           u.from
       u
   [position content] >> read
@@ -2029,9 +2033,9 @@
           regex.barred index unit
   plain > [^regex mode text cut] > remnant
     mode
-    text.slice
+    text?.slice
       cut
-      text.size.minus cut
+      text?.size?.minus cut
   if. > [^regex greed least most node] > repeat
     1.gt greed
     regex.greedy
@@ -2049,26 +2053,27 @@
         least
         most
   [^regex index mode acc quoting] >> scanned
-    s.ok.if > @
-      s.done.if
+    if?. > @
+      ok?.
+        quoting?.if >> s
+          regex.inquoted index
+          regex.lexeme index mode
+      if?.
+        s?.done
         read index acc
         regex.scanned
-          number
-            at.
-              quoting.if >> s
-                regex.inquoted index
-                regex.lexeme index mode
+          number s?.at
           mode
-          acc.concat s.text
-          s.quoting
+          acc.concat s?.text
+          s?.quoting
       s
   [left right] >> sequence
     [^pair s position captures k] > run
-      pair.left.run > @
+      pair.left?.run > @
         s
         position
         captures
-        cont.pair.right.run > [^cont at caps] >>
+        cont.pair.right?.run > [^cont at caps] >>
           cont.s
           at
           caps
@@ -2100,17 +2105,17 @@
       index
       mode
     index
-  and. > [c] >> small
-    eq.
-      c.and E0-
+  and?. > [c] >> small
+    eq?.
+      c?.and E0-
       60-
-    not.
-      or.
-        c.eq 60-
-        or.
-          c.eq 7B-
-          eq.
-            c.and FC-
+    not?.
+      or?.
+        c?.eq 60-
+        or?.
+          c?.eq 7B-
+          eq?.
+            c?.and FC-
             7C-
   [position since till] >> span
     position > at
@@ -2137,23 +2142,23 @@
           b.eq 23-
           blank b
   [^regex text unicode] >> spelled
-    if. > @
-      text.size.gt
+    if?. > @
+      text?.size?.gt
         width >> w
-          text.slice 0 1
+          text?.slice 0 1
       sequence
         regex.folded
-          text.slice 0 w
+          text?.slice 0 w
           unicode
         regex.spelled
-          text.slice
+          text?.slice
             w
-            text.size.minus w
+            text?.size?.minus w
           unicode
       regex.folded text unicode
   [^regex s at unix] > starts
-    if. > @
-      s.size.gt at
+    if?. > @
+      s.size?.gt at
       if.
         0A-.eq
           s.char at >> c!
@@ -2164,22 +2169,22 @@
             true
             not.
               0D-.eq
-                s.text.slice
-                  at.plus -1
+                s.text?.slice
+                  at?.plus -1
                   1
         breaks c unix
       true
   [^regex content] >> subject
-    subj.text.slice > [^subj at] > char
+    subj.text?.slice > [^subj at] > char
       at
       width
-        subj.text.slice at 1
+        subj.text?.slice at 1
     [^subj from to] > chars
       [^walk at count] >> tallied
-        if. > @
-          walk.to.gt at
+        if?. > @
+          walk.to?.gt at
           walk.tallied
-            number (at.plus (width (walk.subj.text.slice at 1)))!
+            number (at?.plus (width (walk.subj.text?.slice at 1)))!
             number (count.plus 1)!
           count
       | from 0 > @
@@ -2187,15 +2192,15 @@
       [^walk at count] >> advanced
         if. > @
           walk.n.gt count
-          if.
-            walk.subj.size.gt at
+          if?.
+            walk.subj.size?.gt at
             walk.advanced
-              number (at.plus (width (walk.subj.text.slice at 1)))!
+              number (at.plus (width (walk.subj.text?.slice at 1)))!
               number (count.plus 1)!
             T "the 'start' attribute is beyond the text"
           at
       | 0 0 > @
-    text.size > size
+    text?.size > size
     content > text
   [position options] > switched
     position > at
@@ -2217,17 +2222,17 @@
     count
     owner.tens
       count.plus 1
-      value.minus 10
+      value?.minus 10
   [^regex s at unix] > terminal
     if. > @
       1.gt
-        number (s.size.plus (at.times -1))! >> n
+        number (s.size?.plus (at?.times -1))! >> n
       true
       unix.if
         and.
           2.gt n
           0A-.eq
-            s.text.slice at n >> r!
+            s.text?.slice at n >> r!
         if.
           4.gt n
           if.
@@ -2237,16 +2242,16 @@
               true
               not.
                 0D-.eq
-                  s.text.slice (at.plus -1) 1
+                  s.text?.slice (at?.plus -1) 1
             or.
               r.eq 0D-0A
               breaks r false
           false
   on.if > [bits bit on] > toggled
-    bits.or bit
-    bits.and bit.not
-  parsed.ok.if >> tree
-    node.
+    bits?.or bit
+    bits?.and bit.not
+  if?. >> tree
+    ok?.
       if. >> parsed
         initial.eq --
         [position cause] >> no
@@ -2265,7 +2270,7 @@
           T > text
           T > to
         | -1 "The flags must be a sequence of 'd', 'i', 'm', 's', 'u' and 'x'"
-        outcome.ok.if
+        outcome.ok?.if
           if.
             eq.
               if. > [^regex index] >> byte
@@ -2278,9 +2283,10 @@
               --
             outcome
             no
-              outcome.at.plus -1
+              outcome.at?.plus -1
               "Unmatched closing ')'"
           outcome
+    parsed?.node
     T
       string
         concat.
@@ -2293,29 +2299,29 @@
     0
     false
   if. > [^regex c unicode] >> upper
-    2.gt c.size
-    if.
+    2.gt c?.size
+    if?.
       small c
-      c.and DF-
+      c?.and DF-
       c
     unicode.if
       regex.raised c
       c
   if. > [b] >> width
     00-.eq
-      b.and 80-
+      b?.and 80-
     1
     if.
       C0-.eq
-        b.and E0-
+        b?.and E0-
       2
       if.
         E0-.eq
-          b.and F0-
+          b?.and F0-
         3
         4
-  or. > [^regex c] > word
-    c.eq 5F-
+  or?. > [^regex c] > word
+    c?.eq 5F-
     alnum c
   [position tally options root content] >> yes
     position > at
@@ -2347,19 +2353,19 @@
     message.eq > [message]
       "regex flags 'q' must be a sequence of 'd', 'i', 'm', 's', 'u' and 'x'"
 
-  matches. ++> can-hand-the-checked-pattern-back
+  matches?. ++> can-hand-the-checked-pattern-back
     checked.
       "/x/".regex.pattern "[a-z]+".as-bytes --
       "/x/".regex.pattern "fallback".as-bytes -- > [message]
     "abc"
 
-  exists. ++> can-match-with-a-pattern-built-from-a-body-and-flags
+  exists?. ++> can-match-with-a-pattern-built-from-a-body-and-flags
     earliest.
       match.
         "/x/".regex.pattern "h.LLO".as-bytes "i".as-bytes
         "hello"
 
-  matches. ++> can-compile-its-receiver-into-a-checked-pattern
+  matches?. ++> can-compile-its-receiver-into-a-checked-pattern
     compiled.
       "/[0-9]+/".regex.pattern "x".as-bytes --
     "42"
@@ -2413,7 +2419,7 @@
     23-
     20-
 
-  eq. ++> can-limit-a-plus-quantifier
+  eq?. ++> can-limit-a-plus-quantifier
     least.
       bounded.
         "/x/".regex.pattern "x".as-bytes --
@@ -2440,7 +2446,7 @@
     3F-
 
   ++> can-repeat-a-node-lazily
-    eq. > @
+    eq?. > @
       end.
         run.
           repeat.
@@ -2464,8 +2470,8 @@
       2
 
   ++> can-clip-the-head-of-a-text
-    eq. > @
-      end.
+    eq?. > @
+      end?.
         run.
           clipped.
             "/x/".regex.pattern "x".as-bytes --
@@ -2485,8 +2491,8 @@
       2
 
   ++> can-keep-the-remnant-of-a-text
-    eq. > @
-      end.
+    eq?. > @
+      end?.
         run.
           remnant.
             "/x/".regex.pattern "x".as-bytes --
@@ -2505,7 +2511,7 @@
             true > exists
       1
 
-  eq. ++> can-refuse-a-dangling-atom
+  eq?. ++> can-refuse-a-dangling-atom
     reason.
       atom.
         "/x/".regex.pattern "*".as-bytes --
@@ -2514,7 +2520,7 @@
         00-
     "Dangling meta character '*'"
 
-  eq. ++> can-scan-a-literal-run-of-bytes
+  eq?. ++> can-scan-a-literal-run-of-bytes
     text.
       braced.
         "/x/".regex.pattern "ab".as-bytes --
@@ -2523,7 +2529,7 @@
         00-
     "ab".as-bytes
 
-  eq. ++> can-step-over-one-plain-byte
+  eq?. ++> can-step-over-one-plain-byte
     at.
       lexeme.
         "/x/".regex.pattern "ab".as-bytes --
@@ -2531,14 +2537,14 @@
         00-
     1
 
-  eq. ++> can-leave-a-quoted-run-at-its-end-mark
+  eq?. ++> can-leave-a-quoted-run-at-its-end-mark
     at.
       inquoted.
         "/x/".regex.pattern "a\\E".as-bytes --
         1
     3
 
-  eq. ++> can-parse-a-negated-bracket
+  eq?. ++> can-parse-a-negated-bracket
     at.
       bracket.
         "/x/".regex.pattern "^a]".as-bytes --
@@ -2547,7 +2553,7 @@
         00-
     3
 
-  eq. ++> can-parse-the-first-member-of-a-class
+  eq?. ++> can-parse-the-first-member-of-a-class
     at.
       first.
         "/x/".regex.pattern "a]".as-bytes --
@@ -2557,7 +2563,7 @@
         false
     2
 
-  eq. ++> can-parse-a-range-entry-of-a-class
+  eq?. ++> can-parse-a-range-entry-of-a-class
     to.
       entry.
         "/x/".regex.pattern "a-c".as-bytes --
@@ -2565,7 +2571,7 @@
         00-
     63-
 
-  eq. ++> can-refuse-a-reversed-range
+  eq?. ++> can-refuse-a-reversed-range
     reason.
       ranged.
         "/x/".regex.pattern "c-a".as-bytes --
@@ -2576,7 +2582,7 @@
         00-
     "Illegal character range"
 
-  eq. ++> can-read-a-shorthand-inside-a-class
+  eq?. ++> can-read-a-shorthand-inside-a-class
     letter.
       classed.
         "/x/".regex.pattern "\\d".as-bytes --
@@ -2584,7 +2590,7 @@
         00-
     64-
 
-  eq. ++> can-refuse-a-unicode-property-escape
+  eq?. ++> can-refuse-a-unicode-property-escape
     reason.
       escaped.
         "/x/".regex.pattern "\\p".as-bytes --
@@ -2601,7 +2607,7 @@
         6B-
     "Back references are not supported"
 
-  eq. ++> can-refuse-a-look-ahead-group
+  eq?. ++> can-refuse-a-look-ahead-group
     reason.
       capture.
         "/x/".regex.pattern "(?=a)".as-bytes --
@@ -2610,7 +2616,7 @@
         00-
     "Look-ahead groups are not supported"
 
-  eq. ++> can-parse-an-inline-modifier-group
+  eq?. ++> can-parse-an-inline-modifier-group
     at.
       modified.
         "/x/".regex.pattern "(?i)".as-bytes --
@@ -2627,14 +2633,14 @@
       true
     0A-
 
-  eq. ++> can-parse-a-counted-closure
+  eq?. ++> can-parse-a-counted-closure
     most.
       braces.
         "/x/".regex.pattern "{2,5}".as-bytes --
         1
     5
 
-  eq. ++> can-refuse-an-upper-bound-below-the-lower-one
+  eq?. ++> can-refuse-an-upper-bound-below-the-lower-one
     reason.
       capped.
         "/x/".regex.pattern "3}".as-bytes --
@@ -2643,7 +2649,7 @@
     "Illegal repetition range"
 
   ++> can-run-the-any-node-over-a-two-byte-char
-    eq. > @
+    eq?. > @
       end.
         run.
           any.
@@ -2698,7 +2704,7 @@
     3
 
   ++> can-run-a-border-node-between-a-word-and-a-blank
-    eq. > @
+    eq?. > @
       end.
         run.
           border.
@@ -2728,8 +2734,8 @@
     false
 
   ++> can-mark-a-captured-group
-    eq. > @
-      to.
+    eq?. > @
+      to?.
         marks.
           run.
             captured.
@@ -2761,7 +2767,7 @@
       20
 
   ++> can-run-the-right-side-of-a-choice
-    eq. > @
+    eq?. > @
       end.
         run.
           choice.
@@ -2797,7 +2803,7 @@
     C3-A9
 
   ++> can-run-the-end-node-at-the-end-of-the-text
-    eq. > @
+    eq?. > @
       end.
         run.
           dollar.
@@ -2817,7 +2823,7 @@
       2
 
   ++> can-exclude-the-digits-from-a-set
-    not. > @
+    not?. > @
       has.
         except.
           "/x/".regex.pattern "x".as-bytes --
@@ -2831,7 +2837,7 @@
         20
 
   ++> can-run-a-folded-node-over-a-small-letter
-    eq. > @
+    eq?. > @
       end.
         run.
           folded.
@@ -2851,7 +2857,7 @@
       1
 
   ++> can-run-a-greedy-node-as-far-as-it-goes
-    eq. > @
+    eq?. > @
       end.
         run.
           greedy.
@@ -2884,7 +2890,7 @@
       "5".as-bytes
 
   ++> can-run-a-lazy-node-as-short-as-it-can
-    eq. > @
+    eq?. > @
       end.
         run.
           lazy.
@@ -2907,7 +2913,7 @@
       1
 
   ++> can-run-a-literal-node-over-its-text
-    eq. > @
+    eq?. > @
       end.
         run.
           literal.
@@ -2925,7 +2931,7 @@
             true > exists
       2
 
-  eq. ++> can-lower-a-latin-capital
+  eq?. ++> can-lower-a-latin-capital
     lowered.
       "/x/".regex.pattern "x".as-bytes --
       C3-89
@@ -2937,7 +2943,7 @@
       D0-90
     D0-B0
 
-  eq. ++> can-lower-a-greek-capital
+  eq?. ++> can-lower-a-greek-capital
     lowered-greek.
       "/x/".regex.pattern "x".as-bytes --
       CE-91
@@ -2985,7 +2991,7 @@
     41-
 
   ++> can-run-a-possessive-node-to-the-end-of-its-run
-    eq. > @
+    eq?. > @
       end.
         run.
           possessive.
@@ -3007,7 +3013,7 @@
             true > exists
       2
 
-  eq. ++> can-raise-a-latin-small-letter
+  eq?. ++> can-raise-a-latin-small-letter
     raised.
       "/x/".regex.pattern "x".as-bytes --
       C3-A9

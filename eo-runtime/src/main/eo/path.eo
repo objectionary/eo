@@ -8,12 +8,12 @@
 +version 0.0.0
 
 [route] > path
-  os.is-windows.if > @
+  os.is-windows?.if > @
     windows
-      string route.as-bytes
+      string route?.as-bytes
     unix
-      string route.as-bytes
-  os.is-windows.if > delimiter
+      string route?.as-bytes
+  os.is-windows?.if > delimiter
     windows.separator
     unix.separator
   [^origin sys address] >> impl
@@ -28,30 +28,30 @@
           or.
             pth.size.eq 0
             eq.
-              number ((text.last-index-of location.separator).plus 1)! >> index
+              number ((text.last-index-of location.separator)?.plus 1)! >> index
               0
           location.stripped location.driveless >> pth!
-          as-bytes.
+          as-bytes?.
             slice.
               string pth >> text
               index
-              text.length.minus index
-    driveless.split separator > chunks
+              text.length?.minus index
+    driveless?.split separator > chunks
     unc.and > device
-      and.
-        driveless.size.gt 2
-        or.
-          eq.
-            driveless.slice 2 1
+      and?.
+        driveless?.size?.gt 2
+        or?.
+          eq?.
+            driveless?.slice 2 1
             "."
-          eq.
-            driveless.slice 2 1
+          eq?.
+            driveless?.slice 2 1
             "?"
     [^location] > dirname
       if. > @
         location.unc.and
-          and.
-            text.length.gt 2
+          and?.
+            text.length?.gt 2
             and.
               not.
                 eq.
@@ -60,19 +60,19 @@
               first.eq
                 last-index-of.
                   string >> tail
-                    as-bytes.
-                      text.slice 2 (text.length.minus 2)
+                    as-bytes?.
+                      text.slice 2 (text.length?.minus 2)
                   location.separator
         text
         string
-          location.drive.concat
-            as-bytes.
+          location.drive?.concat
+            as-bytes?.
               if.
                 eq.
                   number (text.last-index-of location.separator)! >> len
                   -1
-                if.
-                  location.drive.size.eq 0
+                if?.
+                  location.drive?.size?.eq 0
                   "."
                   ""
                 if.
@@ -80,18 +80,18 @@
                   location.separator
                   location.stripped
                     string
-                      as-bytes.
+                      as-bytes?.
                         slice.
                           string (location.stripped location.driveless)! >> text
                           0
                           len
     sys.drive address > drive
-    if. > driveless
-      drive.size.eq 0
+    if?. > driveless
+      drive?.size?.eq 0
       address
-      address.slice
-        drive.length
-        address.length.minus drive.length
+      address?.slice
+        drive?.length
+        address?.length?.minus drive?.length
     [^location] > extname
       if. > @
         or.
@@ -105,15 +105,15 @@
             base.eq ".."
         ""
         string
-          as-bytes.
+          as-bytes?.
             slice.
               string base >> text
               index
-              text.length.minus index
-    and. > is-absolute
-      driveless.size.gt 0
-      eq.
-        driveless.slice 0 1
+              text.length?.minus index
+    and?. > is-absolute
+      driveless?.size?.gt 0
+      eq?.
+        driveless?.slice 0 1
         separator
     [^location] > normalized
       location.origin.impl > @
@@ -126,13 +126,13 @@
             result.size.eq 0
             "."
             string
-              as-bytes. >> result!
-                if.
-                  location.driveless.size.eq 0
-                  if. > [letter] >> drive-or-dot
-                    letter.size.eq 0
+              as-bytes?. >> result!
+                if?.
+                  location.driveless?.size?.eq 0
+                  if?. > [letter] >> drive-or-dot
+                    letter?.size?.eq 0
                     ".".as-bytes
-                    letter.as-bytes
+                    letter?.as-bytes
                   | location.drive
                   if.
                     core.size.eq 0
@@ -140,7 +140,7 @@
                     if.
                       and. > [loc body] >> bare
                         body.size.eq 0
-                        and. (loc.drive.size.gt 0) loc.is-absolute.not
+                        and?. (loc.drive?.size?.gt 0) loc.is-absolute?.not
                       | location body
                       core.concat
                         ".".concat
@@ -154,33 +154,33 @@
                               | ubts location.separator
                               not.
                                 trailing
-                                  concat. >> core!
-                                    location.drive.concat
-                                      loc.is-absolute.if > [loc] >> lead
+                                  concat?. >> core!
+                                    location.drive?.concat
+                                      loc.is-absolute?.if > [loc] >> lead
                                         loc.unc.if
                                           loc.separator.concat loc.separator.as-bytes
                                           loc.separator.as-bytes
                                         --
                                       | location
                                     location.separator.joined >> body!
-                                      reduced.
-                                        location.driveless.split location.separator
+                                      reduced?.
+                                        location.driveless?.split location.separator
                                         *
-                                        if. > [^fold a x] >>
-                                          x.eq ".."
-                                          if.
-                                            and. (a.length.gt 0) (a.head.eq "..").not
-                                            if. (fold.location.unc.and (a.length.lte 2)) a a.tail
-                                            fold.location.is-absolute.not.if (a.with x) a
+                                        if?. > [^fold a x] >>
+                                          x?.eq ".."
+                                          if?.
+                                            and?. (a?.length?.gt 0) (a?.head?.eq "..")?.not
+                                            if. (fold.location.unc.and (a?.length?.lte 2)) a a?.tail
+                                            fold.location.is-absolute?.not?.if (a?.with x) a
                                           if.
                                             fold.location.device.and
-                                              (a.length.eq 0).and
-                                                or. (x.eq ".") (x.eq "?")
-                                            a.with x
-                                            if.
-                                              or. (x.eq ".") (x.eq "")
+                                              (a?.length?.eq 0)?.and
+                                                or?. (x?.eq ".") (x?.eq "?")
+                                            a?.with x
+                                            if?.
+                                              or?. (x?.eq ".") (x?.eq "")
                                               a
-                                              a.with x
+                                              a?.with x
                                   location.separator
                             location.separator.as-bytes
                             --
@@ -192,9 +192,9 @@
           string
             if. > [^owner valid] >> rebased
               valid.size.eq 0
-              owner.location.address.as-bytes
-              if.
-                gt. (owner.location.sys.drive valid).size 0
+              owner.location.address?.as-bytes
+              if?.
+                gt?. (owner.location.sys.drive valid)?.size 0
                 valid.as-bytes
                 if.
                   starts-with.
@@ -202,63 +202,63 @@
                     string
                       owner.location.separator.concat owner.location.separator.as-bytes
                   valid.as-bytes
-                  if.
-                    eq.
+                  if?.
+                    eq?.
                       valid.slice 0 1
                       owner.location.separator
                     owner.location.unc.if
-                      owner.location.share.concat valid.as-bytes
-                      owner.location.drive.concat valid.as-bytes
-                    if.
-                      owner.location.address.size.eq 0
+                      owner.location.share?.concat valid.as-bytes
+                      owner.location.drive?.concat valid.as-bytes
+                    if?.
+                      owner.location.address?.size?.eq 0
                       valid.as-bytes
-                      concat.
-                        owner.location.address.concat owner.location.separator.as-bytes
+                      concat?.
+                        owner.location.address?.concat owner.location.separator.as-bytes
                         valid.as-bytes
             | (string (location.sys.sanitized other)!)
     sys.slash > separator
-    if. > share
-      chunks.length.gt 3
+    if?. > share
+      chunks?.length?.gt 3
       concat.
         concat.
           separator.concat separator.as-bytes
-          as-bytes.
-            chunks.at 2
-        separator.concat (chunks.at 3).as-bytes
-      address.as-bytes
-    if. > [^location tail] > stripped
-      or.
-        tail.size.eq 0
-        tail.eq location.separator
+          as-bytes?.
+            chunks?.at 2
+        separator.concat (chunks?.at 3)?.as-bytes
+      address?.as-bytes
+    if?. > [^location tail] > stripped
+      or?.
+        tail?.size?.eq 0
+        tail?.eq location.separator
       tail
-      if.
-        tail.ends-with location.separator
+      if?.
+        tail?.ends-with location.separator
         location.stripped
           string
-            as-bytes.
-              tail.slice
+            as-bytes?.
+              tail?.slice
                 0
-                tail.length.minus location.separator.length
+                tail?.length?.minus location.separator.length
         tail
     address >> ubts!
     and. > unc
       separator.eq "\\"
-      and.
-        drive.size.eq 0
-        and.
-          driveless.size.gt 1
-          driveless.starts-with
+      and?.
+        drive?.size?.eq 0
+        and?.
+          driveless?.size?.gt 1
+          driveless?.starts-with
             string
               separator.concat separator.as-bytes
   [^location paths] > joined
-    normalized. > @
-      os.is-windows.if
+    normalized?. > @
+      os.is-windows?.if
         location.windows
           string >> jpath
-            as-bytes.
-              location.delimiter.joined
+            as-bytes?.
+              location.delimiter?.joined
                 paths.filtered
-                  x.size.gt 0 > [x]
+                  x?.size?.gt 0 > [x]
         location.unix jpath
   [^owner address] > unix
     impl > @
@@ -275,13 +275,13 @@
       sys.sanitized address
     "\\" > separator
     [^location] > sys
-      if. > [text] > drive
-        as-bool. ("/^[a-zA-Z]:/".regex.match text).earliest.exists
-        text.slice 0 2
+      if?. > [text] > drive
+        as-bool?. ("/^[a-zA-Z]:/".regex.match text)?.earliest?.exists
+        text?.slice 0 2
         ""
       [^host x] > sanitized
-        if. > @
-          eq.
+        if?. > @
+          eq?.
             index-of.
               string ubts >> pth
               path.unix.separator
@@ -291,48 +291,48 @@
           string (pth.replaced "/\\//".regex host.slash)!
       location.separator > slash
 
-  and. ++> can-classify-a-drive-relative-win32-path-as-non-absolute
-    and.
-      not.
+  and?. ++> can-classify-a-drive-relative-win32-path-as-non-absolute
+    and?.
+      not?.
         is-absolute.
           path.windows "C:foo"
-      not.
+      not?.
         is-absolute.
           path.windows "C:.\\foo"
-    not.
+    not?.
       is-absolute.
         path.windows "C:..\\foo"
 
-  and. ++> can-detect-an-absolute-posix-path
+  and?. ++> can-detect-an-absolute-posix-path
     is-absolute.
       path.unix "/var/www/html"
-    not.
+    not?.
       is-absolute.
         path.unix "foo/bar/baz"
 
-  and. ++> can-detect-an-absolute-win32-path
-    and.
+  and?. ++> can-detect-an-absolute-win32-path
+    and?.
       is-absolute.
         path.windows "C:\\Windows\\Users"
       is-absolute.
         path.windows "\\Windows\\Users"
-    not.
+    not?.
       is-absolute.
         path.windows "temp\\var"
 
-  and. ++> can-detect-drive-relative-win32-paths-as-not-absolute
-    not.
+  and?. ++> can-detect-drive-relative-win32-paths-as-not-absolute
+    not?.
       is-absolute.
         path.windows "C:.\\foo"
-    and.
-      not.
+    and?.
+      not?.
         is-absolute.
           path.windows "C:..\\foo"
       is-absolute.
         path.windows "C:\\foo"
 
-  path.delimiter.eq ++> can-determine-the-separator-from-the-os
-    os.is-windows.if
+  path.delimiter?.eq ++> can-determine-the-separator-from-the-os
+    os.is-windows?.if
       path.windows.separator
       path.unix.separator
 
@@ -653,7 +653,7 @@
       path.unix "/var/www/html/foo\\bar"
     "foo\\bar"
 
-  eq. ++> can-return-the-basename-ignoring-a-trailing-separator
+  eq?. ++> can-return-the-basename-ignoring-a-trailing-separator
     basename.
       path.joined
         *
@@ -703,7 +703,7 @@
       path.unix "foo/"
     "."
 
-  eq. ++> can-return-the-current-dirname-of-an-empty-path
+  eq?. ++> can-return-the-current-dirname-of-an-empty-path
     dirname.
       path ""
     "."
@@ -728,7 +728,7 @@
       path.unix "a//b//c"
     "a//b"
 
-  eq. ++> can-return-the-dirname-of-a-directory-path
+  eq?. ++> can-return-the-dirname-of-a-directory-path
     dirname.
       path.joined
         *
@@ -742,7 +742,7 @@
       path.windows "C:foo"
     "C:"
 
-  eq. ++> can-return-the-dirname-of-a-file-path
+  eq?. ++> can-return-the-dirname-of-a-file-path
     dirname.
       path.joined
         *
@@ -752,7 +752,7 @@
     path.joined
       * "var" "www"
 
-  eq. ++> can-return-the-dirname-of-a-file-path-without-an-extension
+  eq?. ++> can-return-the-dirname-of-a-file-path-without-an-extension
     dirname.
       path.joined
         *
@@ -817,12 +817,12 @@
       path.unix "/foo/"
     "/"
 
-  eq. ++> can-return-the-same-string-without-a-separator
+  eq?. ++> can-return-the-same-string-without-a-separator
     basename.
       path "Somebody"
     "Somebody"
 
-  eq. ++> can-take-a-basename
+  eq?. ++> can-take-a-basename
     basename.
       path.joined
         *
@@ -832,7 +832,7 @@
           "hello.eo"
     "hello.eo"
 
-  eq. ++> can-take-a-file-extname
+  eq?. ++> can-take-a-file-extname
     extname.
       path.joined
         *
@@ -856,7 +856,7 @@
       path.unix ".gitignore"
     ""
 
-  eq. ++> can-take-no-extname-from-a-file-without-an-extension
+  eq?. ++> can-take-no-extname-from-a-file-without-an-extension
     extname.
       path.joined
         *
@@ -865,7 +865,7 @@
           "html"
     ""
 
-  eq. ++> can-take-no-extname-from-a-path-ending-with-a-separator
+  eq?. ++> can-take-no-extname-from-a-path-ending-with-a-separator
     extname.
       path.joined
         *

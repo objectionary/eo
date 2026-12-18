@@ -8,11 +8,11 @@
 +version 0.0.0
 
 [^text substrings] > contains-any
-  reduced. > @
+  reduced?. > @
     substrings.mapped
       search.text.contains x > [^search x] >>
     false
-    x.or a > [a x]
+    x?.or a > [a x]
 
   contains-any. ++> can-contain-any-substring
     "Good morning"
@@ -27,15 +27,15 @@
       " "
       "o"
 
-  not. ++> can-tell-it-does-not-contain-any-of-no-substrings
+  not?. ++> can-tell-it-does-not-contain-any-of-no-substrings
     "text".contains-any
       *
 
-  not. ++> can-tell-it-does-not-contain-any-of-no-substrings-when-empty
+  not?. ++> can-tell-it-does-not-contain-any-of-no-substrings-when-empty
     "".contains-any
       *
 
-  not. ++> can-tell-it-does-not-contain-any-substring
+  not?. ++> can-tell-it-does-not-contain-any-substring
     "xyzw".contains-any
       *
         "yx"

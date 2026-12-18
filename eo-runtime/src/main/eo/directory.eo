@@ -17,28 +17,28 @@
   node > @
   [dir time process fraction] > retried
     [^retry index] >> attempted
-      if. > @
-        descriptor.eq -1
-        if.
-          errno.eq
-            os.is-windows.if win32.eexist posix.eexist
+      if?. > @
+        descriptor?.eq -1
+        if?.
+          errno?.eq
+            os.is-windows?.if win32.eexist posix.eexist
           retry.attempted
             index.plus 1
           T
             "Can't create a unique file in %s: %s".printf
-              * retry.dir status.message
+              * retry.dir status?.message
         seq *
           retry.closed descriptor
           chosen
       retry.candidate index > chosen!
-      status.code > descriptor
-      os.is-windows.if win32.errno posix.errno > errno
-      called. > status
+      status?.code > descriptor
+      os.is-windows?.if win32.errno posix.errno > errno
+      called?. > status
         retry.opened
           string chosen
     | 0 > @
     [^retry index] > candidate
-      path.delimiter.joined > @
+      path.delimiter?.joined > @
         *
           retry.dir
           "%d-%d-%d-%f".printf >>!
@@ -47,10 +47,10 @@
               retry.process
               index
               retry.fraction
-    os.is-windows.if > [descriptor] > closed
+    os.is-windows?.if > [descriptor] > closed
       win32.close descriptor
       posix.close descriptor
-    os.is-windows.if > [name] > opened
+    os.is-windows?.if > [name] > opened
       win32.open
         name
         plus.
@@ -63,16 +63,16 @@
           posix.rdonly.plus posix.creat
           posix.exclusive
         posix.private
-  folder.exists.if > [^folder] > tmpfile
+  folder.exists?.if > [^folder] > tmpfile
     file
       string
         as-bytes.
           folder.retried
             folder.pathname
-            clock.as-number
-            os.is-windows.if win32.getpid posix.getpid
-            os.is-windows.if
-              clock.as-number.random
+            clock?.as-number
+            os.is-windows?.if win32.getpid posix.getpid
+            os.is-windows?.if
+              clock?.as-number?.random
               posix.gettimeofday.micros.div 1000000
     T
       "Directory %s does not exist, can't create temporary file".printf
@@ -81,83 +81,83 @@
   ++> can-create-a-regular-tmpfile
     seq * > @
       regular
-      temp.deleted
+      temp?.deleted
       regular
-    temp.is-directory.not > regular!
+    temp?.is-directory?.not > regular!
     mktemp.tmpfile > temp
 
   ++> can-create-a-tmpfile-only-its-owner-can-read
     seq * > @
       owned
-      temp.deleted
+      temp?.deleted
       owned
-    os.is-windows.or > owned!
+    os.is-windows?.or > owned!
       eq.
-        mode. (posix.stat temp.pathname).called
+        mode. (posix.stat temp?.pathname).called
         33152
     mktemp.tmpfile > temp
 
   ++> can-create-an-empty-tmpfile
-    if. > @
-      temp.size.eq 0
+    if?. > @
+      temp?.size?.eq 0
       seq *
-        temp.deleted
+        temp?.deleted
         true
       seq *
-        temp.deleted
+        temp?.deleted
         false
     mktemp.tmpfile > temp
 
   ++> can-create-unique-tmpfile-paths
     seq * > @
-      first.exists.and second.exists
-      first.deleted
-      second.deleted
+      first?.exists?.and second?.exists
+      first?.deleted
+      second?.deleted
       valid
     mktemp.tmpfile > first
     mktemp.tmpfile > second
-    not. > valid!
-      first.pathname.eq second.pathname
+    not?. > valid!
+      first?.pathname?.eq second?.pathname
 
   ++> can-delete-a-created-tmpfile
     seq * > @
       existed
       deleted
-      and.
-        existed.and
-          deleted.pathname.eq temp.pathname
-        deleted.exists.not
-    temp.deleted > deleted
-    temp.exists > existed
+      and?.
+        existed?.and
+          deleted?.pathname?.eq temp?.pathname
+        deleted?.exists?.not
+    temp?.deleted > deleted
+    temp?.exists > existed
     mktemp.tmpfile > temp
 
   ++> can-delete-a-tmpfile-without-orphans
     seq * > @
       temp.deleted
       gone
-      parent.deleted
+      parent?.deleted
       gone
-    temp.exists.not.and > gone!
-      not.
+    temp.exists?.not?.and > gone!
+      not?.
         exists.
           file
-            path.delimiter.joined
+            path.delimiter?.joined
               *
-                parent.pathname
+                parent?.pathname
                 "%d-%d-%d-%f".printf
                   * 42 8 1 0.5
-    mktemp.tmpfile.deleted.as-path.as-dir.made > parent
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made > parent
     file > temp
       string
-        as-bytes.
-          parent.retried
-            parent.pathname
+        as-bytes?.
+          parent?.retried
+            parent?.pathname
             42
             8
             0.5
 
   is-directory. ++> can-recover-from-checking-an-absent-directory
-    directory mktemp.tmpfile.deleted
+    directory mktemp.tmpfile?.deleted
     true > [x]
 
   ++> can-retry-tmpfile-creation-after-a-collision
@@ -166,37 +166,37 @@
       valid
       deleted.
         file
-          string created.as-bytes
+          string created?.as-bytes
       collision.deleted
-      parent.deleted
+      parent?.deleted
       valid
     file > collision
-      path.delimiter.joined
+      path.delimiter?.joined
         *
-          parent.pathname
+          parent?.pathname
           "%d-%d-%d-%f".printf
             *
               42
               7
               0
               0.5
-    parent.retried > created
-      parent.pathname
+    parent?.retried > created
+      parent?.pathname
       42
       7
       0.5
-    mktemp.tmpfile.deleted.as-path.as-dir.made > parent
-    created.as-bytes.eq > valid!
-      as-bytes.
-        path.delimiter.joined
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made > parent
+    created?.as-bytes?.eq > valid!
+      as-bytes?.
+        path.delimiter?.joined
           *
-            parent.pathname
+            parent?.pathname
             "%d-%d-%d-%f".printf
               * 42 7 1 0.5
 
-  not. ++> can-tell-that-a-deleted-directory-is-no-longer-a-directory
-    is-directory.
-      deleted. (mktemp.tmpfile.deleted.as-path.resolved "gone").as-dir.made
+  not?. ++> can-tell-that-a-deleted-directory-is-no-longer-a-directory
+    is-directory?.
+      deleted?. (mktemp.tmpfile?.deleted?.as-path?.resolved "gone")?.as-dir?.made
       false > [x]
 
   is-directory. ++> can-tell-that-a-directory-is-a-directory
@@ -204,25 +204,25 @@
       file "."
     false > [x]
 
-  not. ++> can-tell-that-a-regular-file-is-not-a-directory
+  not?. ++> can-tell-that-a-regular-file-is-not-a-directory
     is-directory.
       directory mktemp.tmpfile
       true > [x]
 
   --> stops-on-a-permanent-open-failure
-    parent.retried > @
-      parent.pathname
+    parent?.retried > @
+      parent?.pathname
       42
       9
       0.5
-    mktemp.tmpfile.deleted.as-path.as-dir > parent
+    mktemp.tmpfile?.deleted?.as-path?.as-dir > parent
 
   tmpfile. --> stops-on-a-tmpfile-in-a-regular-file
     directory mktemp.tmpfile
 
-  tmpfile. --> stops-on-a-tmpfile-in-an-absent-directory
-    as-dir.
-      mktemp.tmpfile.deleted.as-path.resolved "child"
+  tmpfile?. --> stops-on-a-tmpfile-in-an-absent-directory
+    as-dir?.
+      mktemp.tmpfile?.deleted?.as-path?.resolved "child"
 
   is-directory. --> stops-on-checking-an-absent-directory
-    directory mktemp.tmpfile.deleted
+    directory mktemp.tmpfile?.deleted

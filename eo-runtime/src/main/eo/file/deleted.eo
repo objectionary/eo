@@ -9,90 +9,94 @@
 +version 0.0.0
 
 [^entry] > deleted
-  entry.exists.if > @
-    if.
-      or.
-        removed.code.eq 0
-        entry.exists.not
+  entry.exists?.if > @
+    if?.
+      or?.
+        eq?.
+          code?.
+            called?. >> removed
+              os.is-windows?.if
+                entry.is-symlink?.if
+                  win32.unlink entry.pathname
+                  entry.is-directory?.if
+                    win32.rmdir entry.pathname
+                    win32.unlink entry.pathname
+                entry.is-symlink?.if
+                  posix.unlink entry.pathname
+                  entry.is-directory?.if
+                    posix.rmdir entry.pathname
+                    posix.unlink entry.pathname
+          0
+        entry.exists?.not
       entry
       T
         "Can't delete the file '%s': %s".printf
-          *
-            entry.pathname
-            message.
-              called. >> removed
-                os.is-windows.if
-                  entry.is-symlink.if
-                    win32.unlink entry.pathname
-                    entry.is-directory.if
-                      win32.rmdir entry.pathname
-                      win32.unlink entry.pathname
-                  entry.is-symlink.if
-                    posix.unlink entry.pathname
-                    entry.is-directory.if
-                      posix.rmdir entry.pathname
-                      posix.unlink entry.pathname
+          * entry.pathname removed?.message
     entry
 
   ++> can-delete-a-dangling-symlink
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         code.
           posix.symlink
             string d
             string link
-        d.as-file.deleted
-        link.as-file.deleted
-        link.as-file.exists.not
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
-    mktemp.tmpfile.deleted.as-path > link
+        d?.as-file?.deleted
+        link?.as-file?.deleted
+        link?.as-file?.exists?.not
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path > d
+    mktemp.tmpfile?.deleted?.as-path > link
 
-  ++> can-delete-a-directory
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path.as-file.deleted.exists.not > @
+  not?. ++> can-delete-a-directory
+    exists?.
+      mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path?.as-file?.deleted
 
-  ++> can-delete-a-directory-twice
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path.as-file.deleted.deleted.exists.not > @
+  not?. ++> can-delete-a-directory-twice
+    exists?.
+      deleted?.
+        mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path?.as-file?.deleted
 
-  mktemp.tmpfile.deleted.deleted.exists.not ++> can-delete-a-file-twice
+  mktemp.tmpfile?.deleted?.deleted?.exists?.not ++> can-delete-a-file-twice
 
   ++> can-delete-a-symlink-to-a-directory
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         code.
           posix.symlink
             string d
             string link
-        link.as-file.deleted
-        link.as-file.exists.not.and d.as-file.exists
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
-    d.resolved "ссылка" > link
+        link?.as-file?.deleted
+        link?.as-file?.exists?.not?.and d?.as-file?.exists
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path > d
+    d?.resolved "ссылка" > link
 
   ++> can-delete-a-symlink-to-a-file
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         code.
           posix.symlink
             string f
             string link
-        link.as-file.deleted
-        link.as-file.exists.not.and f.as-file.exists
-    mktemp.tmpfile.as-path > f
-    mktemp.tmpfile.deleted.as-path > link
+        link?.as-file?.deleted
+        link?.as-file?.exists?.not?.and f?.as-file?.exists
+    mktemp.tmpfile?.as-path > f
+    mktemp.tmpfile?.deleted?.as-path > link
 
   ++> can-return-itself-after-deleting
-    temp.deleted.pathname.eq temp.pathname > @
+    temp?.deleted?.pathname?.eq temp?.pathname > @
     mktemp.tmpfile > temp
 
   ++> can-return-itself-after-deleting-a-directory
-    temp.deleted.pathname.eq temp.pathname > @
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path.as-file > temp
+    temp?.deleted?.pathname?.eq temp?.pathname > @
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path?.as-file > temp
 
-  mktemp.tmpfile.deleted.exists.not ++> can-tell-that-a-file-is-gone-after-deleting
+  not?. ++> can-tell-that-a-file-is-gone-after-deleting
+    mktemp.tmpfile?.deleted?.exists
 
   --> stops-on-deleting-a-non-empty-directory
     seq * > @
-      touched.
-        as-file.
-          d.resolved "child.txt"
-      d.as-file.deleted
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
+      touched?.
+        as-file?.
+          d?.resolved "child.txt"
+      d?.as-file?.deleted
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path > d

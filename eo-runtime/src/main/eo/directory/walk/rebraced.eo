@@ -17,11 +17,11 @@
 [char braced classed] > rebraced
   classed.if > @
     braced
-    if.
-      char.eq "{"
+    if?.
+      char?.eq "{"
       true
-      if.
-        char.eq "}"
+      if?.
+        char?.eq "}"
         false
         braced
 

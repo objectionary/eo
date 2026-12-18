@@ -11,14 +11,14 @@
 +version 0.0.0
 
 [^items b] > eq
-  and. > @
-    items.length.eq b.length
-    if. > [^comparison first second] >> receq
-      first.length.eq 0
+  and?. > @
+    items.length?.eq b.length
+    if?. > [^comparison first second] >> receq
+      first.length?.eq 0
       true
-      if.
-        first.head.as-bytes.eq second.head.as-bytes
-        comparison.receq first.tail second.tail
+      if?.
+        first.head?.as-bytes?.eq second?.head?.as-bytes
+        comparison.receq first.tail second?.tail
         false
     | items b
 

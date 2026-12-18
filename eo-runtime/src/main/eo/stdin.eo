@@ -47,41 +47,41 @@
   all-lines > @
   [^stream] > all-lines
     [^lines scan text is-first] >> rec-read
-      scan.eof.if > @
+      scan.eof?.if > @
         string text
         seq *
           scan.line
           lines.rec-read
             stdin.line-or-eof
             is-first.if
-              text.concat scan.line.as-bytes
+              text.concat scan.line?.as-bytes
               concat.
                 text.concat eol!
-                scan.line.as-bytes
+                scan.line?.as-bytes
             false
     | > @
       stream.line-or-eof
       --
       true
   [] > line-or-eof
-    first.as-bytes.size.eq 0 > eof
+    first?.as-bytes?.size?.eq 0 > eof
     console.read 1 > first
-    eof.if > line
+    eof?.if > line
       ""
       [^probe source text] >> rec-read
-        if. > @
-          or.
-            char.eq --
-            or.
-              and.
-                char.eq "\r"
-                ahead.as-bytes.eq "\n"
-              char.eq "\n"
+        if?. > @
+          or?.
+            char?.eq --
+            or?.
+              and?.
+                char?.eq "\r"
+                ahead?.as-bytes?.eq "\n"
+              char?.eq "\n"
           string text
           probe.rec-read
             ahead
             text.concat char
-        source.next 1 > ahead
-        source.as-bytes > char
+        source?.next 1 > ahead
+        source?.as-bytes > char
       | first --
   stream.line-or-eof.line > [^stream] > next-line

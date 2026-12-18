@@ -68,9 +68,9 @@
             if. > [^frac unit rest] >> written
               frac.fixed.places.eq 0
               unit.as-decimal
-              concat.
-                unit.as-decimal.concat ".".as-bytes
-                concat.
+              concat?.
+                unit.as-decimal?.concat ".".as-bytes
+                concat?.
                   rec-pad rest k --
                   zeros (frac.fixed.places.minus k) --
             | (a.floor.plus 1) 0
@@ -87,28 +87,28 @@
             positive a
         | (num.times -1)
         positive num
-  if. > [^fixed p] >> pow10
-    p.eq 0
+  if?. > [^fixed p] >> pow10
+    p?.eq 0
     1
-    times.
+    times?.
       fixed.pow10
-        as-number.
-          p.minus 1
+        as-number?.
+          p?.minus 1
       10
   | >> scale
     if. >> k
       places.gt 15
       15
       places
-  if. > [^fixed value count acc] >> rec-pad
-    count.eq 0
+  if?. > [^fixed value count acc] >> rec-pad
+    count?.eq 0
     acc
     fixed.rec-pad
       floor.
         value.div 10
-      as-number.
-        count.minus 1
-      concat.
+      as-number?.
+        count?.minus 1
+      concat?.
         as-char.
           plus.
             floor.
@@ -147,16 +147,16 @@
         1
       number whole
     [x] >> halved
-      x.minus top > foot
-      minus. > top
-        x.times 134217729 >> spread
-        spread.minus x
-  if. > [^fixed count acc] >> zeros
-    count.eq 0
+      x?.minus top > foot
+      minus?. > top
+        x?.times 134217729 >> spread
+        spread?.minus x
+  if?. > [^fixed count acc] >> zeros
+    count?.eq 0
     acc
     fixed.zeros
-      as-number.
-        count.minus 1
+      as-number?.
+        count?.minus 1
       acc.concat "0".as-bytes
 
   eq. ++> can-agree-with-fewer-places-on-their-shared-digits

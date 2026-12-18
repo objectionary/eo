@@ -53,7 +53,7 @@
 
   eq. ++> can-write-letter-nibbles
     "00-00-00-00-00-00-00-FF"
-    string 255.as-i64.as-bytes.as-hex
+    string 255.as-i64?.as-bytes?.as-hex
 
   eq. ++> can-write-the-bytes-of-a-number
     "40-45-00-00-00-00-00-00"

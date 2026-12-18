@@ -30,7 +30,7 @@
         f.char
         braced
 
-  eq. ++> can-turn-a-double-star-into-any-text
+  eq?. ++> can-turn-a-double-star-into-any-text
     starred
       "**"
       flags

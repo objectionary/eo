@@ -18,8 +18,8 @@
 
 [^folder glob index acc braced classed] > translated
   if. > @
-    index.gte glob.length
-    braced.if
+    index.gte glob?.length
+    braced?.if
       T
         "Can't parse '%s' as a glob pattern, Missing '}'".printf
           * glob
@@ -32,10 +32,10 @@
         *
           acc
           classed.if
-            if.
-              f.char.eq "]"
+            if?.
+              f.char?.eq "]"
               "]"
-              if. > [char] >> classified
+              if?. > [char] >> classified
                 "\\[&".contains char
                 "".joined
                   * "\\" char
@@ -55,7 +55,7 @@
         f.opening
         classed
 
-  eq. ++> can-translate-a-brace-group-into-a-regex-group
+  eq?. ++> can-translate-a-brace-group-into-a-regex-group
     translated
       "{a,b}"
       0

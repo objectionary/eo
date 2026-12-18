@@ -14,17 +14,17 @@
 
 [^items func] > filteredi
   [^owner rest acc index] >> recfilter
-    if. > @
-      rest.length.eq 0
+    if?. > @
+      rest?.length?.eq 0
       acc
       seq *
-        length.
-          if. >> next
-            owner.func rest.head index
-            acc.with rest.head
+        length?.
+          if?. >> next
+            owner.func rest?.head index
+            acc?.with rest?.head
             acc
         owner.recfilter
-          rest.tail
+          rest?.tail
           next
           index.plus 1
   | > @
@@ -41,7 +41,7 @@
           4
           2
           5
-        x.lt 3 > [x i]
+        x?.lt 3 > [x i]
     *
       1
       2
@@ -54,10 +54,10 @@
           "Name"
           "EO"
           "List"
-        x.length.gt 4 > [x i]
+        x?.length?.gt 4 > [x i]
     * "Hello"
 
-  is-empty. ++> can-filter-an-empty-list
+  is-empty?. ++> can-filter-an-empty-list
     tuple.empty.filteredi
       3.gt x > [x i]
 
@@ -80,5 +80,5 @@
           true
           false
           true
-        x.not > [x i]
+        x?.not > [x i]
     * false

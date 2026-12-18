@@ -11,16 +11,16 @@
 [^items wanted] > index-of
   number > @
     [^search rest found] >> recidx
-      if. > @
-        rest.length.eq 0
+      if?. > @
+        rest.length?.eq 0
         found
         seq *
           found
           search.recidx rest.tail next
-      as-number. > next
-        if.
-          rest.head.eq search.wanted
-          rest.length.minus 1
+      as-number?. > next
+        if?.
+          rest.head?.eq search.wanted
+          rest.length?.minus 1
           found
     | items -1
 

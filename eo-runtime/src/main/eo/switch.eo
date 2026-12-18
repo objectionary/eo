@@ -29,13 +29,13 @@
     cases.length.eq 0
     fallback "Switch cases are empty"
     [^selector rest] >> rec-case
-      if. > @
-        rest.length.eq 0
+      if?. > @
+        rest?.length?.eq 0
         selector.fallback "No switch case matched"
         if.
-          true.eq rest.head.tail.head!
-          rest.head.head
-          selector.rec-case rest.tail
+          true.eq rest?.head?.tail?.head!
+          rest?.head?.head
+          selector.rec-case rest?.tail
     | cases.reversed
 
   eq. ++> can-recover-from-an-empty-switch
@@ -44,7 +44,7 @@
       *
       "recovered" > [x]
 
-  eq. ++> can-switch-on-a-complex-case
+  eq?. ++> can-switch-on-a-complex-case
     switch *
       * false 22
       *
@@ -53,7 +53,7 @@
       * true "true case"
     "true case"
 
-  eq. ++> can-switch-on-a-simple-case
+  eq?. ++> can-switch-on-a-simple-case
     switch *
       * false "1"
       * true "2"
@@ -68,7 +68,7 @@
       "fallback" > [x]
 
   ++> can-switch-on-strings
-    eq. > @
+    eq?. > @
       switch *
         *
           password.eq "swordfish"
@@ -80,7 +80,7 @@
       "password is correct!"
     "swordfish" > password
 
-  eq. ++> can-switch-on-the-first-of-several-true-cases
+  eq?. ++> can-switch-on-the-first-of-several-true-cases
     switch *
       * true "TRUE1"
       * false "FALSE"

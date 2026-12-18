@@ -75,12 +75,12 @@
       m.lt 1
       scientific.rec-exponent
         m.times 10
-        as-number.
-          count.minus 1
+        as-number?.
+          count?.minus 1
       scientific.rec-exponent
         m.div 10
-        as-number.
-          count.plus 1
+        as-number?.
+          count?.plus 1
 
   eq. ++> can-carry-a-rounded-mantissa-into-the-next-power-of-ten
     "1.000000e1"

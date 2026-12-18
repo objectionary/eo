@@ -49,12 +49,12 @@
     ? > len /Q.number
     ? > cant-slice /{Q.string}
 
-  eq. ++> can-apply-and-to-negative-bytes-with-leading-zeroes
+  eq?. ++> can-apply-and-to-negative-bytes-with-leading-zeroes
     as-number.
       00-00-00-00-8E-EA-4C-B1.and FF-FF-FF-FF-00-00-00-00
     0
 
-  eq. ++> can-apply-and-to-negative-bytes-without-leading-zeroes
+  eq?. ++> can-apply-and-to-negative-bytes-without-leading-zeroes
     as-number.
       00-00-00-00-FF-FF-FF-FF.and FF-FF-FF-FF-00-00-00-00
     0
@@ -71,7 +71,7 @@
     5.as-bytes.and 10.as-bytes
     40-04-00-00-00-00-00-00
 
-  eq. ++> can-apply-and-to-two-single-byte-numbers
+  eq?. ++> can-apply-and-to-two-single-byte-numbers
     as-number.
       1.as-bytes.and 1.as-bytes
     1
@@ -92,7 +92,7 @@
     FF-FF-FF-FF-FF-FF-FF-81.as-bytes.or 00-00-00-00-00-00-00-7F.as-bytes
     FF-FF-FF-FF-FF-FF-FF-FF
 
-  eq. ++> can-apply-or-negative-bytes-with-zero
+  eq?. ++> can-apply-or-negative-bytes-with-zero
     as-number.
       -4294967296.as-bytes.or 0.as-bytes
     -4294967296

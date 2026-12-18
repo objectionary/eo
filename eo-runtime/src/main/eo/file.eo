@@ -105,8 +105,8 @@
                                   truncate.if syscall.trunc 0
                                 appending.if syscall.append 0
                               syscall.rights
-                  if?.
-                    not?.
+                  if.
+                    not.
                       recovered
                         seq *
                           req.pick.scope >> scoped!
