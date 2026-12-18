@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# #10281: an application of recovered to a value and an alternative prints
+# as the value, with the alternative under it marked by <T.
+penalties:
+  INDENT: 2
+  BRACKET: 19
+  EXCESS: 3
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [] > main
+    recovered > @
+      x?.read 100
+      42
+printed: |
+  [] > main
+    x?.read > @
+      100
+      42 <T
