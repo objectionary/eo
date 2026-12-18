@@ -755,19 +755,6 @@ final class State {
     }
 
     /**
-     * Read an own void of an atom off a value, as what the atom gives back:
-     * a terminator the void may hold is caught there and left out.
-     *
-     * @param num The value
-     * @param own The own void
-     * @param site The site of the read, under the tag of the reader
-     * @return What it gives
-     */
-    Ids given(final int num, final String own, final Site site) {
-        return this.inquiry.given(num, own, site);
-    }
-
-    /**
      * The answer at a place in a copy.
      *
      * @param place The place

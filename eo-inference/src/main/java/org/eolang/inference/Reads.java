@@ -71,34 +71,6 @@ final class Reads {
         );
     }
 
-    /**
-     * Read an own void of an atom off a value, as what the atom gives back:
-     * whatever the void holds, but a terminator when the void may hold one,
-     * since the atom catches it there, as {@code recovered} does with the
-     * termination of its {@code value} (#10281).
-     *
-     * @param num The value, a copy of the atom
-     * @param own The own void the atom gives back
-     * @param site The site of the read, under the tag of the reader
-     * @return What it gives
-     */
-    Ids given(final int num, final String own, final Site site) {
-        final Ids got = this.attr(num, own, site);
-        final Ids result;
-        if (this.world.form(this.world.value(num).form()).fragile(own)) {
-            final Ints kept = new Ints();
-            for (int idx = 0; idx < got.size(); ++idx) {
-                if (this.world.value(got.get(idx)).kind() != 'T') {
-                    kept.add(got.get(idx));
-                }
-            }
-            result = kept.frozen();
-        } else {
-            result = got;
-        }
-        return result;
-    }
-
     private Ints now(final int num, final String name, final Site site) {
         final Value value = this.world.value(num);
         final Ints out = new Ints();
@@ -253,7 +225,7 @@ final class Reads {
 
     private Ints through(final int num, final String via, final String name, final Site site) {
         final Ints out = new Ints();
-        final Ids got = this.given(num, via, site);
+        final Ids got = this.attr(num, via, site);
         for (int idx = 0; idx < got.size(); ++idx) {
             out.addAll(this.attr(got.get(idx), name, site));
         }

@@ -215,11 +215,17 @@ final class Reduction {
             result.add(num);
         } else {
             for (final String own : this.world.own(value.form())) {
-                final Ids got = this.state.given(
+                final Ids got = this.state.attr(
                     num, own, new Site(String.join(".", value.form(), own), value.tag())
                 );
+                final boolean caught = this.world.form(value.form()).fragile(own);
                 for (int idx = 0; idx < got.size(); ++idx) {
-                    result.addAll(this.kind(got.get(idx)));
+                    final Ids kinds = this.kind(got.get(idx));
+                    for (int pos = 0; pos < kinds.size(); ++pos) {
+                        if (!caught || this.world.value(kinds.get(pos)).kind() != 'T') {
+                            result.add(kinds.get(pos));
+                        }
+                    }
                 }
             }
         }
