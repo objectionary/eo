@@ -35,6 +35,7 @@ import org.apache.maven.plugins.annotations.Parameter;
  * the build. With {@link #rigid} set, the build fails once every warning is
  * in the log, if there is at least one. When {@code infer} wrote no tables,
  * there is nothing to vet, and the goal only says so.</p>
+ *
  * <p>The tables also say which objects may be {@code T}, and such an object
  * must be dispatched with {@code ?.}, while an object that is never
  * {@code T} must be dispatched with the plain dot (#10281). Every dispatch
@@ -140,7 +141,9 @@ public final class MjVet extends MjSafe {
         try (TjsForeign tojos = this.tojos()) {
             for (final TjForeign tojo : tojos.withXmir()) {
                 if (!tojo.discovered()) {
-                    found.put(tojo.source(), new Place(tojo.identifier()).make(dir, MjAssemble.XMIR));
+                    found.put(
+                        tojo.source(), new Place(tojo.identifier()).make(dir, MjAssemble.XMIR)
+                    );
                 }
             }
         }

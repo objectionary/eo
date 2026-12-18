@@ -146,30 +146,35 @@ final class Dots {
     ) throws XMLStreamException {
         final Deque<String> path = new ArrayDeque<>(0);
         String loc = "";
-        boolean ended = false;
-        boolean unknown = false;
+        Set<String> marks = new HashSet<>(0);
         while (xml.hasNext()) {
             final int event = xml.next();
             if (event == XMLStreamConstants.START_ELEMENT) {
                 final String tag = xml.getLocalName();
                 if ("o".equals(tag)) {
                     loc = xml.getAttributeValue(null, "loc");
-                    ended = false;
-                    unknown = false;
-                } else if (!path.contains("reduced") && "terminator".equals(tag)) {
-                    ended = true;
-                } else if (!path.contains("reduced") && "unknown".equals(tag)) {
-                    unknown = true;
+                    marks = new HashSet<>(0);
+                } else if (!path.contains("reduced")) {
+                    marks.add(tag);
                 }
                 path.push(tag);
             } else if (event == XMLStreamConstants.END_ELEMENT) {
                 path.pop();
-                if ("o".equals(xml.getLocalName()) && ended) {
-                    fragile.add(loc);
-                } else if ("o".equals(xml.getLocalName()) && !unknown) {
-                    solid.add(loc);
+                if ("o".equals(xml.getLocalName())) {
+                    Dots.sort(loc, marks, fragile, solid);
                 }
             }
+        }
+    }
+
+    private static void sort(
+        final String loc, final Set<String> marks, final Set<String> fragile,
+        final Set<String> solid
+    ) {
+        if (marks.contains("terminator")) {
+            fragile.add(loc);
+        } else if (!marks.contains("unknown")) {
+            solid.add(loc);
         }
     }
 
