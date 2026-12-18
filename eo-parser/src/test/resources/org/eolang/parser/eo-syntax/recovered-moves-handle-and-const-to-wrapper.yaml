@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - //o[@base='.as-bytes']/o[@base='Φ.dataized']/o[@base='Φ.recovered' and @local='value']
+  - //o[@base='Φ.recovered']/o[1][@base='Φ.scope' and not(@name) and not(@local) and not(@const)]
+  - //o[@base='Φ.recovered']/o[2][@base='Φ.true']
+  - //o[@base='Φ.seq']//o[@line='5' and @base=concat('ξ.', //o[@base='.as-bytes' and o[@base='Φ.dataized']/o[@base='Φ.recovered']]/@name)]
+input: |
+  [] > guarded
+    seq * > @
+      scope >> value!
+        true <T
+      value

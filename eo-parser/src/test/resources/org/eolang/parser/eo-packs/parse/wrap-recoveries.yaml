@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+sheets:
+  - /org/eolang/parser/parse/wrap-method-calls.xsl
+  - /org/eolang/parser/parse/wrap-recoveries.xsl
+asserts:
+  - /object[not(errors)]
+  - /object[not(//o[@alternative])]
+  - //o[@name='r' and @base='Φ.recovered' and @line='2' and @pos='3' and count(o)=2]
+  - //o[@name='r']/o[1][@base='.read' and not(@name) and o[1][@base='x'] and o[2][@base='Φ.number']]
+  - //o[@name='r']/o[2][@base='Φ.number']
+  - //o[@name='φ' and @base='.plus']/o[1][@base='Φ.recovered' and not(@name)]
+input: |
+  [x] > foo
+    x.read > r
+      1
+      2 <T
+    x.get
+      3 <T
+    .plus 4 > @

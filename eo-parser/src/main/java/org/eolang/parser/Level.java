@@ -122,18 +122,11 @@ final class Level {
     private int children;
 
     /**
-     * For {@link Kind#COMPACT_TUPLE}: true once the synthesised
-     * {@code <o base='Φ.tuple' star=''>} wrapper has been opened for
-     * the (N+1)-th and subsequent children.
-     */
-    private boolean tupled;
-
-    /**
      * For a {@link Kind#ONLY_PHI} whose φ is a compact tuple
      * ({@code seq * > [m]}, R-3.9.1 + R-3.10.6): true so the φ absorbs
      * deeper-indent lines into a {@code Φ.tuple} wrapper like a
      * {@link Kind#COMPACT_TUPLE} head, reusing {@link #count} /
-     * {@link #children} / {@link #tupled}.
+     * {@link #children}.
      */
     private boolean star;
 
@@ -171,6 +164,13 @@ final class Level {
     private Span argspan;
 
     /**
+     * How the block of this entry ends: with no {@code <T} alternative,
+     * with one announced but not pushed yet, or with one pushed
+     * (R-3.17).
+     */
+    private Ending ending;
+
+    /**
      * Ctor — fresh level pushed at {@code indent} on {@code line} under
      * {@code parent}.
      *
@@ -196,11 +196,11 @@ final class Level {
         this.taken = false;
         this.count = 0;
         this.children = 0;
-        this.tupled = false;
         this.star = false;
         this.ties = new Ties();
         this.arg = Level.ABSENT;
         this.refusal = "";
+        this.ending = Ending.PLAIN;
     }
 
     /**
@@ -452,6 +452,70 @@ final class Level {
     }
 
     /**
+     * Announce that the next line pushed under this entry is its
+     * {@code <T} alternative (R-3.17).
+     *
+     * @param line Source line of the alternative (for the error)
+     * @param column Source indent of the alternative (for the error)
+     */
+    void await(final int line, final int column) {
+        if (this.ending != Ending.PLAIN) {
+            throw new ParseError(
+                line, column, "an expression may have only one `<T` alternative"
+            );
+        }
+        this.ending = Ending.AWAITED;
+    }
+
+    /**
+     * Whether the line being pushed under this entry is its announced
+     * {@code <T} alternative.
+     *
+     * @return Awaited flag
+     */
+    boolean awaits() {
+        return this.ending == Ending.AWAITED;
+    }
+
+    /**
+     * Take a new line under this entry: the announced {@code <T}
+     * alternative turns the entry into a recovered one, while any line
+     * after the alternative is rejected (R-3.17.4).
+     *
+     * @param line Source line of the child (for the error)
+     * @param column Source indent of the child (for the error)
+     */
+    void adopt(final int line, final int column) {
+        if (this.ending == Ending.RECOVERED) {
+            throw new ParseError(
+                line, column,
+                "a `<T` alternative must be the last line under the expression it recovers"
+            );
+        }
+        if (this.ending == Ending.AWAITED) {
+            this.ending = Ending.RECOVERED;
+        }
+    }
+
+    /**
+     * Whether a {@code <T} alternative has been pushed under this entry.
+     *
+     * @return Recovered flag
+     */
+    boolean recovered() {
+        return this.ending == Ending.RECOVERED;
+    }
+
+    /**
+     * Refuse a same-indent {@code .method} continuation on this entry,
+     * which is a {@code <T} alternative: the dot would dispatch on the
+     * alternative alone, not on the recovered expression (R-3.17.5).
+     */
+    void conclude() {
+        this.refusal = "method continuation not allowed after a `<T` alternative";
+    }
+
+    /**
      * Set the compact-tuple {@code N} count.
      *
      * @param value N
@@ -468,12 +532,14 @@ final class Level {
     }
 
     /**
-     * Whether the compact-tuple wrapper has been opened.
+     * Whether the compact-tuple wrapper has been opened, which happens
+     * right before the (N+1)-th child is counted, so it is open exactly
+     * when the children outnumber {@code N}.
      *
      * @return Flag
      */
     boolean tupled() {
-        return this.tupled;
+        return (this.kind == Kind.COMPACT_TUPLE || this.star) && this.children > this.count;
     }
 
     /**
@@ -506,21 +572,12 @@ final class Level {
      */
     void sealed() {
         this.star = false;
-        this.tupled = false;
         this.children = 0;
         this.count = 0;
         this.ties = new Ties();
         this.arg = Level.ABSENT;
         this.label = Level.ABSENT;
-    }
-
-    /**
-     * Mark the compact-tuple wrapper as opened — emission of the
-     * {@code Φ.tuple} wrapper has fired and any further children land
-     * inside it.
-     */
-    void openTuple() {
-        this.tupled = true;
+        this.ending = Ending.PLAIN;
     }
 
     /**
@@ -616,11 +673,34 @@ final class Level {
         this.plain = other.plain;
         this.count = other.count;
         this.children = other.children;
-        this.tupled = other.tupled;
         this.star = other.star;
         this.ties = other.ties;
         this.arg = other.arg;
         this.argspan = other.argspan;
         this.refusal = other.refusal;
+        this.ending = other.ending;
+    }
+
+    /**
+     * How the block of an entry ends (R-3.17).
+     *
+     * @since 0.64.0
+     */
+    private enum Ending {
+
+        /**
+         * No {@code <T} alternative, at least so far.
+         */
+        PLAIN,
+
+        /**
+         * A {@code <T} alternative is announced and about to be pushed.
+         */
+        AWAITED,
+
+        /**
+         * A {@code <T} alternative is pushed, the block is over.
+         */
+        RECOVERED
     }
 }

@@ -174,6 +174,7 @@ The parser recognises the following lexical tokens:
 | `TERM` | `T` — the terminator term (§9.3), similar to `⊥` in 𝜑-calculus. A value: it may carry arguments, horizontal (`T 42`) or vertical, which are the cause of the terminator, the way `T "why it failed"` is used across the runtime, and a `.method` chain (`T.foo` parses as `⊥.foo`), like any other head. |
 | `IDENTITY` | `I` — the identity object (§3.16), the one-character spelling of `x > [x]`. A value accepted as a line head or argument; it takes no direct arguments, but supports a `.method` chain and same-indent `.method` continuation (R-3.16.1). |
 | `VOID` | `?` — the vertical-void marker (§3.4). A `? > name` body line declares a void attribute, equivalent to listing `name` in `[…]`. |
+| `RECOVER` | `<T` — the alternative marker (§3.17). Recognised only as the last token of a line, after a space and outside string literals and paren groups; `<` glued to the token before it is not the marker. |
 | `QDOT` | `?.` — the fragile-dispatch operator (§3.5). Accepted in every position the plain `.` dispatch is, recorded as `@fragile` in XMIR. A `?` immediately followed by `.` is `QDOT`; a `?` followed by space (`? > name`) is `VOID`. |
 | `INT` | optional sign, then `0` or non-zero digit string. |
 | `FLOAT` | optional sign, digits, `.`, digits, optional exponent. |
@@ -202,6 +203,7 @@ Each non-blank, non-comment line is classified into exactly one shape, determine
 
 | First char (after indent) | Lookahead | Line shape |
 | --- | --- | --- |
+| anything that opens neither a meta nor a comment | the line ends with ` <T` | alternative line (§3.17), classified by this table once the marker is cut off |
 | `+` | followed by digit | signed-number application (see §3.6) |
 | `+` | followed by `+>` | test-attribute shorthand — `++> name` desugars to `[] +> name` (§3.4 / R-6.3.6) |
 | `+` | otherwise | meta directive (§3.2) |
@@ -768,6 +770,50 @@ R-3.16.3. **Emission / XMIR.** The parser emits a base-less `<o>` with two child
 
 R-3.16.4. **Outer kind.** A bare `I` line is an `identity-object` (Appendix A) with `vertical-completed` openness: it cannot receive direct deeper-indent children, but a same-indent `.method` may wrap it. A pipe may still apply arguments to a named identity object (R-3.14.2). An `I` carrying a chain takes the outer kind of the underlying application (§3.6).
 
+### 3.17 Alternative — `expr <T`
+
+A line whose expression ends with the `RECOVER` token `<T` (§2.3) is the *alternative* of the expression it stands under: what that expression turns into when it terminates. The line is sugar for the `recovered` object of the runtime, so
+
+```
+x.read
+  100
+  00-11-22 <T
+```
+
+is identical in XMIR to
+
+```
+Q.recovered
+  x.read 100
+  00-11-22
+```
+
+R-3.17.1. **Lexing.** The marker is the last token of the line (§2.3). Once it is cut off, the rest of the line is classified by §3.1 as usual: a head, a method chain, an application with horizontal arguments, a reversed dispatch, a compact tuple, an anonymous formation or an anonymous only-phi formation, with a deeper-indent block of its own where its shape takes one. A `<T` anywhere else on a line is rejected: with `` a `<T` alternative cannot carry a name `` when a name suffix follows it (`42 <T > x`), and with `` `<T` must stand at the end of a line `` otherwise. The closing `"""` of a text block does not take the marker.
+
+R-3.17.2. **The expression recovered.** The alternative is a deeper-indent line, and it recovers the whole expression it stands under — the parent of §5.2 Step C, or of the sibling it replaces under R-5.2.4 — with its head, its chain and all its arguments, horizontal and vertical. A `<T` line at the top level is rejected (`` a `<T` alternative must stand under the expression it recovers ``), and so is one directly inside a formation body, an atom's included (`` a `<T` alternative cannot stand directly inside a formation ``), since neither has an expression to recover. Under an only-phi formation the expression recovered is the φ, so `foo x > [y] > bar` over `0 <T` is `[y] > bar` whose φ is `Q.recovered (foo x) 0`. Under a vertical method chain the alternative belongs to the last `.method` link, which holds the chain (§9.0.3), so `x`, `.read` and `  42 <T` recover `x.read`. A same-indent `.method` after the block wraps the recovered object: `x.read`, `  42 <T` and `.plus 1` make `(Q.recovered x.read 42).plus 1`.
+
+R-3.17.3. **Openness.** The alternative is not an argument, so it may stand under an expression that R-6.1.1 or R-6.1.3 closes for deeper-indent lines: an application with horizontal arguments, an only-phi formation whose φ has them, a horizontal pipe, or the identity object. This is the one exception to R-5.2.6. It does not reopen the expression for anything else, so a same-indent `.method` after a horizontally completed expression is still rejected by R-5.2.3(b), alternative or not. A void attribute takes no alternative, since it takes no deeper-indent line at all (R-3.4.7).
+
+R-3.17.4. **One, and last.** An expression has one alternative at most (`` an expression may have only one `<T` alternative ``), and the alternative is the last line of the expression's block: a line after it at the same indent is rejected (`` a `<T` alternative must be the last line under the expression it recovers ``). The block under the alternative line belongs to the alternative.
+
+R-3.17.5. **A whole line, with no name.** The alternative line carries no name suffix (`` a `<T` alternative cannot carry a name ``), whether `> name`, `>>`, a test arrow or a named inline-phi; a bare `!` stays legal, as on any argument, since it names nothing. A same-indent `.method` after it is rejected (`` method continuation not allowed after a `<T` alternative ``), and so is a `<T` on a `.method` continuation line (`` a method continuation cannot be a `<T` alternative ``) or on a pipe line (`` a pipe cannot be a `<T` alternative ``): each would make something other than one whole line the alternative.
+
+R-3.17.6. **Not an argument.** The alternative takes no slot among the arguments of the expression it recovers. It carries no binding (`` a `<T` alternative cannot carry a binding ``), joins no argument group of R-6.6.2 and R-6.6.5, is neither counted by a compact tuple's `*N` nor put into its `Φ.tuple` (R-3.9.2), and cannot be the receiver of a reversed dispatch (`` a `<T` alternative cannot be the receiver of a reversed dispatch ``).
+
+R-3.17.7. **A name binds the whole recovered object.** The name suffix on the naming line of the expression recovered (§6.2) — `> name`, `>>`, `>> handle` and the `!` const marker — names the recovered object, not the raw expression, and so does a `:label` binding (§3.12) that fills a slot with the expression. So `scope >> value!` over `true <T` gives the handle `value` and the const marker to `Q.recovered scope true`, and `value` is `true` wherever it is read. An only-phi formation keeps its own name, since its φ is what is recovered.
+
+R-3.17.8. **Emission / XMIR.** The parser emits the alternative's `<o>` as a child of the `<o>` of the expression recovered (for a method chain, of its last link, per §9.0.3), after all its arguments but the empty `Φ.tuple` a compact tuple may append when it closes (R-3.9.2), and marks it with `@alternative=''`; for an only-phi alternative the mark sits on the formation rather than on its φ. The `wrap-recoveries` reshape, which runs right after `wrap-method-calls` (§9), rewrites every `<o>` holding a marked child into an application `<o base='Φ.recovered'>` with two positional arguments: the `<o>` without the alternative, then the alternative without the mark. The `@name`, `@local`, `@const`, `@as` and `@float-up` attributes move from the `<o>` to the application (R-3.17.7), which also copies `@line` and `@pos`; all other attributes stay on the `<o>`. The base carries its root `Φ`, so an attribute called `recovered` in scope cannot shadow it, and no `@alternative` is left after the reshape. For example, `x.read > r` over `  1` and `  2 <T`, in a formation with the void `x`, becomes:
+
+```xml
+<o name="r" base="Φ.recovered" line="2" pos="3">
+  <o base=".read" line="2" pos="3">
+    <o base="x" line="2" pos="2"/>
+    <o base="Φ.number" line="3" pos="4">…</o>
+  </o>
+  <o base="Φ.number" line="4" pos="4">…</o>
+</o>
+```
+
 ---
 
 ## 4. Multi-line expressions and their outer kinds
@@ -936,7 +982,7 @@ R-5.2.4a. **PipeApplication same-indent line.** A `PipeApplication` line (§3.14
 
 R-5.2.5. If the line's kind is `MethodDispatch`: error `method continuation has no expression to attach to`.
 R-5.2.5a. If the line's kind is `PipeApplication`: error `a pipe must follow a named formation or another pipe` — a deeper-indent ("descending") pipe has no same-indent predecessor to apply to. A `.method` line at indent `N` requires a previous sibling expression at the same indent; a deeper-than-parent position has no such sibling. **This rule is the authoritative owner of the `.method`-as-deeper-line rejection**, including the bare-reversed-receiver edge case (a `.method` line as the first deeper child of a bare-reversed parent). R-5.2.9's "must not start with `.`" condition is enforced *via this rule*; R-5.2.9 itself only manages the `receiver_consumed?` flag.
-R-5.2.6. The previous top's openness must be `open`. If `vertical-completed` or `horizontal-completed`: error `unexpected deeper-indent line — previous expression is closed for children`. For an `identity-object`, report `the identity object takes no arguments` at the offending child's indent.
+R-5.2.6. The previous top's openness must be `open`, unless the line is a `<T` alternative (R-3.17.3). If `vertical-completed` or `horizontal-completed`: error `unexpected deeper-indent line — previous expression is closed for children`. For an `identity-object`, report `the identity object takes no arguments` at the offending child's indent.
 R-5.2.7. `N` must equal `previous_top.indent + 2`. Otherwise: error `indent increased by more than one level`.
 R-5.2.7a. **Depth limit.** The stack must hold fewer than 256 entries, so that the pushed entry sits at level 256 at the deepest. Otherwise: error `object nested deeper than 256 levels`, and the block under the offending line is skipped as §7 prescribes. The limit guards the emitted tree, not the stack: the XSL chain behind the parser walks the tree recursively and dies on a few hundred levels with an overflow no caller can report, while the deepest object written in practice sits at level 41.
 R-5.2.8. Push a new entry. Its `parent_kind` is the previous top's `kind`.
@@ -981,7 +1027,7 @@ These rules state the contract in terms of cross-line behavior. Each rule is mec
 A horizontally-completed expression cannot be extended. Specifically:
 
 R-6.1.1. An expression whose outer kind is in the horizontally-completed set (defined once in Appendix A — currently `{happlication, reversed-with-hargs, vmethod-with-hargs}`) admits:
-- No deeper-indent children.
+- No deeper-indent children, except a `<T` alternative, which is not one of its arguments (R-3.17.3).
 - No same-indent `.method` continuation.
 
 R-6.1.2. An expression whose outer kind is one of `head`, `hmethod` (0 hargs), `bare-formation`, `bare-reversed`, `compact-tuple`, `vapplication` (in progress), or `vmethod` (in progress, with 0 hargs on the most recent link) is **open**. The first five are the kinds a line classifies as on its own; `vapplication` and `vmethod` are the *transitional* kinds the FSM (§5.2.3) reaches after extending a `head` / `hmethod` with deeper-indent args or same-indent `.method` continuations. Either way, the openness rule is:
@@ -1160,6 +1206,7 @@ R-6.6.3. **Receiver exclusion.** The receiver of a reversed dispatch is the disp
 R-6.6.4. Inline binding on a method dispatch is legal only when that method is the **last** in its chain.
 R-6.6.5. **No label twice.** Within a same-indent group of application arguments, each binding label appears at most once, whether it is a name (`foo 1:a 2:a`) or a slot number (`foo 1:0 2:1 3:0`). The error points at the second occurrence.
 R-6.6.6. **Star tuple elements have no bindings.** An element of a `*` tuple cannot carry `:name` or `:N`; its position is determined by its order. `stars-to-tuples` reports `star tuple elements cannot carry argument bindings` at the element's source line. A binding on the tuple itself when passed as an argument, or on an argument of an application inside an element, remains legal.
+R-6.6.7. **The alternative is no argument.** A `<T` line under an application (§3.17) is not part of its argument group: it carries no binding and does not count towards R-6.6.2 or R-6.6.5 (R-3.17.6).
 
 Examples:
 
@@ -1352,6 +1399,7 @@ R-9.3.1. **Name suffix.** The table above also governs the `> name` suffix (§3.
 | Inline binding `:N` | `@as='αN'` |
 | `.method` line | `@method` attribute (empty); `@base` is prefixed with `.`; `@pos` records the dot column (R-9.1.3) |
 | `?.` fragile dispatch (R-3.5.3a) | `@fragile` attribute (empty) added to the dispatch link's `<o>`, alongside its usual emission: a method link keeps `@method=''` and gains `@fragile=''`; a reversed dispatch carries `@fragile=''` without `@method`. `@base` is unchanged (still `.<name>`, not `?.<name>`), so passes matching `starts-with(@base, '.')` are unaffected. `@pos` records the dot column, not the `?` (R-9.1.3, #5359). |
+| `<T` alternative (§3.17) | `@alternative` attribute (empty) on the alternative's `<o>`, a child of the expression it recovers; the `wrap-recoveries` reshape turns that expression into `<o base='Φ.recovered'>` over the expression and the alternative, and drops the marker (R-3.17.8) |
 | Unbound positional arg | `@as` is **not** emitted at parse time. It is added by a later post-parse pass |
 
 R-9.4.1. `@method` and `@as='αN'` are intermediate attributes; they may be transformed or removed by downstream XSL passes (`wrap-method-calls.xsl` and equivalents). The parser emits them; what happens after is out of scope.
@@ -1583,6 +1631,17 @@ R-9.9.1. Every error condition in this spec has a single canonical text — **in
 | Escape sequence that names no known escape (§9.7) | `unrecognised escape sequence '<seq>'` (sequence substituted) |
 | Octal escape above `0o377` (§9.7) | `octal escape \<digits> is out of range: value <n> exceeds the 1-byte limit of 0o377 (255)` (digits and value substituted) |
 | Unicode escape that is not exactly four hexadecimal digits (§9.7) | `unicode escape \<digits> is not exactly four hexadecimal digits` (digits substituted) |
+| `<T` at the top level (R-3.17.2) | `` a `<T` alternative must stand under the expression it recovers `` |
+| `<T` line directly inside a formation body (R-3.17.2) | `` a `<T` alternative cannot stand directly inside a formation `` |
+| Second `<T` line under one expression (R-3.17.4) | `` an expression may have only one `<T` alternative `` |
+| Line after a `<T` line under the same expression (R-3.17.4) | `` a `<T` alternative must be the last line under the expression it recovers `` |
+| `<T` line carrying a name suffix, before or after the marker (R-3.17.1, R-3.17.5) | `` a `<T` alternative cannot carry a name `` |
+| `<T` that does not end its line (R-3.17.1) | `` `<T` must stand at the end of a line `` |
+| Same-indent `.method` after a `<T` line (R-3.17.5) | `` method continuation not allowed after a `<T` alternative `` |
+| `<T` on a `.method` continuation line (R-3.17.5) | `` a method continuation cannot be a `<T` alternative `` |
+| `<T` on a pipe line (R-3.17.5) | `` a pipe cannot be a `<T` alternative `` |
+| Binding on a `<T` line (R-3.17.6) | `` a `<T` alternative cannot carry a binding `` |
+| `<T` line as the receiver of a reversed dispatch (R-3.17.6) | `` a `<T` alternative cannot be the receiver of a reversed dispatch `` |
 | Unicode escape naming a lone surrogate (§9.7) | `unicode escape \u<XXXX> is a lone surrogate, not a valid standalone codepoint` (codepoint substituted) |
 
 R-9.9.2. The position prefix `[L:P]` (with L = line, P = pos) is prepended to every error message before insertion into the `<error>` element body. Conventions: 1-indexed line, 0-indexed pos.
@@ -1626,6 +1685,7 @@ Reproduced from §3.1 for convenience:
 
 | First non-space char | Lookahead | Shape |
 | --- | --- | --- |
+| not a meta or a comment | line ends with ` <T` | alternative (§3.17) |
 | `+` digit | — | signed-number app (§3.6) |
 | `+` | otherwise | meta (§3.2) |
 | `#` | — | comment (§3.3) |
