@@ -42,6 +42,17 @@
     file, which wins over the system property.
     -->
     <eo.maxmem>1G</eo.maxmem>
+    <!--
+    The limits of one run of phino on one entry of 'eo:lower': the seconds
+    it may take, the memory it may hold, and the nested steps it may make.
+    An entry that runs out of any of them gets no Java atom and stays in
+    EO as written. They live here, and not as literals in the plugin
+    configuration below, so that a local run can raise them from the
+    command line, for example with -Deo.lower.budget=60.
+    -->
+    <eo.lower.budget>5</eo.lower.budget>
+    <eo.lower.memory>2G</eo.lower.memory>
+    <eo.lower.steps>1000</eo.lower.steps>
   </properties>
   <dependencies>
     <dependency>
@@ -294,12 +305,10 @@
           <!-- The same limits that surefire gives the hand-written tests above. -->
           <transpile.deadline>${eo.deadline}</transpile.deadline>
           <transpile.memory>${eo.maxmem}</transpile.memory>
-          <!-- The seconds one run of phino may take on one entry of 'eo:lower'. -->
-          <lower.budget>5</lower.budget>
-          <!-- The largest memory one run of phino may take in 'eo:lower'. -->
-          <lower.memory>2G</lower.memory>
-          <!-- The largest number of nested steps one run of phino may take in 'eo:lower'. -->
-          <lower.steps>1000</lower.steps>
+          <!-- The limits of one run of phino on one entry of 'eo:lower', set in the properties above. -->
+          <lower.budget>${eo.lower.budget}</lower.budget>
+          <lower.memory>${eo.lower.memory}</lower.memory>
+          <lower.steps>${eo.lower.steps}</lower.steps>
           <!-- Save every phino protocol of 'eo:lower' as indented text too, for a reader to study. -->
           <lower.minutes>true</lower.minutes>
           <!-- Every positional argument must be named by 'eo:dealpha'; none may be left. -->
