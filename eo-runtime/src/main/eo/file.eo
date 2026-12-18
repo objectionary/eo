@@ -107,12 +107,12 @@
                               syscall.rights
                   if.
                     not.
-                      recovered
-                        seq *
+                      seq
+                        *
                           req.pick.scope >> scoped!
                             req.pick.stream req.syscall opened.code
                           true
-                        false
+                        false <T
                     seq *
                       syscall.close opened.code
                       scoped
@@ -226,18 +226,18 @@
     seq * > before!
       posix.close first
       first
-    if. > [^owner n] > drain
-      n.lte 0
-      true
-      seq *
-        recovered
+    [^owner n] > drain
+      if. > @
+        n.lte 0
+        true
+        seq *
           owner.tmp?.open
             "r"
             T "boom" > [x]
             T
-          true
-        owner.drain
-          n.minus 1
+            true <T
+          owner.drain
+            n.minus 1
     code. > first!
       posix.open
         "/dev/null"

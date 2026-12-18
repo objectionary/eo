@@ -64,12 +64,12 @@
         key.as-bytes >> kbts!
       [^] > not-found
         false > exists
-        cant-get > [^res cant-get] > get
-          recovered
+        [^res cant-get] > get
+          cant-get > @
             "The key %s is not in the map".printf
               * kbts
-            "The key %x is not in the map".printf
-              * kbts
+              "The key %x is not in the map".printf <T
+                * kbts
     exists. > [^store key] > has
       store.found key
     entries?.mapped > keys

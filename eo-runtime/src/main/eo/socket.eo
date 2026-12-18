@@ -447,18 +447,19 @@
         x.as-number
     1
 
-  eq. ++> can-run-a-guard-cleanup-after-a-terminated-scope
-    malloc.for
-      0
-      seq * > [x]
-        recovered
-          socket.guarded
-            2.as-i64?.div 0.as-i64
-            x.put
-              x.as-number?.plus 1
-          true
-        x.as-number
-    1
+  ++> can-run-a-guard-cleanup-after-a-terminated-scope
+    eq. > @
+      malloc.for
+        0
+        [x]
+          seq * > @
+            socket.guarded
+              2.as-i64?.div 0.as-i64
+              x.put
+                x.as-number?.plus 1
+              true <T
+            x.as-number
+      1
 
   checked-port. --> rejects-a-fractional-port
     socket

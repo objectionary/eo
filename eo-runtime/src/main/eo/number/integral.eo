@@ -151,15 +151,14 @@
         err
       0
 
-  eq. ++> can-recover-from-partitions-at-the-precision-boundary
-    42
-    recovered
+  ++> can-recover-from-partitions-at-the-precision-boundary
+    42.eq > @
       0.integral
         I
         0
         1
         9007199254740992
-      42
+        42 <T
 
   integral. --> stops-on-fractional-partitions
     0

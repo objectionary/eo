@@ -491,47 +491,41 @@
     "%f".printf
       * 0.9999999
 
-  eq. ++> can-stop-formatting-a-huge-number-as-a-fixed-point
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-huge-number-as-a-fixed-point
+    "stopped".eq > @
       "%f".printf
         * 1.0e30
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-formatting-a-non-finite-number-as-a-fixed-point
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-non-finite-number-as-a-fixed-point
+    "stopped".eq > @
       "value=%f".printf
         * nan
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-formatting-a-number-as-a-boolean
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-number-as-a-boolean
+    "stopped".eq > @
       "%b".printf
         * 0
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-formatting-a-string-as-a-boolean
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-string-as-a-boolean
+    "stopped".eq > @
       "%b".printf
         * "x"
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-formatting-a-text-as-a-fixed-point
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-text-as-a-fixed-point
+    "stopped".eq > @
       "%f".printf
         * "x"
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-on-an-unsupported-format
-    "stopped"
-    recovered
+  ++> can-stop-on-an-unsupported-format
+    "stopped".eq > @
       "%o".printf
         * 8
-      "stopped"
+        "stopped" <T
 
   eq. ++> can-truncate-a-negative-float-toward-zero
     "-7"
