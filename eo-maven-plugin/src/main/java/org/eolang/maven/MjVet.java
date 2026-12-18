@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -33,6 +35,13 @@ import org.apache.maven.plugins.annotations.Parameter;
  * the build. With {@link #rigid} set, the build fails once every warning is
  * in the log, if there is at least one. When {@code infer} wrote no tables,
  * there is nothing to vet, and the goal only says so.</p>
+ * <p>The tables also say which objects may be {@code T}, and such an object
+ * must be dispatched with {@code ?.}, while an object that is never
+ * {@code T} must be dispatched with the plain dot (#10281). Every dispatch
+ * in the program's own sources, not in those pulled as its dependencies,
+ * whose dot does not fit, as {@link Dots} finds them, gets one error in the
+ * log, and the build fails if there is at least one, whatever
+ * {@link #rigid} says.</p>
  *
  * @since 0.64.0
  */
@@ -49,6 +58,13 @@ public final class MjVet extends MjSafe {
      */
     @Parameter(alias = "vet.tables", property = "eo.vet.tables")
     private File tables;
+
+    /**
+     * The directory with the XMIR prepared for {@code infer}, falling back to
+     * the directory {@code Seqdir} numbers "pre-inference" when unset.
+     */
+    @Parameter(alias = "vet.prepared", property = "eo.vet.prepared")
+    private File prepared;
 
     /**
      * Whether the build fails when at least one void is bound to more than
@@ -95,8 +111,39 @@ public final class MjVet extends MjSafe {
                     )
                 );
             }
+            final Collection<String> misfits = new Dots(this.sources(), home).lines();
+            for (final String line : misfits) {
+                Logger.error(this, "%s", line);
+            }
+            if (!misfits.isEmpty()) {
+                throw new IllegalStateException(
+                    String.format(
+                        "%d dispatch(es) use a dot that does not fit the object, '?.' on what may be T and '.' on what never is",
+                        misfits.size()
+                    )
+                );
+            }
         } else {
             Logger.info(this, "There are no tables of eo:infer in %[file]s, nothing to vet", home);
         }
+    }
+
+    private Map<Path, Path> sources() throws IOException {
+        final Path dir;
+        if (this.prepared == null) {
+            dir = new Seqdir(this.target.toPath(), 2).dirs().find("pre-inference")
+                .orElse(this.target.toPath().resolve("pre-inference"));
+        } else {
+            dir = this.prepared.toPath();
+        }
+        final Map<Path, Path> found = new LinkedHashMap<>(0);
+        try (TjsForeign tojos = this.tojos()) {
+            for (final TjForeign tojo : tojos.withXmir()) {
+                if (!tojo.discovered()) {
+                    found.put(tojo.source(), new Place(tojo.identifier()).make(dir, MjAssemble.XMIR));
+                }
+            }
+        }
+        return found;
     }
 }
