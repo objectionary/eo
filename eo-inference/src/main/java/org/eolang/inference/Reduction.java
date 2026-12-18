@@ -215,7 +215,7 @@ final class Reduction {
             result.add(num);
         } else {
             for (final String own : this.world.own(value.form())) {
-                final Ids got = this.state.attr(
+                final Ids got = this.state.given(
                     num, own, new Site(String.join(".", value.form(), own), value.tag())
                 );
                 for (int idx = 0; idx < got.size(); ++idx) {

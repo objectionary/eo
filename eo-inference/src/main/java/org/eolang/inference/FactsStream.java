@@ -97,6 +97,7 @@ final class FactsStream {
             notes.put("returns", returns);
         }
         notes.put("complete", this.attr("complete"));
+        notes.put("fragile", this.attr("fragile"));
         int event = this.xml.next();
         while (!this.closes(event, "type")) {
             if (this.opens(event, "attr")) {

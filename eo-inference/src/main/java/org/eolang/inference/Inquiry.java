@@ -227,6 +227,18 @@ final class Inquiry {
     }
 
     /**
+     * Read an own void of an atom off a value, as what the atom gives back.
+     *
+     * @param num The value
+     * @param own The own void
+     * @param site The site of the read, under the tag of the reader
+     * @return What it gives
+     */
+    Ids given(final int num, final String own, final Site site) {
+        return this.reads.given(num, own, site);
+    }
+
+    /**
      * The answer at a place in a copy.
      *
      * @param place The place

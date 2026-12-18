@@ -83,7 +83,10 @@ import org.xembly.Directives;
  * the atom. The {@code returns} cell keeps the first alone, which is enough
  * for {@link Roles} to tell an atom, and {@link Roles} and {@link Telling}
  * read the {@code return} elements for the whole list. A mark of termination
- * is dropped, since a termination answers to every name.</p>
+ * is dropped from the type, since a termination answers to every name, but
+ * the names of the voids that carry it go into the {@code fragile} cell of
+ * the row: the atom catches a termination there, so what such a void gives
+ * back is never {@code T} (#10281).</p>
  *
  * <p>What a void says it will hold is written down for the same reason as an
  * atom's annotation, and only when it names an object. {@code ? > code
@@ -178,6 +181,10 @@ final class Provides implements Section {
         for (final String back : Provides.returns(kids)) {
             rows.add(owner).set("returns", back);
         }
+        final String fragile = Provides.fragile(kids);
+        if (!fragile.isEmpty()) {
+            rows.add(owner).set("fragile", fragile);
+        }
         for (final String slot : Provides.slots(kids)) {
             slots.xpath(String.format("objects/type[@id='%s']", owner))
                 .add("return")
@@ -236,6 +243,17 @@ final class Provides implements Section {
             }
         }
         return found;
+    }
+
+    private static String fragile(final Collection<Xnav> kids) {
+        final Collection<String> found = new ArrayList<>(0);
+        for (final Xnav kid : kids) {
+            final Noted attr = new Noted(kid);
+            if ("∅".equals(attr.says("base")) && attr.says("type").endsWith("?")) {
+                found.add(attr.says("name"));
+            }
+        }
+        return String.join(" ", found);
     }
 
     private static boolean whole(final Collection<Xnav> kids) {
