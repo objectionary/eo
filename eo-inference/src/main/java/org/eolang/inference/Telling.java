@@ -381,8 +381,13 @@ final class Telling {
                 final Ids got = this.state.attr(
                     num, name, new Site(String.join(".", value.form(), name), value.tag())
                 );
+                final boolean caught = this.world.form(value.form()).fragile(name);
                 for (int idx = 0; idx < got.size(); ++idx) {
-                    said.addAll(this.last(got.get(idx)));
+                    final Set<String> last = new HashSet<>(this.last(got.get(idx)));
+                    if (caught) {
+                        last.remove("T");
+                    }
+                    said.addAll(last);
                 }
             }
         } finally {

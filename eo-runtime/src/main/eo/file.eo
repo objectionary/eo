@@ -9,39 +9,39 @@
 [location] > file
   pathname > @
   path pathname > as-path
-  or. > [^entry] > exists
-    eq.
-      os.is-windows.if
+  or?. > [^entry] > exists
+    eq?.
+      os.is-windows?.if
         win32.access entry.pathname 0
         posix.access entry.pathname 0
       0
     entry.is-symlink false
   [^entry cant-check] > is-directory
-    if. > @
-      info.code.eq 0
-      eq.
-        floor.
-          info.mode.div 4096
+    if?. > @
+      eq?.
+        code?.
+          called?. >> info
+            os.is-windows?.if
+              win32.stat64 entry.pathname
+              posix.stat entry.pathname
+        0
+      eq?.
+        floor?.
+          info?.mode?.div 4096
         4
       cant-check
         "Can't check whether '%s' is a directory: %s".printf
-          *
-            entry.pathname
-            message.
-              called. >> info
-                os.is-windows.if
-                  win32.stat64 entry.pathname
-                  posix.stat entry.pathname
+          * entry.pathname info?.message
   [^entry cant-check] > is-symlink
-    os.is-windows.if > @
+    os.is-windows?.if > @
       if.
         eq.
           win32.get-file-attributes entry.pathname >> attributes
           win32.invalid
         cant-check
-        not.
-          eq.
-            attributes.as-i64.as-bytes.and win32.reparse
+        not?.
+          eq?.
+            attributes.as-i64?.as-bytes?.and win32.reparse
             00-00-00-00-00-00-00-00
       if.
         eq.
@@ -75,14 +75,14 @@
               access.eq "r"
             as-bool.
               access.eq "r+"
-          entry.exists.not
+          entry.exists?.not
         cant-open
           "File must exist for given access mode: '%s'".printf
             *
               mode >> access!
         seq *
           [^pick] >>
-            os.is-windows.if > @
+            os.is-windows?.if > @
               [^req kernel] >> open-through
                 if. > @
                   opened.code.eq -1
@@ -107,12 +107,12 @@
                               syscall.rights
                   if.
                     not.
-                      recovered
-                        seq *
+                      seq
+                        *
                           req.pick.scope >> scoped!
                             req.pick.stream req.syscall opened.code
                           true
-                        false
+                        false <T
                     seq *
                       syscall.close opened.code
                       scoped
@@ -154,12 +154,14 @@
                   "Can't read from file with provided access mode '%s'".printf
                     * access
                 seq *
-                  if. >> portion!
-                    received.code.eq -1
+                  if?. >> portion!
+                    eq?.
+                      code?.
+                        called?. >> received
+                          slot.piece.chan.syscall?.read slot.piece.chan.descriptor amount
+                      -1
                     T "Failed to read from file"
-                    data.
-                      called. >> received
-                        slot.piece.chan.syscall.read slot.piece.chan.descriptor amount
+                    received?.data
                   received
                   slot.piece.input-block portion
           | --
@@ -181,10 +183,10 @@
                   code
                   if.
                     lt.
-                      number (spot.sink.flow.syscall.write spot.sink.flow.descriptor part part.size)! >> code
-                      part.size
+                      number (spot.sink.flow.syscall?.write spot.sink.flow.descriptor part part?.size)! >> code
+                      part?.size
                     spot.sink.output-block.next
-                      part.slice code (part.size.minus code)
+                      part?.slice code (part?.size?.minus code)
                     spot.sink.output-block
           payload
     not. >> writable
@@ -192,10 +194,10 @@
         mode.eq "r"
   location > pathname
 
-  eq. ++> can-append-data-to-a-file
-    size.
-      open.
-        mktemp.tmpfile.open
+  eq?. ++> can-append-data-to-a-file
+    size?.
+      open?.
+        mktemp.tmpfile?.open
           "w"
           x.write "Hello, world" > [x]
         "a"
@@ -206,36 +208,36 @@
     file "."
     T
 
-  not. ++> can-check-a-symbolic-link-with-a-terminator-for-the-error
+  not?. ++> can-check-a-symbolic-link-with-a-terminator-for-the-error
     is-symlink.
       file "."
       T
 
   ++> can-close-a-descriptor-when-the-scope-fails
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         before
         drain 300
-        after.as-number.lt
-          before.as-number.plus 100
+        after.as-number?.lt
+          before.as-number?.plus 100
     seq * > after!
       posix.close second
       second
     seq * > before!
       posix.close first
       first
-    if. > [^owner n] > drain
-      n.lte 0
-      true
-      seq *
-        recovered
-          owner.tmp.open
+    [^owner n] > drain
+      if. > @
+        n.lte 0
+        true
+        seq *
+          owner.tmp?.open
             "r"
             T "boom" > [x]
             T
-          true
-        owner.drain
-          n.minus 1
+            true <T
+          owner.drain
+            n.minus 1
     code. > first!
       posix.open
         "/dev/null"
@@ -249,55 +251,55 @@
     mktemp.tmpfile > tmp
 
   ++> can-create-the-target-of-a-dangling-symlink-on-writing
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         code.
           posix.symlink
             string target
             string link
-        link.as-file.open
+        link?.as-file?.open
           "w"
           x.write "created" > [x]
           T
-        target.as-file.exists
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
-    d.resolved "dangling-link" > link
-    d.resolved "absent-target" > target
+        target?.as-file?.exists
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path > d
+    d?.resolved "dangling-link" > link
+    d?.resolved "absent-target" > target
 
-  eq. ++> can-keep-the-size-of-a-file-opened-for-appending
-    size.
-      open.
-        mktemp.tmpfile.open
+  eq?. ++> can-keep-the-size-of-a-file-opened-for-appending
+    size?.
+      open?.
+        mktemp.tmpfile?.open
           "w"
           x.write "Hello, world" > [x]
         "a"
         true > [x]
     12
 
-  eq. ++> can-keep-the-size-of-a-file-opened-for-reading
-    size.
-      open.
-        mktemp.tmpfile.open
+  eq?. ++> can-keep-the-size-of-a-file-opened-for-reading
+    size?.
+      open?.
+        mktemp.tmpfile?.open
           "w"
           x.write "Hello, world" > [x]
         "r"
         true > [x]
     12
 
-  eq. ++> can-keep-the-size-of-a-file-opened-for-reading-or-appending
-    size.
-      open.
-        mktemp.tmpfile.open
+  eq?. ++> can-keep-the-size-of-a-file-opened-for-reading-or-appending
+    size?.
+      open?.
+        mktemp.tmpfile?.open
           "w"
           x.write "Hello, world" > [x]
         "a+"
         true > [x]
     12
 
-  eq. ++> can-open-a-file-with-a-terminator-for-the-error
+  eq?. ++> can-open-a-file-with-a-terminator-for-the-error
     size.
       open.
-        file mktemp.tmpfile.pathname
+        file mktemp.tmpfile?.pathname
         "w"
         x.write "Hello, world" > [x]
         T
@@ -309,8 +311,8 @@
         12
         [m]
           seq * > @
-            open.
-              mktemp.tmpfile.open
+            open?.
+              mktemp.tmpfile?.open
                 "w"
                 x.write "Hello, world" > [x]
               "r"
@@ -326,8 +328,8 @@
         5
         [m]
           seq * > @
-            open.
-              mktemp.tmpfile.open
+            open?.
+              mktemp.tmpfile?.open
                 "w"
                 x.write "Hello, world" > [x]
               "r"
@@ -341,7 +343,7 @@
 
   ++> can-read-from-a-file-through-different-instances
     seq * > @
-      temp.open
+      temp?.open
         "w"
         x.write "Shrek is love" > [x]
         T
@@ -351,7 +353,7 @@
           [^outer m] >>
             seq * > @
               open.
-                file outer.temp.pathname
+                file outer.temp?.pathname
                 "r"
                 owner.m.put > [^owner x] >>
                   x.read 13
@@ -359,15 +361,17 @@
               m
     mktemp.tmpfile > temp
 
-  ++> can-recover-from-checking-a-symbolic-link-of-an-absent-file
-    mktemp.tmpfile.deleted.is-symlink true > @
+  is-symlink?. ++> can-recover-from-checking-a-symbolic-link-of-an-absent-file
+    mktemp.tmpfile?.deleted
+    true
 
-  mktemp.tmpfile.deleted.is-directory ++> can-recover-from-checking-an-absent-file
+  is-directory?. ++> can-recover-from-checking-an-absent-file
+    mktemp.tmpfile?.deleted
     true > [x]
 
   eq. ++> can-recover-from-opening-a-missing-file
     file "recovered"
-    mktemp.tmpfile.deleted.open
+    mktemp.tmpfile?.deleted?.open
       "r"
       true > [x]
       file "recovered" > [x]
@@ -378,16 +382,16 @@
     "abc"
 
   ++> can-resolve-a-path-and-touch-it
-    resolved.as-dir.made.tmpfile.exists.and > @
-      resolved.contains
-        path.delimiter.joined
+    resolved?.as-dir?.made?.tmpfile?.exists?.and > @
+      resolved?.contains
+        path.delimiter?.joined
           * "foo" "bar"
     mktemp.as-path.resolved "foo/bar" > resolved
 
-  eq. ++> can-shrink-a-file-when-reopened-with-w-plus-mode
-    size.
-      open.
-        mktemp.tmpfile.open
+  eq?. ++> can-shrink-a-file-when-reopened-with-w-plus-mode
+    size?.
+      open?.
+        mktemp.tmpfile?.open
           "w"
           x.write "Hello, world" > [x]
         "w+"
@@ -395,88 +399,89 @@
     2
 
   ++> can-tell-that-a-dangling-symbolic-link-exists
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         code.
           posix.symlink
             string
-              d.resolved "absent"
+              d?.resolved "absent"
             string link
-        link.as-file.exists
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
-    d.resolved "dangling-symlink" > link
+        link?.as-file?.exists
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path > d
+    d?.resolved "dangling-symlink" > link
 
   ++> can-tell-that-a-directory-beside-a-symbolic-link-is-not-one
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         code.
           posix.symlink
             string d
             string
-              d.resolved "ссылка"
-        not.
-          d.as-file.is-symlink true
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
+              d?.resolved "ссылка"
+        not?.
+          d?.as-file?.is-symlink true
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path > d
 
-  mktemp.tmpfile.is-directory.not ++> can-tell-that-a-regular-file-is-not-a-directory
+  not?. ++> can-tell-that-a-regular-file-is-not-a-directory
+    mktemp.tmpfile?.is-directory
 
-  not. ++> can-tell-that-a-regular-file-is-not-a-symbolic-link
-    mktemp.tmpfile.is-symlink true
+  not?. ++> can-tell-that-a-regular-file-is-not-a-symbolic-link
+    mktemp.tmpfile?.is-symlink true
 
   ++> can-tell-that-a-symbolic-link-is-one
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         code.
           posix.symlink
             string d
             string link
-        link.as-file.is-symlink false
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
-    d.resolved "ссылка" > link
+        link?.as-file?.is-symlink false
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path > d
+    d?.resolved "ссылка" > link
 
-  not. ++> can-tell-that-an-absent-file-does-not-exist
+  not?. ++> can-tell-that-an-absent-file-does-not-exist
     exists.
       file "absent.txt"
 
-  mktemp.tmpfile.exists ++> can-tell-that-an-existing-file-exists
+  mktemp.tmpfile?.exists ++> can-tell-that-an-existing-file-exists
 
   is-directory. ++> can-tell-that-the-current-directory-is-a-directory
     file "."
 
-  exists. ++> can-touch-an-absent-file-on-opening-for-appending
-    mktemp.tmpfile.deleted.open
+  exists?. ++> can-touch-an-absent-file-on-opening-for-appending
+    mktemp.tmpfile?.deleted?.open
       "a"
       true > [x]
 
-  exists. ++> can-touch-an-absent-file-on-opening-for-reading-or-appending
-    mktemp.tmpfile.deleted.open
+  exists?. ++> can-touch-an-absent-file-on-opening-for-reading-or-appending
+    mktemp.tmpfile?.deleted?.open
       "a+"
       true > [x]
 
-  exists. ++> can-touch-an-absent-file-on-opening-for-writing
-    mktemp.tmpfile.deleted.open
+  exists?. ++> can-touch-an-absent-file-on-opening-for-writing
+    mktemp.tmpfile?.deleted?.open
       "w"
       true > [x]
 
-  exists. ++> can-touch-an-absent-file-on-opening-for-writing-or-reading
-    mktemp.tmpfile.deleted.open
+  exists?. ++> can-touch-an-absent-file-on-opening-for-writing-or-reading
+    mktemp.tmpfile?.deleted?.open
       "w+"
       true > [x]
 
-  eq. ++> can-truncate-a-file-opened-for-writing
-    size.
-      open.
-        mktemp.tmpfile.open
+  eq?. ++> can-truncate-a-file-opened-for-writing
+    size?.
+      open?.
+        mktemp.tmpfile?.open
           "w"
           x.write "Hello, world" > [x]
         "w"
         true > [x]
     0
 
-  eq. ++> can-truncate-a-file-opened-for-writing-or-reading
-    size.
-      open.
-        mktemp.tmpfile.open
+  eq?. ++> can-truncate-a-file-opened-for-writing-or-reading
+    size?.
+      open?.
+        mktemp.tmpfile?.open
           "w"
           x.write "Hello, world" > [x]
         "w+"
@@ -489,8 +494,8 @@
         5
         [m]
           seq * > @
-            open.
-              mktemp.tmpfile.open
+            open?.
+              mktemp.tmpfile?.open
                 "w"
                 x.write "Hello, world" > [x]
               "r+"
@@ -502,16 +507,16 @@
             m
       ", wor"
 
-  eq. ++> can-write-data-to-a-file
-    size.
-      mktemp.tmpfile.open
+  eq?. ++> can-write-data-to-a-file
+    size?.
+      mktemp.tmpfile?.open
         "w"
         x.write "Hello, world" > [x]
     12
 
-  eq. ++> can-write-to-a-file-sequentially
-    size.
-      mktemp.tmpfile.open
+  eq?. ++> can-write-to-a-file-sequentially
+    size?.
+      mktemp.tmpfile?.open
         "a+"
         next. > [x]
           x.write "Hello, world"
@@ -520,7 +525,7 @@
 
   ++> can-write-to-a-file-through-different-instances
     seq * > @
-      temp.open
+      temp?.open
         "w"
         x.write "Shrek is love" > [x]
         T
@@ -542,37 +547,40 @@
                 T
               m
         "Shrek is love!"
-    temp.pathname > source
+    temp?.pathname > source
     mktemp.tmpfile > temp
 
-  mktemp.tmpfile.deleted.is-directory --> stops-on-checking-the-directory-of-an-absent-file
+  is-directory?. --> stops-on-checking-the-directory-of-an-absent-file
+    mktemp.tmpfile?.deleted
 
   seq * --> stops-on-opening-with-a-wrong-mode
-    mktemp.tmpfile.open
+    mktemp.tmpfile?.open
       "x"
       true > [x]
       T
     true
 
-  mktemp.tmpfile.open --> stops-on-reading-a-negative-size-from-a-file
+  mktemp.tmpfile?.open --> stops-on-reading-a-negative-size-from-a-file
     "r"
     x.read -5 > [x]
 
-  mktemp.tmpfile.open --> stops-on-reading-from-a-file-with-a-wrong-mode
+  mktemp.tmpfile?.open --> stops-on-reading-from-a-file-with-a-wrong-mode
     "w"
     x.read 12 > [x]
 
-  mktemp.tmpfile.deleted.open --> stops-on-reading-from-a-missing-file
+  open?. --> stops-on-reading-from-a-missing-file
+    mktemp.tmpfile?.deleted
     "r"
     true > [x]
 
-  mktemp.tmpfile.deleted.open --> stops-on-reading-or-writing-a-missing-file
+  open?. --> stops-on-reading-or-writing-a-missing-file
+    mktemp.tmpfile?.deleted
     "r+"
     true > [x]
 
-  --> stops-on-touching-a-temp-file-in-an-absent-directory
-    mktemp.tmpfile.deleted.as-path.as-dir.tmpfile > @
+  tmpfile?. --> stops-on-touching-a-temp-file-in-an-absent-directory
+    mktemp.tmpfile?.deleted?.as-path?.as-dir
 
-  mktemp.tmpfile.open --> stops-on-writing-with-a-wrong-mode
+  mktemp.tmpfile?.open --> stops-on-writing-with-a-wrong-mode
     "r"
     x.write "Hello" > [x]

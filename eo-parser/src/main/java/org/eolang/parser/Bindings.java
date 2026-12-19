@@ -114,7 +114,8 @@ final class Bindings {
      * For {@code BARE_REVERSED} parents the first child is the receiver
      * (no binding allowed); subsequent children form the argument group.
      * For formation / top-level parents, any binding is rejected per
-     * R-3.12.3.</p>
+     * R-3.12.3. A {@code <T} alternative is no argument, so it joins no
+     * group and carries no binding (R-3.17.6).</p>
      *
      * @param stack Indent stack (the new child is already on top)
      * @param outer Outer binding label, empty when the line carries none
@@ -122,7 +123,9 @@ final class Bindings {
      */
     static void observeChild(final Stack stack, final String outer, final Span span) {
         final Level parent = stack.below();
-        if (parent.kind() == Kind.TOP_LEVEL || parent.kind() == Kind.BARE_FORMATION) {
+        if (parent.recovered()) {
+            Bindings.rejectAlternativeBinding(outer, span);
+        } else if (parent.kind() == Kind.TOP_LEVEL || parent.kind() == Kind.BARE_FORMATION) {
             Bindings.rejectBinding(outer, span);
         } else if (parent.kind() == Kind.BARE_REVERSED) {
             Bindings.observeReversedChild(parent, outer, span);
@@ -140,6 +143,15 @@ final class Bindings {
             throw new ParseError(
                 span.line(), span.indent(),
                 "binding allowed only in argument position"
+            );
+        }
+    }
+
+    private static void rejectAlternativeBinding(final String outer, final Span span) {
+        if (!outer.isEmpty()) {
+            throw new ParseError(
+                span.line(), span.indent(),
+                "a `<T` alternative cannot carry a binding"
             );
         }
     }

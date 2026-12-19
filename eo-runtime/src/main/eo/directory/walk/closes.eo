@@ -14,11 +14,11 @@
 
 [^folder glob from] > closes
   if. > @
-    from.gte glob.length
+    from.gte glob?.length
     false
-    if.
-      eq.
-        glob.at
+    if?.
+      eq?.
+        glob?.at
           from
           "" > [x]
         "]"
@@ -31,7 +31,7 @@
     "[a]"
     1
 
-  not. ++> can-miss-a-bracket-the-glob-never-closes
+  not?. ++> can-miss-a-bracket-the-glob-never-closes
     closes
       "[a"
       1

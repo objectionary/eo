@@ -130,10 +130,10 @@
     domain > family
     00-00-00-00-00-00-00-00 > padding
     service > port
-    plus. > size
-      plus.
-        domain.size.plus service.size
-        host.size
+    plus?. > size
+      plus?.
+        domain?.size?.plus service?.size
+        host?.size
       padding.size
   [cde msg mde sze] > stat-return
     win32.stat-return > called
@@ -178,13 +178,14 @@
   [] > wsa-startup /Q.number
     ? > version /Q.bytes
 
-  os.is-windows.not.or ++> can-accept-the-two-part-form-of-an-address
+  or?. ++> can-accept-the-two-part-form-of-an-address
+    os.is-windows?.not
     eq.
       win32.inet-addr "127.1"
       16777343
 
   ++> can-close-a-tcp-socket
-    os.is-windows.not.or > @
+    os.is-windows?.not?.or > @
       seq *
         sd
         not.
@@ -197,7 +198,7 @@
         win32.stream
         win32.tcp
 
-  eq. ++> can-compute-the-size-of-a-sockaddr-in
+  eq?. ++> can-compute-the-size-of-a-sockaddr-in
     size.
       win32.sockaddr-in
         i16 00-00
@@ -206,7 +207,7 @@
     16
 
   ++> can-open-a-file-with-the-append-flag
-    os.is-windows.not.or > @
+    os.is-windows?.not?.or > @
       seq *
         win32.close fd
         fd.gt -1
@@ -217,64 +218,71 @@
         0
 
   ++> can-open-a-file-with-the-trunc-flag
-    os.is-windows.not.or > @
+    os.is-windows?.not?.or > @
       seq *
         win32.close fd
         fd.gt -1
     code. > fd
       win32.open
-        mktemp.tmpfile.pathname
+        mktemp.tmpfile?.pathname
         win32.wronly.plus win32.trunc
         win32.rights
 
   ++> can-open-a-tcp-socket
-    os.is-windows.not.or > @
+    os.is-windows?.not?.or > @
       seq *
         win32.closesocket sd
-        sd.gt 0
+        sd?.gt 0
     as-number. > sd
       win32.sock >>!
         win32.inet
         win32.stream
         win32.tcp
 
-  os.is-windows.not.or ++> can-read-a-leading-zero-as-octal
+  or?. ++> can-read-a-leading-zero-as-octal
+    os.is-windows?.not
     eq.
       win32.inet-addr "010.1.1.1"
       16843016
 
-  os.is-windows.not.or ++> can-report-a-host-name-as-invalid
+  or?. ++> can-report-a-host-name-as-invalid
+    os.is-windows?.not
     eq.
       win32.inet-addr "localhost"
       win32.unresolved
 
-  os.is-windows.not.or ++> can-report-an-address-it-cannot-convert-as-invalid
+  or?. ++> can-report-an-address-it-cannot-convert-as-invalid
+    os.is-windows?.not
     seq *
       win32.inet-addr "nope"
       win32.wsa-get-last-error.eq win32.einval
 
-  os.is-windows.not.or ++> can-report-an-ipv6-address-as-invalid
+  or?. ++> can-report-an-ipv6-address-as-invalid
+    os.is-windows?.not
     eq.
       win32.inet-addr "::1"
       win32.unresolved
 
-  os.is-windows.not.or ++> can-report-eexist-when-creating-an-existing-file-exclusively
+  or?. ++> can-report-eexist-when-creating-an-existing-file-exclusively
+    os.is-windows?.not
     seq *
       code.
         win32.open
-          mktemp.tmpfile.pathname
+          mktemp.tmpfile?.pathname
           plus.
             win32.rdonly.plus win32.creat
             win32.exclusive
           win32.rights
       win32.errno.eq win32.eexist
 
-  os.is-windows.not.or ++> can-return-an-inet-address-above-the-signed-range
+  or?. ++> can-return-an-inet-address-above-the-signed-range
+    os.is-windows?.not
     eq.
       win32.inet-addr "10.0.0.200"
       3355443210
 
-  os.is-windows.not.or ++> can-return-an-inet-address-for-localhost
+  or?. ++> can-return-an-inet-address-for-localhost
+    os.is-windows?.not
     eq.
       win32.inet-addr "127.0.0.1"
       16777343
@@ -285,7 +293,8 @@
       D0-B6-21
     D0-B6-21
 
-  os.is-windows.not.or ++> can-stat-the-size-of-nul
+  or?. ++> can-stat-the-size-of-nul
+    os.is-windows?.not
     eq.
       size.
         win32.stat64 "NUL"

@@ -19,24 +19,25 @@
     or.
       or.
         0.gt width
-        width.is-integer.not
+        width?.is-integer?.not
       not.
         1.eq fill.length
     cant-pad
-      width.is-finite.if
+      if?.
+        width?.is-finite
         "Can't pad text to %f characters with %s".printf
           * width fill
         "Can't pad text to %s characters with %s".printf
           *
-            string width.as-scientific
+            string width?.as-scientific
             fill
-    if.
-      width.gt
+    if?.
+      width?.gt
         number text.length! >> len
       string
-        concat.
-          as-bytes.
-            fill.repeated (width.minus len).as-number cant-pad
+        concat?.
+          as-bytes?.
+            fill.repeated (width?.minus len)?.as-number cant-pad
           text.as-bytes
       text
 

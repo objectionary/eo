@@ -9,12 +9,12 @@
 +version 0.0.0
 
 [^items wanted] > last-index-of
-  if. > [^search t] >> rec
-    t.length.eq 0
+  if?. > [^search t] >> rec
+    t.length?.eq 0
     -1
-    if.
-      t.head.eq search.wanted
-      t.length.minus 1
+    if?.
+      t.head?.eq search.wanted
+      t.length?.minus 1
       search.rec t.tail
   | items > @
 

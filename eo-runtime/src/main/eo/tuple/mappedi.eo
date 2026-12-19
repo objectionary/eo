@@ -13,7 +13,7 @@
 [^items func] > mappedi
   items.reducedi > @
     *
-    a.with > [^owner a x i] >>
+    a?.with > [^owner a x i] >>
       owner.func x i
 
   eq. ++> can-map-a-list-with-indexes
@@ -24,7 +24,7 @@
           2
           3
           4
-        i.times x > [x i]
+        i?.times x > [x i]
     *
       0
       2

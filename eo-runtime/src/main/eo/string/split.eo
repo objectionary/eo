@@ -27,28 +27,28 @@
             string
               bts.slice
                 start
-                current.minus start
+                current?.minus start
           if.
             or.
               size.eq 0
-              gt.
-                current.plus size
+              gt?.
+                current?.plus size
                 len
             owner.rec-split
               accum
               start
-              as-number.
-                current.plus 1
+              as-number?.
+                current?.plus 1
             if.
               delim.eq
                 bts.slice current size
               owner.rec-split
                 appended
-                as-number.
-                  current.plus size
-                as-number.
-                  current.plus size
-              owner.rec-split accum start (current.plus 1).as-number
+                as-number?.
+                  current?.plus size
+                as-number?.
+                  current?.plus size
+              owner.rec-split accum start (current?.plus 1)?.as-number
       |
         *
         0
@@ -102,9 +102,9 @@
       "".split "-"
     * ""
 
-  eq. ++> can-split-into-strings
-    length.
-      at.
+  eq?. ++> can-split-into-strings
+    length?.
+      at?.
         "hello world!".split " "
         1
     6

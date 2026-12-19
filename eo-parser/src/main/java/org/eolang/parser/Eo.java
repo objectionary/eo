@@ -277,12 +277,12 @@ final class Eo implements Iterable<Directive> {
     }
 
     private static int mark(final String body) {
-        final int arrow = body.indexOf(" >");
-        final int found;
-        if (arrow < 0) {
-            found = body.length();
-        } else {
-            found = arrow;
+        int found = body.length();
+        for (final String tail : new String[] {" >", " <T"}) {
+            final int idx = body.indexOf(tail);
+            if (idx >= 0 && idx < found) {
+                found = idx;
+            }
         }
         return found;
     }
@@ -428,7 +428,17 @@ final class Eo implements Iterable<Directive> {
             line = new LnBlank(span, tail);
         } else if (span.head() == '#') {
             line = new LnComment(span);
-        } else if (Eo.metaHead(span)) {
+        } else if (!Eo.metaHead(span) && Eo.alternativeIndex(span.body()) >= 0) {
+            line = Eo.alternative(span, tail);
+        } else {
+            line = Eo.headed(span);
+        }
+        return line;
+    }
+
+    private static Line headed(final Span span) {
+        final Line line;
+        if (Eo.metaHead(span)) {
             line = Eo.plussed(span);
         } else if (Eo.throwHead(span)) {
             line = new LnFormation(span);
@@ -442,6 +452,37 @@ final class Eo implements Iterable<Directive> {
             line = Eo.questioned(span);
         } else {
             line = Eo.applied(span);
+        }
+        return line;
+    }
+
+    private static int alternativeIndex(final String body) {
+        return Tokens.topLevelMarker(
+            body,
+            idx -> body.startsWith(" <T", idx)
+                && (idx + 3 == body.length() || body.charAt(idx + 3) == ' ')
+        );
+    }
+
+    private static Line alternative(final Span span, final boolean tail) {
+        final String body = span.body();
+        final int mark = Eo.alternativeIndex(body);
+        final Line line;
+        if (mark + 3 == body.length()) {
+            final Span bare = new Span(
+                " ".repeat(span.indent()).concat(body.substring(0, mark)), span.line()
+            );
+            line = new LnAlternative(bare, Eo.classify(bare, tail));
+        } else {
+            final String reason;
+            if (Eo.suffixAt(body, mark + 4)) {
+                reason = "a `<T` alternative cannot carry a name";
+            } else {
+                reason = "`<T` must stand at the end of a line";
+            }
+            line = (stack, globals, emit) -> {
+                throw new ParseError(span.line(), span.indent() + mark + 1, reason);
+            };
         }
         return line;
     }
@@ -736,8 +777,7 @@ final class Eo implements Iterable<Directive> {
         if (level.kind() == Kind.COMPACT_TUPLE || level.star()) {
             Eo.closeCompactTuple(level, emit);
         }
-        if (level.kind() == Kind.ONLY_PHI
-            && level.openness() != Openness.HCOMPLETED) {
+        if (level.kind() == Kind.ONLY_PHI) {
             emit.close();
         }
         emit.close();
@@ -773,21 +813,25 @@ final class Eo implements Iterable<Directive> {
             );
             emit.star();
             emit.close();
-        } else if (level.tupled()) {
+        } else if (level.tupled() && !level.recovered()) {
             emit.close();
         }
     }
 
     private static void beforeChild(final Level parent, final Emit emit) {
-        if ((parent.kind() == Kind.COMPACT_TUPLE || parent.star())
-            && !parent.tupled()
-            && parent.children() == parent.count()) {
-            emit.unnamedObject(
-                "Φ.tuple", parent.start(), parent.indent()
-            );
-            emit.star();
-            parent.openTuple();
+        final boolean compact = parent.kind() == Kind.COMPACT_TUPLE || parent.star();
+        if (parent.recovered()) {
+            if (compact && parent.tupled()) {
+                emit.close();
+            }
+        } else {
+            if (compact && parent.children() == parent.count()) {
+                emit.unnamedObject(
+                    "Φ.tuple", parent.start(), parent.indent()
+                );
+                emit.star();
+            }
+            parent.child();
         }
-        parent.child();
     }
 }

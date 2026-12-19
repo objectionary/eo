@@ -285,6 +285,7 @@ final class Stack {
             argues = under.argumentative();
             owner = under.governingFormation();
             under.observeVoid(kind, line, indent);
+            under.adopt(line, indent);
         }
         if (!this.levels.isEmpty()) {
             this.opener.beforeChild(this.top());
@@ -362,6 +363,7 @@ final class Stack {
             argues = under.argumentative();
             owner = under.governingFormation();
             under.observeVoid(kind, line, indent);
+            under.adopt(line, indent);
             this.opener.beforeChild(under);
         }
         final Level fresh = new Level(indent, line, kind, openness, parent, patom);

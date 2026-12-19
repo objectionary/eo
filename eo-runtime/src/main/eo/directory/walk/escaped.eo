@@ -13,16 +13,16 @@
 +version 0.0.0
 
 [char] > escaped
-  if. > @
+  if?. > @
     ".+()|^$[]\\".contains char
     "".joined
       * "\\" char
     char
 
-  eq. ++> can-escape-a-dot-of-a-glob
+  eq?. ++> can-escape-a-dot-of-a-glob
     escaped "."
     "\\."
 
-  eq. ++> can-keep-a-letter-of-a-glob-as-it-is
+  eq?. ++> can-keep-a-letter-of-a-glob-as-it-is
     escaped "a"
     "a"

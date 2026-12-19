@@ -38,7 +38,9 @@ import java.util.List;
  * vertical application arguments (§4.5) — {@code foo > [x] > bar} with
  * a body block is {@code [x] > bar} whose φ is {@code foo} applied to
  * that block. With horizontal args the φ is already a full application
- * and the line is {@link Openness#HCOMPLETED} — no body is accepted.
+ * and the line is {@link Openness#HCOMPLETED} — no body is accepted but
+ * a {@code <T} alternative of the φ (§3.17), which is why the φ
+ * {@code <o>} stays open until the level closes, whatever its openness.
  * A parenthesised φ counts as a full application too, so that a pair of
  * parentheses cannot turn a closed φ into an open one: {@code (foo x) >
  * [y] > bar} accepts no body, exactly as {@code foo x > [y] > bar} does
@@ -162,7 +164,7 @@ final class LnOnlyPhi implements Line {
         );
         new Marked(emit, suffix).apply();
         this.emitVoids(emit, params, origin);
-        this.emitPhi(emit, tokens, stack.top().openness() == Openness.OPEN);
+        this.emitPhi(emit, tokens);
     }
 
     private Tokens slot(
@@ -200,16 +202,13 @@ final class LnOnlyPhi implements Line {
         }
     }
 
-    private void emitPhi(final Emit emit, final Tokens tokens, final boolean open) {
+    private void emitPhi(final Emit emit, final Tokens tokens) {
         Emissions.expression(emit, "φ", tokens, this.span.line());
         if (!tokens.atEnd()) {
             throw new ParseError(
                 this.span.line(), this.span.indent() + tokens.cursor(),
                 "unexpected content in the body of an only-phi formation"
             );
-        }
-        if (!open) {
-            emit.close();
         }
     }
 

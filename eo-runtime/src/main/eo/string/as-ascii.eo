@@ -15,14 +15,14 @@
 [^text cant-read] > as-ascii
   if. > @
     text.as-bytes.size.eq 1
-    as-number.
+    as-number?.
       as-i16.
         00-.concat text.as-bytes
     cant-read
       "Can't read %x as an ASCII code, it is not a single byte".printf
         * text.as-bytes
 
-  eq. ++> can-read-the-code-of-a-letter-with-a-terminator-for-the-error
+  eq?. ++> can-read-the-code-of-a-letter-with-a-terminator-for-the-error
     "a".as-ascii T
     97
 

@@ -30,14 +30,14 @@
 +version 0.0.0
 
 [condition body] > while
-  if. > @
-    as-bool.
+  if?. > @
+    as-bool?.
       condition 0
     [^spec index] >> loop
       seq * > @
         current
-        if.
-          as-bool.
+        if?.
+          as-bool?.
             spec.condition next
           spec.loop next
           current
@@ -68,10 +68,10 @@
                 owner.^.^.array.length.gt owner.x.as-number > [^owner i] >>
                 seq * > [^owner i] >>
                   owner.^.sum.put
-                    owner.^.sum.as-number.plus
+                    owner.^.sum.as-number?.plus
                       owner.^.^.array.at owner.x.as-number
                   owner.x.put
-                    owner.x.as-number.plus 1
+                    owner.x.as-number?.plus 1
       array.length
     * > array
       1
@@ -90,14 +90,14 @@
               if. > @
                 outer.^.array.length.eq 0
                 outer.sum.put
-                  outer.sum.as-number.plus
+                  outer.sum.as-number?.plus
                     outer.^.array.at 0
                 while
                   owner.outer.^.array.length.gt owner.x.as-number > [^owner i] >>
                   seq * > [^owner i] >>
                     owner.outer.sum.put
-                      owner.outer.sum.as-number.plus (owner.outer.^.array.at i)
-                    owner.x.put (owner.x.as-number.plus 1)
+                      owner.outer.sum.as-number?.plus (owner.outer.^.array.at i)
+                    owner.x.put (owner.x.as-number?.plus 1)
       array.length
     * > array
       1
@@ -119,9 +119,9 @@
                     owner.outer.^.array.length.gt owner.x.as-number
                     seq *
                       owner.outer.sum.put
-                        owner.outer.sum.as-number.plus
+                        owner.outer.sum.as-number?.plus
                           owner.outer.^.array.at owner.x.as-number
-                      owner.x.put (owner.x.as-number.plus 1)
+                      owner.x.put (owner.x.as-number?.plus 1)
                       true
                     false
                   true > [i]
@@ -146,9 +146,9 @@
                     owner.outer.^.array.length.gt owner.x.as-number
                     seq *
                       owner.outer.sum.put
-                        owner.outer.sum.as-number.plus
+                        owner.outer.sum.as-number?.plus
                           owner.outer.^.array.at owner.x.as-number
-                      owner.x.put (owner.x.as-number.plus 1)
+                      owner.x.put (owner.x.as-number?.plus 1)
                       true
                     false
                   true > [i]
@@ -189,7 +189,7 @@
           while > @
             2.gt owner.x.as-number > [^owner i] >>
             owner.x.put > [^owner i] >>
-              owner.x.as-number.plus 1
+              owner.x.as-number?.plus 1
       2
 
   not. ++> can-return-the-last-dataized-object-with-a-false-condition
@@ -203,9 +203,9 @@
         0
         [x]
           while > @
-            owner.x.as-number.eq 0 > [^owner i] >>
+            owner.x.as-number?.eq 0 > [^owner i] >>
             owner.x.put > [^owner i] >>
-              owner.x.as-number.plus 1
+              owner.x.as-number?.plus 1
 
   ++> can-run-hundreds-of-cycles
     199.eq > @
@@ -222,6 +222,6 @@
         2
         [x]
           while > @
-            owner.x.as-number.lt 6 > [^owner i] >>
+            owner.x.as-number?.lt 6 > [^owner i] >>
             owner.x.put > [^owner i] >>
-              owner.x.as-number.plus 1
+              owner.x.as-number?.plus 1

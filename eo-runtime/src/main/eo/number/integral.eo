@@ -30,7 +30,7 @@
                 i.lt iter.mem.n
                 seq *
                   iter.sum.put
-                    iter.sum.as-number.plus
+                    iter.sum.as-number?.plus
                       iter.mem.subsection
                         iter.mem.a.plus (i.times step)
                         iter.mem.a.plus ((i.plus 1).times step)
@@ -65,10 +65,10 @@
           100
       2499.75
       1.0e-7
-    lte. > [value operand err] > close-to
-      minus.
-        abs.
-          value.minus operand
+    lte?. > [value operand err] > close-to
+      minus?.
+        abs?.
+          value?.minus operand
         err
       0
 
@@ -82,10 +82,10 @@
           15
       49.5
       1.0e-7
-    lte. > [value operand err] > close-to
-      minus.
-        abs.
-          value.minus operand
+    lte?. > [value operand err] > close-to
+      minus?.
+        abs?.
+          value?.minus operand
         err
       0
 
@@ -99,10 +99,10 @@
           100
       333
       1.0e-7
-    lte. > [value operand err] > close-to
-      minus.
-        abs.
-          value.minus operand
+    lte?. > [value operand err] > close-to
+      minus?.
+        abs?.
+          value?.minus operand
         err
       0
 
@@ -127,10 +127,10 @@
           1
       0.5
       1.0e-7
-    lte. > [value operand err] > close-to
-      minus.
-        abs.
-          value.minus operand
+    lte?. > [value operand err] > close-to
+      minus?.
+        abs?.
+          value?.minus operand
         err
       0
 
@@ -144,22 +144,21 @@
           10
       50
       1.0e-7
-    lte. > [value operand err] > close-to
-      minus.
-        abs.
-          value.minus operand
+    lte?. > [value operand err] > close-to
+      minus?.
+        abs?.
+          value?.minus operand
         err
       0
 
-  eq. ++> can-recover-from-partitions-at-the-precision-boundary
-    42
-    recovered
+  ++> can-recover-from-partitions-at-the-precision-boundary
+    42.eq > @
       0.integral
         I
         0
         1
         9007199254740992
-      42
+        42 <T
 
   integral. --> stops-on-fractional-partitions
     0

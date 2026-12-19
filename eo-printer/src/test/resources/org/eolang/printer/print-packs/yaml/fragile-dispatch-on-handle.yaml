@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# #10281: a fragile dispatch whose receiver is a handle, named with `>>`
+# somewhere else in the same formation, lost its `?` on printing, so
+# "h?.size" came back as "h.size".
+penalties:
+  INDENT: 2
+  BRACKET: 19
+  EXCESS: 3
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [] > main
+    plus. > @
+      h?.size
+      x?.read >> h
+        42
+printed: |
+  [] > main
+    plus. > @
+      size?.
+        x?.read 42 >> h
+      h

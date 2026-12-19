@@ -24,7 +24,7 @@
           4
           2
           5
-        x.gt 2 > [x]
+        x?.gt 2 > [x]
     *
       3
       4
@@ -37,5 +37,5 @@
           true
           false
           true
-        x.not > [x]
+        x?.not > [x]
     * false

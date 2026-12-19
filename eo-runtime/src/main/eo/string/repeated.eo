@@ -15,14 +15,15 @@
   if. > @
     or.
       0.gt times
-      times.is-integer.not
+      times?.is-integer?.not
     cant-repeat
-      times.is-finite.if
+      if?.
+        times?.is-finite
         "Can't repeat text %f times".printf
           * times
         "Can't repeat text %s times".printf
           *
-            string times.as-scientific
+            string times?.as-scientific
     string
       [^owner n] >> rec-repeated
         if. > @
@@ -30,11 +31,11 @@
           --
           if.
             0.eq
-              n.mod 2
+              n?.mod 2
             twice
             concat.
               half.concat >> twice
-                owner.rec-repeated (n.div 2).floor >> half!
+                owner.rec-repeated (n?.div 2)?.floor >> half!
               owner.text.as-bytes
       | times
 
@@ -78,8 +79,8 @@
 
   eq. ++> can-repeat-a-text-twenty-thousand-times
     20000
-    size.
-      as-bytes.
+    size?.
+      as-bytes?.
         "x".repeated 20000
 
   eq. ++> can-repeat-a-text-with-a-terminator-for-the-error

@@ -21,10 +21,10 @@
           each. > @
             * 1 2 3
             owner.sum.put > [^owner x] >>
-              owner.sum.as-number.plus x
+              owner.sum.as-number?.plus x
       6
 
-  eq. ++> can-return-the-result-of-the-last-call
+  eq?. ++> can-return-the-result-of-the-last-call
     each.
       *
         1
@@ -41,7 +41,7 @@
           each. > @
             * 10 20 30
             owner.sum.put > [^owner x] >>
-              owner.sum.as-number.plus x
+              owner.sum.as-number?.plus x
       60
 
   ++> can-walk-a-single-element-list
@@ -52,7 +52,7 @@
           each. > @
             * 7
             owner.sum.put > [^owner x] >>
-              owner.sum.as-number.plus x
+              owner.sum.as-number?.plus x
       7
 
   tuple.empty.each ++> can-walk-an-empty-list

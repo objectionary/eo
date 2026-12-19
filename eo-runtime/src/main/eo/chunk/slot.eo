@@ -18,9 +18,9 @@
       0
       size
     parent.id > id
-    if. > [^view object] > put
-      and.
-        view.size.gt 0
+    if?. > [^view object] > put
+      and?.
+        view.size?.gt 0
         object.size.gt view.size
       T
         "Can't put %d bytes into a chunk sized %d bytes; call .resized first to grow it".printf
@@ -113,8 +113,8 @@
     malloc.of > @
       16
       [mem]
-        and. > @
-          part.size.eq 4
+        and?. > @
+          part.size?.eq 4
           part.id.eq mem.id
         mem.slot 2 4 > part
 
@@ -149,7 +149,7 @@
             right
             left.put 01-02-03-04
             right.put 05-06-07-08
-            and.
+            and?.
               left.get.eq 01-02-03-04
               right.get.eq 05-06-07-08
           mem.slot 0 4 > left

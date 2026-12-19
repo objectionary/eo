@@ -16,13 +16,13 @@
 
 [^num cant-convert] > as-i64
   [^owner exp negative mantissa cant] >>
-    if. > @
-      or.
-        exp.eq 2047
-        or.
-          exp.gt 1086
-          and.
-            exp.eq 1086
+    if?. > @
+      or?.
+        exp?.eq 2047
+        or?.
+          exp?.gt 1086
+          and?.
+            exp?.eq 1086
             not.
               negative.and
                 mantissa.eq 00-10-00-00-00-00-00-00
@@ -30,8 +30,8 @@
         "Can't convert number %s to i64 because it's out of i64 bounds".printf
           *
             string
-              if. > [value exponent signed written] >> shown
-                exponent.eq 1086
+              if?. > [value exponent signed written] >> shown
+                exponent?.eq 1086
                 signed.if
                   "-".as-bytes.concat written
                   written
@@ -41,23 +41,23 @@
                 exp
                 negative
                 [^convert upper lower acc] >> digits
-                  if. > @
-                    and.
-                      upper.eq 0
-                      lower.eq 0
+                  if?. > @
+                    and?.
+                      upper?.eq 0
+                      lower?.eq 0
                     acc
                     convert.digits
-                      number (upper.div 10).floor!
+                      number (upper?.div 10)?.floor!
                       number
                         floor. ((number rem).div 10) >> lowerq!
-                      concat.
+                      concat?.
                         as-char.
                           plus.
                             minus.
                               number
-                                plus. >> rem!
-                                  times.
-                                    upper.minus ((upper.div 10).floor.times 10)
+                                plus?. >> rem!
+                                  times?.
+                                    upper?.minus ((upper?.div 10)?.floor?.times 10)
                                     4294967296
                                   lower
                               times. (number lowerq) 10
@@ -65,31 +65,32 @@
                         acc
                 |
                   high
-                  times.
-                    minus.
-                      mantissa.as-i64.as-number >> mant
-                      times.
-                        floor. (mant.div 2097152) >> high
+                  times?.
+                    minus?.
+                      mantissa.as-i64?.as-number >> mant
+                      times?.
+                        floor?. (mant?.div 2097152) >> high
                         2097152
                     2048
                   --
-      if.
-        exp.lt 1023
+      if?.
+        exp?.lt 1023
         00-00-00-00-00-00-00-00.as-i64
-        if.
-          exp.eq 1086
+        if?.
+          exp?.eq 1086
           80-00-00-00-00-00-00-00.as-i64
           negative.if
-            magnitude.not.as-i64.plus 00-00-00-00-00-00-00-01.as-i64
-            as-i64.
-              if. >> magnitude
-                exp.gte 1075
-                mantissa.left
-                  exp.minus 1075
-                mantissa.right
-                  1075.minus exp
+            plus?.
+              as-i64?.
+                not?.
+                  if?. >> magnitude
+                    exp?.gte 1075
+                    mantissa.left (exp?.minus 1075)
+                    mantissa.right (1075.minus exp)
+              00-00-00-00-00-00-00-01.as-i64
+            magnitude?.as-i64
   | > @
-    as-number.
+    as-number?.
       as-i64.
         right.
           num.as-bytes.and 7F-F0-00-00-00-00-00-00
@@ -102,26 +103,28 @@
       00-10-00-00-00-00-00-00
     cant-convert
 
-  eq. ++> can-convert-a-fraction-below-one-to-zero
-    0.5.as-i64.as-bytes
+  eq?. ++> can-convert-a-fraction-below-one-to-zero
+    0.5.as-i64?.as-bytes
     00-00-00-00-00-00-00-00
 
-  eq. ++> can-convert-a-large-number-with-a-left-shift
-    1000000000000000000.as-i64.as-bytes
+  eq?. ++> can-convert-a-large-number-with-a-left-shift
+    1000000000000000000.as-i64?.as-bytes
     0D-E0-B6-B3-A7-64-00-00
 
-  eq. ++> can-convert-negative-zero-to-zero
-    -0.as-i64.as-bytes
+  eq?. ++> can-convert-negative-zero-to-zero
+    -0.as-i64?.as-bytes
     00-00-00-00-00-00-00-00
 
-  eq. ++> can-convert-the-long-minimum-boundary
-    -9223372036854775808.as-i64.as-bytes
+  eq?. ++> can-convert-the-long-minimum-boundary
+    -9223372036854775808.as-i64?.as-bytes
     80-00-00-00-00-00-00-00
 
-  42.as-i64.as-bytes.eq 00-00-00-00-00-00-00-2A ++> can-convert-the-origin-number
+  eq?. ++> can-convert-the-origin-number
+    42.as-i64?.as-bytes
+    00-00-00-00-00-00-00-2A
 
-  eq. ++> can-convert-the-origin-number-with-a-terminator-for-the-error
-    as-bytes.
+  eq?. ++> can-convert-the-origin-number-with-a-terminator-for-the-error
+    as-bytes?.
       42.as-i64 T
     00-00-00-00-00-00-00-2A
 
@@ -145,12 +148,12 @@
     9.223372036854776e18.as-i64
       i64 71-0B-E6-2D-94-C7-38-5A > [x]
 
-  eq. ++> can-truncate-a-negative-toward-zero
-    -3.7.as-i64.as-bytes
+  eq?. ++> can-truncate-a-negative-toward-zero
+    -3.7.as-i64?.as-bytes
     FF-FF-FF-FF-FF-FF-FF-FD
 
-  eq. ++> can-truncate-a-positive-toward-zero
-    3.7.as-i64.as-bytes
+  eq?. ++> can-truncate-a-positive-toward-zero
+    3.7.as-i64?.as-bytes
     00-00-00-00-00-00-00-03
 
   1.0e30.as-i64 --> stops-on-converting-a-huge-number

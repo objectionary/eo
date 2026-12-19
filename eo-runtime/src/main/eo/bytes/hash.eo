@@ -14,25 +14,25 @@
 [^data] > hash
   size. >> length!
     data.as-bytes >> b!
-  if. > [^owner acc index] >> rec-hash-code
-    index.eq
+  if?. > [^owner acc index] >> rec-hash-code
+    index?.eq
       number length
-    acc.as-number
+    acc?.as-number
     owner.rec-hash-code
-      plus.
-        31.as-i64.times acc
+      plus?.
+        31.as-i64?.times acc
         as-i64.
           00-00-00-00-00-00-00.concat
             b.slice index 1
-      as-number.
-        index.plus 1
+      as-number?.
+        index?.plus 1
   | > @
     0.as-i64
     0
 
-  and. ++> can-hash-a-bool-into-a-number
-    true.hash.as-bytes.size.eq 8
-    false.hash.as-bytes.size.eq 8
+  and?. ++> can-hash-a-bool-into-a-number
+    true.hash?.as-bytes?.size?.eq 8
+    false.hash?.as-bytes?.size?.eq 8
 
   ++> can-hash-an-integer-into-an-integer
     1.eq > @
@@ -42,16 +42,16 @@
         number inthash
 
   ++> can-hash-equal-numbers-alike
-    num.hash.eq num.hash > @
+    num.hash?.eq num.hash > @
     123456789012345680 > num
 
-  42.hash.eq 42.hash ++> can-hash-equal-integers-alike
+  42.hash?.eq 42.hash ++> can-hash-equal-integers-alike
 
-  not. ++> can-hash-different-integers-apart
-    42.hash.eq 24.hash
+  not?. ++> can-hash-different-integers-apart
+    42.hash?.eq 24.hash
 
-  not. ++> can-hash-integers-of-different-signs-apart
-    42.hash.eq -42.hash
+  not?. ++> can-hash-integers-of-different-signs-apart
+    42.hash?.eq -42.hash
 
   ++> can-hash-a-string-into-an-integer
     1.eq > @
@@ -60,13 +60,13 @@
           "hello".hash >> strhash!
         number strhash
 
-  "Hello".hash.eq "Hello".hash ++> can-hash-equal-strings-alike
+  "Hello".hash?.eq "Hello".hash ++> can-hash-equal-strings-alike
 
-  not. ++> can-hash-strings-of-the-same-length-apart
-    "one".hash.eq "two".hash
+  not?. ++> can-hash-strings-of-the-same-length-apart
+    "one".hash?.eq "two".hash
 
-  not. ++> can-hash-different-strings-apart
-    "hello".hash.eq "bye!!!".hash
+  not?. ++> can-hash-different-strings-apart
+    "hello".hash?.eq "bye!!!".hash
 
   ++> can-hash-an-abstract-object-into-an-integer
     1.eq > @
@@ -78,13 +78,13 @@
     I > obj
 
   ++> can-hash-equal-abstract-objects-alike
-    value.hash.eq value.hash > @
+    value.hash?.eq value.hash > @
     I > obj
     obj 42 > value
 
   ++> can-hash-different-abstract-objects-apart
-    not. > @
-      eq.
+    not?. > @
+      eq?.
         hash.
           obj 42
         hash.
@@ -99,16 +99,16 @@
         number flthash
 
   ++> can-hash-equal-floats-alike
-    emergency.hash.eq emergency.hash > @
+    emergency.hash?.eq emergency.hash > @
     0.911 > emergency
 
   ++> can-hash-equal-big-values-alike
-    bigval.hash.eq > @
+    bigval.hash?.eq > @
       hash.
         4.242e43 >> bigval!
 
-  not. ++> can-hash-different-floats-apart
-    3.14.hash.eq 2.72.hash
+  not?. ++> can-hash-different-floats-apart
+    3.14.hash?.eq 2.72.hash
 
-  not. ++> can-hash-floats-of-different-signs-apart
-    3.22.hash.eq -3.22.hash
+  not?. ++> can-hash-floats-of-different-signs-apart
+    3.22.hash?.eq -3.22.hash

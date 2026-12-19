@@ -20,8 +20,8 @@
 
 [text] > stderr
   seq * > @
-    write.
-      os.is-windows.if
+    write?.
+      os.is-windows?.if
         [sys] >> impl
           [^device payload] > write
             next. > @
@@ -36,10 +36,10 @@
                     code
                     if.
                       lt.
-                        number (block.sink.device.sys.write block.sink.device.sys.descriptor part part.size)! >> code
-                        part.size
+                        number (block.sink.device.sys.write block.sink.device.sys.descriptor part part?.size)! >> code
+                        part?.size
                       block.sink.output-block.next
-                        part.slice code (part.size.minus code)
+                        part?.slice code (part?.size?.minus code)
                       block.sink.output-block
               payload
         |
@@ -75,7 +75,7 @@
 
   stderr "" ++> can-print-an-empty-string
 
-  eq. ++> can-print-the-same-string-consistently-across-repeated-calls
+  eq?. ++> can-print-the-same-string-consistently-across-repeated-calls
     stderr "Repeatable message\n"
     stderr "Repeatable message\n"
 
@@ -85,6 +85,6 @@
     stderr "First line\n"
     stderr "Second line\n"
 
-  eq. ++> can-return-true-after-printing-to-stderr
+  eq?. ++> can-return-true-after-printing-to-stderr
     stderr "Checking the return value\n"
     true

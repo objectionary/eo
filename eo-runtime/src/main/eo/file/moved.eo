@@ -9,50 +9,52 @@
 +version 0.0.0
 
 [^entry target] > moved
-  if. > @
-    renamed.code.eq 0
+  if?. > @
+    eq?.
+      code?.
+        called?. >> renamed
+          os.is-windows?.if
+            win32.rename entry.pathname target
+            posix.rename entry.pathname target
+      0
     file target
     T
       "Can't move the file '%s' to '%s': %s".printf
         *
           entry.pathname
           target
-          message.
-            called. >> renamed
-              os.is-windows.if
-                win32.rename entry.pathname target
-                posix.rename entry.pathname target
+          renamed?.message
 
   ++> can-move-a-directory
-    and. > @
-      exists.
-        d.as-file.moved
+    and?. > @
+      exists?.
+        d?.as-file?.moved
           "%s.dest".printf
             * d
-      d.as-file.exists.not
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
+      d?.as-file?.exists?.not
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path > d
 
   ++> can-move-a-file
-    and. > @
-      exists.
-        temp.moved
+    and?. > @
+      exists?.
+        temp?.moved
           "%s.dest".printf
-            * temp.pathname
-      temp.exists.not
+            * temp?.pathname
+      temp?.exists?.not
     mktemp.tmpfile > temp
 
   ++> can-overwrite-an-existing-destination-on-moving
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
-        source.open
+        source?.open
           "w"
           x.write "first" > [x]
           T
-        copy.open
+        copy?.open
           "w"
           x.write "second" > [x]
           T
-        source.moved dest
+        source?.moved dest
         "first".eq
           malloc.of
             5
@@ -66,16 +68,16 @@
                   T
                 m
     mktemp.tmpfile > copy
-    copy.pathname > dest
+    copy?.pathname > dest
     mktemp.tmpfile > source
 
   ++> can-preserve-content-after-moving
     seq * > @
-      temp.open
+      temp?.open
         "w"
         x.write "Hello, world" > [x]
         T
-      temp.moved dest
+      temp?.moved dest
       "Hello, world".eq
         malloc.of
           12
@@ -89,8 +91,9 @@
                 T
               m
     "%s.dest".printf > dest
-      * temp.pathname
+      * temp?.pathname
     mktemp.tmpfile > temp
 
-  mktemp.tmpfile.deleted.moved --> stops-on-moving-an-absent-file
+  moved?. --> stops-on-moving-an-absent-file
+    mktemp.tmpfile?.deleted
     "irrelevant-target"

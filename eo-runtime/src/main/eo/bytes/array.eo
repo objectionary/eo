@@ -11,14 +11,14 @@
 
 [^data] > array
   data.size >> length!
-  if. > [^owner tup index] >> slice-byte
-    index.lt
+  if?. > [^owner tup index] >> slice-byte
+    index?.lt
       number length
     owner.slice-byte
       tup.with
         owner.data.slice index 1
-      as-number.
-        index.plus 1
+      as-number?.
+        index?.plus 1
     tup
   | > @
     *

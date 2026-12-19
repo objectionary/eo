@@ -12,16 +12,16 @@
 +version 0.0.0
 
 [^items func] > eachi
-  if. > [^owner rest index] >> rec
-    rest.length.eq 0
+  if?. > [^owner rest index] >> rec
+    rest?.length?.eq 0
     true
-    if.
-      rest.length.eq 1
-      owner.func rest.head index
+    if?.
+      rest?.length?.eq 1
+      owner.func rest?.head index
       seq *
-        owner.func rest.head index
+        owner.func rest?.head index
         owner.rec
-          rest.tail
+          rest?.tail
           index.plus 1
   | > @
     items.reversed
@@ -35,7 +35,7 @@
           eachi. > @
             * 1 2 3
             owner.sum.put > [^owner x i] >>
-              plus.
-                owner.sum.as-number.plus x
+              plus?.
+                owner.sum.as-number?.plus x
                 i
       9

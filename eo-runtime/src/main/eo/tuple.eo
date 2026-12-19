@@ -19,7 +19,7 @@
           index.floor.eq index
         or.
           0.gt index
-          items.length.lte index
+          items.length?.lte index
       fallback
         printf. >> failure
           if.
@@ -35,20 +35,20 @@
                 as-scientific.
                   number i! >> idx
       if. > [^lookup tup] >> at-fast
-        0.eq tup.length
+        0.eq tup?.length
         lookup.fallback failure
-        if.
-          tup.length.eq target
-          tup.head
+        if?.
+          tup?.length?.eq target
+          tup?.head
           lookup.at-fast
             if.
-              target.lte tup.jump.destination
-              tup.jump
-              tup.tail
+              target.lte tup?.jump?.destination
+              tup?.jump
+              tup?.tail
       | items
     number >> target
       plus. >>!
-        number ((0.gt idx).if (items.length.plus idx) idx)! >> index
+        number ((0.gt idx).if (items.length?.plus idx) idx)! >> index
         1
   tuple > empty
     T "Can't get tail from the empty tuple"
@@ -56,64 +56,64 @@
     0
   last > head
   [cell size distance] >>
-    as-number. > destination
-      size.minus distance
-    if. > [^link tup] >> seek
-      tup.length.eq link.destination
+    as-number?. > destination
+      size?.minus distance
+    if?. > [^link tup] >> seek
+      tup?.length?.eq link.destination
       tup
-      link.seek tup.tail
+      link.seek tup?.tail
     | cell > @
   | > jump
     $
     length
-    as-number.
-      if. > [^cell size w] >> span
-        or.
-          size.eq w
-          size.eq
-            w.times 2
+    as-number?.
+      if?. > [^cell size w] >> span
+        or?.
+          size?.eq w
+          size?.eq
+            w?.times 2
         w
         cell.span
-          as-number.
-            if.
-              size.lt w
+          as-number?.
+            if?.
+              size?.lt w
               size
-              size.minus w
-          as-number.
-            times.
-              w.plus -1
+              size?.minus w
+          as-number?.
+            times?.
+              w?.plus -1
               0.5
       |
         length
         [^cell size power] >> weight
-          if. > @
-            size.lt
+          if?. > @
+            size?.lt
               number (power.times 2)! >> twice
             power.plus -1
             cell.weight size twice
-        | (length.plus 1) 1
+        | (length?.plus 1) 1
   count > length
   prior > tail
   tuple > [^items x] > with
     items
     x
-    as-number.
-      items.length.plus 1
+    as-number?.
+      items.length?.plus 1
 
   ++> can-add-an-item
-    and. > @
-      and.
-        and.
-          eq.
+    and?. > @
+      and?.
+        and?.
+          eq?.
             array.at 0
             1
-          eq.
+          eq?.
             array.at 1
             2
-        eq.
+        eq?.
           array.at 2
           3
-      eq.
+      eq?.
         array.at 3
         "with"
     with. > array
@@ -124,19 +124,19 @@
       "with"
 
   ++> can-be-a-bound-attribute-of-one-item
-    and. > @
-      eq.
+    and?. > @
+      eq?.
         tup.at 0
         100
       tup.length.eq 1
     * 100 > tup
 
   ++> can-be-a-bound-attribute-of-two-items
-    and. > @
-      eq.
+    and?. > @
+      eq?.
         array.at 0
         1
-      eq.
+      eq?.
         array.at 1
         2
     * > array
@@ -149,15 +149,15 @@
     * > tup
 
   ++> can-build-a-tuple-fluently
-    and. > @
-      and.
-        eq.
+    and?. > @
+      and?.
+        eq?.
           array.at 0
           1
-        eq.
+        eq?.
           array.at 1
           2
-      eq.
+      eq?.
         array.at 2
         3
     with. > array
@@ -167,15 +167,15 @@
       3
 
   ++> can-build-a-tuple-fluently-when-indented
-    and. > @
-      and.
-        eq.
+    and?. > @
+      and?.
+        eq?.
           array.at 0
           1
-        eq.
+        eq?.
           array.at 1
           2
-      eq.
+      eq?.
         array.at 2
         3
     with. > array
@@ -185,15 +185,15 @@
       3
 
   ++> can-build-an-empty-tuple-with-an-indented-keyword
-    and. > @
-      and.
-        eq.
+    and?. > @
+      and?.
+        eq?.
           array.at 0
           1
-        eq.
+        eq?.
           array.at 1
           2
-      eq.
+      eq?.
         array.at 2
         3
     with. > array
@@ -213,13 +213,13 @@
       2
       3
 
-  eq. ++> can-create-an-empty-tuple-with-a-number
+  eq?. ++> can-create-an-empty-tuple-with-a-number
     at.
       tuple.empty.with 3
       0
     3
 
-  tuple.empty.jump.destination.eq ++> can-get-the-jump-distance-of-an-empty-tuple
+  tuple.empty.jump.destination?.eq ++> can-get-the-jump-distance-of-an-empty-tuple
     0
 
   tuple.empty.length.eq 0 ++> can-get-the-length-of-an-empty-tuple
@@ -314,13 +314,14 @@
       1
       3
       7
-    distances.is-empty.if > [^owner cell distances] > check
+    if?. > [^owner cell distances] > check
+      distances?.is-empty
       true
-      and.
-        eq.
-          cell.length.minus cell.jump.destination
-          distances.head
-        owner.check cell.tail distances.tail
+      and?.
+        eq?.
+          cell?.length?.minus cell?.jump?.destination
+          distances?.head
+        owner.check cell?.tail distances?.tail
 
   eq. ++> can-make-a-tuple-through-special-syntax
     length.
@@ -409,7 +410,7 @@
       1
       T
 
-  eq. ++> can-take-the-first-item-by-a-negative-index
+  eq?. ++> can-take-the-first-item-by-a-negative-index
     at.
       *
         0
@@ -428,7 +429,7 @@
         3
     3
 
-  eq. ++> can-take-the-last-item-by-a-negative-index
+  eq?. ++> can-take-the-last-item-by-a-negative-index
     at.
       *
         0

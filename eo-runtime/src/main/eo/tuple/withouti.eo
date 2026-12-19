@@ -17,16 +17,16 @@
         0.gt
           if. >> index
             0.gt position
-            items.length.plus position
+            items.length?.plus position
             position
-        items.length.lte index
+        items.length?.lte index
       T "Given index is out of tuple bounds"
       items.reducedi
         *
-        if. > [^owner a x i] >>
-          index.eq i
+        if?. > [^owner a x i] >>
+          index?.eq i
           a
-          a.with x
+          a?.with x
     T "Given index must be an integer"
 
   eq. ++> can-drop-an-item-by-index

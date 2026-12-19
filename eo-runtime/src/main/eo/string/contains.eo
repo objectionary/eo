@@ -8,16 +8,16 @@
 +version 0.0.0
 
 [^text substring] > contains
-  gte. > @
+  gte?. > @
     text.index-of substring
     0
 
   "Hello, world!".contains "o, wo" ++> can-contain-a-substring
 
-  not. ++> can-tell-a-long-text-does-not-contain-an-absent-substring
-    contains.
+  not?. ++> can-tell-a-long-text-does-not-contain-an-absent-substring
+    contains?.
       "x".repeated 500
       "y"
 
-  not. ++> can-tell-it-does-not-contain-an-absent-substring
+  not?. ++> can-tell-it-does-not-contain-an-absent-substring
     "Hello, world!".contains "Hey"

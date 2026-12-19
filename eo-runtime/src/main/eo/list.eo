@@ -38,7 +38,7 @@
     items.tup.slice
       start
       end
-  list items.tup.tail > [^items] > tail
+  list items.tup?.tail > [^items] > tail
   list > [^items x] > with
     items.tup.with x
   list > [^items index item] > withi
@@ -89,7 +89,7 @@
         2
         3
         4
-      x.gt 2 > [x]
+      x?.gt 2 > [x]
     *
       3
       4
@@ -105,7 +105,7 @@
       6
       7
 
-  eq. ++> can-get-an-item-of-the-tuple
+  eq?. ++> can-get-an-item-of-the-tuple
     at.
       list *
         7
@@ -140,7 +140,7 @@
         1
         2
         3
-      x.times 2 > [x]
+      x?.times 2 > [x]
     *
       2
       4
@@ -152,7 +152,7 @@
         1
         2
         3
-      x.plus i > [x i]
+      x?.plus i > [x i]
     *
       1
       3

@@ -42,8 +42,8 @@
         idx
         search.rec-index-of
           end
-          as-number.
-            idx.plus 1
+          as-number?.
+            idx?.plus 1
 
   eq. ++> can-find-a-present-substring-in-utf-text
     3
@@ -55,7 +55,7 @@
 
   eq. ++> can-find-no-index-of-an-absent-substring-in-a-long-text
     -1
-    index-of.
+    index-of?.
       "x".repeated 500
       "y"
 

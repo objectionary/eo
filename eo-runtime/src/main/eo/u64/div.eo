@@ -14,74 +14,75 @@
 +version 0.0.0
 
 [^num b cant-divide] > div
-  if. > @
-    d.as-bytes.eq 00-00-00-00-00-00-00-00
+  if?. > @
+    eq?.
+      as-bytes?.
+        b?.as-u64 >> d
+      00-00-00-00-00-00-00-00
     cant-divide
       "Can't divide %x by u64 zero".printf
         * num.as-bytes
-    if.
-      eq.
-        d.as-bytes.and 80-00-00-00-00-00-00-00
+    if?.
+      eq?.
+        d?.as-bytes?.and 80-00-00-00-00-00-00-00
         80-00-00-00-00-00-00-00
-      if.
-        num.gte b.as-u64
+      if?.
+        num.gte b?.as-u64
         u64 00-00-00-00-00-00-00-01
         u64 00-00-00-00-00-00-00-00
       plus.
         u64
-          left. >> q0
-            as-bytes.
+          left?. >> q0
+            as-bytes?.
               div.
                 i64
                   num.as-bytes.right 1
-                i64
-                  as-bytes.
-                    b.as-u64 >> d
+                i64 d?.as-bytes
             1
-        if.
+        if?.
           gte.
             num.minus
               times.
                 u64 q0
-                b.as-u64
-            b.as-u64
+                b?.as-u64
+            b?.as-u64
           u64 00-00-00-00-00-00-00-01
           u64 00-00-00-00-00-00-00-00
 
-  eq. ++> can-divide-a-small-value-by-a-larger-divisor
-    00-00-00-00-00-00-00-0A.as-u64.div 80-00-00-00-00-00-00-00.as-u64
+  eq?. ++> can-divide-a-small-value-by-a-larger-divisor
+    00-00-00-00-00-00-00-0A.as-u64?.div 80-00-00-00-00-00-00-00.as-u64
     00-00-00-00-00-00-00-00.as-u64
 
-  eq. ++> can-divide-by-a-large-divisor
-    FF-FF-FF-FF-FF-FF-FF-FF.as-u64.div 80-00-00-00-00-00-00-00.as-u64
+  eq?. ++> can-divide-by-a-large-divisor
+    FF-FF-FF-FF-FF-FF-FF-FF.as-u64?.div 80-00-00-00-00-00-00-00.as-u64
     00-00-00-00-00-00-00-01.as-u64
 
-  eq. ++> can-divide-by-one
-    FF-FF-FF-FF-FF-FF-FF-FF.as-u64.div 00-00-00-00-00-00-00-01.as-u64
+  eq?. ++> can-divide-by-one
+    FF-FF-FF-FF-FF-FF-FF-FF.as-u64?.div 00-00-00-00-00-00-00-01.as-u64
     FF-FF-FF-FF-FF-FF-FF-FF.as-u64
 
-  eq. ++> can-divide-with-a-remainder
-    00-00-00-00-00-00-00-2A.as-u64.div 00-00-00-00-00-00-00-05.as-u64
+  eq?. ++> can-divide-with-a-remainder
+    00-00-00-00-00-00-00-2A.as-u64?.div 00-00-00-00-00-00-00-05.as-u64
     00-00-00-00-00-00-00-08.as-u64
 
-  eq. ++> can-divide-without-a-sign
-    FF-FF-FF-FF-FF-FF-FF-FF.as-u64.div 00-00-00-00-00-00-00-02.as-u64
+  eq?. ++> can-divide-without-a-sign
+    FF-FF-FF-FF-FF-FF-FF-FF.as-u64?.div 00-00-00-00-00-00-00-02.as-u64
     7F-FF-FF-FF-FF-FF-FF-FF.as-u64
 
   eq. ++> can-recover-from-division-by-zero
     u64 00-00-00-00-00-00-00-2A
-    00-00-00-00-00-00-00-02.as-u64.div
+    00-00-00-00-00-00-00-02.as-u64?.div
       00-00-00-00-00-00-00-00.as-u64
       u64 00-00-00-00-00-00-00-2A > [x]
 
   eq. ++> can-recover-from-division-by-zero-after-reading-the-message
     u64 00-00-00-00-00-00-00-2A
-    FF-FF-FF-FF-FF-FF-FF-FF.as-u64.div
+    FF-FF-FF-FF-FF-FF-FF-FF.as-u64?.div
       00-00-00-00-00-00-00-00.as-u64
       seq * > [x]
         x
         u64 00-00-00-00-00-00-00-2A
 
-  div. --> stops-on-division-by-zero
+  div?. --> stops-on-division-by-zero
     00-00-00-00-00-00-00-02.as-u64
     00-00-00-00-00-00-00-00.as-u64

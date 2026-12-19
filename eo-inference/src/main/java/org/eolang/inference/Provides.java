@@ -83,7 +83,9 @@ import org.xembly.Directives;
  * the atom. The {@code returns} cell keeps the first alone, which is enough
  * for {@link Roles} to tell an atom, and {@link Roles} and {@link Telling}
  * read the {@code return} elements for the whole list. A mark of termination
- * is dropped, since a termination answers to every name.</p>
+ * is dropped from the type, since a termination answers to every name, but
+ * the names of the voids that carry it go into the {@code fragile} cell of
+ * the row, as {@link Fragile} explains.</p>
  *
  * <p>What a void says it will hold is written down for the same reason as an
  * atom's annotation, and only when it names an object. {@code ? > code
@@ -178,6 +180,7 @@ final class Provides implements Section {
         for (final String back : Provides.returns(kids)) {
             rows.add(owner).set("returns", back);
         }
+        new Fragile(kids).mark(rows, owner);
         for (final String slot : Provides.slots(kids)) {
             slots.xpath(String.format("objects/type[@id='%s']", owner))
                 .add("return")

@@ -33,11 +33,11 @@
           "-".eq sign
           "+".eq sign
       string
-        concat.
-          as-bytes.
+        concat?.
+          as-bytes?.
             text.slice 0 1 >> sign
-          as-bytes.
-            padded-left.
+          as-bytes?.
+            padded-left?.
               text.slice
                 1
                 as-number.

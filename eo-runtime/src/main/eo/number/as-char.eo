@@ -23,27 +23,27 @@
 +version 0.0.0
 
 [^num] > as-char
-  if. > @
-    or.
-      or.
-        lt.
+  if?. > @
+    or?.
+      or?.
+        lt?.
           if. >> arg
             num.as-bytes.size.eq 8
             number num.as-bytes
             T "the 'ρ' attribute must be a number"
           0
-        arg.gt 127
-      arg.is-integer.not
+        arg?.gt 127
+      arg?.is-integer?.not
     T "The receiver of as-char must be an integer within the range [0, 127]"
-    slice.
-      as-bytes.
-        arg.plus 4503599627370496
+    slice?.
+      as-bytes?.
+        arg?.plus 4503599627370496
       7
       1
 
   eq. ++> can-round-trip-through-as-ascii
     "!"
-    string "!".as-ascii.as-char
+    string "!".as-ascii?.as-char
 
   eq. ++> can-write-the-byte-of-a-lowercase-letter
     "z"

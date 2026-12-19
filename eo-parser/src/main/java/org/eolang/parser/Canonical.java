@@ -46,6 +46,7 @@ public final class Canonical implements UnaryOperator<XML> {
         "/org/eolang/parser/parse/validate-bindings.xsl",
         "/org/eolang/parser/parse/fragile-dispatch.xsl",
         "/org/eolang/parser/parse/wrap-method-calls.xsl",
+        "/org/eolang/parser/parse/wrap-recoveries.xsl",
         "/org/eolang/parser/parse/const-to-dataized.xsl",
         "/org/eolang/parser/parse/stars-to-tuples.xsl",
         "/org/eolang/parser/parse/vars-float-up.xsl",

@@ -47,7 +47,7 @@
                 string nlen.as-scientific
         [^owner bstart] >> ranged
           seq * > @
-            minus. >> blen
+            minus?. >> blen
               recidx
                 bstart
                 0
@@ -82,19 +82,19 @@
     if. > @
       accum.eq result
       index
-      if.
-        index.eq size
+      if?.
+        index?.eq size
         T cause
         ctx.recidx
-          if. > [^owner offset width valid] >> increase
-            gt.
-              offset.plus width
+          if?. > [^owner offset width valid] >> increase
+            gt?.
+              offset?.plus width
               size
             T
               "Expected %d byte character at %d index, but there are not enough bytes for it: %x".printf
                 * width offset owner.ctx.text.as-bytes
-            valid.if
-              offset.plus width
+            valid?.if
+              offset?.plus width
               T
                 "Malformed UTF-8 sequence (%x) at %d index".printf
                   *
@@ -104,19 +104,19 @@
             index
             csize
             [^owner byte1 offset width] >> checked
-              if. > @
-                width.eq 1
+              if?. > @
+                width?.eq 1
                 true
-                if.
-                  width.eq 2
+                if?.
+                  width?.eq 2
                   and. > [^check lead b1] >> two-ok
                     not. ((lead.and FE-).eq C0-)
                     cont b1
                   |
                     byte1
-                    owner.ctx.text.as-bytes.slice (offset.plus 1) 1 >> byte2
-                  if.
-                    width.eq 3
+                    owner.ctx.text.as-bytes.slice (offset?.plus 1) 1 >> byte2
+                  if?.
+                    width?.eq 3
                     and. > [^check lead b1 b2] >> three-ok
                       cont b2
                       if.
@@ -129,7 +129,7 @@
                     |
                       byte1
                       byte2
-                      owner.ctx.text.as-bytes.slice (offset.plus 2) 1 >> byte3
+                      owner.ctx.text.as-bytes.slice (offset?.plus 2) 1 >> byte3
                     [^check lead b1 b2 b3] >> four-ok
                       and. > @
                         and.
@@ -151,7 +151,7 @@
                                   first.eq F3-
                               cont second
                         | lead b1
-                    | byte1 byte2 byte3 (owner.ctx.text.as-bytes.slice (offset.plus 3) 1)
+                    | byte1 byte2 byte3 (owner.ctx.text.as-bytes.slice (offset?.plus 3) 1)
               eq. > [b] >> cont
                 b.and C0-
                 80-
@@ -188,97 +188,97 @@
     | byte >> csize
   number text.as-bytes.size! >> size
 
-  eq. ++> can-slice-a-lone-four-byte-character
+  eq?. ++> can-slice-a-lone-four-byte-character
     "😀".slice
       0
       1
     "😀"
 
-  eq. ++> can-slice-a-lone-three-byte-character
+  eq?. ++> can-slice-a-lone-three-byte-character
     "€".slice
       0
       1
     "€"
 
-  eq. ++> can-slice-a-lone-two-byte-character
+  eq?. ++> can-slice-a-lone-two-byte-character
     "é".slice
       0
       1
     "é"
 
-  eq. ++> can-slice-a-line-break-escape-sequence
+  eq?. ++> can-slice-a-line-break-escape-sequence
     "\n".slice
       0
       "\n".length
     "\n"
 
-  eq. ++> can-slice-a-unicode-escape-sequence
+  eq?. ++> can-slice-a-unicode-escape-sequence
     "Ф".slice
       0
       "Ф".length
     "Ф"
 
-  eq. ++> can-slice-an-empty-string
+  eq?. ++> can-slice-an-empty-string
     "".slice
       0
       0
     ""
 
-  eq. ++> can-slice-at-the-end-with-a-zero-length
+  eq?. ++> can-slice-at-the-end-with-a-zero-length
     "hello".slice
       5
       0
     ""
 
-  eq. ++> can-slice-foreign-literals
+  eq?. ++> can-slice-foreign-literals
     "hello, 大家!".slice
       7
       1
     "大"
 
-  eq. ++> can-slice-four-byte-characters
+  eq?. ++> can-slice-four-byte-characters
     "One 😀 and 😀 another".slice
       3
       8
     " 😀 and 😀"
 
-  eq. ++> can-slice-from-the-end
+  eq?. ++> can-slice-from-the-end
     "hello".slice
       4
       1
     "o"
 
-  eq. ++> can-slice-from-the-start
+  eq?. ++> can-slice-from-the-start
     "hello".slice
       0
       1
     "h"
 
-  eq. ++> can-slice-in-the-middle
+  eq?. ++> can-slice-in-the-middle
     "hello".slice
       2
       3
     "llo"
 
-  eq. ++> can-slice-nothing
+  eq?. ++> can-slice-nothing
     "no slice".slice
       0
       0
     ""
 
-  eq. ++> can-slice-the-origin-string
+  eq?. ++> can-slice-the-origin-string
     "Hello, world!".slice
       7
       5
     "world"
 
-  eq. ++> can-slice-three-byte-characters
+  eq?. ++> can-slice-three-byte-characters
     "The अ is अ".slice
       1
       6
     "he अ i"
 
-  eq. ++> can-slice-two-byte-characters
+  eq?. ++> can-slice-two-byte-characters
     "привет".slice
       1
       2

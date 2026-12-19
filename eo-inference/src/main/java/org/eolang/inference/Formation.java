@@ -61,8 +61,8 @@ final class Formation {
      *
      * @param attributes The attributes, by name, in the order written
      * @param voids The voids other than {@code ρ}, in the order written
-     * @param notes What it says: "rho", "returns" and "complete", each
-     *  empty when it says nothing
+     * @param notes What it says: "rho", "returns", "complete" and
+     *  "fragile", each empty when it says nothing
      * @param back The types an atom calls each void back with
      * @param places The places an atom gives back
      */
@@ -212,6 +212,18 @@ final class Formation {
      */
     String returns() {
         return this.said.getOrDefault("returns", "");
+    }
+
+    /**
+     * Whether its void of this name may hold a terminator, which a {@code ?}
+     * at the end of the own type of the void says, as in
+     * {@code ? > value /A?} of {@code recovered}.
+     *
+     * @param name The void
+     * @return TRUE if it may
+     */
+    boolean fragile(final String name) {
+        return List.of(this.said.getOrDefault("fragile", "").split(" ", -1)).contains(name);
     }
 
     /**

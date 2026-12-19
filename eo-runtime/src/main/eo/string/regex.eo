@@ -113,549 +113,553 @@
 
   eq. ++> can-advance-after-a-zero-width-match
     1
-    from. ("/a*/".regex.match "xa").earliest.next
+    from?. ("/a*/".regex.match "xa")?.earliest?.next
 
-  eq. ++> can-answer-an-empty-string-for-a-non-participating-group
-    group.
-      earliest.
+  eq?. ++> can-answer-an-empty-string-for-a-non-participating-group
+    group?.
+      earliest?.
         "/(a)(b)?/".regex.match "a"
       2
     ""
 
-  matches. ++> can-bind-a-quantifier-across-an-empty-quote
+  matches?. ++> can-bind-a-quantifier-across-an-empty-quote
     "/^x\\Q\\E*$/".regex.compiled
     "xxx"
 
-  matches. ++> can-bind-a-quantifier-to-the-last-character-of-a-run
+  matches?. ++> can-bind-a-quantifier-to-the-last-character-of-a-run
     "/xab*/".regex.compiled
     "xa"
 
-  matches. ++> can-bind-a-quantifier-to-the-last-quoted-character
+  matches?. ++> can-bind-a-quantifier-to-the-last-quoted-character
     "/x\\Qa.\\E+/".regex.compiled
     "xa.."
 
-  matches. ++> can-carry-an-inline-flag-across-an-alternative
+  matches?. ++> can-carry-an-inline-flag-across-an-alternative
     "/(?i)a|b/".regex.compiled
     "B"
 
-  matches. ++> can-compile-a-regex-with-a-terminator-for-the-error
+  matches?. ++> can-compile-a-regex-with-a-terminator-for-the-error
     "/^a{2,3}$/".regex.compile T
     "aaa"
 
   eq. ++> can-count-groups-without-a-non-capturing-one
     2
-    count.
-      earliest.
+    count?.
+      earliest?.
         "/(?:a)(b)/".regex.match "ab"
 
   ++> can-count-supplementary-characters-as-one-position
     and. > @
       and.
-        0.eq one.from
-        1.eq one.to
+        0.eq one?.from
+        1.eq one?.to
       and.
-        1.eq second.from
-        2.eq second.to
-    earliest. > one
-      "/./".regex.compiled.match "😀x"
-    one.next > second
+        1.eq second?.from
+        2.eq second?.to
+    earliest?. > one
+      "/./".regex.compiled?.match "😀x"
+    one?.next > second
 
-  not. ++> can-expose-group-exists-for-a-non-participating-group
-    group-exists.
-      earliest.
-        "/(x)?y/".regex.compiled.match "y"
+  not?. ++> can-expose-group-exists-for-a-non-participating-group
+    group-exists?.
+      earliest?.
+        "/(x)?y/".regex.compiled?.match "y"
       1
 
-  group-exists. ++> can-expose-group-exists-for-a-participating-group
-    earliest.
-      "/(x*)y/".regex.compiled.match "y"
+  group-exists?. ++> can-expose-group-exists-for-a-participating-group
+    earliest?.
+      "/(x*)y/".regex.compiled?.match "y"
     1
 
   ++> can-expose-groups-on-each-matched-block
-    and. > @
-      and.
-        and.
-          one.count.eq 3
-          eq.
-            one.group 1
+    and?. > @
+      and?.
+        and?.
+          one?.count?.eq 3
+          eq?.
+            one?.group 1
             "hello"
-        eq.
-          one.group 2
+        eq?.
+          one?.group 2
           "1"
-      and.
-        and.
-          second.count.eq 3
-          eq.
-            second.group 1
+      and?.
+        and?.
+          second?.count?.eq 3
+          eq?.
+            second?.group 1
             "world"
-        eq.
-          second.group 2
+        eq?.
+          second?.group 2
           "2"
-    earliest. > one
-      "/([a-z]+)([1-9]{1})/".regex.compiled.match "!hello1!world2"
-    one.next > second
+    earliest?. > one
+      "/([a-z]+)([1-9]{1})/".regex.compiled?.match "!hello1!world2"
+    one?.next > second
 
   eq. ++> can-find-a-non-word-border
     1
-    from.
-      earliest.
+    from?.
+      earliest?.
         "/\\B/".regex.match "ab cd"
 
-  3.eq ("/\\bc/".regex.match "ab cd").earliest.from ++> can-find-a-word-border
+  3.eq ("/\\bc/".regex.match "ab cd")?.earliest?.from ++> can-find-a-word-border
 
-  exists. ++> can-find-the-end-anchor-before-a-final-line-terminator
-    earliest.
+  exists?. ++> can-find-the-end-anchor-before-a-final-line-terminator
+    earliest?.
       "/a$/".regex.match "a\n"
 
-  exists. ++> can-find-the-input-end-anchor-before-a-final-line-terminator
-    earliest.
+  exists?. ++> can-find-the-input-end-anchor-before-a-final-line-terminator
+    earliest?.
       "/a\\Z/".regex.match "a\n"
 
-  exists. ++> can-find-the-multiline-begin-anchor-after-a-carriage-return
-    earliest.
+  exists?. ++> can-find-the-multiline-begin-anchor-after-a-carriage-return
+    earliest?.
       "/^b/m".regex.match "a\rb"
 
-  exists. ++> can-find-the-multiline-end-anchor-inside-the-text
-    earliest.
+  exists?. ++> can-find-the-multiline-end-anchor-inside-the-text
+    earliest?.
       "/a$/m".regex.match "a\nb"
 
-  matches. ++> can-fold-a-class-onto-the-dotted-capital-i-under-unicode-folding
+  matches?. ++> can-fold-a-class-onto-the-dotted-capital-i-under-unicode-folding
     "/[a-z]/iu".regex.compiled
     "İ"
 
-  matches. ++> can-fold-cyrillic-letters-under-unicode-folding
+  matches?. ++> can-fold-cyrillic-letters-under-unicode-folding
     "/ж/iu".regex.compiled
     "Ж"
 
-  matches. ++> can-fold-greek-letters-under-unicode-folding
+  matches?. ++> can-fold-greek-letters-under-unicode-folding
     "/σ/iu".regex.compiled
     "Σ"
 
-  matches. ++> can-fold-latin-letters-under-unicode-folding
+  matches?. ++> can-fold-latin-letters-under-unicode-folding
     "/é/iu".regex.compiled
     "É"
 
-  matches. ++> can-fold-the-capital-y-with-a-diaeresis-under-unicode-folding
+  matches?. ++> can-fold-the-capital-y-with-a-diaeresis-under-unicode-folding
     "/ÿ/iu".regex.compiled
     "Ÿ"
 
-  matches. ++> can-fold-the-final-sigma-under-unicode-folding
+  matches?. ++> can-fold-the-final-sigma-under-unicode-folding
     "/ς/iu".regex.compiled
     "Σ"
 
-  matches. ++> can-ignore-a-trailing-comment-after-an-inline-flag
+  matches?. ++> can-ignore-a-trailing-comment-after-an-inline-flag
     "/a(?x) #tail/".regex.compiled
     "a"
 
-  matches. ++> can-ignore-blanks-inside-a-class-with-the-comments-flag
+  matches?. ++> can-ignore-blanks-inside-a-class-with-the-comments-flag
     "/[a b]+/x".regex.compiled
     "ab"
 
-  matches. ++> can-ignore-comments-after-an-inline-comments-flag
+  matches?. ++> can-ignore-comments-after-an-inline-comments-flag
     "/(?x)([0-9]) #ignore this comment/".regex.compiled
     "4"
 
-  matches. ++> can-ignore-comments-in-a-pattern
+  matches?. ++> can-ignore-comments-in-a-pattern
     "/(\\d) #ignore this comment/x".regex.compiled
     "4"
 
-  eq. ++> can-keep-a-slot-for-a-non-participating-group
-    count.
-      earliest.
+  eq?. ++> can-keep-a-slot-for-a-non-participating-group
+    count?.
+      earliest?.
         "/(a)(b)?/".regex.match "a"
     3
 
-  matches. ++> can-keep-an-inline-flag-to-the-end-of-its-group
+  matches?. ++> can-keep-an-inline-flag-to-the-end-of-its-group
     "/(a(?i)b)c/".regex.compiled
     "aBc"
 
-  eq. ++> can-keep-the-position-of-a-missing-block
-    position.
-      earliest.
+  eq?. ++> can-keep-the-position-of-a-missing-block
+    position?.
+      earliest?.
         "/[0-9]/".regex.match "abc"
     1
 
-  matches. ++> can-match-a-body-with-slashes-inside
+  matches?. ++> can-match-a-body-with-slashes-inside
     "/a/b|a/bc/".regex.compiled
     "a/bc"
 
-  "/^a{2,3}$/".regex.compiled.matches "aaa" ++> can-match-a-bounded-repetition
+  "/^a{2,3}$/".regex.compiled?.matches "aaa" ++> can-match-a-bounded-repetition
 
-  matches. ++> can-match-a-class-ending-with-a-hyphen
+  matches?. ++> can-match-a-class-ending-with-a-hyphen
     "/[a-]+/".regex.compiled
     "-a-"
 
-  matches. ++> can-match-a-class-of-hexadecimal-escapes
+  matches?. ++> can-match-a-class-of-hexadecimal-escapes
     "/[\\x00-\\x1F]/".regex.compiled
     "\t"
 
-  matches. ++> can-match-a-class-starting-with-a-closing-bracket
+  matches?. ++> can-match-a-class-starting-with-a-closing-bracket
     "/[]a]+/".regex.compiled
     "a]a"
 
-  matches. ++> can-match-a-class-with-a-preset-inside
+  matches?. ++> can-match-a-class-with-a-preset-inside
     "/[\\d_]+/".regex.compiled
     "1_2"
 
-  matches. ++> can-match-a-class-with-the-case-insensitive-option
+  matches?. ++> can-match-a-class-with-the-case-insensitive-option
     "/[a-z]+/i".regex.compiled
     "AbC"
 
-  "/^a{3}$/".regex.compiled.matches "aaa" ++> can-match-a-counted-repetition
+  "/^a{3}$/".regex.compiled?.matches "aaa" ++> can-match-a-counted-repetition
 
-  "/\\xE9/".regex.compiled.matches "é" ++> can-match-a-hexadecimal-escape
+  "/\\xE9/".regex.compiled?.matches "é" ++> can-match-a-hexadecimal-escape
 
   eq. ++> can-match-a-lazy-quantifier-minimally
     "a"
-    text.
-      earliest.
+    text?.
+      earliest?.
         "/a+?/".regex.match "aaa"
 
-  matches. ++> can-match-a-negated-class-against-a-multibyte-character
+  matches?. ++> can-match-a-negated-class-against-a-multibyte-character
     "/[^a-z]/".regex.compiled
     "ж"
 
-  matches. ++> can-match-a-quoted-block-literally
+  matches?. ++> can-match-a-quoted-block-literally
     "/x\\Q.*\\Ey/".regex.compiled
     "x.*y"
 
-  matches. ++> can-match-a-quoted-body-with-a-missing-end-quote
+  matches?. ++> can-match-a-quoted-body-with-a-missing-end-quote
     "/\\Qa|ab/".regex.compiled
     "a|ab"
 
-  matches. ++> can-match-a-reluctant-quantifier-against-the-entire-text
+  matches?. ++> can-match-a-reluctant-quantifier-against-the-entire-text
     "/a+?/".regex.compiled
     "aaa"
 
-  "/[a-z]+/".regex.compiled.matches "hello" ++> can-match-a-text-against-a-pattern
+  matches?. ++> can-match-a-text-against-a-pattern
+    "/[a-z]+/".regex.compiled
+    "hello"
 
-  matches. ++> can-match-a-text-containing-supplementary-characters
+  matches?. ++> can-match-a-text-containing-supplementary-characters
     "/😀x/".regex.compiled
     "😀x"
 
-  matches. ++> can-match-an-alternative-after-backtracking
+  matches?. ++> can-match-an-alternative-after-backtracking
     "/a|ab/".regex.compiled
     "ab"
 
-  matches. ++> can-match-an-alternative-with-the-case-insensitive-option
+  matches?. ++> can-match-an-alternative-with-the-case-insensitive-option
     "/a|ab/i".regex.compiled
     "AB"
 
-  "/[0-9]/\\d+/".regex.compiled.matches "2/75" ++> can-match-an-entire-pattern
+  "/[0-9]/\\d+/".regex.compiled?.matches "2/75" ++> can-match-an-entire-pattern
 
-  "/^a{2,}$/".regex.compiled.matches "aaaa" ++> can-match-an-open-ended-repetition
+  matches?. ++> can-match-an-open-ended-repetition
+    "/^a{2,}$/".regex.compiled
+    "aaaa"
 
-  matches. ++> can-match-control-escapes-by-their-letters
+  matches?. ++> can-match-control-escapes-by-their-letters
     "/^\\t\\n\\r\\a\\e\\f$/".regex.compiled
     "\t\n\r\u0007\u001b\f"
 
-  matches. ++> can-match-escaped-metacharacters
+  matches?. ++> can-match-escaped-metacharacters
     "/\\(\\)\\[\\]\\{\\}\\*\\+\\?\\.\\^\\$\\|\\\\\\//".regex.compiled
     "()[]{}*+?.^$|\\/"
 
-  matches. ++> can-match-long-digits-after-a-count
+  matches?. ++> can-match-long-digits-after-a-count
     "/a{3}99999999999/".regex.compiled
     "aaa99999999999"
 
-  "/\\W\\S\\D/".regex.compiled.matches "-x?" ++> can-match-negated-preset-classes
+  "/\\W\\S\\D/".regex.compiled?.matches "-x?" ++> can-match-negated-preset-classes
 
-  matches. ++> can-match-with-an-inline-flag-switched-off
+  matches?. ++> can-match-with-an-inline-flag-switched-off
     "/(?x)a(?-x)/".regex.compiled
     "a"
 
-  matches. ++> can-match-with-the-case-insensitive-option
+  matches?. ++> can-match-with-the-case-insensitive-option
     "/(string)/i".regex.compiled
     "StRiNg"
 
-  matches. ++> can-match-with-the-case-insensitive-option-and-capitals
+  matches?. ++> can-match-with-the-case-insensitive-option-and-capitals
     "/(word)/i".regex.compiled
     "WORD"
 
-  matches. ++> can-match-with-the-dotall-option
+  matches?. ++> can-match-with-the-dotall-option
     "/(.*)/s".regex.compiled
     "too \\n many \\n line \\n Feed\\n"
 
-  matches. ++> can-match-with-the-multiline-option
+  matches?. ++> can-match-with-the-multiline-option
     "/(^([0-9]+).*)/m".regex.compiled
     "1 bottle of water on the wall. \\n1 bottle of water."
 
-  matches. ++> can-match-with-the-unicode-case-option
+  matches?. ++> can-match-with-the-unicode-case-option
     "/(yildirim)/ui".regex.compiled
     "Yıldırım"
 
-  matches. ++> can-match-with-the-unix-lines-option
+  matches?. ++> can-match-with-the-unix-lines-option
     "/(.+)/d".regex.compiled
     "A\\r\\nB\\rC\\nD"
 
-  matches. ++> can-match-word-space-and-digit-classes
+  matches?. ++> can-match-word-space-and-digit-classes
     "/\\w+\\s\\d+/".regex.compiled
     "abc_1 42"
 
-  matches. ++> can-recover-from-a-back-reference
+  matches?. ++> can-recover-from-a-back-reference
     "/(a)\\1/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-braced-hexadecimal-escape
+  matches?. ++> can-recover-from-a-braced-hexadecimal-escape
     "/\\x{41}/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-character-class-intersection
+  matches?. ++> can-recover-from-a-character-class-intersection
     "/[a&&b]/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-class-as-the-end-of-a-range
+  matches?. ++> can-recover-from-a-class-as-the-end-of-a-range
     "/[a-\\d]/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-control-escape
+  matches?. ++> can-recover-from-a-control-escape
     "/\\cA/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-dangling-quantifier
+  matches?. ++> can-recover-from-a-dangling-quantifier
     "/a**/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-dangling-quantifier-after-a-multibyte-character
+  matches?. ++> can-recover-from-a-dangling-quantifier-after-a-multibyte-character
     "/ж**/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-dangling-quantifier-at-a-two-digit-offset
+  matches?. ++> can-recover-from-a-dangling-quantifier-at-a-two-digit-offset
     "/abcdefghij**/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-dangling-quantifier-in-a-pattern-with-flags
+  matches?. ++> can-recover-from-a-dangling-quantifier-in-a-pattern-with-flags
     "/a**/i".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-flag-letter-it-does-not-read
+  matches?. ++> can-recover-from-a-flag-letter-it-does-not-read
     "/b/z".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-leading-unmatched-closing-parenthesis
+  matches?. ++> can-recover-from-a-leading-unmatched-closing-parenthesis
     "/)/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-look-ahead-group
+  matches?. ++> can-recover-from-a-look-ahead-group
     "/a(?=b)/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-look-behind-group
+  matches?. ++> can-recover-from-a-look-behind-group
     "/(?<=a)b/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-lowercase-horizontal-whitespace-escape
+  matches?. ++> can-recover-from-a-lowercase-horizontal-whitespace-escape
     "/ab\\h/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-missing-closing-slash
+  matches?. ++> can-recover-from-a-missing-closing-slash
     "/pattern".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-named-group
+  matches?. ++> can-recover-from-a-named-group
     "/(?<n>a)/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-nested-character-class
+  matches?. ++> can-recover-from-a-nested-character-class
     "/[a[b]]/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-pattern-with-a-missing-slash
+  matches?. ++> can-recover-from-a-pattern-with-a-missing-slash
     "(.)+".regex.compile
       regex.pattern "no-slash".as-bytes -- > [x]
     "no-slash"
 
-  matches. ++> can-recover-from-a-quantifier-after-an-empty-quote
+  matches?. ++> can-recover-from-a-quantifier-after-an-empty-quote
     "/\\Q\\E*/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-repetition-count-past-an-int
+  matches?. ++> can-recover-from-a-repetition-count-past-an-int
     "/a{2147483648}/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-repetition-maximum-past-an-int
+  matches?. ++> can-recover-from-a-repetition-maximum-past-an-int
     "/a{1,2147483648}/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-trailing-backslash
+  matches?. ++> can-recover-from-a-trailing-backslash
     "/a\\/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-unicode-escape
+  matches?. ++> can-recover-from-a-unicode-escape
     "/\\u0041/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-a-unicode-property-class
+  matches?. ++> can-recover-from-a-unicode-property-class
     "/\\p{L}/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-atomic-group
+  matches?. ++> can-recover-from-an-atomic-group
     "/(?>a)/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-escape-letter-it-does-not-read
+  matches?. ++> can-recover-from-an-escape-letter-it-does-not-read
     "/\\R/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-illegal-character-range
+  matches?. ++> can-recover-from-an-illegal-character-range
     "/[z-a]/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-illegal-hexadecimal-escape
+  matches?. ++> can-recover-from-an-illegal-hexadecimal-escape
     "/\\xZ1/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-illegal-repetition
+  matches?. ++> can-recover-from-an-illegal-repetition
     "/a{x}/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-illegal-repetition-range
+  matches?. ++> can-recover-from-an-illegal-repetition-range
     "/a{3,2}/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-octal-escape
+  matches?. ++> can-recover-from-an-octal-escape
     "/\\0101/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-unclosed-counted-closure
+  matches?. ++> can-recover-from-an-unclosed-counted-closure
     "/a{2/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-unclosed-group
+  matches?. ++> can-recover-from-an-unclosed-group
     "/(/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-unknown-group-type
+  matches?. ++> can-recover-from-an-unknown-group-type
     "/(?$/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-unknown-inline-modifier
+  matches?. ++> can-recover-from-an-unknown-inline-modifier
     "/(?z)/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-unmatched-closing-parenthesis
+  matches?. ++> can-recover-from-an-unmatched-closing-parenthesis
     "/a)/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-unsupported-escape-letter
+  matches?. ++> can-recover-from-an-unsupported-escape-letter
     "/\\g/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-unsupported-escape-letter-after-a-literal
+  matches?. ++> can-recover-from-an-unsupported-escape-letter-after-a-literal
     "/ab\\g/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-uppercase-horizontal-whitespace-escape
+  matches?. ++> can-recover-from-an-uppercase-horizontal-whitespace-escape
     "/\\H/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-uppercase-horizontal-whitespace-escape-after-a-literal
+  matches?. ++> can-recover-from-an-uppercase-horizontal-whitespace-escape-after-a-literal
     "/ab\\H/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-an-uppercase-horizontal-whitespace-escape-inside-a-character-class
+  matches?. ++> can-recover-from-an-uppercase-horizontal-whitespace-escape-inside-a-character-class
     "/[\\H]/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-flags-that-carry-regex-syntax
+  matches?. ++> can-recover-from-flags-that-carry-regex-syntax
     "/b/i)|(?:a".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-invalid-regex-syntax
+  matches?. ++> can-recover-from-invalid-regex-syntax
     "/[a-z/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-quoting-inside-a-character-class
+  matches?. ++> can-recover-from-quoting-inside-a-character-class
     "/[\\Qa\\E]/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-recover-from-the-unicode-character-class-modifier
+  matches?. ++> can-recover-from-the-unicode-character-class-modifier
     "/(?U)a/".regex.compile
       regex.pattern "recovered".as-bytes -- > [x]
     "recovered"
 
-  matches. ++> can-repeat-nothing-before-a-leading-brace
+  matches?. ++> can-repeat-nothing-before-a-leading-brace
     "/{2}a/".regex.compiled
     "a"
 
   ++> can-report-the-border-indexes-of-a-match
     and. > @
-      0.eq n.start
+      0.eq n?.start
       and.
-        1.eq n.from
-        6.eq n.to
-    earliest. > n
+        1.eq n?.from
+        6.eq n?.to
+    earliest?. > n
       "/[a-z]+/".regex.match "!hello!"
 
-  eq. ++> can-return-the-matched-string-sequence
-    text.
-      earliest.
+  eq?. ++> can-return-the-matched-string-sequence
+    text?.
+      earliest?.
         "/[a-z]+/".regex.match "!hello!"
     "hello"
 
   ++> can-return-the-second-matched-block
-    and. > @
-      and.
-        and.
-          and.
-            second.text.eq "world"
-            second.position.eq 2
-          second.start.eq 6
-        second.from.eq 7
-      second.to.eq 12
-    next. > second
-      earliest.
+    and?. > @
+      and?.
+        and?.
+          and?.
+            second?.text?.eq "world"
+            second?.position?.eq 2
+          second?.start?.eq 6
+        second?.from?.eq 7
+      second?.to?.eq 12
+    next?. > second
+      earliest?.
         "/[a-z]+/".regex.match "!hello!world!"
 
-  "/(?i:a)b/".regex.compiled.matches "Ab" ++> can-scope-an-inline-flag-group
+  "/(?i:a)b/".regex.compiled?.matches "Ab" ++> can-scope-an-inline-flag-group
 
   eq. ++> can-search-from-a-position
     3
     number
-      at.
-        searched.
+      at?.
+        searched?.
           "/a/".regex.match "xaxa"
           2
         0
@@ -663,92 +667,93 @@
   eq. ++> can-search-from-the-text-length
     3
     number
-      at.
-        searched.
+      at?.
+        searched?.
           "/$/".regex.match "abc"
           3
         1
 
-  not. ++> can-stop-at-a-terminal-zero-width-match
-    exists. ("/$/".regex.match "x").earliest.next
+  not?. ++> can-stop-at-a-terminal-zero-width-match
+    exists?. ("/$/".regex.match "x")?.earliest?.next
 
-  not. ++> can-tell-a-bounded-repetition-stops-at-its-maximum
-    "/^a{2,3}$/".regex.compiled.matches "aaaa"
+  not?. ++> can-tell-a-bounded-repetition-stops-at-its-maximum
+    "/^a{2,3}$/".regex.compiled?.matches "aaaa"
 
-  not. ++> can-tell-a-counted-repetition-needs-every-copy
-    "/^a{3}$/".regex.compiled.matches "aa"
+  not?. ++> can-tell-a-counted-repetition-needs-every-copy
+    "/^a{3}$/".regex.compiled?.matches "aa"
 
-  not. ++> can-tell-a-group-repeated-zero-times-does-not-participate
-    group-exists.
-      earliest.
+  not?. ++> can-tell-a-group-repeated-zero-times-does-not-participate
+    group-exists?.
+      earliest?.
         "/(a){0}b/".regex.match "b"
       1
 
-  not. ++> can-tell-a-possessive-quantifier-gives-nothing-back
-    "/a*+a/".regex.compiled.matches "aaa"
+  not?. ++> can-tell-a-possessive-quantifier-gives-nothing-back
+    "/a*+a/".regex.compiled?.matches "aaa"
 
-  not. ++> can-tell-a-quoted-block-is-not-a-pattern
-    "/x\\Q.*\\Ey/".regex.compiled.matches "xaay"
+  not?. ++> can-tell-a-quoted-block-is-not-a-pattern
+    "/x\\Q.*\\Ey/".regex.compiled?.matches "xaay"
 
-  not. ++> can-tell-an-inline-flag-ends-with-its-group
-    "/(a(?i)b)c/".regex.compiled.matches "aBC"
+  not?. ++> can-tell-an-inline-flag-ends-with-its-group
+    "/(a(?i)b)c/".regex.compiled?.matches "aBC"
 
-  not. ++> can-tell-an-inline-flag-group-ends-at-its-parenthesis
-    "/(?i:a)b/".regex.compiled.matches "AB"
+  not?. ++> can-tell-an-inline-flag-group-ends-at-its-parenthesis
+    "/(?i:a)b/".regex.compiled?.matches "AB"
 
-  not. ++> can-tell-ascii-folding-leaves-cyrillic-letters-alone
-    "/ж/i".regex.compiled.matches "Ж"
+  not?. ++> can-tell-ascii-folding-leaves-cyrillic-letters-alone
+    "/ж/i".regex.compiled?.matches "Ж"
 
-  not. ++> can-tell-ascii-folding-leaves-latin-letters-alone
-    "/é/i".regex.compiled.matches "É"
+  not?. ++> can-tell-ascii-folding-leaves-latin-letters-alone
+    "/é/i".regex.compiled?.matches "É"
 
-  not. ++> can-tell-ascii-folding-leaves-the-dotted-capital-i-alone
-    "/[a-z]/i".regex.compiled.matches "İ"
+  not?. ++> can-tell-ascii-folding-leaves-the-dotted-capital-i-alone
+    "/[a-z]/i".regex.compiled?.matches "İ"
 
-  not. ++> can-tell-it-does-not-match-a-text-against-a-wrong-pattern
-    "/[a-z]+/".regex.compiled.matches "123"
+  not?. ++> can-tell-it-does-not-match-a-text-against-a-wrong-pattern
+    "/[a-z]+/".regex.compiled?.matches "123"
 
-  not. ++> can-tell-it-does-not-match-an-anchored-pattern-with-a-trailing-newline
-    "/^[0-9]+$/".regex.compiled.matches "123\n"
+  not?. ++> can-tell-it-does-not-match-an-anchored-pattern-with-a-trailing-newline
+    "/^[0-9]+$/".regex.compiled?.matches "123\n"
 
-  not. ++> can-tell-it-does-not-match-with-unmatched-leading-characters
-    "/[a-z]+/".regex.compiled.matches "1abc"
+  not?. ++> can-tell-it-does-not-match-with-unmatched-leading-characters
+    "/[a-z]+/".regex.compiled?.matches "1abc"
 
-  not. ++> can-tell-the-end-anchor-needs-the-end-of-the-text
-    exists.
-      earliest.
+  not?. ++> can-tell-the-end-anchor-needs-the-end-of-the-text
+    exists?.
+      earliest?.
         "/a$/".regex.match "a\nb"
 
-  not. ++> can-tell-the-input-begin-anchor-needs-the-start-of-the-text
-    exists.
-      earliest.
+  not?. ++> can-tell-the-input-begin-anchor-needs-the-start-of-the-text
+    exists?.
+      earliest?.
         "/\\Ab/m".regex.match "a\nb"
 
-  not. ++> can-tell-the-input-end-anchor-needs-the-end-of-the-text
-    exists.
-      earliest.
+  not?. ++> can-tell-the-input-end-anchor-needs-the-end-of-the-text
+    exists?.
+      earliest?.
         "/a\\z/".regex.match "a\n"
 
-  not. ++> can-tell-the-unix-lines-flag-ignores-a-carriage-return
-    exists.
-      earliest.
+  not?. ++> can-tell-the-unix-lines-flag-ignores-a-carriage-return
+    exists?.
+      earliest?.
         "/^b/dm".regex.match "a\rb"
 
   ++> can-walk-a-hundred-blocks-without-parsing-again
-    eq. > @
+    eq?. > @
       walked
-        earliest.
+        earliest?.
           "/[0-9]/".regex.match
             "0123456789".repeated 10
         0
       100
-    block.exists.if > [^owner block count] > walked
+    if?. > [^owner block count] > walked
+      block?.exists
       owner.walked
-        block.next
+        block?.next
         count.plus 1
       count
 
-  eq. ++> can-word-a-syntax-error
+  eq?. ++> can-word-a-syntax-error
     "/a**/".regex.compile I
     "regex syntax is invalid: Dangling meta character '*' at offset 2 of the pattern"
 
@@ -758,78 +763,78 @@
 
   "/[a-z/".regex.compile --> stops-on-compiling-an-invalid-pattern
 
-  exists. --> stops-on-matching-with-a-body-that-does-not-compile
+  exists?. --> stops-on-matching-with-a-body-that-does-not-compile
     earliest.
       match.
         regex.pattern "[a-z".as-bytes --
         "hello"
 
-  searched. --> stops-on-searching-beyond-the-text-length
+  searched?. --> stops-on-searching-beyond-the-text-length
     "/a/".regex.match "abc"
     4
 
-  searched. --> stops-on-searching-from-a-fractional-position
+  searched?. --> stops-on-searching-from-a-fractional-position
     "/a/".regex.match "abc"
     1.5
 
-  searched. --> stops-on-searching-from-a-negative-position
+  searched?. --> stops-on-searching-from-a-negative-position
     "/a/".regex.match "abc"
     -1
 
-  group-exists. --> stops-on-taking-a-group-exists-of-an-unmatched-block
-    earliest.
+  group-exists?. --> stops-on-taking-a-group-exists-of-an-unmatched-block
+    earliest?.
       "/[a-z]+/".regex.match "123"
     1
 
-  group. --> stops-on-taking-a-group-of-a-terminal-zero-width-match
-    next.
-      earliest.
+  group?. --> stops-on-taking-a-group-of-a-terminal-zero-width-match
+    next?.
+      earliest?.
         "/$/".regex.match "x"
     1
 
-  group. --> stops-on-taking-a-group-of-an-unmatched-block
-    earliest.
+  group?. --> stops-on-taking-a-group-of-an-unmatched-block
+    earliest?.
       "/[a-z]+/".regex.match "123"
     1
 
   compiled. --> stops-on-taking-the-compiled-form-of-an-invalid-pattern
     "/[a-z/".regex
 
-  to. --> stops-on-taking-the-end-position-of-an-unmatched-block
-    earliest.
+  to?. --> stops-on-taking-the-end-position-of-an-unmatched-block
+    earliest?.
       "/[a-z]+/".regex.match "123"
 
-  count. --> stops-on-taking-the-group-count-of-a-terminal-zero-width-match
-    next.
-      earliest.
+  count?. --> stops-on-taking-the-group-count-of-a-terminal-zero-width-match
+    next?.
+      earliest?.
         "/$/".regex.match "x"
 
-  count. --> stops-on-taking-the-group-count-of-an-unmatched-block
-    earliest.
+  count?. --> stops-on-taking-the-group-count-of-an-unmatched-block
+    earliest?.
       "/[a-z]+/".regex.match "123"
 
-  groups. --> stops-on-taking-the-groups-of-an-unmatched-block
-    earliest.
+  groups?. --> stops-on-taking-the-groups-of-an-unmatched-block
+    earliest?.
       "/[a-z]+/".regex.match "123"
 
-  next. --> stops-on-taking-the-next-of-a-terminal-zero-width-match
-    next.
-      earliest.
+  next?. --> stops-on-taking-the-next-of-a-terminal-zero-width-match
+    next?.
+      earliest?.
         "/$/".regex.match "x"
 
-  next. --> stops-on-taking-the-next-of-an-unmatched-block
-    earliest.
+  next?. --> stops-on-taking-the-next-of-an-unmatched-block
+    earliest?.
       "/[a-z]+/".regex.match "123"
 
-  from. --> stops-on-taking-the-start-position-of-an-unmatched-block
-    earliest.
+  from?. --> stops-on-taking-the-start-position-of-an-unmatched-block
+    earliest?.
       "/[a-z]+/".regex.match "123"
 
-  text. --> stops-on-taking-the-text-of-a-terminal-zero-width-match
-    next.
-      earliest.
+  text?. --> stops-on-taking-the-text-of-a-terminal-zero-width-match
+    next?.
+      earliest?.
         "/$/".regex.match "x"
 
-  text. --> stops-on-taking-the-text-of-an-unmatched-block
-    earliest.
+  text?. --> stops-on-taking-the-text-of-an-unmatched-block
+    earliest?.
       "/[a-z]+/".regex.match "123"

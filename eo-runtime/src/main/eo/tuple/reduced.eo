@@ -17,7 +17,7 @@
       a
       x
 
-  eq. ++> can-reduce-a-list
+  eq?. ++> can-reduce-a-list
     reduced.
       *
         1
@@ -25,14 +25,14 @@
         3
         4
       -1
-      a.times x > [a x]
+      a?.times x > [a x]
     -24
 
-  eq. ++> can-reduce-a-list-into-a-string
+  eq?. ++> can-reduce-a-list-into-a-string
     reduced.
       * 0 1
       ""
-      a.concat > [a x]
+      a?.concat > [a x]
         as-bytes.
           "%d".printf
             * x

@@ -14,18 +14,18 @@
     cant-min "cannot get the minimum number from an empty sequence"
     items.reduced
       pinf
-      if. > [a x]
-        x.as-number.is-nan.or
-          a.gt x.as-number
+      if?. > [a x]
+        x?.as-number?.is-nan?.or
+          a?.gt x?.as-number
         x
         a
 
-  is-nan. ++> can-be-nan-when-taking-the-minimum-of-a-lone-nan
+  is-nan?. ++> can-be-nan-when-taking-the-minimum-of-a-lone-nan
     minimum.
       list
         * nan
 
-  is-nan. ++> can-be-nan-when-taking-the-minimum-of-a-nan-alongside-numbers
+  is-nan?. ++> can-be-nan-when-taking-the-minimum-of-a-nan-alongside-numbers
     minimum.
       list *
         5
@@ -39,13 +39,13 @@
         *
       42 > [x]
 
-  eq. ++> can-take-a-minimum-of-one-item
+  eq?. ++> can-take-a-minimum-of-one-item
     minimum.
       list
         * 42
     42
 
-  eq. ++> can-take-a-minimum-that-is-first
+  eq?. ++> can-take-a-minimum-that-is-first
     minimum.
       list *
         -2
@@ -53,7 +53,7 @@
         12
     -2
 
-  eq. ++> can-take-a-minimum-that-is-in-the-middle
+  eq?. ++> can-take-a-minimum-that-is-in-the-middle
     minimum.
       list *
         12
@@ -61,7 +61,7 @@
         25
     -2
 
-  eq. ++> can-take-a-minimum-that-is-last
+  eq?. ++> can-take-a-minimum-that-is-last
     minimum.
       list *
         12

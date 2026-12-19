@@ -586,7 +586,9 @@
   cached object into one recomputed at every use — and a handle hosting another
   handle in its own receiver (`data.size >> len!` over `b >> data!`) keeps its
   readable name instead of printing as an anonymous `size. >>!` that its own
-  references no longer resolve to (#5914).
+  references no longer resolve to (#5914). It keeps `@fragile` too, so
+  `h?.size` prints as `size?.` over the handle and not as a plain `size.`
+  (#10281).
 
   The binding lands at the reference through the "merged" mode below, which
   carries whatever the binding hosts down with it (#5918).
@@ -617,7 +619,7 @@
           <xsl:with-param name="segs" select="tokenize($seg, '\.')"/>
           <xsl:with-param name="receiver" select="$receiver"/>
           <xsl:with-param name="args" select="$args"/>
-          <xsl:with-param name="attrs" select="@as|@name|@local|@const"/>
+          <xsl:with-param name="attrs" select="@as|@name|@local|@const|@fragile"/>
         </xsl:call-template>
       </xsl:otherwise>
     </xsl:choose>
@@ -625,7 +627,8 @@
   <!--
   Build the reversed-dispatch spelling of a hosted dispatch reference
   `ξ.<name>.<seg1>.<seg2>…` as nested `o` levels: the outermost `<segN>.` carries
-  the reference's own `$args` and `$attrs` (`@as`, `@name`, `@local`, `@const`),
+  the reference's own `$args` and `$attrs` (`@as`, `@name`, `@local`, `@const`,
+  `@fragile`),
   each further level wraps the one below, and the innermost `<seg1>.` holds the
   inlined `$receiver`. A single segment (#5782) degenerates to one level; a
   multi-segment chain (#5970) nests one reversed dispatch per segment.

@@ -49,15 +49,15 @@
   if. > [^block object] > put
     and.
       block.size.gt 0
-      object.size.gt block.size
+      object?.size?.gt block.size
     T
       "Can't put %d bytes into a chunk sized %d bytes; call .resized first to grow it".printf
-        * object.size block.size
+        * object?.size block.size
     if.
       block.size.eq 0
       seq *
         write.
-          block.resized object.size
+          block.resized object?.size
           0
           object
         block.get

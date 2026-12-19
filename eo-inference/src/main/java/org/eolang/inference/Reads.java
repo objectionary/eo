@@ -226,8 +226,14 @@ final class Reads {
     private Ints through(final int num, final String via, final String name, final Site site) {
         final Ints out = new Ints();
         final Ids got = this.attr(num, via, site);
+        final boolean caught = this.world.form(this.world.value(num).form()).fragile(via);
         for (int idx = 0; idx < got.size(); ++idx) {
-            out.addAll(this.attr(got.get(idx), name, site));
+            final Ids read = this.attr(got.get(idx), name, site);
+            for (int pos = 0; pos < read.size(); ++pos) {
+                if (!caught || this.world.value(read.get(pos)).kind() != 'T') {
+                    out.add(read.get(pos));
+                }
+            }
         }
         return out;
     }

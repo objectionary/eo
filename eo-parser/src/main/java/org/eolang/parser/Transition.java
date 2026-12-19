@@ -86,7 +86,7 @@ final class Transition {
         }
         if (!this.stack.empty()) {
             final Level top = this.stack.top();
-            if (top.openness() != Openness.OPEN) {
+            if (top.openness() != Openness.OPEN && !top.awaits()) {
                 throw new ParseError(
                     this.span.line(), this.position(top), Transition.message(top)
                 );

@@ -56,15 +56,15 @@
         range 5 6
     * 5
 
-  is-empty. ++> can-build-an-empty-range-from-ten-to-ten
+  is-empty?. ++> can-build-an-empty-range-from-ten-to-ten
     naturals.
       range 10 10
 
-  is-empty. ++> can-build-an-empty-range-when-descending
+  is-empty?. ++> can-build-an-empty-range-when-descending
     naturals.
       range 10 1
 
-  is-empty. ++> can-build-an-empty-range-when-descending-in-negatives
+  is-empty?. ++> can-build-an-empty-range-when-descending-in-negatives
     naturals.
       range -1 -5
 

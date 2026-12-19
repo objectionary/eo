@@ -15,115 +15,117 @@
 
 [^folder] > deleted
   seq * > @
-    if. > [^dir tup] >> r
-      tup.length.eq 0
+    if?. > [^dir tup] >> r
+      tup?.length?.eq 0
       true
       seq *
-        tup.head.deleted
-        dir.r tup.tail
+        tup?.head?.deleted
+        dir.r tup?.tail
     |
-      recovered > [^owner] >>
-        owner.folder.walk "**"
-        owner.folder.exists.if
-          owner.folder.walk "**"
-          *
-    folder.as-path.as-file.deleted
+      [^owner] >>
+        owner.folder.walk > @
+          "**"
+          owner.folder.exists?.if <T
+            owner.folder.walk "**"
+            *
+    folder.as-path?.as-file?.deleted
     folder
 
   ++> can-delete-a-directory-containing-a-dangling-symlink
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         code.
           posix.symlink
-            string target.as-path
+            string target?.as-path
             string
-              dir.as-path.resolved "broken-link"
-        target.deleted
-        dir.deleted.exists.not
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > target
+              dir?.as-path?.resolved "broken-link"
+        target?.deleted
+        dir?.deleted?.exists?.not
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > dir
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > target
 
   ++> can-delete-a-directory-containing-a-symlink
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         code.
           posix.symlink
-            string target.as-path
+            string target?.as-path
             string
-              dir.as-path.resolved "link"
-        dir.deleted.exists.not.and target.exists
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > target
+              dir?.as-path?.resolved "link"
+        dir?.deleted?.exists?.not?.and target?.exists
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > dir
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > target
 
   ++> can-delete-a-directory-with-a-file-and-a-directory
-    and. > @
-      and.
-        and.
-          and.
-            inner.is-directory.and inner.exists
-            f.exists
-          dir.deleted.exists.not
-        inner.exists.not
-      f.exists.not
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
-    dir.tmpfile > f
-    as-dir. (directory dir.tmpfile.deleted).made.as-path > inner
+    and?. > @
+      and?.
+        and?.
+          and?.
+            inner?.is-directory?.and inner?.exists
+            f?.exists
+          dir?.deleted?.exists?.not
+        inner?.exists?.not
+      f?.exists?.not
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > dir
+    dir?.tmpfile > f
+    as-dir?. (directory dir?.tmpfile?.deleted).made?.as-path > inner
 
   ++> can-delete-a-directory-with-a-nested-file
-    and. > @
-      nested.exists.and dir.deleted.exists.not
-      nested.exists.not
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
-    tmpfile. (directory dir.tmpfile.deleted).made.as-path.as-dir > nested
+    and?. > @
+      nested?.exists?.and dir?.deleted?.exists?.not
+      nested?.exists?.not
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > dir
+    tmpfile?. (directory dir?.tmpfile?.deleted).made?.as-path?.as-dir > nested
 
   ++> can-delete-a-directory-with-a-unicode-named-entry
-    f.exists.and > @
+    f?.exists?.and > @
       seq *
-        dir.deleted
-        f.exists.not
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
-    touched. > f
-      as-file.
-        dir.as-path.resolved "приветствие.txt"
+        dir?.deleted
+        f?.exists?.not
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > dir
+    touched?. > f
+      as-file?.
+        dir?.as-path?.resolved "приветствие.txt"
 
   ++> can-delete-a-directory-with-files-recursively
-    and. > @
-      and.
-        and.
-          first.exists.and second.exists
-          dir.deleted.exists.not
-        first.exists.not
-      second.exists.not
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
-    dir.tmpfile > first
-    dir.tmpfile > second
+    and?. > @
+      and?.
+        and?.
+          first?.exists?.and second?.exists
+          dir?.deleted?.exists?.not
+        first?.exists?.not
+      second?.exists?.not
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > dir
+    dir?.tmpfile > first
+    dir?.tmpfile > second
 
   ++> can-delete-a-directory-with-nested-subdirectories
-    and. > @
-      and.
-        and.
-          f.exists.and dir.deleted.exists.not
-          f.exists.not
-        leaf.exists.not
-      mid.exists.not
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
-    leaf.tmpfile > f
-    as-dir. (directory mid.tmpfile.deleted).made.as-path > leaf
-    as-dir. (directory dir.tmpfile.deleted).made.as-path > mid
+    and?. > @
+      and?.
+        and?.
+          f?.exists?.and dir?.deleted?.exists?.not
+          f?.exists?.not
+        leaf?.exists?.not
+      mid?.exists?.not
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > dir
+    leaf?.tmpfile > f
+    as-dir?. (directory mid?.tmpfile?.deleted).made?.as-path > leaf
+    as-dir?. (directory dir?.tmpfile?.deleted).made?.as-path > mid
 
-  ++> can-delete-an-already-absent-directory
-    mktemp.tmpfile.deleted.as-path.as-dir.deleted.deleted.exists.not > @
+  not?. ++> can-delete-an-already-absent-directory
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.deleted?.deleted?.exists
 
-  not. ++> can-delete-an-empty-directory
-    exists.
-      deleted. (mktemp.tmpfile.deleted.as-path.resolved "bar-empty").as-dir.made
+  not?. ++> can-delete-an-empty-directory
+    exists?.
+      deleted?.
+        made?. (mktemp.tmpfile?.deleted?.as-path?.resolved "bar-empty")?.as-dir
 
   ++> can-preserve-a-sibling-file-when-deleting-a-directory
-    and. > @
-      not. (directory parent.tmpfile.deleted).made.as-path.as-dir.deleted.exists
-      parent.tmpfile.exists
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > parent
+    and?. > @
+      not?. (directory parent?.tmpfile?.deleted).made?.as-path?.as-dir?.deleted?.exists
+      parent?.tmpfile?.exists
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > parent
 
   ++> can-return-itself-after-deleting-a-directory
-    dir.deleted.pathname.eq dir.pathname > @
-    as-dir. (directory mktemp.tmpfile.deleted).made.as-path > dir
+    dir?.deleted?.pathname?.eq dir?.pathname > @
+    as-dir?. (directory mktemp.tmpfile?.deleted).made?.as-path > dir

@@ -215,15 +215,29 @@ final class Reduction {
             result.add(num);
         } else {
             for (final String own : this.world.own(value.form())) {
-                final Ids got = this.state.attr(
-                    num, own, new Site(String.join(".", value.form(), own), value.tag())
-                );
-                for (int idx = 0; idx < got.size(); ++idx) {
-                    result.addAll(this.kind(got.get(idx)));
-                }
+                result.addAll(this.given(num, own));
             }
         }
         return result;
+    }
+
+    private Ints given(final int num, final String own) {
+        final Value value = this.world.value(num);
+        final Ids got = this.state.attr(
+            num, own, new Site(String.join(".", value.form(), own), value.tag())
+        );
+        final Ints out = new Ints();
+        for (int idx = 0; idx < got.size(); ++idx) {
+            out.addAll(this.kind(got.get(idx)));
+        }
+        if (this.world.form(value.form()).fragile(own)) {
+            for (final int kind : out.array()) {
+                if (this.world.value(kind).kind() == 'T') {
+                    out.remove(kind);
+                }
+            }
+        }
+        return out;
     }
 
     private Ints phi(final int num) {

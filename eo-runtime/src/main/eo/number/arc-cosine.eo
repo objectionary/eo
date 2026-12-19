@@ -23,7 +23,7 @@
       number num.as-bytes >> arg
       0.5
     2.times
-      arc-sine.
+      arc-sine?.
         sqrt.
           div.
             1.minus arg

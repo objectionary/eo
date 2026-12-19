@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The value of recovered is a copy of boom, which is no termination itself
+# but reduces to one, since its @ is T. recovered resolves its value before
+# it decides, so that termination is caught as well, and safe is an oak and
+# never T (#10281).
+sources:
+  recovered.eo: |
+    [] > recovered /A
+      ? > value /A?
+      ? > alternative /A
+  boom.eo: |
+    [] > boom
+      T > @
+  oak.eo: |
+    [] > oak
+  app.eo: |
+    [] > app
+      recovered boom oak > safe
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+answers:
+  - /answers/o[@loc='Φ.app.safe']//is[@loc='Φ.oak']
+  - /answers[not(o[@loc='Φ.app.safe']/terminator)]
+  - /answers[not(o[@loc='Φ.app.safe']/set/terminator)]

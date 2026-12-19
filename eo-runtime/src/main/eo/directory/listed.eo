@@ -25,145 +25,145 @@
 +version 0.0.0
 
 [^folder] > listed
-  if. > @
-    opened.code.eq -1
+  if?. > @
+    eq?.
+      code?.
+        called?. >> opened
+          os.is-windows?.if
+            win32.find-first-file
+              folder.as-path?.delimiter?.joined
+                * folder.pathname "*"
+            posix.opendir folder.pathname
+      -1
     T
       "Can't list the directory '%s': %s".printf
-        *
-          folder.pathname
-          message.
-            called. >> opened
-              os.is-windows.if
-                win32.find-first-file
-                  folder.as-path.delimiter.joined
-                    * folder.pathname "*"
-                posix.opendir folder.pathname
+        * folder.pathname opened?.message
     seq *
-      entries.is-empty
-      eq.
-        os.is-windows.if
-          win32.find-close opened.code
+      entries?.is-empty
+      eq?.
+        os.is-windows?.if
+          win32.find-close opened?.code
           code.
-            posix.closedir opened.code
+            posix.closedir opened?.code
         0
       entries
   [^listing left right index] >> ahead
     if. > @
-      index.eq left.size
-      right.size.gt index
+      index.eq left?.size
+      right?.size?.gt index
       if.
-        index.eq right.size
+        index.eq right?.size
         false
-        if.
-          eq.
-            left.slice index 1 >> one
-            right.slice index 1 >> two
+        if?.
+          eq?.
+            left?.slice index 1 >> one
+            right?.slice index 1 >> two
           listing.ahead
             left
             right
             index.plus 1
           smaller one two 7
-  if. > [^listing rest item] >> inserted
-    rest.length.eq 0
+  if?. > [^listing rest item] >> inserted
+    rest?.length?.eq 0
     * item
-    if.
+    if?.
       ahead
-        item.as-bytes
-        rest.head.as-bytes
+        item?.as-bytes
+        rest?.head?.as-bytes
         0
-      with.
-        listing.inserted rest.tail item
-        rest.head
-      rest.with item
+      with?.
+        listing.inserted rest?.tail item
+        rest?.head
+      rest?.with item
   [^listing one two bit] >> smaller
-    if. > @
-      eq.
-        and. >> lit
-          one.right bit
+    if?. > @
+      eq?.
+        and?. >> lit
+          one?.right bit
           01-
-        and.
-          two.right bit
+        and?.
+          two?.right bit
           01-
       listing.smaller
         one
         two
         bit.minus 1
-      lit.eq 00-
-  if. > [^listing rest] >> sorted
-    rest.length.eq 0
+      lit?.eq 00-
+  if?. > [^listing rest] >> sorted
+    rest?.length?.eq 0
     rest
     inserted
-      listing.sorted rest.tail
-      rest.head
+      listing.sorted rest?.tail
+      rest?.head
   | >> entries
     [^dir acc] >> gathered
-      if. > @
-        read.code.eq -1
+      if?. > @
+        eq?.
+          code?.
+            called?. >> read
+              os.is-windows?.if
+                win32.find-next-file opened?.code
+                posix.readdir opened?.code
+          -1
         acc
         dir.gathered
-          added
-            acc
-            name.
-              called. >> read
-                os.is-windows.if
-                  win32.find-next-file opened.code
-                  posix.readdir opened.code
+          added acc read?.name
     |
-      os.is-windows.if
-        if. > [acc name] >> added
-          or.
-            name.eq "."
-            name.eq ".."
+      os.is-windows?.if
+        if?. > [acc name] >> added
+          or?.
+            name?.eq "."
+            name?.eq ".."
           acc
-          acc.with name
+          acc?.with name
         |
           *
-          opened.name
+          opened?.name
         *
 
-  eq. ++> can-list-an-empty-directory
-    length. (directory mktemp.tmpfile.deleted).made.as-path.as-dir.listed
+  eq?. ++> can-list-an-empty-directory
+    length?. (directory mktemp.tmpfile?.deleted).made?.as-path?.as-dir?.listed
     0
 
   ++> can-list-names-in-the-order-of-their-bytes
     seq * > @
-      touched.
-        as-file.
-          d.resolved "b.txt"
-      touched.
-        as-file.
-          d.resolved "C.txt"
-      touched.
-        as-file.
-          d.resolved "a.txt"
+      touched?.
+        as-file?.
+          d?.resolved "b.txt"
+      touched?.
+        as-file?.
+          d?.resolved "C.txt"
+      touched?.
+        as-file?.
+          d?.resolved "a.txt"
       eq.
-        ",".joined d.as-dir.listed
+        ",".joined d?.as-dir?.listed
         "C.txt,a.txt,b.txt"
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   ++> can-list-only-the-direct-children-of-a-directory
     seq * > @
-      touched.
-        as-file.
-          d.resolved "плюшка.txt"
-      made.
-        as-dir.
-          d.resolved "sub"
-      touched.
-        as-file.
-          d.resolved "sub/deep.txt"
+      touched?.
+        as-file?.
+          d?.resolved "плюшка.txt"
+      made?.
+        as-dir?.
+          d?.resolved "sub"
+      touched?.
+        as-file?.
+          d?.resolved "sub/deep.txt"
       eq.
-        ",".joined d.as-dir.listed
+        ",".joined d?.as-dir?.listed
         "sub,плюшка.txt"
-    as-path. > d
+    as-path?. > d
       made.
-        directory mktemp.tmpfile.deleted
+        directory mktemp.tmpfile?.deleted
 
   listed. --> stops-on-listing-a-path-with-a-nul-character
     directory
       file "\u0000"
 
   listed. --> stops-on-listing-an-absent-directory
-    directory mktemp.tmpfile.deleted
+    directory mktemp.tmpfile?.deleted

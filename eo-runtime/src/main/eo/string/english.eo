@@ -21,36 +21,36 @@
   text > @
   [^locale] > lower
     string > @
-      locale.as-bytes.array.reduced
+      locale.as-bytes.array?.reduced
         --
         [^owner a x] >>
-          a.concat > @
-            if.
-              and.
-                lte.
+          a?.concat > @
+            if?.
+              and?.
+                lte?.
                   as-ascii. >> code
                     string x
                   number "Z".as-ascii!
-                code.gte mincode
-              (code.plus ("a".as-ascii.minus mincode)).as-i64.as-bytes.slice
+                code?.gte mincode
+              (code?.plus ("a".as-ascii?.minus mincode))?.as-i64?.as-bytes?.slice
                 7
                 1
               x
     number "A".as-ascii! >> mincode
   [^locale] > upper
     string > @
-      locale.as-bytes.array.reduced
+      locale.as-bytes.array?.reduced
         --
         [^owner a x] >>
-          a.concat > @
-            if.
-              and.
-                lte.
+          a?.concat > @
+            if?.
+              and?.
+                lte?.
                   as-ascii. >> code
                     string x
                   number "z".as-ascii!
-                code.gte mincode
-              (code.minus (mincode.minus "A".as-ascii)).as-i64.as-bytes.slice
+                code?.gte mincode
+              (code?.minus (mincode.minus "A".as-ascii))?.as-i64?.as-bytes?.slice
                 7
                 1
               x

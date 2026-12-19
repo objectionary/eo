@@ -38,13 +38,13 @@
       *
       items.reducedi
         *
-        if. > [^owner a x i] >>
-          and.
-            i.gte
+        if?. > [^owner a x i] >>
+          and?.
+            i?.gte
               number s
-            i.lt
+            i?.lt
               number stop
-          a.with x
+          a?.with x
           a
     T "Given slice start and end must both be integers"
 

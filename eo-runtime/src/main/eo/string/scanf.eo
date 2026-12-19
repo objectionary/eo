@@ -44,31 +44,32 @@
 
 [^format read] > scanf
   [^fmt group acc] >> convert
-    matched.exists.not.if > @
+    if?. > @
+      matched?.exists?.not
       *
       if.
-        group.gt specifiers.length
+        group.gt specifiers?.length
         acc
         fmt.convert
           group.plus 1
           acc.with
             [^host spec text] >> converted
-              if. > @
-                spec.eq "s"
+              if?. > @
+                spec?.eq "s"
                 text
-                if.
-                  spec.eq "d"
+                if?.
+                  spec?.eq "d"
                   [^owner token] >> as-integer
-                    if. > @
-                      or.
-                        gt.
-                          length.
-                            if. >> normalized
-                              eq.
-                                replaced. >> stripped
-                                  if.
-                                    negative.or ((token.slice 0 1).eq "+")
-                                    token.slice 1 (token.length.minus 1)
+                    if?. > @
+                      or?.
+                        gt?.
+                          length?.
+                            if?. >> normalized
+                              eq?.
+                                replaced?. >> stripped
+                                  if?.
+                                    negative?.or ((token?.slice 0 1)?.eq "+")
+                                    token?.slice 1 (token?.length?.minus 1)
                                     token
                                   "/^0+/".regex
                                   ""
@@ -76,49 +77,49 @@
                               "0"
                               stripped
                           19
-                        and.
-                          normalized.length.eq 19
-                          not.
-                            if.
-                              eq. (token.slice 0 1) "-" >> negative
+                        and?.
+                          normalized?.length?.eq 19
+                          not?.
+                            if?.
+                              eq?. (token?.slice 0 1) "-" >> negative
                               [a b] >> digits-lte
                                 if. > [^cmp index] >> rec
-                                  index.eq cmp.a.length
+                                  index.eq cmp.a?.length
                                   true
-                                  if.
-                                    (cmp.a.slice index 1).as-ascii.lt
-                                      as-ascii. (cmp.b.slice index 1)
+                                  if?.
+                                    (cmp.a?.slice index 1)?.as-ascii?.lt
+                                      as-ascii?. (cmp.b.slice index 1)
                                     true
-                                    if.
-                                      (cmp.a.slice index 1).as-ascii.gt
-                                        as-ascii. (cmp.b.slice index 1)
+                                    if?.
+                                      (cmp.a?.slice index 1)?.as-ascii?.gt
+                                        as-ascii?. (cmp.b.slice index 1)
                                       false
                                       cmp.rec (index.plus 1)
                                 | 0 > @
                               | normalized "9223372036854775808"
                               digits-lte normalized "9223372036854775807"
                       T "The number doesn't fit into long range for the '%d' conversion"
-                      negative.if
+                      negative?.if
                         times.
                           owner.host.fmt.fold-digits normalized >> folded
                           -1
                         folded
                   | text
                   [^owner token] >> as-float
-                    if. > @
-                      eq. >> negative
-                        token.slice 0 1
+                    if?. > @
+                      eq?. >> negative
+                        token?.slice 0 1
                         "-"
-                      times.
-                        if. >> scaled
-                          eq.
-                            if. >> exponent
-                              eq.
-                                index-of. >> eloc
-                                  replaced. >> esign
-                                    if.
-                                      negative.or ((token.slice 0 1).eq "+")
-                                      token.slice 1 (token.length.minus 1)
+                      times?.
+                        if?. >> scaled
+                          eq?.
+                            if?. >> exponent
+                              eq?.
+                                index-of?. >> eloc
+                                  replaced?. >> esign
+                                    if?.
+                                      negative?.or ((token?.slice 0 1)?.eq "+")
+                                      token?.slice 1 (token?.length?.minus 1)
                                       token
                                     "/[eE]/".regex
                                     "e"
@@ -126,92 +127,92 @@
                                 -1
                               0
                               [^exp txt] >> exp-value
-                                if. > @
-                                  eq. (txt.slice 0 1) "-"
+                                if?. > @
+                                  eq?. (txt?.slice 0 1) "-"
                                   times.
                                     exp.owner.host.fmt.fold-digits >> folded
-                                      if.
-                                        ((txt.slice 0 1).eq "-").or
-                                          eq. (txt.slice 0 1) "+"
-                                        txt.slice 1 (txt.length.minus 1)
+                                      if?.
+                                        ((txt?.slice 0 1)?.eq "-")?.or
+                                          eq?. (txt?.slice 0 1) "+"
+                                        txt?.slice 1 (txt?.length?.minus 1)
                                         txt
                                     -1
                                   folded
-                              | (esign.slice (eloc.plus 1) (esign.length.minus (eloc.plus 1)))
+                              | (esign?.slice (eloc?.plus 1) (esign?.length?.minus (eloc?.plus 1)))
                             0
-                          if. >> magnitude
-                            not.
-                              eq.
-                                index-of. >> dot
-                                  if. >> mantissa
-                                    eloc.eq -1
+                          if?. >> magnitude
+                            not?.
+                              eq?.
+                                index-of?. >> dot
+                                  if?. >> mantissa
+                                    eloc?.eq -1
                                     esign
-                                    esign.slice 0 eloc
+                                    esign?.slice 0 eloc
                                   "."
                                 -1
                             plus.
-                              owner.host.fmt.fold-digits (mantissa.slice 0 dot)
+                              owner.host.fmt.fold-digits (mantissa?.slice 0 dot)
                               div.
                                 owner.host.fmt.fold-digits
-                                  mantissa.slice
-                                    dot.plus 1
-                                    mantissa.length.minus (dot.plus 1) >> places
+                                  mantissa?.slice
+                                    dot?.plus 1
+                                    mantissa?.length?.minus (dot?.plus 1) >> places
                                 10.power places
                             owner.host.fmt.fold-digits mantissa
-                          if.
-                            exponent.gt 0
-                            if. > [^step value power] >> raised
+                          if?.
+                            exponent?.gt 0
+                            if?. > [^step value power] >> raised
                               scalable value
-                              if.
-                                power.gt 200
+                              if?.
+                                power?.gt 200
                                 step.raised
-                                  value.times (10.power 200)
-                                  power.minus 200
-                                value.times (10.power power)
+                                  value?.times (10.power 200)
+                                  power?.minus 200
+                                value?.times (10.power power)
                               value
                             | magnitude exponent
-                            if. > [^step value power] >> lowered
-                              and.
-                                power.gt 200
+                            if?. > [^step value power] >> lowered
+                              and?.
+                                power?.gt 200
                                 scalable value
                               step.lowered
-                                value.div (10.power 200)
-                                power.minus 200
-                              value.div (10.power power)
-                            | magnitude (exponent.times -1)
+                                value?.div (10.power 200)
+                                power?.minus 200
+                              value?.div (10.power power)
+                            | magnitude (exponent?.times -1)
                         -1
                       scaled
-                    (value.eq 0).not.and value.is-finite > [value] >> scalable
+                    (value?.eq 0)?.not?.and value?.is-finite > [value] >> scalable
                   | text
-            | (specifiers.at (group.minus 1) T) (matched.group group)
+            | (specifiers?.at (group.minus 1) T) (matched?.group group)
   | > @
     1
     *
   [text] > fold-digits
     if. > [^digits index acc] >> rec
-      index.eq digits.text.length
+      index.eq digits.text?.length
       acc
       digits.rec
         index.plus 1
         plus.
           acc.times 10
-          minus.
-            as-ascii.
-              digits.text.slice index 1
+          minus?.
+            as-ascii?.
+              digits.text?.slice index 1
             48
     | > @
       0
       0
-  earliest. >> matched
+  earliest?. >> matched
     match.
       regex.
         "/".chained
           *
             "^"
-            tokens.at 0 T
+            tokens?.at 0 T
             "/"
       read
-  tokens.at >> specifiers
+  tokens?.at >> specifiers
     1
     T
   [^text position accumulated found pending] >> tokenize
@@ -222,8 +223,8 @@
         accumulated
         found
       pending.if
-        if.
-          eq.
+        if?.
+          eq?.
             text.format.slice position 1 >> ch
             "%"
           text.tokenize
@@ -232,8 +233,8 @@
               * "%"
             found
             false
-          if.
-            ch.eq "d"
+          if?.
+            ch?.eq "d"
             text.tokenize
               position.plus 1
               accumulated.chained
@@ -241,8 +242,8 @@
               found.chained
                 * "d"
               false
-            if.
-              ch.eq "f"
+            if?.
+              ch?.eq "f"
               text.tokenize
                 position.plus 1
                 accumulated.chained
@@ -250,8 +251,8 @@
                 found.chained
                   * "f"
                 false
-              if.
-                ch.eq "s"
+              if?.
+                ch?.eq "s"
                 text.tokenize
                   position.plus 1
                   accumulated.chained
@@ -260,15 +261,15 @@
                     * "s"
                   false
                 T "Unsupported format specifier"
-        if.
-          ch.eq "%"
+        if?.
+          ch?.eq "%"
           text.tokenize
             position.plus 1
             accumulated
             found
             true
-          if.
-            ch.eq " "
+          if?.
+            ch?.eq " "
             text.tokenize
               position.plus 1
               accumulated.chained
@@ -440,36 +441,36 @@
     head.
       "id=%d".scanf "id=42 suffix"
 
-  eq. ++> can-scan-nothing-past-unmatched-leading-text
+  eq?. ++> can-scan-nothing-past-unmatched-leading-text
     length.
       "id=%d".scanf "prefix id=42"
     0
 
   "hello%".scanf "hello" --> stops-on-a-dangling-percent
 
-  is-integer. --> stops-on-an-oversized-integer
+  is-integer?. --> stops-on-an-oversized-integer
     head.
       "%d".scanf "99999999999999999999"
 
-  gt. ++> can-scan-a-nineteen-digit-value-at-long-max
+  gt?. ++> can-scan-a-nineteen-digit-value-at-long-max
     head.
       "%d".scanf "9223372036854775807"
     9000000000000000000
 
-  lt. ++> can-scan-a-nineteen-digit-value-at-long-min
+  lt?. ++> can-scan-a-nineteen-digit-value-at-long-min
     head.
       "%d".scanf "-9223372036854775808"
     -9000000000000000000
 
-  is-integer. --> stops-on-a-nineteen-digit-value-above-long-max
+  is-integer?. --> stops-on-a-nineteen-digit-value-above-long-max
     head.
       "%d".scanf "9223372036854775808"
 
-  is-integer. --> stops-on-a-nineteen-digit-value-below-long-min
+  is-integer?. --> stops-on-a-nineteen-digit-value-below-long-min
     head.
       "%d".scanf "-9223372036854775809"
 
-  is-integer. --> stops-on-a-zero-padded-integer-above-long-max
+  is-integer?. --> stops-on-a-zero-padded-integer-above-long-max
     head.
       "%d".scanf "00009223372036854775808"
 
@@ -510,20 +511,20 @@
     head.
       "%f".scanf "5e-324"
 
-  gt. ++> can-scan-a-normal-float-with-an-exponent-below-the-range
+  gt?. ++> can-scan-a-normal-float-with-an-exponent-below-the-range
     head.
       "%f".scanf "123.456e-310"
     1.0e-308
 
-  is-finite. ++> can-scan-a-finite-float-with-an-exponent-above-the-range
+  is-finite?. ++> can-scan-a-finite-float-with-an-exponent-above-the-range
     head.
       "%f".scanf "0.001e311"
 
-  is-finite. ++> can-scan-a-value-at-the-double-maximum
+  is-finite?. ++> can-scan-a-value-at-the-double-maximum
     head.
       "%f".scanf "1.7976931348623157e308"
 
-  is-finite. ++> can-scan-a-value-below-the-double-maximum
+  is-finite?. ++> can-scan-a-value-below-the-double-maximum
     head.
       "%f".scanf "1.7976931348623156e308"
 

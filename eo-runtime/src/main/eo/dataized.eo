@@ -52,7 +52,7 @@
             cached.size
             x
           owner.x.put > [^owner] > func
-            owner.x.as-number.plus 1
+            owner.x.as-number?.plus 1
       1
 
   ++> can-behave-as-a-const-when-dataized-as-bytes
@@ -69,11 +69,11 @@
       seq * > [x]
         true
         x.put
-          x.as-number.plus 1
+          x.as-number?.plus 1
 
   ++> can-dataize-a-nested-attribute
-    and. > @
-      eq.
+    and?. > @
+      eq?.
         as-number.
           dataized foo
         5
@@ -93,7 +93,7 @@
       42 >>!
       42.as-bytes
 
-  eq. ++> can-dataize-a-plain-number
+  eq?. ++> can-dataize-a-plain-number
     as-number.
       dataized 42
     42

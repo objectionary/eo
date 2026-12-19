@@ -29,57 +29,57 @@
 +version 0.0.0
 
 [^num] > sqrt
-  if. > @
-    lt.
+  if?. > @
+    lt?.
       if. >> arg
         num.as-bytes.size.eq 8
         number num.as-bytes
         T "the 'ρ' attribute must be a number"
       0
     nan
-    if.
-      arg.as-bytes.eq 80-00-00-00-00-00-00-00
+    if?.
+      arg?.as-bytes?.eq 80-00-00-00-00-00-00-00
       arg
-      if.
-        seed.is-finite.and
-          gt.
-            arg.power 0.5 >> seed
-            0
-        times.
-          plus.
-            div. >> root
-              div.
-                seed.plus
-                  arg.div seed
+      if?.
+        and?.
+          is-finite?.
+            arg?.power 0.5 >> seed
+          seed?.gt 0
+        times?.
+          plus?.
+            div?. >> root
+              div?.
+                seed?.plus
+                  arg?.div seed
                 2
               scale
-            minus.
-              div. >> step
-                minus.
-                  minus.
-                    arg.div
-                      times.
-                        if. >> scale
-                          arg.gt 1.0715086071862673e301
+            minus?.
+              div?. >> step
+                minus?.
+                  minus?.
+                    arg?.div
+                      times?.
+                        if?. >> scale
+                          arg?.gt 1.0715086071862673e301
                           2.037035976334486e90
-                          if. (arg.lt 1.0261342003245941e-289) 4.909093465297727e-91 1
+                          if?. (arg?.lt 1.0261342003245941e-289) 4.909093465297727e-91 1
                         scale
-                    root.times root >> square
-                  plus.
-                    plus.
-                      minus.
-                        times.
-                          minus. >> top
-                            root.times 134217729 >> spread
-                            spread.minus root
+                    root?.times root >> square
+                  plus?.
+                    plus?.
+                      minus?.
+                        times?.
+                          minus?. >> top
+                            root?.times 134217729 >> spread
+                            spread?.minus root
                           top
                         square
-                      times. (top.times foot) 2
-                    times.
-                      root.minus top >> foot
+                      times?. (top?.times foot) 2
+                    times?.
+                      root?.minus top >> foot
                       foot
-                root.times 2
-              step.abs.times 2.220446049250313e-16
+                root?.times 2
+              step?.abs?.times 2.220446049250313e-16
           scale
         seed
 
@@ -93,60 +93,60 @@
       0.minus 0.sqrt
     1.0e-11
 
-  -0.1.sqrt.is-nan ++> can-return-nan-for-a-square-root-of-a-negative
+  -0.1.sqrt?.is-nan ++> can-return-nan-for-a-square-root-of-a-negative
 
-  nan.sqrt.is-nan ++> can-return-nan-for-a-square-root-of-nan
+  nan.sqrt?.is-nan ++> can-return-nan-for-a-square-root-of-nan
 
-  ninf.sqrt.is-nan ++> can-return-nan-for-a-square-root-of-negative-infinity
+  ninf.sqrt?.is-nan ++> can-return-nan-for-a-square-root-of-negative-infinity
 
-  eq. ++> can-take-a-square-root-just-below-a-power-of-four
+  eq?. ++> can-take-a-square-root-just-below-a-power-of-four
     3.9999999999999996.sqrt
     1.9999999999999998
 
-  eq. ++> can-take-a-square-root-just-below-a-tiny-power-of-four
+  eq?. ++> can-take-a-square-root-just-below-a-tiny-power-of-four
     8.900295434028805e-308.sqrt
     2.9833362924800824e-154
 
-  lt. ++> can-take-a-square-root-of-a-half
-    abs.
-      0.25.sqrt.minus 0.5
+  lt?. ++> can-take-a-square-root-of-a-half
+    abs?.
+      0.25.sqrt?.minus 0.5
     1.0e-9
 
-  1.0e300.sqrt.eq 1.0e150 ++> can-take-a-square-root-of-a-huge-magnitude
+  1.0e300.sqrt?.eq 1.0e150 ++> can-take-a-square-root-of-a-huge-magnitude
 
-  eq. ++> can-take-a-square-root-of-a-large-receiver-to-the-last-place
+  eq?. ++> can-take-a-square-root-of-a-large-receiver-to-the-last-place
     6.1513506433254055e34.sqrt
     248019165455522912
 
-  1.0e-300.sqrt.eq 1.0e-150 ++> can-take-a-square-root-of-a-tiny-magnitude
+  1.0e-300.sqrt?.eq 1.0e-150 ++> can-take-a-square-root-of-a-tiny-magnitude
 
-  lt. ++> can-take-a-square-root-of-four
-    abs.
-      4.sqrt.minus 2
+  lt?. ++> can-take-a-square-root-of-four
+    abs?.
+      4.sqrt?.minus 2
     1.0e-9
 
-  eq. ++> can-take-a-square-root-of-negative-zero-preserving-sign
-    0.neg.sqrt.as-bytes
+  eq?. ++> can-take-a-square-root-of-negative-zero-preserving-sign
+    0.neg.sqrt?.as-bytes
     80-00-00-00-00-00-00-00
 
-  1.sqrt.eq 1 ++> can-take-a-square-root-of-one
+  1.sqrt?.eq 1 ++> can-take-a-square-root-of-one
 
-  pinf.sqrt.eq pinf ++> can-take-a-square-root-of-positive-infinity
+  pinf.sqrt?.eq pinf ++> can-take-a-square-root-of-positive-infinity
 
-  eq. ++> can-take-a-square-root-of-ten-to-the-last-place
+  eq?. ++> can-take-a-square-root-of-ten-to-the-last-place
     10.sqrt
     3.1622776601683795
 
-  eq. ++> can-take-a-square-root-of-the-largest-double
+  eq?. ++> can-take-a-square-root-of-the-largest-double
     1.7976931348623157e308.sqrt
     1.3407807929942596e154
 
-  1.0e308.sqrt.eq 1.0e154 ++> can-take-a-square-root-of-the-largest-power-of-ten
+  1.0e308.sqrt?.eq 1.0e154 ++> can-take-a-square-root-of-the-largest-power-of-ten
 
-  eq. ++> can-take-a-square-root-of-the-smallest-double
+  eq?. ++> can-take-a-square-root-of-the-smallest-double
     4.9e-324.sqrt
     2.2227587494850775e-162
 
-  2.sqrt.eq 1.4142135623730951 ++> can-take-a-square-root-of-two
+  2.sqrt?.eq 1.4142135623730951 ++> can-take-a-square-root-of-two
 
-  0.sqrt.eq 0 ++> can-take-a-square-root-of-zero
+  0.sqrt?.eq 0 ++> can-take-a-square-root-of-zero

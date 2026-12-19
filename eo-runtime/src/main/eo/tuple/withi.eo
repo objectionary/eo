@@ -12,8 +12,8 @@
 
 [^items index item] > withi
   index.is-integer.if > @
-    concat.
-      with.
+    concat?.
+      with?.
         items.front
           if. >> bounded
             0.gt index

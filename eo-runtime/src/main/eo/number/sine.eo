@@ -174,27 +174,27 @@
                     | 1
         picked
 
-  lt. ++> can-be-accurate-near-the-documented-four-hundred-million-boundary
-    abs.
-      400000000.sine.minus 0.9965407850188008
+  lt?. ++> can-be-accurate-near-the-documented-four-hundred-million-boundary
+    abs?.
+      400000000.sine?.minus 0.9965407850188008
     1.0e-9
 
-  pi.sine.eq pi.neg.sine.neg ++> can-be-exactly-odd-at-pi
+  pi.sine?.eq pi.neg.sine?.neg ++> can-be-exactly-odd-at-pi
 
-  lt. ++> can-behave-as-an-odd-function-when-taking-sine
-    abs.
-      times.
-        plus.
+  lt?. ++> can-behave-as-an-odd-function-when-taking-sine
+    abs?.
+      times?.
+        plus?.
           sine.
             pi.div 3
           sine. (pi.div 3).neg
         1000
     1
 
-  lt. ++> can-reduce-a-large-angle-when-taking-sine
-    abs.
-      minus.
-        times.
+  lt?. ++> can-reduce-a-large-angle-when-taking-sine
+    abs?.
+      minus?.
+        times?.
           sine.
             plus.
               pi.times 10
@@ -203,110 +203,110 @@
         500
     1
 
-  lt. ++> can-reduce-a-very-large-angle-with-cody-waite-precision
-    abs.
-      minus.
-        1000000000000000.sine.times 1000
+  lt?. ++> can-reduce-a-very-large-angle-with-cody-waite-precision
+    abs?.
+      minus?.
+        1000000000000000.sine?.times 1000
         858
     1
 
-  nan.sine.is-nan ++> can-return-nan-for-a-sine-of-nan
+  nan.sine?.is-nan ++> can-return-nan-for-a-sine-of-nan
 
-  ninf.sine.is-nan ++> can-return-nan-for-a-sine-of-negative-infinity
+  ninf.sine?.is-nan ++> can-return-nan-for-a-sine-of-negative-infinity
 
-  pinf.sine.is-nan ++> can-return-nan-for-a-sine-of-positive-infinity
+  pinf.sine?.is-nan ++> can-return-nan-for-a-sine-of-positive-infinity
 
-  eq. ++> can-take-a-sine-close-to-a-multiple-of-pi
+  eq?. ++> can-take-a-sine-close-to-a-multiple-of-pi
     21053343141.sine
     1.7533805082422143e-12
 
-  eq. ++> can-take-a-sine-close-to-a-whole-turn
+  eq?. ++> can-take-a-sine-close-to-a-whole-turn
     14885392687.sine
     1.4798091093322177e-10
 
-  lt. ++> can-take-a-sine-just-below-pi
-    abs.
-      minus.
-        div.
+  lt?. ++> can-take-a-sine-just-below-pi
+    abs?.
+      minus?.
+        div?.
           sine.
             pi.minus 1.0e-6
           1.000000000262076e-6
         1
     1.0e-14
 
-  eq. ++> can-take-a-sine-of-a-large-angle-close-to-pi
+  eq?. ++> can-take-a-sine-of-a-large-angle-close-to-pi
     428224593349304.sine
     5.187137041571002e-16
 
-  lt. ++> can-take-a-sine-of-a-quadrillion
-    abs.
-      1000000000000000.sine.minus 0.8582727931702359
+  lt?. ++> can-take-a-sine-of-a-quadrillion
+    abs?.
+      1000000000000000.sine?.minus 0.8582727931702359
     1.0e-14
 
-  lt. ++> can-take-a-sine-of-minus-a-quadrillion
-    abs.
-      -1000000000000000.sine.plus 0.8582727931702359
+  lt?. ++> can-take-a-sine-of-minus-a-quadrillion
+    abs?.
+      -1000000000000000.sine?.plus 0.8582727931702359
     1.0e-14
 
-  lt. ++> can-take-a-sine-of-minus-pi-halves
-    abs.
-      minus.
-        times. (pi.div 2).neg.sine 1000
+  lt?. ++> can-take-a-sine-of-minus-pi-halves
+    abs?.
+      minus?.
+        times?. (pi.div 2).neg.sine 1000
         -1000
     1
 
-  eq. ++> can-take-a-sine-of-minus-zero-preserving-sign
-    0.neg.sine.as-bytes
+  eq?. ++> can-take-a-sine-of-minus-zero-preserving-sign
+    0.neg.sine?.as-bytes
     80-00-00-00-00-00-00-00
 
-  lt. ++> can-take-a-sine-of-pi
-    abs.
-      pi.sine.times 1000
+  lt?. ++> can-take-a-sine-of-pi
+    abs?.
+      pi.sine?.times 1000
     1
 
-  lt. ++> can-take-a-sine-of-pi-halves
-    abs.
-      minus.
-        times.
+  lt?. ++> can-take-a-sine-of-pi-halves
+    abs?.
+      minus?.
+        times?.
           sine.
             pi.div 2
           1000
         1000
     1
 
-  lt. ++> can-take-a-sine-of-pi-sixths
-    abs.
-      minus.
-        times.
+  lt?. ++> can-take-a-sine-of-pi-sixths
+    abs?.
+      minus?.
+        times?.
           sine.
             pi.div 6
           1000
         500
     1
 
-  lt. ++> can-take-a-sine-of-pi-to-its-last-places
-    abs.
-      pi.sine.minus 1.2246467991473532e-16
+  lt?. ++> can-take-a-sine-of-pi-to-its-last-places
+    abs?.
+      pi.sine?.minus 1.2246467991473532e-16
     1.0e-31
 
-  lt. ++> can-take-a-sine-of-seventeen-radians
-    abs.
-      minus.
-        17.sine.times 1000
+  lt?. ++> can-take-a-sine-of-seventeen-radians
+    abs?.
+      minus?.
+        17.sine?.times 1000
         -961
     1
 
-  lt. ++> can-take-a-sine-of-three-hundred-and-fifty-five
-    abs.
-      minus.
-        355.sine.div -3.014435335948845e-5
+  lt?. ++> can-take-a-sine-of-three-hundred-and-fifty-five
+    abs?.
+      minus?.
+        355.sine?.div -3.014435335948845e-5
         1
     1.0e-14
 
-  lt. ++> can-take-a-sine-of-three-pi-halves
-    abs.
-      minus.
-        times.
+  lt?. ++> can-take-a-sine-of-three-pi-halves
+    abs?.
+      minus?.
+        times?.
           sine.
             div.
               pi.times 3
@@ -315,14 +315,14 @@
         -1000
     1
 
-  lt. ++> can-take-a-sine-of-two-pi
-    abs.
-      times.
+  lt?. ++> can-take-a-sine-of-two-pi
+    abs?.
+      times?.
         sine.
           pi.times 2
         1000
     1
 
-  0.sine.eq 0 ++> can-take-a-sine-of-zero
+  0.sine?.eq 0 ++> can-take-a-sine-of-zero
 
   1.0e300.sine --> stops-on-a-sine-of-an-angle-the-reduction-cannot-hold

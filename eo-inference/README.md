@@ -44,7 +44,10 @@ number. The first, `facts.xml`, has four parts:
   whether a type is declared (`holds`, from `? > code /Q.number`) and
   whether an atom calls it back (`args`, from `? > scope /{Q.chunk}`). For an
   atom it says what it returns, a type tree as the parser writes it, such as
-  `Φ.posix.status-return(Φ.number,Φ.string)` or `Φ.bool`.
+  `Φ.posix.status-return(Φ.number,Φ.string)` or `Φ.bool`, and which of its
+  voids may hold a termination (`fragile`, from `? > value /A?`). The atom
+  catches a termination in such a void, so what it gives back from there is
+  never `T`, and `recovered` is `T` only when its `alternative` may be.
 - `reads`: every name read, and what it is read off.
 - `heads`: what each chain starts from: `Φ`, the formation around a bare
   `ξ`, a datum or a termination.
