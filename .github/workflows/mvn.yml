@@ -40,7 +40,7 @@ jobs:
       - if: ${{ matrix.os == 'ubuntu-24.04' }}
         uses: objectionary/phino@036ceb2d7dbfeccddc780d3ee9fb22d7c64b55b4  # master
         with:
-          version: 0.0.175
+          version: 0.0.178
       - if: ${{ matrix.os != 'ubuntu-24.04' }}
         run: echo "LOWERING=-Deo.lower.bypass=true" >> "$GITHUB_ENV"
       - run: mvn -ntp -PskipITs --errors --batch-mode '-Deo.transpile.coverage=false' '-Deo.transpile.tests=false' '-Deo.deadline=2' ${{ env.LOWERING }} clean install

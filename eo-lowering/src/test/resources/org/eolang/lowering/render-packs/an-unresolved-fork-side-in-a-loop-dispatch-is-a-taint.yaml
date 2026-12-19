@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A loop cut asks for an attribute of a symbolic side after applying
+# the copy. The program has no attribute "right🌵" to take at runtime.
+locator: Φ.app
+number: 7
+eo:
+  app.eo: |
+    [] > app
+      (keep 01-).ok > @
+      [v] > keep
+        v > ok
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <applied meta="𝑒·0·1" of="Φ.bytes"><datum attr="φ">01-</datum></applied>
+      <applied meta="𝑒·0·2" of="Φ.app.keep"><meta attr="v🌵v">𝑒·0·1</meta></applied>
+      <looped symbol="𝜎54" by="morph" match="plausible" at="𝑛·0·6" of="𝑛·0·2" object="𝑒·0·2" dispatch="φ.φ.right🌵.at"><with/></looped>
+      <manufactured meta="𝛿·0·1">𝜎54</manufactured>
+    </dataize>
+    <msec>100</msec>
+    <firings>3</firings>
+    <fps>30</fps>
+  </protocol>

@@ -103,6 +103,7 @@
   <xsl:variable name="eo:facts" as="document-node()" select="document(concat($eo:tables, 'facts.xml'))"/>
   <xsl:variable name="eo:answers" as="document-node()" select="document(concat($eo:tables, 'answers.xml'))"/>
   <xsl:variable name="eo:cactoos" select="'🌵'"/>
+  <xsl:variable name="eo:fork-sides" select="('left', 'right') ! concat(., $eo:cactoos)"/>
   <xsl:variable name="eo:alpha" select="'α'"/>
   <xsl:variable name="eo:phi" select="'φ'"/>
   <!--
@@ -905,7 +906,7 @@
         <xsl:sequence select="eo:dispatched($path, $prefix)"/>
       </xsl:when>
       <xsl:when test="exists($parent)">
-        <xsl:sequence select="concat(eo:bound($parent, $prefix), '.take(&quot;', eo:literal(eo:spelled(tokenize($path, '\.')[last()])), '&quot;)')"/>
+        <xsl:sequence select="concat(eo:bound($parent, $prefix), '.', eo:take(eo:spelled(tokenize($path, '\.')[last()])))"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="eo:taint(concat($prefix, ' copies the formation ', $path, ' with no ρ, so the atom cannot build it'))"/>
@@ -930,7 +931,7 @@
     <xsl:if test="empty($names) or $names[1] = ('φ', 'body🌵')">
       <xsl:sequence select="eo:taint(concat($prefix, ' reaches ', $path, ', which is inside ', $locator))"/>
     </xsl:if>
-    <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! concat('.take(&quot;', eo:literal(.), '&quot;)')), '')"/>
+    <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! eo:take(.)), '.')"/>
   </xsl:function>
   <!-- The name of the method and the field of the object a record applies, which is its meta, with no dot in it, since Java forbids one. -->
   <xsl:function name="eo:slot" as="xs:string">
@@ -1154,7 +1155,7 @@
     <xsl:variable name="path" select="eo:unstubbed($raw)"/>
     <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
     <xsl:variable name="sides" select="if ($head = 'Φ') then () else eo:sides($raw)"/>
-    <xsl:variable name="side" select="tokenize($raw, '\.')[last()][. = ('left', 'right') ! concat(., $eo:cactoos)]"/>
+    <xsl:variable name="side" select="tokenize($raw, '\.')[last()][. = $eo:fork-sides]"/>
     <xsl:variable name="fork" select="if ($head = 'Φ' or empty($side)) then () else eo:sides(replace($raw, '\.[^.]*$', ''))"/>
     <xsl:choose>
       <xsl:when test="exists($side) and empty($sides) and eo:member($raw) != ''">
@@ -1173,7 +1174,7 @@
         <xsl:sequence select="eo:forked($sides, $prefix)"/>
       </xsl:when>
       <xsl:when test="contains($raw, '.')">
-        <xsl:sequence select="concat(eo:dispatched(replace($raw, '\.[^.]*$', ''), $prefix), '.take(&quot;', eo:literal(eo:spelled(tokenize($raw, '\.')[last()])), '&quot;)')"/>
+        <xsl:sequence select="concat(eo:dispatched(replace($raw, '\.[^.]*$', ''), $prefix), '.', eo:take(eo:spelled(tokenize($raw, '\.')[last()])))"/>
       </xsl:when>
       <xsl:when test="matches($raw, '^𝜎\d+$')">
         <xsl:sequence select="eo:argument($raw)"/>
@@ -1208,7 +1209,7 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:variable name="holder" select="eo:member(string-join($names[position() lt last()], '.'))"/>
-        <xsl:variable name="bind" select="eo:record($holder)[empty(@λ)]/meta[@attr = ($names[last()], $names[last()][. = ('left', 'right') ! concat(., $eo:cactoos)] ! concat('v🌵', substring-before(., $eo:cactoos)))]"/>
+        <xsl:variable name="bind" select="eo:record($holder)[empty(@λ)]/meta[@attr = ($names[last()], $names[last()][. = $eo:fork-sides] ! concat('v🌵', substring-before(., $eo:cactoos)))]"/>
         <xsl:sequence select="normalize-space(string($bind[1]))"/>
       </xsl:otherwise>
     </xsl:choose>
@@ -1627,6 +1628,18 @@
     <xsl:param name="name" as="xs:string"/>
     <xsl:sequence select="replace($name, '^(a🌵.+)🌵$', '$1')"/>
   </xsl:function>
+  <!--
+  A runtime lookup in Java. Only the protocol names the sides of a fork.
+  If neither "eo:member" nor "eo:branched" resolved a side, the entry
+  must stay in EO.
+  -->
+  <xsl:function name="eo:take" as="xs:string">
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:if test="$name = $eo:fork-sides">
+      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' cannot take the symbolic fork side ', $name, ' at runtime'))"/>
+    </xsl:if>
+    <xsl:sequence select="concat('take(&quot;', eo:literal($name), '&quot;)')"/>
+  </xsl:function>
   <!-- A path the protocol writes, with every name in it the way the program that runs knows it. -->
   <xsl:function name="eo:unstubbed" as="xs:string">
     <xsl:param name="path" as="xs:string"/>
@@ -1640,7 +1653,7 @@
   -->
   <xsl:function name="eo:global" as="xs:string">
     <xsl:param name="object" as="xs:string"/>
-    <xsl:sequence select="if ($object = 'Φ.l🌵.throw') then 'new PhTerminator()' else string-join(('Phi.Φ', tokenize(substring-after($object, 'Φ.'), '\.') ! concat('take(&quot;', eo:literal(eo:spelled(.)), '&quot;)')), '.')"/>
+    <xsl:sequence select="if ($object = 'Φ.l🌵.throw') then 'new PhTerminator()' else string-join(('Phi.Φ', tokenize(substring-after($object, 'Φ.'), '\.') ! eo:take(eo:spelled(.))), '.')"/>
   </xsl:function>
   <!--
   The last statement of a leaf of the tree of ifs: the return of what the
@@ -2231,12 +2244,12 @@
           <xsl:sequence select="eo:taint(concat($subject, ' copies ', $of, ', which the atom replaces'))"/>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! concat('.take(&quot;', eo:literal(eo:spelled(.)), '&quot;)')), '')"/>
+          <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! eo:take(eo:spelled(.))), '.')"/>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:variable name="applied" select="if (exists($sides) or ($meta and empty($args))) then $object else concat('new PhApplication(', string-join(($object, $args), ', '), ')')"/>
-    <xsl:sequence select="string-join(($applied, tokenize(replace(string($deferred/@dispatch), '(^|\.)φ(\.φ)*$', ''), '\.')[. != ''] ! concat('take(&quot;', eo:literal(eo:spelled(.)), '&quot;)')), '.')"/>
+    <xsl:sequence select="string-join(($applied, tokenize(replace(string($deferred/@dispatch), '(^|\.)φ(\.φ)*$', ''), '\.')[. != ''] ! eo:take(eo:spelled(.))), '.')"/>
   </xsl:function>
   <!--
   The Java of a symbol as an object a copy takes: a void and a copy as they
