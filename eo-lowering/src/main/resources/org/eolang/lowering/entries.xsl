@@ -412,7 +412,9 @@
               </xsl:variable>
               <xsl:sequence select="$project"/>
               <xsl:for-each select="distinct-values($project/descendant-or-self::o/@base[starts-with(., 'ξ.')] ! tokenize(., '\.')[2])">
-                <sym name="{.}" path="{if (. = 'self🌵') then '' else if (. = 'outer🌵') then 'ρ.ρ' else .}" carrier="attribute"/>
+                <sym name="{.}" carrier="attribute">
+                  <xsl:attribute name="path" select="if (. = 'self🌵') then '' else if (. = 'outer🌵') then 'ρ.ρ' else ."/>
+                </sym>
               </xsl:for-each>
             </xsl:when>
             <xsl:otherwise>
