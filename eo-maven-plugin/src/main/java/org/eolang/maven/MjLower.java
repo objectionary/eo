@@ -116,10 +116,9 @@ public final class MjLower extends MjOptions {
     private boolean optional;
 
     /**
-     * The seconds one run of phino may take on one entry, after which it
-     * stops itself and closes the protocol with a {@code timeout} element.
-     * Nothing kills phino, so the protocol of an entry that ran out of
-     * time is whole and can be read.
+     * The time budget in seconds for one entry. An entry with an exact
+     * primitive result type and loop re-entry enabled reserves part of
+     * its budget for a retry with loop re-entry disabled.
      */
     @Parameter(
         alias = "lower.budget",
@@ -140,8 +139,8 @@ public final class MjLower extends MjOptions {
     private int steps;
 
     /**
-     * How many times one run of phino may enter the same formation again,
-     * with other data, before it decides that the run loops and cuts it.
+     * How many times the first Phino run may enter the same formation again
+     * with other data before cutting the loop. A retry cuts the first repeat.
      */
     @Parameter(
         alias = "lower.loops",

@@ -72,14 +72,15 @@
   calculus can take where an index is not. The tables are still asked by the
   locator, since that is what their rows are keyed on.
   A formation gets an entry whatever its body returns, since the atom may
-  return the root as the object it is, a copy of another object for
-  example, and only the rendering, when the root turns out to be bare
-  data, asks the tables about the body. Every formation left out is
-  counted by the reason it is left out for.
-  What the body returns is asked here for one thing only: whether the
-  formation becomes a stub of the table of operations, which is written
-  here as well, after the stubs of the atoms of the library. Without stubs
-  a run folds the whole tree of calls under a body into one atom, and the
+  return the root as the object it is. Every formation left out is
+  counted by the reason it is left out for. The row lists the number and
+  locator of the entry, followed by its primitive result type when
+  inference gives one exact type. Morphing uses that type to decide whether
+  it can retry with a stricter loop limit.
+  The result type also helps decide whether the formation becomes a stub
+  of the table of operations. The stubs go after those of the atoms of
+  the library. Without stubs a run folds the whole tree of calls under a
+  body into one atom, and the
   atom of "floor" would compute "is-finite" inside it, so every reference
   to a formation that has a stub fires the stub instead: the body of the
   formation moves under "body🌵" in its copy, with a λ named after the
@@ -474,7 +475,8 @@
       </voids>
       <entries>
         <xsl:for-each select="$eo:plan/entry">
-          <xsl:value-of select="concat(@n, '&#9;', @loc, '&#10;')"/>
+          <xsl:variable name="type" select="eo:exact(concat(@loc, '.φ'))"/>
+          <xsl:value-of select="string-join((@n, @loc, $type[eo:carrier(.) = ('number', 'string', 'bytes', 'bool')]), '&#9;') || '&#10;'"/>
         </xsl:for-each>
       </entries>
       <stubs>
