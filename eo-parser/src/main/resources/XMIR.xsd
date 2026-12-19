@@ -215,6 +215,16 @@
       </xs:annotation>
     </xs:attribute>
     <xs:attribute name="loc" type="locator"/>
+    <xs:attribute name="lowered" type="locator">
+      <xs:annotation>
+        <xs:appinfo>The original formation locator of a generated atom</xs:appinfo>
+        <xs:documentation>
+          Lowering puts this locator on a generated atom under an anonymous
+          argument, so the transpiler can refer to its Java class after
+          lifting the argument out of its original location.
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attribute name="atom" type="signature">
       <xs:annotation>
         <xs:appinfo>The return-type signature of an atom</xs:appinfo>

@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# The Java name uses the full locator, including the anonymous argument.
+locator: Φ.foo.φ.α0.inner
+number: 12
+eo:
+  foo.eo: |
+    [] > foo
+      qux > @
+        [y]
+          [z] > inner
+            z > @
+          inner y > @
+voids:
+  - "𝜎4\t12\tv🌵z\tobject"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e12">
+      <manufactured meta="𝛿·2·1">𝜎4</manufactured>
+    </dataize>
+  </protocol>
+file: org/eolang/Lowered_970302549_477035319.java
+fragment: "public final class Lowered_970302549_477035319 extends PhDefault"

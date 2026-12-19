@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  pair.eo: |
+    [] > pair
+      tuple > @
+        [left]
+          left > @
+        [right]
+          right > @
+rendered:
+  - "1\tΦ.pair.φ.α0"
+  - "2\tΦ.pair.φ.α1"
+patched:
+  pair.xmir:
+    - "//o[@loc='Φ.pair.φ.α0.φ'][@lowered='Φ.pair.φ.α0']/o[@name='λ']"
+    - "//o[@loc='Φ.pair.φ.α1.φ'][@lowered='Φ.pair.φ.α1']/o[@name='λ']"
