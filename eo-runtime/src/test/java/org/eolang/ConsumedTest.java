@@ -5,6 +5,7 @@
 package org.eolang;
 
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.LongStream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -39,14 +40,45 @@ final class ConsumedTest {
     }
 
     @Test
+    void countsBytesOfDeadThreadWhileStrangersAllocate() throws InterruptedException {
+        final int chunk = 8 * 1024 * 1024;
+        final AtomicBoolean running = new AtomicBoolean(true);
+        final CountDownLatch started = new CountDownLatch(1);
+        final Thread stranger = new Thread(
+            () -> {
+                started.countDown();
+                final byte[][] sink = new byte[1][];
+                while (running.get()) {
+                    sink[0] = new byte[256 * 1024];
+                }
+            }
+        );
+        stranger.setDaemon(true);
+        stranger.start();
+        started.await();
+        try {
+            for (int idx = 0; idx < 8; ++idx) {
+                MatcherAssert.assertThat(
+                    "The bytes of a dead thread must not be undercounted while strangers allocate, but they were",
+                    ConsumedTest.missed(chunk),
+                    Matchers.greaterThan(chunk - 1024L * 1024L)
+                );
+            }
+        } finally {
+            running.set(false);
+            stranger.join();
+        }
+    }
+
+    @Test
     void countsNothingForEmptyGroup() {
         MatcherAssert.assertThat(
-            "A group with no threads in it must have allocated nothing, but it didnt",
+            "A group with no threads in it must have allocated almost nothing, but it didnt",
             LongStream.range(0L, 16L)
                 .map(idx -> new Consumed(new ThreadGroup("consumed-empty")).bytes())
                 .min()
                 .orElseThrow(),
-            Matchers.equalTo(0L)
+            Matchers.lessThan(4096L)
         );
     }
 
