@@ -43,6 +43,7 @@ public final class MjLint extends MjOptions {
             TjsForeign tojos = this.tojos();
             TjsForeign compile = this.compileTojos()
         ) {
+            final Exclusions ignored = this.exclusions();
             new Linting(
                 tojos,
                 compile,
@@ -50,12 +51,12 @@ public final class MjLint extends MjOptions {
                 this.cache.toPath(),
                 !this.uncached,
                 this.plugin.getVersion(),
-                this.skipSourceLints,
-                this.skipProgramLints,
+                ignored.source(),
+                ignored.program(),
                 this.experimental,
                 this.failOnWarning,
                 this.lintAsPackage,
-                this.skipLinting
+                ignored.bypass()
             ).exec();
         }
     }

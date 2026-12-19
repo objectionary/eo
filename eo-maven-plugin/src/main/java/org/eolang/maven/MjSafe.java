@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.nio.file.FileSystems;
 import java.nio.file.Paths;
 import java.util.List;
-import java.util.Set;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.descriptor.PluginDescriptor;
@@ -20,7 +19,6 @@ import org.apache.maven.project.MavenProject;
 import org.apache.maven.settings.Settings;
 import org.cactoos.Scalar;
 import org.cactoos.scalar.Unchecked;
-import org.cactoos.set.SetOf;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.repository.RemoteRepository;
@@ -365,24 +363,6 @@ abstract class MjSafe extends AbstractMojo {
     protected boolean parseTests = true;
 
     /**
-     * List of individual lints which must be skipped during the linting.
-     *
-     * @since 0.57
-     * @checkstyle MemberNameCheck (10 lines)
-     */
-    @Parameter
-    protected Set<String> skipSourceLints = new SetOf<>();
-
-    /**
-     * List of WPA lints which must be skipped during the linting.
-     *
-     * @since 0.57
-     * @checkstyle MemberNameCheck (10 lines)
-     */
-    @Parameter
-    protected Set<String> skipProgramLints = new SetOf<>();
-
-    /**
      * Add eo-runtime dependency to the classpath.
      *
      * <p>That property is useful only for eo-runtime library compilation.
@@ -427,19 +407,6 @@ abstract class MjSafe extends AbstractMojo {
         defaultValue = "true"
     )
     protected boolean lintAsPackage;
-
-    /**
-     * Whether we should skip linting at all.
-     *
-     * @checkstyle MemberNameCheck (10 lines)
-     */
-    @Parameter(
-        alias = "lint.bypass",
-        property = "eo.lint.bypass",
-        required = true,
-        defaultValue = "false"
-    )
-    protected boolean skipLinting;
 
     /**
      * The current version of eo-maven-plugin.

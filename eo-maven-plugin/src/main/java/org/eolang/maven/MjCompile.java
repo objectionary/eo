@@ -54,6 +54,7 @@ public final class MjCompile extends MjOptions {
             TjsForeign compile = this.compileTojos();
             TjsPlaced placed = this.placed()
         ) {
+            final Exclusions ignored = this.exclusions();
             new Compiling(
                 this.assembling(tojos),
                 new Linting(
@@ -63,12 +64,12 @@ public final class MjCompile extends MjOptions {
                     this.cache.toPath(),
                     !this.uncached,
                     this.plugin.getVersion(),
-                    this.skipSourceLints,
-                    this.skipProgramLints,
+                    ignored.source(),
+                    ignored.program(),
                     this.experimental,
                     this.failOnWarning,
                     this.lintAsPackage,
-                    this.skipLinting
+                    ignored.bypass()
                 ),
                 new Merging(
                     tojos,
