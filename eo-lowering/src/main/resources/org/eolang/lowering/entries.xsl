@@ -476,7 +476,7 @@
       <entries>
         <xsl:for-each select="$eo:plan/entry">
           <xsl:variable name="type" select="eo:exact(concat(@loc, '.φ'))"/>
-          <xsl:value-of select="concat(@n, '&#9;', @loc, $type[eo:carrier(.) = ('number', 'string', 'bytes', 'bool')] ! concat('&#9;', .), '&#10;')"/>
+          <xsl:value-of select="string-join((@n, @loc, $type[eo:carrier(.) = ('number', 'string', 'bytes', 'bool')]), '&#9;') || '&#10;'"/>
         </xsl:for-each>
       </entries>
       <stubs>
