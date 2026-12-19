@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# The copy the cut stands for takes `^.plus 1`, which phino never
-# dataized. Its receiver is a number, the void of the entry wrapped in
+# The copy the cut stands for takes `^.plus 1`, and the trace holds the
+# box of its "φ" with the double phino took of it. Its receiver is a number, the void of the entry wrapped in
 # `number`, with a new `ρ`, so `plus` is the atom of `number`, and the
 # atom computes the sum in Java, with no copy of `plus` built, once the
 # copy reads it.
@@ -43,6 +43,10 @@ protocol: |
       <applied meta="𝑒·0·5" of="Φ.bytes"><datum attr="φ">3F-F0-00-00-00-00-00-00</datum></applied>
       <applied meta="𝑒·0·6" of="Φ.number"><meta attr="φ">𝑒·0·5</meta></applied>
       <applied meta="𝑒·0·7" of="𝑒·0·4.plus"><meta attr="v🌵b">𝑒·0·6</meta></applied>
+      <boxed meta="𝑛·0·4">𝑒·0·7.φ</boxed>
+      <evaluate λ="L_number_plus" by="morph" at="𝑛·0·4">
+        <minted symbol="𝜎3">40-14-00-00-00-00-00-00 3F-F0-00-00-00-00-00-00</minted>
+      </evaluate>
       <formed meta="𝑛·0·2" of="𝑒·0·1.factor"><meta attr="v🌵depth">𝑒·0·7</meta></formed>
       <boxed meta="𝑛·0·3">𝑛·0·2.φ</boxed>
       <evaluate λ="L_number_gt" by="morph" at="𝑛·0·3">
