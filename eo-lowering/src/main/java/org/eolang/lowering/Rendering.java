@@ -19,6 +19,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.cactoos.Proc;
 import org.cactoos.Text;
@@ -91,12 +92,11 @@ import org.cactoos.text.TextOf;
  * is a taint then, since javac would find only one of the two.</p>
  *
  * <p>The atom preserves the object around computed data. The protocol
- * can name an object applied to its {@code φ} or a fixed-width integer
- * applied to its {@code bts}. When the protocol names neither, the tables
- * of {@code eo:infer} can still identify a single string or integer to
- * rebuild from bytes. Copies keep their own attributes. Plain data that
- * cannot be returned as a number, a bool, bytes or the inferred object
- * makes the entry a taint.</p>
+ * can name an object applied to its {@code φ} or to a named byte input.
+ * The renderer checks the source of a named input to confirm the object
+ * dataizes to that input before rebuilding it. Copies keep their own
+ * attributes. An entry stays in EO when the atom cannot rebuild the
+ * result object.</p>
  *
  * <p>Every {@code T} of the copies is a copy of {@code throw} by now, see
  * {@link Pruning}. phino stops at the λ of {@code throw}, since nothing
@@ -188,7 +188,13 @@ final class Rendering implements Proc<Path> {
         ).with(new Hrefs())
             .with("voids", home.resolve("voids.tsv").toUri().toString())
             .with("stubs", home.resolve("stubs.tsv").toUri().toString())
-            .with("inference", this.tables.toUri().toString());
+            .with("inference", this.tables.toUri().toString())
+            .with(
+                "sources",
+                tops.entrySet().stream()
+                    .map(entry -> String.format("%s\t%s", entry.getKey(), entry.getValue().toUri()))
+                    .collect(Collectors.joining("\n"))
+            );
         final Path atoms = new Seqdir(home, 1).dirs().once("atoms");
         Rendering.clean(atoms);
         final Collection<String> rendered = new ArrayList<>(0);

@@ -25,10 +25,15 @@ eo:
   app.eo: |
     [] > app
       joined (tuple (tuple 0 0 0) 01- 1) > used
+  i32.eo: |
+    [payload] > i32
+      payload > @
 facts: |
   <facts>
     <objects>
-      <type id="Φ.i32"><attr name="v🌵bts" void="true"/></type>
+      <type id="Φ.i32">
+        <attr name="v🌵payload" void="true" holds="Φ.bytes"/>
+      </type>
     </objects>
   </facts>
 answers: |
@@ -42,6 +47,13 @@ voids:
 protocol: |
   <protocol>
     <dataize at="Φ.l🌵.e54">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e54.φ</boxed>
+      <morph at="𝑛·0·1">
+        <formed meta="𝑛·0·2" of="Φ.i32">
+          <symbol attr="v🌵payload">𝜎134</symbol>
+        </formed>
+        <morphed meta="𝑛·0·3">𝑛·0·2</morphed>
+      </morph>
       <evaluate λ="L_bytes_eq" by="morph" at="Φ.a🌵1">
         <dataize at="Φ.a🌵8">
           <manufactured meta="𝛿·2·1">𝜎53</manufactured>

@@ -51,7 +51,7 @@
   is read: chasing anything from here would be
   a second, worse copy of a job another module does. A formation gets an
   entry only when every void of it holds a number, a string, a bool, bytes,
-  a tuple or a fixed-width integer with a single input exposed by as-bytes.
+  a tuple or a formation with one byte input exposed through a direct alias.
   A void that holds any other object, or one that module says
   nothing about, leaves the whole formation out, and it stays in EO exactly
   as it was written. A declared "ρ" holds
@@ -284,7 +284,7 @@
     <xsl:sequence select="map {'number': 'Φ.number( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'string': 'Φ.string( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'bytes': 'Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ )', 'bool': '⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅, on🌵 ↦ ⟦ λ ⤍ 𝜎 ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧'}($carrier)"/>
   </xsl:function>
   <!--
-  Whether a void can be planted: it holds a carrier, an integer or a declared
+  Whether a void can be planted: it holds a carrier, a byte wrapper or a declared
   "ρ" that holds a formation of the build whose own voids can all be
   planted. This is asked before any formation is known to get an entry,
   so it builds nothing and walks no path, unlike "eo:plant".
@@ -294,19 +294,17 @@
     <xsl:param name="path" as="xs:string"/>
     <xsl:sequence select="eo:carrier($holds) != '' or exists(eo:held($holds, $path)) and (every $v in eo:voids(eo:held($holds, $path)) satisfies eo:plantable(eo:holds($holds, string($v/@name)), concat($path, '.', $v/@name)))"/>
   </xsl:function>
-  <!-- Integer operands expose their single byte input through as-bytes. -->
-  <xsl:function name="eo:held" as="element(o)?">
+  <xsl:function name="eo:held" as="element(o)?" cache="yes">
     <xsl:param name="holds" as="xs:string"/>
     <xsl:param name="path" as="xs:string"/>
     <xsl:variable name="receiver" select="tokenize($path, '\.')[last()] = 'ρ'"/>
-    <xsl:if test="eo:carrier($holds) = '' and ($receiver or eo:integer($holds))">
-      <xsl:sequence select="($eo:sources ! key('eo:written', $holds, document(.)))[eo:formation(.)][$receiver or eo:operand(.)][1]"/>
+    <xsl:if test="$holds != '' and eo:carrier($holds) = ''">
+      <xsl:sequence select="($eo:sources ! key('eo:written', $holds, document(.)))[eo:formation(.)][$receiver or (eo:walkable(eo:path(.)) and exists(eo:access(.)))][1]"/>
     </xsl:if>
   </xsl:function>
-  <xsl:function name="eo:operand" as="xs:boolean">
+  <xsl:function name="eo:access" as="attribute()?" cache="yes">
     <xsl:param name="formation" as="element(o)"/>
-    <xsl:variable name="voids" select="eo:voids($formation)"/>
-    <xsl:sequence select="eo:integer($formation/@loc) and count($voids) = 1 and $voids/@name = 'v🌵bts' and $formation/o[@name = 'as-bytes' and @base = 'ξ.v🌵bts'] and eo:holds($formation/@loc, 'v🌵bts') = 'Φ.bytes'"/>
+    <xsl:sequence select="(eo:payload($formation) ! eo:aliases($formation, .))[not(. = ('φ', 'ρ', 'λ'))][1]"/>
   </xsl:function>
   <!--
   The plan for one void: what is planted in it and which symbols that
@@ -328,7 +326,7 @@
       <xsl:when test="exists($formation) and eo:plantable($holds, $path)">
         <xsl:variable name="voids" as="element(o)*" select="eo:voids($formation)"/>
         <xsl:variable name="receiver" as="element()?" select="$voids[@name = 'ρ'] ! eo:plant(eo:holds($holds, 'ρ'), concat($path, '.ρ'))"/>
-        <xsl:variable name="args" as="element()*" select="$voids[not(@name = 'ρ')] ! eo:plant(eo:holds($holds, string(@name)), concat($path, '.', if (eo:operand($formation)) then 'as-bytes' else @name))"/>
+        <xsl:variable name="args" as="element()*" select="$voids[not(@name = 'ρ')] ! eo:plant(eo:holds($holds, string(@name)), concat($path, '.', (eo:access($formation), @name)[1]))"/>
         <plant carrier="formation" base="{if (exists($receiver)) then concat('.', tokenize(eo:walk($formation), '\.')[last()]) else eo:walk($formation)}">
           <xsl:if test="exists($receiver)">
             <receiver>

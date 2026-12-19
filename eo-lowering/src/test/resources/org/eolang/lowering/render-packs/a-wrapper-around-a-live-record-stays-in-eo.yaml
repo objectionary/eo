@@ -6,16 +6,21 @@ number: 4
 eo:
   now.eo: |
     [] > now
-      i64 posix.gettimeofday.seconds.as-bytes > @
+      packet posix.gettimeofday.seconds.as-bytes > @
+  packet.eo: |
+    [payload] > packet
+      payload > @
 facts: |
   <facts>
     <objects>
-      <type id="Φ.i64"><attr name="v🌵bts" void="true"/></type>
+      <type id="Φ.packet">
+        <attr name="v🌵payload" void="true" holds="Φ.bytes"/>
+      </type>
     </objects>
   </facts>
 answers: |
   <answers>
-    <o loc="Φ.now.φ"><is loc="Φ.i64"/></o>
+    <o loc="Φ.now.φ"><is loc="Φ.packet"/></o>
   </answers>
 protocol: |
   <protocol>
@@ -26,6 +31,13 @@ protocol: |
         <minted symbol="𝜎2"/>
         <minted symbol="𝜎3"/>
       </evaluate>
+      <boxed meta="𝑛·0·1">Φ.l🌵.e4.φ</boxed>
+      <morph at="𝑛·0·1">
+        <formed meta="𝑛·0·2" of="Φ.packet">
+          <symbol attr="v🌵payload">𝜎2</symbol>
+        </formed>
+        <morphed meta="𝑛·0·3">𝑛·0·2</morphed>
+      </morph>
       <manufactured meta="𝛿·2·1">𝜎2</manufactured>
     </dataize>
     <msec>21</msec>

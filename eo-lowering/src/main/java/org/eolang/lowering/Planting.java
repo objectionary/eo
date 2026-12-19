@@ -43,9 +43,9 @@ import org.xembly.Xembler;
  * The type is the annotation of the void in {@code facts.xml}, when the
  * source wrote one, and otherwise the only object {@code answers.xml} names
  * for the void. So an object gets an entry only when every void of it
- * holds a number, a string, a bool, bytes, a tuple or a fixed-width
- * integer. The integer must expose its only input as {@code as-bytes},
- * which the atom reads to obtain the symbol. When a void holds
+ * holds a number, a string, a bool, bytes, a tuple or a formation with
+ * one byte input exposed through a direct alias. The atom reads the
+ * alias to obtain the symbol. When a void holds
  * any other object, or when {@code eo:infer} does not know what it
  * holds, the object gets no entry at all and stays in EO as it was
  * written. A void left empty would not stop phino: it drops the part of

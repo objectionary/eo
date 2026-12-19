@@ -82,6 +82,7 @@
   <xsl:param name="top" as="xs:string" select="''"/>
   <!-- The XMIR of that source, as a URI. -->
   <xsl:param name="source" as="xs:string" select="''"/>
+  <xsl:param name="sources" as="xs:string" select="''"/>
   <!-- The table of voids the planting wrote, as a URI. -->
   <xsl:param name="voids" as="xs:string" select="''"/>
   <!-- The table of stubs the planting wrote, as a URI. -->
@@ -190,6 +191,7 @@
   <xsl:key name="eo:number" match="dataized[@number] | symbolized[@number]" use="upper-case(normalize-space(.))"/>
   <xsl:key name="eo:deferred" match="deferred | looped[@symbol] | fed | opaque" use="@symbol"/>
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
+  <xsl:key name="eo:written" match="o[@loc]" use="@loc"/>
   <xsl:key name="eo:aliased" match="answered | morphed | bound | shared | evaluated | remembered[@meta]" use="@meta"/>
   <xsl:key name="eo:binding" match="bound" use="@meta"/>
   <xsl:key name="eo:dataization" match="manufactured | dataized" use="@meta"/>
@@ -248,6 +250,9 @@
     <rendered>
       <xsl:try>
         <xsl:sequence select="eo:checked()"/>
+        <xsl:if test="exists($eo:payload) and empty($eo:wrapper)">
+          <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' dataizes ', $eo:applied/@of, ' without preserving its input ', $eo:payload))"/>
+        </xsl:if>
         <xsl:variable name="reached" select="eo:reached()"/>
         <xsl:for-each select="$eo:doc//opaque[@symbol = $reached][$eo:voids(substring-before(@of, '.'))[2] = 'tuple'][exists(eo:returning())]">
           <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on an unresolved branch on the tuple tail at ', @of))"/>
@@ -711,7 +716,7 @@
     <xsl:variable name="looped" select="($joined/../morph[@at = concat('ξ.', $side, $eo:cactoos)]//looped)[1]"/>
     <xsl:choose>
       <xsl:when test="not($symbol = $joined/@terminator) and $joined/@symbol = eo:returning() and eo:type($symbol) != 'Phi'">
-        <xsl:sequence select="concat('return ', eo:data($symbol), ';')"/>
+        <xsl:sequence select="concat('return new Data.ToPhi(', eo:value($symbol, eo:carrier($symbol)), ');')"/>
       </xsl:when>
       <xsl:when test="not($symbol = $joined/@terminator)">
         <xsl:sequence select="concat('return ', eo:value($symbol, $type), ';')"/>
@@ -1468,7 +1473,7 @@
     <xsl:choose>
       <xsl:when test="exists($root)">
         <xsl:variable name="symbol" select="string($root)"/>
-        <xsl:variable name="bare" select="if (map:contains($eo:voids, $symbol)) then $eo:voids($symbol)[2] != 'attribute' and exists(eo:returns($locator)) else not(eo:type($symbol) = 'Phi')"/>
+        <xsl:variable name="bare" select="if (map:contains($eo:voids, $symbol)) then $eo:voids($symbol)[2] != 'attribute' and not($eo:identity = concat('ξ.', $eo:voids($symbol)[1])) and exists(eo:returns($locator)) else not(eo:type($symbol) = 'Phi')"/>
         <xsl:if test="not(eo:constant($symbol)) and empty($eo:around) and $bare">
           <xsl:sequence select="eo:bare($symbol)"/>
         </xsl:if>
@@ -1513,16 +1518,16 @@
   Stop the rendering of a flow whose root is data the atom would return
   bare, while the protocol does not name the object around it, unless the
   tables of "eo:infer" say that the body is a number, a bool or bytes,
-  which "Data.ToPhi" can build directly. A single inferred string or
-  fixed-width integer can also be rebuilt from bytes. Other results would
-  lose their attributes, so they stay in EO.
+  which is what "Data.ToPhi" makes of the data anyway. Bare data loses the
+  object around it, so the atom of a body of any other type, a string or
+  an "i16" for example, would lose every attribute of its own. A body the
+  tables say nothing about may be anything, so its entry is a taint as
+  well.
   -->
   <xsl:function name="eo:bare">
     <xsl:param name="root" as="xs:string"/>
     <xsl:variable name="types" as="xs:string*" select="eo:returns($locator)"/>
-    <xsl:variable name="input" select="$eo:voids($root)[2]"/>
-    <xsl:variable name="wrapped" select="$eo:inferred[empty($input) or $input = 'bytes' or ($input = 'string' and . = 'Φ.string')]"/>
-    <xsl:variable name="others" as="xs:string*" select="$types[not(. = ('Φ.number', 'Φ.bool', 'Φ.true', 'Φ.false', 'Φ.bytes', $wrapped))]"/>
+    <xsl:variable name="others" as="xs:string*" select="$types[not(. = ('Φ.number', 'Φ.bool', 'Φ.true', 'Φ.false', 'Φ.bytes'))]"/>
     <xsl:choose>
       <xsl:when test="empty($types)">
         <xsl:sequence select="eo:taint(concat('The root ', $root, ' of the entry ', $number, ' is bare data, while inference does not say what ', $locator, ' returns'))"/>
@@ -1556,31 +1561,44 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
-  <xsl:function name="eo:data" as="xs:string">
-    <xsl:param name="root" as="xs:string"/>
-    <xsl:sequence select="if (exists($eo:inferred)) then eo:decorated(eo:value($root, 'Phi')) else concat('new Data.ToPhi(', eo:value($root, eo:carrier($root)), ')')"/>
-  </xsl:function>
   <!-- The object a void is, as a chain of takes off the atom. -->
   <xsl:function name="eo:object" as="xs:string">
     <xsl:param name="void" as="xs:string"/>
     <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', tokenize($eo:voids($void)[1], '\.') ! concat('.take(&quot;', eo:literal(.), '&quot;)')), '')"/>
   </xsl:function>
+  <xsl:variable name="eo:copies" as="map(xs:string, xs:string)" select="map:merge(tokenize($sources, '&#10;')[. != ''] ! map {substring-before(., '&#9;'): substring-after(., '&#9;')})"/>
+  <xsl:variable name="eo:identity" select="key('eo:written', concat($locator, '.φ'), doc($source))[empty(o)]/@base"/>
+  <xsl:function name="eo:formation" as="element(o)?">
+    <xsl:param name="loc" as="xs:string"/>
+    <xsl:variable name="tops" select="map:keys($eo:copies)[. = $loc or starts-with($loc, concat(., '.'))]"/>
+    <xsl:variable name="top" select="sort($tops, (), string-length#1)[last()]"/>
+    <xsl:sequence select="if (exists($top)) then key('eo:written', $loc, doc($eo:copies($top)))[not(@base)][1] else ()"/>
+  </xsl:function>
   <!--
-  The first morph can name the object around the data directly. It
-  binds the data to "φ", or to "bts" for a fixed-width integer. When
-  the first morph names a dispatch or a branch, inference may still
-  identify one object that can be rebuilt from the computed bytes.
+  The first morph names the object the body returns. A named argument can
+  be rebuilt from the dataized result if the formation passes that argument
+  through unchanged on every successful branch.
   -->
-  <xsl:variable name="eo:applied" select="($eo:doc//(applied | formed)[@meta = normalize-space($eo:answer)])[1]"/>
-  <xsl:variable name="eo:wrapper" select="$eo:applied[count(*) = 1][*/@attr = 'φ' or (eo:integer(@of) and */@attr = 'v🌵bts')][matches(@of, '^Φ(\.[^.\s()]+)+$')][not(starts-with(@of, concat($locator, '.')))]"/>
+  <xsl:variable name="eo:applied" select="key('eo:recorded', normalize-space($eo:answer), $eo:doc)[1][count(*) = 1][matches(@of, '^Φ(\.[^.\s()]+)+$')][not(starts-with(@of, concat($locator, '.')))]"/>
+  <xsl:variable name="eo:formation" select="$eo:applied[*/@attr != 'φ']/@of ! eo:formation(.)"/>
+  <xsl:variable name="eo:payload" select="eo:payload($eo:formation)[. = $eo:applied/*/@attr]"/>
+  <xsl:variable name="eo:wrapper" select="$eo:applied[*/@attr = 'φ' or exists($eo:payload[eo:preserves($eo:formation, .)])]"/>
   <xsl:variable name="eo:around" as="xs:string?" select="$eo:wrapper/@of ! string(.)"/>
-  <xsl:variable name="eo:inferred" as="xs:string?">
-    <xsl:variable name="types" select="eo:returns($locator)"/>
-    <xsl:sequence select="$types[count($types) = 1][. = 'Φ.string' or (eo:integer(.) and deep-equal(key('eo:type', ., $eo:facts)[1]/attr[@void = 'true']/@name ! string(.), 'v🌵bts'))]"/>
-  </xsl:variable>
+  <xsl:function name="eo:preserves" as="xs:boolean">
+    <xsl:param name="formation" as="element(o)"/>
+    <xsl:param name="void" as="attribute()"/>
+    <xsl:variable name="links" select="($void, eo:aliases($formation, $void)) ! concat('ξ.', .)"/>
+    <xsl:variable name="body" select="$formation/o[@name = 'φ']"/>
+    <xsl:variable name="sides" select="$body/o[@as = ('v🌵left', 'v🌵right')]"/>
+    <xsl:variable name="box" select="$eo:run/boxed[. = concat($eo:answer/@meta, '.φ')]/@meta"/>
+    <xsl:variable name="guard" select="$body[@base = '.if']/o[not(@as)][1]/@loc ! eo:exact(.)"/>
+    <xsl:variable name="branch" select="$guard = ('Φ.bool', 'Φ.true', 'Φ.false') and exists($eo:run/evaluate[@at = $box][@λ = 'L_fork'])"/>
+    <xsl:variable name="verifies" select="count($sides) = 2 and count($sides[@base = $links][empty(o)]) = 1 and exists($sides[@base = 'Φ.l🌵.throw'])"/>
+    <xsl:sequence select="exists($body[@base = $links][empty(o)]) or ($branch and $verifies)"/>
+  </xsl:function>
   <xsl:function name="eo:decorated" as="xs:string">
     <xsl:param name="data" as="xs:string"/>
-    <xsl:if test="empty($eo:around) or eo:integer($eo:around)">
+    <xsl:if test="$eo:wrapper/*/@attr != 'φ'">
       <xsl:variable name="reached" select="eo:reached()"/>
       <xsl:for-each select="($reached ! eo:recorded(.))[1]">
         <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on a live record from ', @λ, ' that must be shared across reads'))"/>
@@ -1589,8 +1607,8 @@
         <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on a loop phino cut at ', @of, ' for ', @symbol))"/>
       </xsl:for-each>
     </xsl:if>
-    <xsl:variable name="binding" select="if (exists($eo:wrapper)) then eo:unveiled($eo:wrapper/*/@attr) else if (eo:integer($eo:inferred)) then 'bts' else 'φ'"/>
-    <xsl:sequence select="concat('new PhApplication(', eo:global(($eo:around, $eo:inferred)[1]), ', &quot;', $binding, '&quot;, ', $data, ')')"/>
+    <xsl:variable name="binding" select="eo:literal(eo:unveiled($eo:wrapper/*/@attr))"/>
+    <xsl:sequence select="concat('new PhApplication(', eo:global($eo:around), ', &quot;', $binding, '&quot;, ', $data, ')')"/>
   </xsl:function>
   <!-- The objects "Data.ToPhi" makes of a Java value, each with the type of that value. -->
   <xsl:variable name="eo:carriers" as="map(xs:string, xs:string)" select="map {'Φ.number': 'double', 'Φ.bytes': 'byte[]'}"/>
@@ -1604,14 +1622,11 @@
   <xsl:function name="eo:returned" as="xs:string">
     <xsl:param name="root" as="xs:string"/>
     <xsl:choose>
-      <xsl:when test="empty($eo:around) and exists($eo:inferred) and $eo:voids($root)[2] = 'bytes'">
-        <xsl:sequence select="eo:decorated(eo:argument($root))"/>
-      </xsl:when>
       <xsl:when test="empty($eo:around) and (map:contains($eo:voids, $root) or eo:type($root) = 'Phi')">
         <xsl:sequence select="eo:argument($root)"/>
       </xsl:when>
       <xsl:when test="empty($eo:around)">
-        <xsl:sequence select="eo:data($root)"/>
+        <xsl:sequence select="concat('new Data.ToPhi(', eo:value($root, eo:carrier($root)), ')')"/>
       </xsl:when>
       <xsl:when test="map:contains($eo:carriers, $eo:around) and not(map:contains($eo:voids, $root)) and not(eo:type($root) = 'Phi')">
         <xsl:sequence select="concat('new Data.ToPhi(', eo:value($root, $eo:carriers($eo:around)), ')')"/>
@@ -1631,7 +1646,7 @@
     <xsl:param name="bytes" as="xs:string"/>
     <xsl:choose>
       <xsl:when test="empty($eo:around)">
-        <xsl:sequence select="eo:data($bytes)"/>
+        <xsl:sequence select="concat('new Data.ToPhi(', eo:literal-of($bytes, eo:carrier($bytes)), ')')"/>
       </xsl:when>
       <xsl:when test="map:contains($eo:carriers, $eo:around)">
         <xsl:sequence select="concat('new Data.ToPhi(', eo:literal-of($bytes, $eo:carriers($eo:around)), ')')"/>
