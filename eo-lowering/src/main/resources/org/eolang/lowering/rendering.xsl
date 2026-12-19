@@ -188,7 +188,7 @@
   <xsl:key name="eo:joined" match="joined" use="@symbol"/>
   <xsl:key name="eo:symbolized" match="symbolized" use="@symbol"/>
   <xsl:key name="eo:number" match="dataized[@number] | symbolized[@number]" use="upper-case(normalize-space(.))"/>
-  <xsl:key name="eo:deferred" match="deferred | looped[@symbol] | fed" use="@symbol"/>
+  <xsl:key name="eo:deferred" match="deferred | looped[@symbol] | fed | opaque" use="@symbol"/>
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
   <xsl:key name="eo:aliased" match="answered | morphed | bound | shared | evaluated | remembered[@meta]" use="@meta"/>
   <xsl:key name="eo:binding" match="bound" use="@meta"/>
@@ -492,7 +492,7 @@
     <xsl:if test="empty($eo:run)">
       <xsl:sequence select="eo:taint(concat('The protocol of the entry ', $number, ' holds no run, while phino writes the dataization of every run'))"/>
     </xsl:if>
-    <xsl:for-each-group select="$eo:doc//(minted | joined | symbolized | deferred | looped | fed)/@symbol" group-by=".">
+    <xsl:for-each-group select="$eo:doc//(minted | joined | symbolized | deferred | looped | fed | opaque)/@symbol" group-by=".">
       <xsl:if test="count(current-group()) &gt; 1">
         <xsl:sequence select="eo:taint(concat('The symbol ', current-grouping-key(), ' of the entry ', $number, ' is defined ', count(current-group()), ' times, while phino mints every symbol once'))"/>
       </xsl:if>
@@ -1456,6 +1456,8 @@
   <!--
   The symbol the root of a flow dataizes, or nothing when the flow throws
   or came down to a constant. A flow that did none of these is a taint.
+  A symbol planted for a local attribute stands for the entire object,
+  so returning it preserves every attribute that bare data would lose.
   -->
   <xsl:function name="eo:root" as="xs:string?">
     <xsl:param name="leaf" as="element()"/>
@@ -1463,7 +1465,8 @@
     <xsl:choose>
       <xsl:when test="exists($root)">
         <xsl:variable name="symbol" select="string($root)"/>
-        <xsl:if test="not(eo:constant($symbol)) and ((map:contains($eo:voids, $symbol) and exists(eo:returns($locator))) or (not(map:contains($eo:voids, $symbol)) and not(eo:type($symbol) = 'Phi'))) and empty($eo:around)">
+        <xsl:variable name="bare" select="if (map:contains($eo:voids, $symbol)) then $eo:voids($symbol)[2] != 'attribute' and exists(eo:returns($locator)) else not(eo:type($symbol) = 'Phi')"/>
+        <xsl:if test="not(eo:constant($symbol)) and empty($eo:around) and $bare">
           <xsl:sequence select="eo:bare($symbol)"/>
         </xsl:if>
         <xsl:sequence select="$symbol"/>
@@ -1706,7 +1709,7 @@
   through the symbols it reads, leaves the atom nothing to compute it by.
   -->
   <xsl:function name="eo:reached" as="xs:string*">
-    <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped | fed)/@symbol, map:keys($eo:voids)))"/>
+    <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped | fed | opaque)/@symbol, map:keys($eo:voids)))"/>
     <xsl:variable name="seeds" as="xs:string*" select="distinct-values((map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
     <xsl:variable name="reached" select="map:keys(eo:closure(map:merge($seeds ! map:entry(string(.), true())), $seeds ! string(.), map:merge($all ! map:entry(string(.), true()))))"/>
     <xsl:for-each select="$reached[not(. = $all)][1]">
@@ -2213,13 +2216,17 @@
       </xsl:try>
     </xsl:if>
   </xsl:function>
-  <!-- The Java of a copy phino deferred or cut, as "eo:copied" explains, when it stands for no copy "eo:entered" names. -->
+  <!--
+  The Java of a copy phino deferred or cut, as "eo:copied" explains,
+  when it stands for no copy "eo:entered" names. An "opaque" record
+  names an attribute of a symbol, so the object itself does the lookup.
+  -->
   <xsl:function name="eo:stopped" as="xs:string">
     <xsl:param name="deferred" as="element()"/>
     <xsl:if test="$deferred[self::looped][empty(@object)]">
       <xsl:sequence select="eo:taint(concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number, ' stands for a cut phino names no object of'))"/>
     </xsl:if>
-    <xsl:variable name="raw" select="string(($deferred/@object, $deferred[self::deferred or self::fed]/@of)[1])"/>
+    <xsl:variable name="raw" select="string(($deferred/@object, $deferred[not(self::looped)]/@of)[1])"/>
     <xsl:variable name="of" select="eo:unstubbed($raw)"/>
     <xsl:variable name="names" select="tokenize(substring-after($of, concat($locator, '.')), '\.')"/>
     <xsl:variable name="subject" select="concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number)"/>

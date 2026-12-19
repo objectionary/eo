@@ -348,6 +348,24 @@
     </xsl:choose>
   </xsl:function>
   <!--
+  Whether the body should run with its local attributes as symbols.
+  A direct reference to a formation with a void besides "ρ" returns
+  that formation as it is. Dataizing it would use ⊥ for the argument
+  its caller has yet to supply.
+  A call on a member of the receiver can have several targets even
+  within one copy. Leave that dispatch to the actual receiver instead
+  of expanding every way of computing the member. A nested formation
+  has its own "ξ", so this projection only works for a single scope.
+  -->
+  <xsl:function name="eo:projected" as="xs:boolean">
+    <xsl:param name="body" as="element(o)"/>
+    <xsl:param name="held" as="xs:string"/>
+    <xsl:variable name="open" select="$body/../o[concat('ξ.', @name) = $body[empty(o)]/@base][eo:formation(.)][o[@base = '∅'][@name != 'ρ']]"/>
+    <xsl:variable name="calls" select="$body/descendant-or-self::o[not(@as)][o[@as]][matches(@base, '^ξ\.ρ\.[^.]+\.[^.]+$')]"/>
+    <xsl:variable name="targets" select="$calls/@base ! concat($held, '.', tokenize(., '\.')[3])"/>
+    <xsl:sequence select="exists($open) or (empty($body//o[not(@base)][o]) and exists(key('eo:row', $targets, $eo:answers)/is[2]))"/>
+  </xsl:function>
+  <!--
   The plan of the whole build, one entry per formation, before a single
   symbol is numbered. The symbols are numbered afterwards by where they stand
   in this tree, which is why the planting is worked out once and written down
@@ -360,17 +378,28 @@
         <xsl:variable name="path" as="xs:string" select="eo:walk(.)"/>
         <xsl:variable name="voids" as="element(o)*" select="eo:voids(.)"/>
         <xsl:variable name="held" as="xs:string" select="if (exists($voids[@name = 'ρ'])) then eo:holds($loc, 'ρ') else ''"/>
+        <xsl:variable name="body" select="o[@name = 'φ']"/>
         <entry n="{position()}" loc="{$loc}" path="{$path}" base="{if ($held = '') then $path else concat('.', tokenize($path, '\.')[last()])}" λ="{if (eo:stubbed(.)) then eo:lambda(.) else ''}" answer="{eo:answer($loc)}">
-          <xsl:if test="$held != ''">
-            <receiver>
-              <xsl:sequence select="eo:plant($held, 'ρ')"/>
-            </receiver>
-          </xsl:if>
-          <xsl:for-each select="$voids[not(@name = 'ρ')]">
-            <arg name="{@name}">
-              <xsl:sequence select="eo:plant(eo:holds($loc, string(@name)), string(@name))"/>
-            </arg>
-          </xsl:for-each>
+          <xsl:choose>
+            <xsl:when test="not(eo:stubbed(.)) and eo:projected($body, $held)">
+              <xsl:sequence select="$body"/>
+              <xsl:for-each select="distinct-values($body/descendant-or-self::o/@base[starts-with(., 'ξ.')] ! tokenize(., '\.')[2])">
+                <sym path="{.}" carrier="attribute"/>
+              </xsl:for-each>
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:if test="$held != ''">
+                <receiver>
+                  <xsl:sequence select="eo:plant($held, 'ρ')"/>
+                </receiver>
+              </xsl:if>
+              <xsl:for-each select="$voids[not(@name = 'ρ')]">
+                <arg name="{@name}">
+                  <xsl:sequence select="eo:plant(eo:holds($loc, string(@name)), string(@name))"/>
+                </arg>
+              </xsl:for-each>
+            </xsl:otherwise>
+          </xsl:choose>
         </entry>
       </xsl:for-each>
     </plan>
@@ -447,6 +476,19 @@
   -->
   <xsl:template match="entry" mode="eo:xmir">
     <xsl:choose>
+      <!-- Only the entry gets the symbols. Every caller still sees the original formation. -->
+      <xsl:when test="sym">
+        <o name="e{@n}">
+          <xsl:sequence select="o"/>
+          <xsl:for-each select="sym">
+            <o name="{@path}">
+              <o name="λ">
+                <xsl:value-of select="concat('𝜎', index-of($eo:symbols, generate-id(.)))"/>
+              </o>
+            </o>
+          </xsl:for-each>
+        </o>
+      </xsl:when>
       <xsl:when test="@λ != ''">
         <o name="e{@n}">
           <o base=".body🌵" name="φ">
