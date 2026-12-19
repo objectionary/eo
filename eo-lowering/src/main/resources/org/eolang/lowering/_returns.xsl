@@ -68,4 +68,8 @@
     <xsl:param name="type" as="xs:string"/>
     <xsl:sequence select="if (contains($type, '(')) then eo:head(replace($type, '\([^()]*\)', '')) else replace($type, '\?$', '')"/>
   </xsl:function>
+  <xsl:function name="eo:integer" as="xs:boolean">
+    <xsl:param name="name" as="xs:string?"/>
+    <xsl:sequence select="matches($name, '^Φ\.[iu](8|16|32|64)$')"/>
+  </xsl:function>
 </xsl:stylesheet>

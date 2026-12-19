@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.app
+number: 1
+eo:
+  app.eo: |
+    [text] > app
+      string text > @
+voids:
+  - "𝜎1\t1\tv🌵text\tbytes"
+answers: |
+  <answers>
+    <o loc="Φ.app.φ" copies="1">
+      <is loc="Φ.string"/>
+    </o>
+  </answers>
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e1.φ</boxed>
+      <normalized meta="𝑛·0·2" of="𝑛·0·1">𝜎1</normalized>
+      <manufactured meta="𝛿·0·1">𝜎1</manufactured>
+    </dataize>
+    <msec>55</msec>
+    <firings>0</firings>
+    <fps>0</fps>
+  </protocol>
+file: org/eolang/EOapp$EOφ.java
+fragment: >-
+  return
+  new PhApplication(Phi.Φ.take("string"), "φ", this.take("ρ").take("v🌵text"));

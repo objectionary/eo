@@ -1,14 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 ---
-# yamllint disable rule:line-length
-# The root is bytes the atom computed, and the protocol does not name the
-# object around them: the body copies `Φ.string.joined`, a formation of the
-# world that binds nothing but its body and voids, and the answer of the
-# morph of the body is that copy, not `Φ.string` applied to its `φ`. The tables say
-# the body behaves as a string, since `joined` gives back the string it is
-# taken off, and bare bytes are no string, since they lose every attribute
-# of one, so the entry stays in EO (#9248).
 locator: Φ.slashed
 number: 1
 eo:
@@ -44,3 +36,7 @@ protocol: |
     <firings>2</firings>
     <fps>23</fps>
   </protocol>
+file: org/eolang/EOslashed$EOφ.java
+fragment: >-
+  return
+  new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(this.𝜎4()));

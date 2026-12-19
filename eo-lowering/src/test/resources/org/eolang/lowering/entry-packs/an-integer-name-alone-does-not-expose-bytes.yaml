@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  i32.eo: |
+    [bts] > i32
+      bts > raw
+      [^num] > read
+        num.raw > @
+      [^num b] > same
+        num.raw.eq b.raw > @
+  app.eo: |
+    [] > app
+      (i32 00-01-02-03).same (i32 10-20-30-40) > used
+voids:
+  - "𝜎1\t1\tρ.v🌵bts\tbytes"
+xmir:
+  - "/*[not(//o[@base='.same'])]"
