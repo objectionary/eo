@@ -188,12 +188,11 @@ final class Rendering implements Proc<Path> {
         ).with(new Hrefs())
             .with("voids", home.resolve("voids.tsv").toUri().toString())
             .with("stubs", home.resolve("stubs.tsv").toUri().toString())
-            .with("inference", this.tables.toUri().toString())
-            .with(
+            .with("inference", this.tables.toUri().toString()).with(
                 "sources",
                 tops.entrySet().stream()
                     .map(entry -> String.format("%s\t%s", entry.getKey(), entry.getValue().toUri()))
-                    .collect(Collectors.joining("\n"))
+                    .collect(Collectors.joining(System.lineSeparator()))
             );
         final Path atoms = new Seqdir(home, 1).dirs().once("atoms");
         Rendering.clean(atoms);

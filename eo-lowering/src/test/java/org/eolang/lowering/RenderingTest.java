@@ -716,9 +716,12 @@ final class RenderingTest {
             final Path file = atoms.resolve(this.story.map().get("file").toString());
             if (Files.exists(file)) {
                 final String java = Files.readString(file, StandardCharsets.UTF_8);
-                final boolean matches = this.story.map().containsKey("fragment")
-                    ? java.contains(this.story.map().get("fragment").toString())
-                    : java.equals(this.story.map().get("java"));
+                final boolean matches;
+                if (this.story.map().containsKey("fragment")) {
+                    matches = java.contains(this.story.map().get("fragment").toString());
+                } else {
+                    matches = java.equals(this.story.map().get("java"));
+                }
                 if (!matches) {
                     failed.add(String.format("java differs, the rendering wrote:%n%s", java));
                 }
