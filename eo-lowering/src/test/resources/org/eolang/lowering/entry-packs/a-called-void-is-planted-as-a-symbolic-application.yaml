@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  choose.eo: |
+    [good alternative] > choose
+      good.if > @
+        19
+        alternative
+          "unavailable"
+dealpha:
+  Φ.choose.φ.α1: v🌵right
+  Φ.choose.φ.α1.α0: v🌵message
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.choose">
+        <attr name="v🌵good" void="true" holds="Φ.bool"/>
+        <attr name="v🌵alternative" void="true"/>
+      </type>
+    </objects>
+    <calls>
+      <call loc="Φ.choose.φ.α1">
+        <arg loc="Φ.choose.φ.α1.α0" n="0"/>
+      </call>
+    </calls>
+  </facts>
+entries:
+  - "1\tΦ.choose"
+voids:
+  - "L_lowering_apply_2\t1\tv🌵alternative\tcallable\tv🌵message:0"
+xmir:
+  - "//o[@name='e1']//o[@as='v🌵alternative']/o[@name='λ'][text()='L_lowering_apply_2']"
+table:
+  - "- λ: L_lowering_apply_2"

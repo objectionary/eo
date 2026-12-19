@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+locator: Φ.choose
+number: 1
+eo:
+  choose.eo: |
+    [alternative] > choose
+      alternative > @
+        "unavailable"
+voids:
+  - "L_lowering_apply_2\t1\tv🌵alternative\tcallable\tv🌵message:0"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <formed meta="𝑛·0·3" λ="L_lowering_apply_2"><datum attr="v🌵message">A1-</datum></formed>
+      <evaluate λ="L_lowering_apply_2" by="dataize" at="𝑛·0·3">
+        <minted symbol="𝜎2"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎2</manufactured>
+    </dataize>
+  </protocol>
+file: org/eolang/EOchoose$EOφ.java
+fragment: >-
+  new PhApplication(this.take("ρ").take("v🌵alternative"), new Bind(0, new PhLazy(() -> new Data.ToPhi(new byte[] {(byte) 0xA1}))))

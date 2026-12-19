@@ -51,10 +51,11 @@
   is read: chasing anything from here would be
   a second, worse copy of a job another module does. A formation gets an
   entry only when every void of it holds a number, a string, a bool, bytes,
-  a tuple or a formation with one byte input exposed through a direct alias.
-  A void that holds any other object, or one that module says
-  nothing about, leaves the whole formation out, and it stays in EO exactly
-  as it was written. A declared "ρ" holds
+  a tuple, a formation with one byte input exposed through a direct alias,
+  or a callable input. A callable input has one direct application in the
+  body whose arguments have names after dealpha. It is planted as a
+  symbolic application, with the original bindings retained for rendering.
+  A void beyond these cases leaves the formation in EO. A declared "ρ" holds
   a copy of the formation it is written in and nothing else, since no
   copy ever binds its "ρ" again, so a "ρ" that holds a formation of the
   build is planted as that formation, applied to what is planted in its
@@ -122,6 +123,7 @@
   <xsl:variable name="eo:facts" as="document-node()" select="document(concat($eo:tables, 'facts.xml'))"/>
   <xsl:variable name="eo:answers" as="document-node()" select="document(concat($eo:tables, 'answers.xml'))"/>
   <xsl:key name="eo:written" match="o[@loc]" use="@loc"/>
+  <xsl:key name="eo:argument" match="calls/call/arg" use="@loc"/>
   <xsl:include href="/org/eolang/lowering/_returns.xsl"/>
   <xsl:include href="/org/eolang/lowering/_branching.xsl"/>
   <!-- A source that holds a formation with a stub is copied again, with the stub in it. -->
@@ -138,6 +140,7 @@
   <xsl:variable name="eo:reasons" as="xs:string*" select="for $s in $eo:sources return document($s)//o[eo:formation(.)]/eo:reason(.)[. != '']"/>
   <!-- The λ of every formation that may have a stub, so that a λ two of them ask for is given to neither. -->
   <xsl:variable name="eo:lambdas" as="xs:string*" select="$eo:formations ! eo:lambda(.)"/>
+  <xsl:variable name="eo:declared-lambdas" as="xs:string*" select="distinct-values(($eo:lambdas, $eo:sources ! document(.)//o[@name = 'λ']/normalize-space(.)))"/>
   <!--
   Whether this object is a formation: it copies nothing and it is not data
   or a "λ", which are the other objects of XMIR that copy nothing and that
@@ -158,7 +161,7 @@
   -->
   <xsl:function name="eo:reason" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (some $v in eo:voids($o) satisfies not(eo:plantable(eo:holds(string($o/@loc), string($v/@name)), string($v/@name)))) then 'opaque' else ''"/>
+    <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (some $v in eo:voids($o) satisfies not(eo:plantable(eo:holds(string($o/@loc), string($v/@name)), string($v/@name)) or exists(eo:callable($v)))) then 'opaque' else ''"/>
   </xsl:function>
   <!--
   The voids of a formation that its entry fills: all of them but the "ρ"
@@ -295,6 +298,28 @@
     <xsl:param name="path" as="xs:string"/>
     <xsl:sequence select="eo:carrier($holds) != '' or exists(eo:held($holds, $path)) and (every $v in eo:voids(eo:held($holds, $path)) satisfies eo:plantable(eo:holds($holds, string($v/@name)), concat($path, '.', $v/@name)))"/>
   </xsl:function>
+  <!--
+  A callable void can be planted when the body applies it at a single site.
+  This keeps two distinct calls from sharing the same symbolic application.
+  Dealpha supplies names for positional arguments which inference resolves.
+  The facts keep the original argument positions for rendering.
+  -->
+  <xsl:function name="eo:callable" as="xs:string*" cache="yes">
+    <xsl:param name="void" as="element(o)"/>
+    <xsl:if test="$void/@name != 'ρ'">
+      <xsl:variable name="base" select="'ξ.' || $void/@name"/>
+      <xsl:variable name="body" select="$void/../o[@name = 'φ']"/>
+      <xsl:variable name="use" select="($void/..//o[starts-with(@base, 'ξ.')][tokenize(@base, '\.') = $void/@name])[last() = 1]"/>
+      <xsl:variable name="bindings" select="$use/o ! eo:binding(.)"/>
+      <xsl:if test="exists($bindings) and count($bindings) = count($use/o) and $use/@base = $base and ($use/ancestor-or-self::o intersect $body) and $use/ancestor::o[eo:formation(.)][1] is $void/.. and (every $binding in $bindings satisfies starts-with($binding, 'v🌵'))">
+        <xsl:sequence select="$bindings"/>
+      </xsl:if>
+    </xsl:if>
+  </xsl:function>
+  <xsl:function name="eo:binding" as="xs:string?">
+    <xsl:param name="argument" as="element(o)"/>
+    <xsl:sequence select="key('eo:argument', $argument/@loc, $eo:facts)[1] ! ($argument/@as || ':' || @n)"/>
+  </xsl:function>
   <xsl:function name="eo:held" as="element(o)?" cache="yes">
     <xsl:param name="holds" as="xs:string"/>
     <xsl:param name="path" as="xs:string"/>
@@ -412,9 +437,29 @@
         <xsl:variable name="voids" as="element(o)*" select="eo:voids(.)"/>
         <xsl:variable name="held" as="xs:string" select="if (exists($voids[@name = 'ρ'])) then eo:holds($loc, 'ρ') else ''"/>
         <xsl:variable name="body" select="o[@name = 'φ']"/>
+        <xsl:variable name="args" as="element(arg)*">
+          <xsl:for-each select="$voids[not(@name = 'ρ')]">
+            <arg name="{@name}">
+              <xsl:variable name="plant" select="eo:plant(eo:holds($loc, string(@name)), string(@name))"/>
+              <xsl:choose>
+                <xsl:when test="exists($plant)">
+                  <xsl:sequence select="$plant"/>
+                </xsl:when>
+                <xsl:otherwise>
+                  <plant carrier="callable">
+                    <sym path="{@name}" carrier="callable"/>
+                    <xsl:for-each select="eo:callable(.)">
+                      <parameter name="{substring-before(., ':')}" binding="{.}"/>
+                    </xsl:for-each>
+                  </plant>
+                </xsl:otherwise>
+              </xsl:choose>
+            </arg>
+          </xsl:for-each>
+        </xsl:variable>
         <entry n="{position()}" loc="{$loc}" path="{$path}" base="{if ($held = '') then $path else concat('.', tokenize($path, '\.')[last()])}" λ="{if (eo:stubbed(.)) then eo:lambda(.) else ''}" answer="{eo:answer($loc)}">
           <xsl:choose>
-            <xsl:when test="not(eo:stubbed(.)) and eo:projected($body, $held)">
+            <xsl:when test="empty($args/plant[@carrier = 'callable']) and not(eo:stubbed(.)) and eo:projected($body, $held)">
               <xsl:variable name="project" as="element(o)">
                 <xsl:apply-templates select="$body" mode="eo:project"/>
               </xsl:variable>
@@ -431,11 +476,7 @@
                   <xsl:sequence select="eo:plant($held, 'ρ')"/>
                 </receiver>
               </xsl:if>
-              <xsl:for-each select="$voids[not(@name = 'ρ')]">
-                <arg name="{@name}">
-                  <xsl:sequence select="eo:plant(eo:holds($loc, string(@name)), string(@name))"/>
-                </arg>
-              </xsl:for-each>
+              <xsl:sequence select="$args"/>
             </xsl:otherwise>
           </xsl:choose>
         </entry>
@@ -449,6 +490,11 @@
   and a minted one are never spelled alike.
   -->
   <xsl:variable name="eo:symbols" as="xs:string*" select="for $s in $eo:plan//sym return generate-id($s)"/>
+  <xsl:function name="eo:callable-lambda" as="xs:string" cache="yes">
+    <xsl:param name="plant" as="element(plant)"/>
+    <xsl:variable name="base" select="'L_lowering_apply_' || index-of($eo:symbols, generate-id($plant/sym))"/>
+    <xsl:sequence select="if ($base = $eo:declared-lambdas) then ((1 to count($eo:declared-lambdas)) ! ($base || '_' || .))[not(. = $eo:declared-lambdas)][1] else $base"/>
+  </xsl:function>
   <!--
   The files, in one document, since one reading of the build has to
   answer for all of them: the XMIR of the entries, the table of the symbols,
@@ -470,7 +516,8 @@
       </object>
       <voids>
         <xsl:for-each select="$eo:plan//sym">
-          <xsl:value-of select="concat('𝜎', position(), '&#9;', ancestor::entry/@n, '&#9;', @path, '&#9;', @carrier, '&#10;')"/>
+          <xsl:variable name="key" select="if (@carrier = 'callable') then eo:callable-lambda(..) else '𝜎' || position()"/>
+          <xsl:value-of select="string-join(($key, ancestor::entry/@n, @path, @carrier, ../parameter/@binding), '&#9;') || '&#10;'"/>
         </xsl:for-each>
       </voids>
       <entries>
@@ -485,6 +532,9 @@
         </xsl:for-each>
       </stubs>
       <table>
+        <xsl:for-each select="$eo:plan//plant[@carrier = 'callable']">
+          <xsl:value-of select="'- λ: ' || eo:callable-lambda(.) || '&#10;  𝑛: ⟦ λ ⤍ 𝜎 ⟧&#10;'"/>
+        </xsl:for-each>
         <xsl:for-each select="$eo:plan/entry[@λ != '']">
           <xsl:value-of select="concat('- λ: ', @λ, '&#10;')"/>
           <xsl:if test="exists(receiver | arg)">
@@ -589,6 +639,17 @@
         <xsl:attribute name="as" select="$as"/>
       </xsl:if>
       <xsl:apply-templates select="receiver|arg" mode="eo:xmir"/>
+    </o>
+  </xsl:template>
+  <xsl:template match="plant[@carrier = 'callable']" mode="eo:xmir">
+    <xsl:param name="as" as="xs:string"/>
+    <o as="{$as}">
+      <xsl:for-each select="parameter">
+        <o name="{@name}" base="∅"/>
+      </xsl:for-each>
+      <o name="λ">
+        <xsl:value-of select="eo:callable-lambda(.)"/>
+      </o>
     </o>
   </xsl:template>
   <!-- A number and a string carry their symbol where the bytes of a literal are. -->
