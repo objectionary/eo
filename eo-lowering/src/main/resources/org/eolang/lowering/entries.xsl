@@ -52,7 +52,11 @@
   a second, worse copy of a job another module does. A formation gets an
   entry only when every void of it holds a number, a string, a bool, bytes,
   a tuple, a formation with one byte input exposed through a direct alias,
-  or a callable input. A callable input has one direct application in the
+  a structure with exact primitive member reads, or a callable input.
+  A structured input is planted only along the paths the body reads. A
+  direct return can also use an opaque symbol for the object it returns.
+  Each symbol names a value to look up on the actual input.
+  A callable input has one direct application in the
   body whose arguments have names after dealpha. It is planted as a
   symbolic application, with the original bindings retained for rendering.
   A void beyond these cases leaves the formation in EO. A declared "ρ" holds
@@ -124,6 +128,7 @@
   <xsl:variable name="eo:answers" as="document-node()" select="document(concat($eo:tables, 'answers.xml'))"/>
   <xsl:key name="eo:written" match="o[@loc]" use="@loc"/>
   <xsl:key name="eo:argument" match="calls/call/arg" use="@loc"/>
+  <xsl:key name="eo:read" match="reads/read" use="@id"/>
   <xsl:include href="/org/eolang/lowering/_returns.xsl"/>
   <xsl:include href="/org/eolang/lowering/_branching.xsl"/>
   <!-- A source that holds a formation with a stub is copied again, with the stub in it. -->
@@ -161,7 +166,7 @@
   -->
   <xsl:function name="eo:reason" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (some $v in eo:voids($o) satisfies not(eo:plantable(eo:holds(string($o/@loc), string($v/@name)), string($v/@name)) or exists(eo:callable($v)))) then 'opaque' else ''"/>
+    <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (empty(eo:direct($o)) and (some $v in eo:voids($o) satisfies not(eo:plantable(eo:holds(string($o/@loc), string($v/@name)), string($v/@name)) or exists(eo:callable($v)) or exists(eo:members($v))))) then 'opaque' else ''"/>
   </xsl:function>
   <!--
   The voids of a formation that its entry fills: all of them but the "ρ"
@@ -320,6 +325,70 @@
     <xsl:param name="argument" as="element(o)"/>
     <xsl:sequence select="key('eo:argument', $argument/@loc, $eo:facts)[1] ! ($argument/@as || ':' || @n)"/>
   </xsl:function>
+  <!--
+  A body that returns one input or member needs no mock of its parent.
+  Plant the entire returned object as a symbol and keep the original lookup.
+  -->
+  <xsl:function name="eo:direct" as="xs:string?" cache="yes">
+    <xsl:param name="formation" as="element(o)"/>
+    <xsl:variable name="path" select="$formation/o[@name = 'φ'][empty(o)]/@base[starts-with(., 'ξ.')] ! substring-after(., 'ξ.')"/>
+    <xsl:variable name="parts" select="tokenize($path, '\.')"/>
+    <xsl:variable name="voids" select="eo:voids($formation)"/>
+    <xsl:if test="$parts[1] = $voids/@name and empty($parts[. = ('ρ', 'φ', 'λ')]) and (some $void in $voids satisfies not(eo:plantable(eo:holds(string($formation/@loc), string($void/@name)), string($void/@name))))">
+      <xsl:sequence select="$path"/>
+    </xsl:if>
+  </xsl:function>
+  <!--
+  The paths read off a complex input. Only direct uses in its own body
+  are represented. Distinct paths avoid sharing independent reads or
+  using a fabricated object both as a value and as a container.
+  -->
+  <xsl:function name="eo:members" as="element(member)*" cache="yes">
+    <xsl:param name="void" as="element(o)"/>
+    <xsl:if test="$void/@name != 'ρ'">
+      <xsl:variable name="body" select="$void/../o[@name = 'φ']"/>
+      <xsl:variable name="base" select="'ξ.' || $void/@name"/>
+      <xsl:variable name="uses" select="$void/..//o[starts-with(@base, 'ξ.')][tokenize(@base, '\.') = $void/@name]"/>
+      <xsl:variable name="members" select="$uses[starts-with(@base, $base || '.')][ancestor-or-self::o intersect $body][ancestor::o[eo:formation(.)][1] is $void/..] ! eo:member(.)"/>
+      <xsl:variable name="paths" select="$members/@path ! string(.)"/>
+      <xsl:if test="count($uses) = count(distinct-values($paths)) and (every $path in $paths satisfies not(some $other in $paths satisfies starts-with($other, $path || '.')))">
+        <xsl:sequence select="$members"/>
+      </xsl:if>
+    </xsl:if>
+  </xsl:function>
+  <!-- The type of a read, or of the receiver when the expression applies a method. -->
+  <xsl:function name="eo:member" as="element(member)?">
+    <xsl:param name="use" as="element(o)"/>
+    <xsl:variable name="read" select="key('eo:read', $use/@loc, $eo:facts)[1]"/>
+    <xsl:variable name="path" select="substring-after($use/@base, 'ξ.')"/>
+    <xsl:variable name="receiver" select="if ($use/o) then replace($path, '\.[^.]+$', '') else $path"/>
+    <xsl:variable name="parts" select="tokenize($receiver, '\.')"/>
+    <xsl:variable name="at" select="if ($use/o) then $read/@of else $read/@id"/>
+    <xsl:variable name="type" select="eo:exact(string($at))"/>
+    <xsl:variable name="row" select="key('eo:row', $at, $eo:answers)"/>
+    <xsl:if test="count($parts) gt 1 and empty($parts[. = ('ρ', 'φ', 'λ')]) and key('eo:read', $at, $eo:facts)/@name = $parts[last()] and eo:carrier(string($type)) = ('number', 'string', 'bytes', 'bool') and empty($row/(terminator | set/terminator))">
+      <member path="{$receiver}" type="{$type}"/>
+    </xsl:if>
+  </xsl:function>
+  <xsl:function name="eo:structure" as="element(plant)">
+    <xsl:param name="members" as="element(member)+"/>
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:variable name="leaf" select="$members[@path = $path]"/>
+    <xsl:choose>
+      <xsl:when test="exists($leaf/@type)">
+        <xsl:sequence select="eo:plant(string($leaf/@type), $path)"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <plant carrier="structure">
+          <xsl:for-each-group select="$members" group-by="substring-before(substring-after(@path, $path || '.') || '.', '.')">
+            <field name="{current-grouping-key()}">
+              <xsl:sequence select="eo:structure(current-group(), $path || '.' || current-grouping-key())"/>
+            </field>
+          </xsl:for-each-group>
+        </plant>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
   <xsl:function name="eo:held" as="element(o)?" cache="yes">
     <xsl:param name="holds" as="xs:string"/>
     <xsl:param name="path" as="xs:string"/>
@@ -437,13 +506,17 @@
         <xsl:variable name="voids" as="element(o)*" select="eo:voids(.)"/>
         <xsl:variable name="held" as="xs:string" select="if (exists($voids[@name = 'ρ'])) then eo:holds($loc, 'ρ') else ''"/>
         <xsl:variable name="body" select="o[@name = 'φ']"/>
+        <xsl:variable name="returned" select="eo:direct(.)"/>
         <xsl:variable name="args" as="element(arg)*">
-          <xsl:for-each select="$voids[not(@name = 'ρ')]">
+          <xsl:for-each select="$voids[not(@name = 'ρ')][empty($returned)]">
             <arg name="{@name}">
               <xsl:variable name="plant" select="eo:plant(eo:holds($loc, string(@name)), string(@name))"/>
               <xsl:choose>
                 <xsl:when test="exists($plant)">
                   <xsl:sequence select="$plant"/>
+                </xsl:when>
+                <xsl:when test="exists(eo:members(.))">
+                  <xsl:sequence select="eo:structure(eo:members(.), string(@name))"/>
                 </xsl:when>
                 <xsl:otherwise>
                   <plant carrier="callable">
@@ -459,7 +532,11 @@
         </xsl:variable>
         <entry n="{position()}" loc="{$loc}" path="{$path}" base="{if ($held = '') then $path else concat('.', tokenize($path, '\.')[last()])}" λ="{if (eo:stubbed(.)) then eo:lambda(.) else ''}" answer="{eo:answer($loc)}">
           <xsl:choose>
-            <xsl:when test="empty($args/plant[@carrier = 'callable']) and not(eo:stubbed(.)) and eo:projected($body, $held)">
+            <xsl:when test="exists($returned)">
+              <o name="φ" base="ξ.result🌵"/>
+              <sym name="result🌵" carrier="attribute" path="{$returned}"/>
+            </xsl:when>
+            <xsl:when test="empty($args/plant[@carrier = ('callable', 'structure')]) and not(eo:stubbed(.)) and eo:projected($body, $held)">
               <xsl:variable name="project" as="element(o)">
                 <xsl:apply-templates select="$body" mode="eo:project"/>
               </xsl:variable>
@@ -650,6 +727,22 @@
       <o name="λ">
         <xsl:value-of select="eo:callable-lambda(.)"/>
       </o>
+    </o>
+  </xsl:template>
+  <xsl:template match="plant[@carrier = 'structure']" mode="eo:xmir">
+    <xsl:param name="as" as="xs:string" select="''"/>
+    <o>
+      <xsl:if test="$as != ''">
+        <xsl:attribute name="as" select="$as"/>
+      </xsl:if>
+      <xsl:for-each select="field">
+        <xsl:variable name="value" as="element(o)">
+          <xsl:apply-templates select="plant" mode="eo:xmir"/>
+        </xsl:variable>
+        <o name="{@name}">
+          <xsl:sequence select="$value/@*, $value/node()"/>
+        </o>
+      </xsl:for-each>
     </o>
   </xsl:template>
   <!-- A number and a string carry their symbol where the bytes of a literal are. -->
