@@ -43,12 +43,12 @@
     -->
     <eo.maxmem>1G</eo.maxmem>
     <!--
-    The limits of one run of phino on one entry of 'eo:lower': the seconds
-    it may take, the memory it may hold, and the nested steps it may make.
-    An entry that runs out of any of them gets no Java atom and stays in
-    EO as written. They live here, and not as literals in the plugin
-    configuration below, so that a local run can raise them from the
-    command line, for example with -Deo.lower.budget=60.
+    The time budget per 'eo:lower' entry and the memory and nested step
+    limits for each Phino run. An entry with an exact primitive result
+    type may use part of its time for a retry with a stricter loop limit.
+    An entry without a renderable trace stays in EO as written. These
+    properties can be raised on the command line, for example with
+    -Deo.lower.budget=60.
     -->
     <eo.lower.budget>5</eo.lower.budget>
     <eo.lower.memory>2G</eo.lower.memory>
@@ -305,7 +305,7 @@
           <!-- The same limits that surefire gives the hand-written tests above. -->
           <transpile.deadline>${eo.deadline}</transpile.deadline>
           <transpile.memory>${eo.maxmem}</transpile.memory>
-          <!-- The limits of one run of phino on one entry of 'eo:lower', set in the properties above. -->
+          <!-- The time per entry and the limits per Phino run, set in the properties above. -->
           <lower.budget>${eo.lower.budget}</lower.budget>
           <lower.memory>${eo.lower.memory}</lower.memory>
           <lower.steps>${eo.lower.steps}</lower.steps>

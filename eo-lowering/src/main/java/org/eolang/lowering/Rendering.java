@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.cactoos.Proc;
-import org.cactoos.Text;
 import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
@@ -339,7 +338,10 @@ final class Rendering implements Proc<Path> {
             lines = new ListOf<>(
                 new Filtered<>(
                     line -> !line.isEmpty(),
-                    new Mapped<>(Text::asString, new Split(new TextOf(table), "\\R"))
+                    new Mapped<>(
+                        line -> line.asString().replaceFirst("^([^\\t]*\\t[^\\t]*)\\t.*$", "$1"),
+                        new Split(new TextOf(table), "\\R")
+                    )
                 )
             );
         } else {

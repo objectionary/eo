@@ -33,10 +33,11 @@ import org.cactoos.text.HexOf;
 import org.cactoos.text.Split;
 import org.cactoos.text.TextOf;
 import org.cactoos.text.UncheckedText;
+import org.eolang.cache.Footprint;
 import org.eolang.cache.GlobalCache;
 
 /**
- * The stage that runs phino on every entry, one run for every entry.
+ * The stage that runs phino on each entry within its time budget.
  *
  * <p>For every entry, this stage asks phino to compute the body of the
  * entry with symbols as its inputs. This is called "morphing". phino
@@ -71,14 +72,13 @@ import org.eolang.cache.GlobalCache;
  * in a circle. When phino reaches this limit, it stops working on that
  * object, and the entry becomes a taint. The second limit is time. The
  * first limit controls how deep phino goes, but not how wide, so a run may
- * still take a very long time. When a run is still working after its time
- * is over, phino stops by itself, and the object stays in EO, the same way
- * as a taint does. Its protocol stays on the disk for a reader to study,
- * with a {@code timeout} element where the time ran out, but it is not
- * kept in the cache, and {@link Rendering} makes no atom from it. The next
- * build tries this run again. The build fails only when phino itself
- * fails with an error on some entry. Nothing is tried twice in one
- * build.</p>
+ * still take a very long time. For an entry with an exact primitive result
+ * type that permits loop re-entry, this stage reserves part of its time for
+ * one retry. If the first run times out, the retry cuts loops at their first
+ * repetition. Capping the expansion earlier can keep a complete trace of
+ * the surrounding computation. {@link Rendering} still decides whether
+ * the trace can become Java. If the retry times out, its protocol stays on
+ * disk for study and is kept out of the cache.</p>
  *
  * <p>phino runs only on the entries that the {@link Scope} given to the
  * constructor covers, which helps to study one slow entry alone, or to keep
@@ -101,10 +101,9 @@ import org.eolang.cache.GlobalCache;
  * of every entry as indented text, which a person can read without any
  * tool, called the "minutes" of the entry. The same run of phino that
  * writes the XML protocol of an entry writes its minutes too, into a file
- * whose name ends with {@code .txt}, so no entry is computed twice. The
- * cache keeps the protocols of builds with minutes apart from those
- * without, so a protocol kept without its minutes never answers a build
- * that asks for them, and phino runs once for both. The minutes land in a numbered
+ * whose name ends with {@code .txt}. The cache keeps the protocols of
+ * builds with minutes apart from those without, so a protocol kept without
+ * its minutes never answers a build that asks for them. The minutes land in a numbered
  * {@code minutes} directory beside {@code 2-protocols}, so the minutes of
  * {@code Φ.bytes.as-hex} are {@code minutes/bytes/as-hex.txt}. Nothing in
  * the build reads them. The cache keeps them the same way as the
@@ -145,7 +144,7 @@ final class Morphing implements Proc<Path> {
     private final int loops;
 
     /**
-     * The time that one run may take before it is stopped.
+     * The time budget shared by the attempts to morph one entry.
      */
     private final Duration budget;
 
@@ -162,7 +161,7 @@ final class Morphing implements Proc<Path> {
      * @param range The entries that phino is allowed to run on
      * @param ceiling The largest number of steps inside one another
      * @param again How many times one run may enter the same formation again
-     * @param span The time that one run may take before it is stopped
+     * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
      */
     Morphing(
@@ -218,9 +217,7 @@ final class Morphing implements Proc<Path> {
         Files.createDirectories(protocols);
         final GlobalCache store = this.phino.narrowed(this.cache)
             .with(new UncheckedText(new HexOf(new Sha256DigestOf(new InputOf(atoms)))).asString())
-            .with(String.valueOf(this.steps))
-            .with(String.valueOf(this.loops))
-            .with(String.valueOf(this.minutes));
+            .with(String.valueOf(this.steps));
         final Uses uses = new Uses(home);
         final Collection<String> rows = new ListOf<>(
             new Filtered<>(
@@ -297,12 +294,9 @@ final class Morphing implements Proc<Path> {
         final String[] cells = row.split("\t", -1);
         final int number = Integer.parseInt(cells[0]);
         final Locator locator = new Locator(cells[1]);
-        final Path tail = locator.protocol();
-        final Path protocol = protocols.resolve(tail);
+        final Path protocol = protocols.resolve(locator.protocol());
         final Path note = notes.resolve(locator.minutes());
-        final Path draft = note.resolveSibling(
-            String.format("%s.draft", note.getFileName())
-        );
+        final Path draft = notes.resolve(locator.draft());
         Files.createDirectories(protocol.getParent());
         if (this.minutes) {
             Files.createDirectories(note.getParent());
@@ -311,43 +305,17 @@ final class Morphing implements Proc<Path> {
         final AtomicBoolean fresh = new AtomicBoolean();
         progress.begin(cells[1]);
         try {
-            store.kept(
-                tail,
-                () -> hash,
-                (src, tgt) -> false,
-                (src, tgt) -> {
-                    fresh.set(true);
-                    if (this.minutes) {
-                        this.phino.dataize(
-                            src, atoms, number, tgt, draft, this.steps, this.loops, this.budget
-                        );
-                    } else {
-                        this.phino.dataize(
-                            src, atoms, number, tgt, this.steps, this.loops, this.budget
-                        );
-                    }
-                    return tgt;
-                }
-            ).apply(world, protocol);
-            if (this.minutes) {
-                store.kept(
-                    locator.minutes(),
-                    () -> hash,
-                    (src, tgt) -> false,
-                    (src, tgt) -> {
-                        if (!fresh.get()) {
-                            throw new IllegalStateException(
-                                String.format(
-                                    "The cache holds the protocol of the entry %d at %s, but not its minutes",
-                                    number, cells[1]
-                                )
-                            );
-                        }
-                        Files.move(draft, tgt, StandardCopyOption.REPLACE_EXISTING);
-                        return tgt;
-                    }
-                ).apply(world, note);
-            }
+            new MorphingBudget(
+                this.budget, this.loops, cells[1], cells.length > 2 && !cells[2].isEmpty()
+            ).exec(
+                (cap, span) -> fresh.set(
+                    this.kept(
+                        store.with(String.valueOf(cap)).with(String.valueOf(this.minutes)),
+                        world, protocol, notes, locator, hash,
+                        this.trace(atoms, number, draft, cap, span)
+                    )
+                )
+            );
             if (fresh.get()) {
                 Logger.debug(
                     this,
@@ -377,5 +345,54 @@ final class Morphing implements Proc<Path> {
             progress.end(cells[1]);
         }
         return protocol;
+    }
+
+    private Footprint trace(
+        final Path atoms, final int number, final Path draft, final int cap, final Duration span
+    ) {
+        return (world, protocol) -> {
+            if (this.minutes) {
+                this.phino.dataize(world, atoms, number, protocol, draft, this.steps, cap, span);
+            } else {
+                this.phino.dataize(world, atoms, number, protocol, this.steps, cap, span);
+            }
+            return protocol;
+        };
+    }
+
+    private boolean kept(
+        final GlobalCache store, final Path world, final Path protocol, final Path notes,
+        final Locator locator, final String hash, final Footprint trace
+    ) throws IOException {
+        final Path draft = notes.resolve(locator.draft());
+        Files.deleteIfExists(protocol);
+        Files.deleteIfExists(draft);
+        final AtomicBoolean fresh = new AtomicBoolean();
+        store.kept(
+            locator.protocol(),
+            () -> hash,
+            (src, tgt) -> false,
+            (src, tgt) -> {
+                fresh.set(true);
+                return trace.apply(src, tgt);
+            }
+        ).apply(world, protocol);
+        if (this.minutes) {
+            store.kept(
+                locator.minutes(),
+                () -> hash,
+                (src, tgt) -> false,
+                (src, tgt) -> {
+                    if (!fresh.get()) {
+                        throw new IllegalStateException(
+                            String.format("The cache holds '%s' without its minutes", protocol)
+                        );
+                    }
+                    Files.move(draft, tgt, StandardCopyOption.REPLACE_EXISTING);
+                    return tgt;
+                }
+            ).apply(world, notes.resolve(locator.minutes()));
+        }
+        return fresh.get();
     }
 }

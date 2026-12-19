@@ -107,8 +107,7 @@ public final class Lowering {
     private final int loops;
 
     /**
-     * The time that one run of phino on one entry may take before it is
-     * stopped.
+     * The time budget shared by the Phino runs on one entry.
      */
     private final Duration budget;
 
@@ -131,7 +130,7 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time that one run of phino may take before it is stopped
+     * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
      * @checkstyle ParameterNumberCheck (10 lines)
      */
@@ -161,7 +160,7 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time that one run of phino may take before it is stopped
+     * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
      * @checkstyle ParameterNumberCheck (10 lines)
      */
@@ -189,7 +188,7 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time that one run of phino may take before it is stopped
+     * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
      */
     Lowering(
