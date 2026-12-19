@@ -121,6 +121,7 @@
   <xsl:variable name="eo:answers" as="document-node()" select="document(concat($eo:tables, 'answers.xml'))"/>
   <xsl:key name="eo:written" match="o[@loc]" use="@loc"/>
   <xsl:include href="/org/eolang/lowering/_returns.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_branching.xsl"/>
   <!-- A source that holds a formation with a stub is copied again, with the stub in it. -->
   <xsl:mode name="eo:stubbing" on-no-match="shallow-copy"/>
   <!-- The sources of the build, in the order of the manifest. -->
@@ -348,6 +349,48 @@
     </xsl:choose>
   </xsl:function>
   <!--
+  A symbol by itself has no voids to bind. Dispatch a local call on a
+  symbol for the owner, so the protocol keeps the whole application.
+  For a receiver reached through two ρ attributes, read both from the
+  real object before asking it for any member.
+  -->
+  <xsl:mode name="eo:project" on-no-match="shallow-copy"/>
+  <xsl:template match="o[o[@as]]/@base[matches(., '^ξ\.[^.]+$')]" mode="eo:project">
+    <xsl:attribute name="base" select="concat('ξ.self🌵.', substring-after(., 'ξ.'))"/>
+  </xsl:template>
+  <xsl:template match="o/@base[starts-with(., 'ξ.ρ.ρ.')]" mode="eo:project">
+    <xsl:attribute name="base" select="concat('ξ.outer🌵.', substring-after(., 'ξ.ρ.ρ.'))"/>
+  </xsl:template>
+  <xsl:template match="o[@as][not(@base)][o]" mode="eo:project">
+    <xsl:variable name="body" select="ancestor::o[@name = 'φ'][1]"/>
+    <o as="{@as}" base="ξ.arg🌵{index-of(eo:lifted($body)/@loc, @loc)}"/>
+  </xsl:template>
+  <!--
+  Whether the body should run with its local attributes as symbols.
+  A direct reference to a formation with a void besides "ρ" returns
+  that formation as it is. Dataizing it would use ⊥ for the argument
+  its caller has yet to supply.
+  A call on a member of the receiver can have several targets even
+  within one copy. Leave that dispatch to the actual receiver instead
+  of expanding every way of computing the member.
+  A helper of a branching recursion can keep a single recursive call
+  on its planted inputs. Separate the calls when there are several or
+  when the helper needs the receiver of its receiver. A nested argument
+  with its own "ξ" stays intact under the name the patch will give it.
+  -->
+  <xsl:function name="eo:projected" as="xs:boolean">
+    <xsl:param name="body" as="element(o)"/>
+    <xsl:param name="held" as="xs:string"/>
+    <xsl:variable name="open" select="$body/../o[concat('ξ.', @name) = $body[empty(o)]/@base][eo:formation(.)][o[@base = '∅'][@name != 'ρ']]"/>
+    <xsl:variable name="calls" select="$body/descendant-or-self::o[not(@as)][o[@as]][matches(@base, '^ξ\.ρ\.[^.]+\.[^.]+$')]"/>
+    <xsl:variable name="targets" select="$calls/@base ! concat($held, '.', tokenize(., '\.')[3])"/>
+    <xsl:variable name="dynamic" select="empty($body//o[not(@base)][o]) and exists(key('eo:row', $targets, $eo:answers)/is[2])"/>
+    <xsl:variable name="recursions" select="eo:recursions($body/..)"/>
+    <xsl:variable name="outer" select="$body/descendant-or-self::o[starts-with(@base, 'ξ.ρ.ρ.')]"/>
+    <xsl:variable name="nested" select="exists($recursions) and (exists($recursions[2]) or exists($outer)) and exists($body/../ancestor::o[eo:branching(.)])"/>
+    <xsl:sequence select="exists($open) or $dynamic or eo:branching($body/..) or $nested or exists(eo:lifted($body))"/>
+  </xsl:function>
+  <!--
   The plan of the whole build, one entry per formation, before a single
   symbol is numbered. The symbols are numbered afterwards by where they stand
   in this tree, which is why the planting is worked out once and written down
@@ -360,17 +403,33 @@
         <xsl:variable name="path" as="xs:string" select="eo:walk(.)"/>
         <xsl:variable name="voids" as="element(o)*" select="eo:voids(.)"/>
         <xsl:variable name="held" as="xs:string" select="if (exists($voids[@name = 'ρ'])) then eo:holds($loc, 'ρ') else ''"/>
+        <xsl:variable name="body" select="o[@name = 'φ']"/>
         <entry n="{position()}" loc="{$loc}" path="{$path}" base="{if ($held = '') then $path else concat('.', tokenize($path, '\.')[last()])}" λ="{if (eo:stubbed(.)) then eo:lambda(.) else ''}" answer="{eo:answer($loc)}">
-          <xsl:if test="$held != ''">
-            <receiver>
-              <xsl:sequence select="eo:plant($held, 'ρ')"/>
-            </receiver>
-          </xsl:if>
-          <xsl:for-each select="$voids[not(@name = 'ρ')]">
-            <arg name="{@name}">
-              <xsl:sequence select="eo:plant(eo:holds($loc, string(@name)), string(@name))"/>
-            </arg>
-          </xsl:for-each>
+          <xsl:choose>
+            <xsl:when test="not(eo:stubbed(.)) and eo:projected($body, $held)">
+              <xsl:variable name="project" as="element(o)">
+                <xsl:apply-templates select="$body" mode="eo:project"/>
+              </xsl:variable>
+              <xsl:sequence select="$project"/>
+              <xsl:for-each select="distinct-values($project/descendant-or-self::o/@base[starts-with(., 'ξ.')] ! tokenize(., '\.')[2])">
+                <sym name="{.}" carrier="attribute">
+                  <xsl:attribute name="path" select="if (. = 'self🌵') then '' else if (. = 'outer🌵') then 'ρ.ρ' else ."/>
+                </sym>
+              </xsl:for-each>
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:if test="$held != ''">
+                <receiver>
+                  <xsl:sequence select="eo:plant($held, 'ρ')"/>
+                </receiver>
+              </xsl:if>
+              <xsl:for-each select="$voids[not(@name = 'ρ')]">
+                <arg name="{@name}">
+                  <xsl:sequence select="eo:plant(eo:holds($loc, string(@name)), string(@name))"/>
+                </arg>
+              </xsl:for-each>
+            </xsl:otherwise>
+          </xsl:choose>
         </entry>
       </xsl:for-each>
     </plan>
@@ -447,6 +506,19 @@
   -->
   <xsl:template match="entry" mode="eo:xmir">
     <xsl:choose>
+      <!-- Only the entry gets the symbols. Every caller still sees the original formation. -->
+      <xsl:when test="sym">
+        <o name="e{@n}">
+          <xsl:sequence select="o"/>
+          <xsl:for-each select="sym">
+            <o name="{@name}">
+              <o name="λ">
+                <xsl:value-of select="concat('𝜎', index-of($eo:symbols, generate-id(.)))"/>
+              </o>
+            </o>
+          </xsl:for-each>
+        </o>
+      </xsl:when>
       <xsl:when test="@λ != ''">
         <o name="e{@n}">
           <o base=".body🌵" name="φ">

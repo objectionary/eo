@@ -11,12 +11,13 @@
   transpiler names its class after the formation, with "φ" at the end.
   Every other binding of the formation, its voids, its nested formations and
   its tests, stays as it was written, and so does every formation whose entry
-  was not rendered. What the old "φ" held goes with it, since nothing but the
-  atom computes it now. The "λ" of the atom has no "@atom" type, unlike the
-  "λ" of an atom written by hand, and this is how the patching tells the
-  atoms it made from all the others.
+  was not rendered. An argument the atom takes by name moves beside the
+  body, so that its own voids and bindings survive the patch. The "λ" of
+  the atom has no "@atom" type, unlike the "λ" of an atom written by hand,
+  and this is how the patching tells the atoms it made from all the others.
   -->
   <xsl:output encoding="UTF-8" method="xml"/>
+  <xsl:include href="/org/eolang/lowering/_branching.xsl"/>
   <xsl:param name="rendered" as="xs:string"/>
   <xsl:variable name="eo:locators" as="xs:string*" select="for $row in tokenize(unparsed-text($rendered, 'UTF-8'), '\r?\n')[. != ''] return tokenize($row, '\t')[2]"/>
   <xsl:template match="o[not(@base)][@loc = $eo:locators]/o[@name = 'φ']">
@@ -30,6 +31,11 @@
         <xsl:attribute name="name" select="'λ'"/>
       </o>
     </o>
+    <xsl:for-each select="eo:lifted(.)">
+      <o name="arg🌵{position()}">
+        <xsl:copy-of select="@* except @as, o"/>
+      </o>
+    </xsl:for-each>
   </xsl:template>
   <xsl:template match="node()|@*">
     <xsl:copy>
