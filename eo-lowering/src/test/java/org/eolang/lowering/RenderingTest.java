@@ -642,9 +642,9 @@ final class RenderingTest {
     /**
      * One YAML file with an example for {@link Rendering}.
      *
-     * <p>The file has EO sources, one entry, its protocol, and the whole
-     * text of the Java atom of that entry, which the rendering must write
-     * exactly. The tables of {@code eo:infer} are what the engine writes
+     * <p>The file has EO sources, one entry, its protocol and either the
+     * whole Java atom or an exact {@code fragment} of its source.
+     * The tables of {@code eo:infer} are what the engine writes
      * for the sources, unless the keys {@code facts} and {@code answers}
      * hold them, see {@link Tables}. So the sources hold what the engine
      * needs to tell what the body gives, the atoms it calls and a caller
@@ -688,7 +688,7 @@ final class RenderingTest {
             for (final Object key : this.story.map().keySet()) {
                 if (!Arrays.asList(
                     "locator", "number", "eo", "voids", "stubs", "facts", "answers",
-                    "protocol", "file", "java"
+                    "protocol", "file", "java", "fragment"
                 ).contains(key)) {
                     failed.add(String.format("unknown key: %s", key));
                 }
@@ -716,7 +716,13 @@ final class RenderingTest {
             final Path file = atoms.resolve(this.story.map().get("file").toString());
             if (Files.exists(file)) {
                 final String java = Files.readString(file, StandardCharsets.UTF_8);
-                if (!java.equals(this.story.map().get("java"))) {
+                final boolean matches;
+                if (this.story.map().containsKey("fragment")) {
+                    matches = java.contains(this.story.map().get("fragment").toString());
+                } else {
+                    matches = java.equals(this.story.map().get("java"));
+                }
+                if (!matches) {
                     failed.add(String.format("java differs, the rendering wrote:%n%s", java));
                 }
             } else {

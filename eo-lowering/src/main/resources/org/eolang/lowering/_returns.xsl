@@ -68,4 +68,23 @@
     <xsl:param name="type" as="xs:string"/>
     <xsl:sequence select="if (contains($type, '(')) then eo:head(replace($type, '\([^()]*\)', '')) else replace($type, '\?$', '')"/>
   </xsl:function>
+  <xsl:function name="eo:exact" as="xs:string?">
+    <xsl:param name="loc" as="xs:string"/>
+    <xsl:variable name="row" select="key('eo:row', $loc, $eo:answers)"/>
+    <xsl:variable name="labels" select="eo:labels($row)"/>
+    <xsl:variable name="types" select="distinct-values($labels/self::is/@loc)"/>
+    <xsl:sequence select="if (count($types) = 1 and empty($labels[not(self::is)]) and empty($row/(unknown | set/unknown))) then $types else ()"/>
+  </xsl:function>
+  <xsl:function name="eo:payload" as="attribute()?">
+    <xsl:param name="formation" as="element(o)?"/>
+    <xsl:variable name="voids" select="$formation/o[@base = '∅']"/>
+    <xsl:variable name="void" select="$voids[count($voids) = 1][@name != 'ρ']"/>
+    <xsl:variable name="type" select="key('eo:type', $formation/@loc, $eo:facts)[1]"/>
+    <xsl:sequence select="$void/@name[($type/attr[@name = $void/@name]/@holds ! eo:head(.), $void/@loc ! eo:exact(.))[1] = 'Φ.bytes']"/>
+  </xsl:function>
+  <xsl:function name="eo:aliases" as="attribute()*">
+    <xsl:param name="formation" as="element(o)?"/>
+    <xsl:param name="void" as="attribute()"/>
+    <xsl:sequence select="$formation/o[@base = concat('ξ.', $void)][empty(o)]/@name"/>
+  </xsl:function>
 </xsl:stylesheet>

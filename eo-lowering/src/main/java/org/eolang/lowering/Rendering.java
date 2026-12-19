@@ -19,6 +19,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.cactoos.Proc;
 import org.cactoos.Text;
@@ -90,19 +91,12 @@ import org.cactoos.text.TextOf;
  * the top object only, so two entries may ask for one class. Each of them
  * is a taint then, since javac would find only one of the two.</p>
  *
- * <p>The atom gives back the result of the body inside the object the
- * protocol names around it, when the answer of the run for the body is an
- * object of the world applied to its {@code φ} alone: a string, for
- * example, is {@code Φ.string} applied to its bytes again. Otherwise the
- * atom gives the result back as the object it is when that result is a
- * copy of another object, and as plain data when the atom computed it.
- * Plain data has no object around it, so a string or an {@code i16}, for
- * example, would lose every attribute of its own. This is why, when the
- * result is plain data the protocol names no object around, this stage
- * asks the tables of {@code eo:infer} what the body gives, and an
- * entry whose body is not a number, a bool or bytes is a taint. The tables
- * must be there before the stage starts, even though most entries never
- * ask them.</p>
+ * <p>The atom preserves the object around computed data. The protocol
+ * can name an object applied to its {@code φ} or to a named byte input.
+ * The renderer checks the source of a named input to confirm the object
+ * dataizes to that input before rebuilding it. Copies keep their own
+ * attributes. An entry stays in EO when the atom cannot rebuild the
+ * result object.</p>
  *
  * <p>Every {@code T} of the copies is a copy of {@code throw} by now, see
  * {@link Pruning}. phino stops at the λ of {@code throw}, since nothing
@@ -131,16 +125,10 @@ import org.cactoos.text.TextOf;
  * where the message is an object.</p>
  *
  * @since 0.64.0
- * @todo #9248:45min Put the object around a root that comes out of an
- *  {@code if} or a dispatch. The protocol names the object around the root
- *  only when the answer of the run for the body is that object applied to
- *  its {@code φ}. The body of {@code Φ.bytes.as-i8} is an {@code if} whose
- *  branch is {@code i8} applied to the void {@code data}, so its atom
- *  returns the void bare, as bytes, and the {@code i8} around it is lost.
- *  A body that copies a decorator of a string, like {@code separator.joined
- *  parts}, is a taint now for the same reason. Once phino names, in the
- *  dataization of the entry, the object each root reduced to, read the
- *  object around the root there as well.
+ * @todo #9248:45min Recover the object around each branch of an
+ *  {@code if} when the branches return different objects. Inference
+ *  names the possible results of the whole body. Once phino names the
+ *  object each root reduced to, read it from that branch of the protocol.
  */
 final class Rendering implements Proc<Path> {
 
@@ -200,7 +188,12 @@ final class Rendering implements Proc<Path> {
         ).with(new Hrefs())
             .with("voids", home.resolve("voids.tsv").toUri().toString())
             .with("stubs", home.resolve("stubs.tsv").toUri().toString())
-            .with("inference", this.tables.toUri().toString());
+            .with("inference", this.tables.toUri().toString()).with(
+                "sources",
+                tops.entrySet().stream()
+                    .map(entry -> String.format("%s\t%s", entry.getKey(), entry.getValue().toUri()))
+                    .collect(Collectors.joining(System.lineSeparator()))
+            );
         final Path atoms = new Seqdir(home, 1).dirs().once("atoms");
         Rendering.clean(atoms);
         final Collection<String> rendered = new ArrayList<>(0);

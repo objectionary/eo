@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.joined
+number: 1
+eo:
+  joined.eo: |
+    [text] > joined
+      packet (dataized text).as-bytes > @
+  packet.eo: |
+    [payload] > packet
+      payload > @
+      payload > raw
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.packet">
+        <attr name="v🌵payload" void="true" holds="Φ.bytes"/>
+      </type>
+    </objects>
+  </facts>
+voids:
+  - "𝜎1\t1\tv🌵text\tobject"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e1.φ</boxed>
+      <morph at="𝑛·0·1">
+        <applied meta="𝑛·1·4" by="morph" at="Φ.a🌵1" of="Φ.dataized">
+          <symbol attr="target">𝜎1</symbol>
+        </applied>
+        <applied meta="𝑛·1·5" by="morph" at="Φ.a🌵1" of="Φ.packet">
+          <meta attr="v🌵payload">𝑛·1·4.as-bytes</meta>
+        </applied>
+        <evaluate λ="L_dataized" by="morph" at="Φ.a🌵1.φ">
+          <dataize at="Φ.a🌵2">
+            <manufactured meta="𝛿·2·1">𝜎1</manufactured>
+          </dataize>
+          <bound meta="𝛿1·2">𝛿·2·1</bound>
+          <minted symbol="𝜎2">𝜎1</minted>
+        </evaluate>
+        <morphed meta="𝑛·0·2">𝑛·1·5</morphed>
+      </morph>
+      <manufactured meta="𝛿·3·1">𝜎2</manufactured>
+    </dataize>
+    <msec>11</msec>
+    <firings>2</firings>
+    <fps>273</fps>
+  </protocol>
+file: org/eolang/EOjoined$EOφ.java
+fragment: >-
+  return
+  new PhApplication(Phi.Φ.take("packet"), "payload", new Data.ToPhi(this.𝜎2()));
