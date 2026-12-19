@@ -196,15 +196,17 @@
   <xsl:key name="eo:binding" match="bound" use="@meta"/>
   <xsl:key name="eo:dataization" match="manufactured | dataized" use="@meta"/>
   <xsl:key name="eo:memoized" match="memoized" use="key('eo:recorded', @of)[1][self::formed][@of] ! eo:copy(.)"/>
-  <!-- The voids of this entry, by symbol, each as its path and its carrier. -->
-  <xsl:variable name="eo:voids" as="map(xs:string, xs:string+)">
+  <!-- The inputs of this entry, keyed by their symbol or their callable λ. -->
+  <xsl:variable name="eo:inputs" as="map(xs:string, xs:string+)">
     <xsl:map>
       <xsl:for-each select="unparsed-text-lines($voids)[tokenize(., '&#9;')[2] = $number]">
         <xsl:variable name="cells" select="tokenize(., '&#9;')"/>
-        <xsl:map-entry key="$cells[1]" select="($cells[3], $cells[4])"/>
+        <xsl:map-entry key="$cells[1]" select="subsequence($cells, 3)"/>
       </xsl:for-each>
     </xsl:map>
   </xsl:variable>
+  <xsl:variable name="eo:callables" as="xs:string*" select="map:keys($eo:inputs)[$eo:inputs(.)[2] = 'callable']"/>
+  <xsl:variable name="eo:voids" as="map(xs:string, xs:string+)" select="map:remove($eo:inputs, $eo:callables)"/>
   <!--
   The stubs of the table of operations the planting wrote for the formations
   of the world, by λ, each as the path of its formation and the name and
@@ -254,6 +256,9 @@
           <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' dataizes ', $eo:applied/@of, ' without preserving its input ', $eo:payload))"/>
         </xsl:if>
         <xsl:variable name="reached" select="eo:reached()"/>
+        <xsl:for-each select="($eo:doc//evaluate[@λ = $eo:callables]/minted[not(@symbol = $reached)])[1]">
+          <xsl:sequence select="eo:taint('The entry ' || $number || ' lost the result of the application that minted ' || @symbol)"/>
+        </xsl:for-each>
         <xsl:for-each select="$eo:doc//opaque[@symbol = $reached][$eo:voids(substring-before(@of, '.'))[2] = 'tuple'][exists(eo:returning())]">
           <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on an unresolved branch on the tuple tail at ', @of))"/>
         </xsl:for-each>
@@ -505,7 +510,7 @@
         <xsl:sequence select="eo:taint(concat('The symbol ', current-grouping-key(), ' of the entry ', $number, ' is defined ', count(current-group()), ' times, while phino mints every symbol once'))"/>
       </xsl:if>
     </xsl:for-each-group>
-    <xsl:for-each select="$eo:doc//assumed[@symbol = $eo:doc//(opaque | fed)/@symbol]">
+    <xsl:for-each select="$eo:doc//assumed[@symbol = $eo:doc//(opaque | fed)/@symbol or exists(eo:callable-firing(string(@symbol)))]">
       <xsl:sequence select="eo:taint(concat('The entry ', $number, ' assumed ', @symbol, ' is ', @as, ', while phino minted ', @symbol, ' off an object nobody knows'))"/>
     </xsl:for-each>
     <xsl:for-each-group select="$eo:doc//forked[@on]" group-by="eo:place(eo:where(.))">
@@ -820,6 +825,9 @@
       <xsl:when test="exists($record) and eo:entry(string($record/@meta))">
         <xsl:sequence select="'this.take(&quot;ρ&quot;)'"/>
       </xsl:when>
+      <xsl:when test="exists(eo:callable-input($record))">
+        <xsl:sequence select="eo:callable-application($record, $prefix)"/>
+      </xsl:when>
       <xsl:when test="empty($record)">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of ', $meta, ', which no record of the protocol spells out, so the atom cannot build it'))"/>
       </xsl:when>
@@ -880,6 +888,34 @@
     <xsl:variable name="object" select="if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared($record, $prefix)"/>
     <xsl:variable name="args" select="eo:binds($record)[exists($record/@of) or starts-with(@attr, 'v🌵')] ! concat('&quot;', eo:literal(eo:unveiled(@attr)), '&quot;, ', eo:bound(., $prefix))"/>
     <xsl:sequence select="if (empty($args)) then $object else if (count($args) = 1) then 'new PhApplication(' || $object || ', ' || $args || ')' else 'new PhApplication(' || string-join(($object, $args ! ('new Bind(' || . || ')')), ', ') || ')'"/>
+  </xsl:function>
+  <!-- The input named by a callable planted for this entry. -->
+  <xsl:function name="eo:callable-input" as="xs:string?">
+    <xsl:param name="record" as="element()?"/>
+    <xsl:sequence select="$record/@λ[. = $eo:callables] ! string(.)"/>
+  </xsl:function>
+  <!-- The application reads the actual void and keeps the original arguments lazy. -->
+  <xsl:function name="eo:callable-application" as="xs:string">
+    <xsl:param name="record" as="element()"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="input" select="eo:callable-input($record)"/>
+    <xsl:variable name="bindings" select="subsequence($eo:inputs($input), 3)"/>
+    <xsl:variable name="args" select="eo:binds($record)"/>
+    <xsl:if test="empty($bindings) or not(deep-equal(sort($args/@attr ! string(.)), sort($bindings ! substring-before(., ':')))) or exists($args[self::void])">
+      <xsl:sequence select="eo:taint($prefix || ' has no complete application of the void')"/>
+    </xsl:if>
+    <xsl:if test="exists(eo:origins($args)[not(eo:constant(.))] ! eo:params(.))">
+      <xsl:sequence select="eo:taint($prefix || ' has an argument that depends on a captured record')"/>
+    </xsl:if>
+    <xsl:variable name="applied" as="xs:string*">
+      <xsl:for-each select="$bindings">
+        <xsl:variable name="name" select="substring-before(., ':')"/>
+        <xsl:variable name="position" select="substring-after(., ':')"/>
+        <xsl:variable name="slot" select="if ($position = '') then '&quot;' || eo:literal(eo:unveiled($name)) || '&quot;' else $position"/>
+        <xsl:sequence select="'new Bind(' || $slot || ', new PhLazy(() -&gt; ' || eo:bound($args[@attr = $name], $prefix) || '))'"/>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:sequence select="'new PhApplication(' || string-join((eo:object($input), $applied), ', ') || ')'"/>
   </xsl:function>
   <!--
   The formation of the world a record copies, when the record spells the
@@ -1564,7 +1600,7 @@
   <!-- The object a void is, as a chain of takes off the atom. -->
   <xsl:function name="eo:object" as="xs:string">
     <xsl:param name="void" as="xs:string"/>
-    <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', tokenize($eo:voids($void)[1], '\.') ! concat('.take(&quot;', eo:literal(.), '&quot;)')), '')"/>
+    <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', tokenize($eo:inputs($void)[1], '\.') ! concat('.take(&quot;', eo:literal(.), '&quot;)')), '')"/>
   </xsl:function>
   <xsl:variable name="eo:copies" as="map(xs:string, xs:string)" select="map:merge(tokenize($sources, '\r?\n')[. != ''] ! map {substring-before(., '&#9;'): substring-after(., '&#9;')})"/>
   <xsl:variable name="eo:identity" select="key('eo:written', concat($locator, '.φ'), doc($source))[empty(o)]/@base"/>
@@ -1808,10 +1844,29 @@
         <xsl:sequence select="($forks[@attr = 'on🌵'][last()][self::symbol] ! normalize-space(.), (if (exists($forks)) then eo:branching($forks) else (eo:origins(eo:arguments($copy)), $head ! eo:borne(.)))[not(map:contains($eo:voids, .))])"/>
       </xsl:when>
       <xsl:when test="map:contains($eo:voids, $symbol)"/>
+      <xsl:when test="exists(eo:callable-firing($symbol))">
+        <xsl:sequence select="eo:origins(eo:binds(eo:callable-record($symbol)))"/>
+      </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="eo:operands($symbol)"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!-- The firing that gives an application of an input its result. -->
+  <xsl:function name="eo:callable-firing" as="element(evaluate)?" cache="yes">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:sequence select="key('eo:minted', $symbol, $eo:doc)[1]/parent::evaluate[exists(eo:callable-input(.))]"/>
+  </xsl:function>
+  <xsl:function name="eo:callable-record" as="element()" cache="yes">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:variable name="firing" select="eo:callable-firing($symbol)"/>
+    <xsl:variable name="at" select="$firing/@at"/>
+    <xsl:variable name="objects" select="($at, $firing/preceding-sibling::morph[@at = $at][1]/morphed[last()]/@meta) ! eo:record(string(.))"/>
+    <xsl:variable name="record" select="$objects[@λ = $firing/@λ][1]"/>
+    <xsl:if test="empty($record)">
+      <xsl:sequence select="eo:taint('The application for ' || $symbol || ' of the entry ' || $number || ' has no recorded application at ' || $at)"/>
+    </xsl:if>
+    <xsl:sequence select="$record"/>
   </xsl:function>
   <!--
   The firing that minted a symbol, when its λ is a call that answers a
@@ -2405,7 +2460,7 @@
     <xsl:variable name="joined" select="key('eo:joined', $symbol, $eo:doc)[1]"/>
     <xsl:variable name="sides" select="$joined ! (eo:branch(., 'left'), eo:branch(., 'right'))[not(. = $joined/@terminator)]"/>
     <xsl:choose>
-      <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc))">
+      <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc)) or exists(eo:callable-firing($symbol))">
         <xsl:sequence select="'Phi'"/>
       </xsl:when>
       <xsl:when test="exists($joined) and $sides[not(eo:constant(.))] ! eo:type(.) = 'Phi'">
@@ -2603,6 +2658,9 @@
         </xsl:when>
         <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc))">
           <xsl:sequence select="concat('        return ', eo:copied(key('eo:deferred', $symbol, $eo:doc)[1]), ';&#10;')"/>
+        </xsl:when>
+        <xsl:when test="exists(eo:callable-firing($symbol))">
+          <xsl:sequence select="'        return ' || eo:callable-application(eo:callable-record($symbol), 'The application for ' || $symbol) || ';&#10;'"/>
         </xsl:when>
         <xsl:when test="map:contains($eo:stubs, eo:lambda($symbol)) and empty($eo:operations[@λ = eo:lambda($symbol)])">
           <xsl:sequence select="concat('        return new Dataized(', eo:stubbed($symbol), ').take();&#10;')"/>
