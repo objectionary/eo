@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  app.eo: |
+    [] > app
+      walk 11 > @
+      [^owner x] > walk
+        (owner.walk x).plus (owner.walk 3) > @
+      [] > trim
+        foo I > @
+rendered:
+  - "3\tΦ.app.trim"
+patched:
+  app.xmir:
+    - "/object/o/o[@name='trim']/o[starts-with(@name,'arg🌵') and not(@as)]\
+      /o[@name='φ' and @base='ξ.v🌵x']"

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  app.eo: |
+    [] > app
+      (walk 4).plus 7 > @
+      [^owner x] > walk
+        (owner.walk x).plus (owner.walk 9) > @
+xmir:
+  - "//o[@name='e1' and @base='Φ.app']"

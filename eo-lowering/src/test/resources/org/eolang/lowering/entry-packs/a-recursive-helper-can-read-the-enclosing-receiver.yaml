@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  app.eo: |
+    [] > app
+      walk 11 > @
+      23 > size
+      [^owner x] > walk
+        (owner.walk owner.size).plus (owner.walk x) > @
+        [^parent depth] > skip
+          parent.skip parent.^.size > @
+  start.eo: |
+    [] > start
+      (app.walk 11).skip 5 > used
+voids:
+  - "𝜎5\t3\tρ.ρ\tattribute"
