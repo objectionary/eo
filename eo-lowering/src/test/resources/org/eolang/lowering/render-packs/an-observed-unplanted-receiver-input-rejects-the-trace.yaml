@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.scaled
+number: 20
+eo:
+  scaled.eo: |
+    [] > scaled
+      42 > @
+voids:
+  - "𝜎7\t20\tρ.v🌵unused\tunused"
+  - "𝜎9\t20\tv🌵value\tnumber"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e20">
+      <morph at="ξ.ρ.v🌵unused">
+        <morphed meta="𝑛·0·1">𝜎7</morphed>
+      </morph>
+      <manufactured meta="𝛿·0·1">𝜎9</manufactured>
+    </dataize>
+  </protocol>
