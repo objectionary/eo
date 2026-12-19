@@ -155,7 +155,7 @@ final class RenderingTest {
     }
 
     @Test
-    void rendersNothingOfTwoEntriesWhoseAtomsShareAClass(@Mktmp final Path temp)
+    void rendersTwoAnonymousEntriesInDistinctClasses(@Mktmp final Path temp)
         throws IOException {
         Files.write(
             temp.resolve("entries.tsv"),
@@ -185,9 +185,9 @@ final class RenderingTest {
         }
         new Rendering(tables).exec(temp);
         MatcherAssert.assertThat(
-            "two entries whose atoms ask for one class must both be taints, but some were rendered",
+            "two anonymous entries were not both rendered",
             Files.readString(temp.resolve("rendered.tsv"), StandardCharsets.UTF_8),
-            Matchers.emptyString()
+            Matchers.equalTo(String.format("1\tΦ.foo.φ.α0%n2\tΦ.foo.φ.α1%n"))
         );
     }
 

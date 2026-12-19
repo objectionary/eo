@@ -9,6 +9,8 @@
   XMIR file whose entry was rendered into Java. The "φ" of such a formation
   becomes the atom itself, standing where the old "φ" stood, so the
   transpiler names its class after the formation, with "φ" at the end.
+  Under an anonymous argument the atom carries the original locator so
+  that the transpiler can name its class even after lifting the argument.
   Every other binding of the formation, its voids, its nested formations and
   its tests, stays as it was written, and so does every formation whose entry
   was not rendered. An argument the atom takes by name moves beside the
@@ -25,6 +27,9 @@
       <xsl:copy-of select="@line | @pos"/>
       <xsl:attribute name="loc" select="concat(../@loc, '.φ')"/>
       <xsl:attribute name="name" select="'φ'"/>
+      <xsl:if test="ancestor::o[not(@name)]">
+        <xsl:attribute name="lowered" select="../@loc"/>
+      </xsl:if>
       <o>
         <xsl:copy-of select="@line | @pos"/>
         <xsl:attribute name="loc" select="concat(../@loc, '.φ.λ')"/>

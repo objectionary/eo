@@ -100,6 +100,7 @@
   else asks about the body.
   -->
   <xsl:param name="inference" as="xs:string" select="''"/>
+  <xsl:variable name="eo:entry-formation" as="element(o)?" select="(doc($source)//o[@loc = $locator])[1]"/>
   <xsl:variable name="eo:tables" as="xs:string" select="if (ends-with($inference, '/')) then $inference else concat($inference, '/')"/>
   <xsl:variable name="eo:facts" as="document-node()" select="document(concat($eo:tables, 'facts.xml'))"/>
   <xsl:variable name="eo:answers" as="document-node()" select="document(concat($eo:tables, 'answers.xml'))"/>
@@ -416,25 +417,21 @@
     <xsl:sequence select="if ($package = '') then 'org.eolang' else concat('org.eolang.', eo:package-name($package))"/>
   </xsl:function>
   <!--
-  The names from the top object down to the atom, which is the φ of the entry.
-  The transpiler makes a class of its own of every formation with no name,
-  which is an argument of some application, and names the atom inside it
-  after the top object and the formations below that argument only: the atom
-  of "Φ.true.φ.α0" is "true.φ", and the atom of a formation "inner" inside
-  that argument is "true.inner.φ".
+  The names used in the atom's EO annotation. Under an anonymous argument,
+  this uses the top object and the formations below the argument, so the atom
+  of "Φ.true.φ.α0" is described as "true.φ".
   -->
   <xsl:function name="eo:names" as="xs:string*">
-    <xsl:variable name="formation" select="doc($source)//o[@loc = $locator][1]"/>
-    <xsl:if test="empty($formation)">
+    <xsl:if test="empty($eo:entry-formation)">
       <xsl:sequence select="eo:taint(concat('The formation ', $locator, ' is not inside ', $top))"/>
     </xsl:if>
-    <xsl:variable name="argument" select="$formation/ancestor-or-self::o[not(@name)][1]"/>
-    <xsl:variable name="named" select="$formation/ancestor-or-self::o[empty($argument) or ancestor::o[. is $argument]]"/>
+    <xsl:variable name="argument" select="$eo:entry-formation/ancestor-or-self::o[not(@name)][1]"/>
+    <xsl:variable name="named" select="$eo:entry-formation/ancestor-or-self::o[empty($argument) or ancestor::o[. is $argument]]"/>
     <xsl:sequence select="(tokenize($top, '\.')[last()][exists($argument)], $named/@name ! eo:spelled(string(.)), 'φ')"/>
   </xsl:function>
   <!-- The simple name of the class of the atom. -->
   <xsl:function name="eo:class" as="xs:string">
-    <xsl:sequence select="string-join(eo:names() ! eo:class-name(.), '$')"/>
+    <xsl:sequence select="if ($eo:entry-formation/ancestor-or-self::o[not(@name)]) then eo:lowered-atom($locator) else string-join(eo:names() ! eo:class-name(.), '$')"/>
   </xsl:function>
   <!-- The file of the atom, under the directory of generated sources. -->
   <xsl:function name="eo:file" as="xs:string">
