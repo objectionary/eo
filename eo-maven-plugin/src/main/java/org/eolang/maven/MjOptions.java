@@ -13,7 +13,7 @@ import org.cactoos.set.SetOf;
  *
  * @since 0.64.0
  */
-public abstract class MjOptions extends MjSafe {
+public abstract class MjOptions extends MjExclude {
 
     /**
      * Filters for binary placement and removal.

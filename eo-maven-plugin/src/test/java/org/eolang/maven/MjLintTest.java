@@ -14,14 +14,15 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.cactoos.io.ResourceOf;
 import org.cactoos.scalar.Unchecked;
-import org.cactoos.set.SetOf;
 import org.cactoos.text.TextOf;
 import org.cactoos.text.UncheckedText;
 import org.eolang.cache.Saved;
+import org.eolang.maven.MjExclude.Exclusions;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.hamcrest.io.FileMatchers;
@@ -187,9 +188,29 @@ final class MjLintTest {
     }
 
     @Test
+    void preservesOtherExclusionsWhenChangingEachOne() {
+        final MjLint mojo = new MjLint();
+        final Exclusions defaults = mojo.exclusions();
+        mojo.setSkipLinting(true);
+        mojo.setSkipProgramLints(Set.of("tail-recursion"));
+        mojo.setSkipSourceLints(Set.of("mandatory-spdx"));
+        final Exclusions configured = mojo.exclusions();
+        mojo.setSkipLinting(false);
+        MatcherAssert.assertThat(
+            "Changing one lint exclusion must not reset the others",
+            List.of(defaults, configured, mojo.exclusions()),
+            Matchers.contains(
+                new Exclusions(Set.of(), Set.of(), false),
+                new Exclusions(Set.of("mandatory-spdx"), Set.of("tail-recursion"), true),
+                new Exclusions(Set.of("mandatory-spdx"), Set.of("tail-recursion"), false)
+            )
+        );
+    }
+
+    @Test
     void ignoresLintNamedInSkipSourceLints(@Mktmp final Path temp) throws IOException {
         final FakeMaven maven = new FakeMaven(temp)
-            .with("skipSourceLints", new SetOf<>("mandatory-spdx")).withProgram(
+            .with("exclusions", MjLintTest.sourceExclusions("mandatory-spdx")).withProgram(
                 "+architect yegor256@gmail.com",
                 "+home https://www.eolang.org",
                 "+package foo.x",
@@ -236,7 +257,7 @@ final class MjLintTest {
             .execute(new PpLint());
         final FakeMaven second = new FakeMaven(temp)
             .with("cache", cache.toFile())
-            .with("skipSourceLints", new SetOf<>("mandatory-spdx"))
+            .with("exclusions", MjLintTest.sourceExclusions("mandatory-spdx"))
             .withProgram(source)
             .allTojosWithHash(() -> "abcdefq");
         second.execute(new PpLint());
@@ -254,8 +275,8 @@ final class MjLintTest {
         final Path cache = temp.resolve("lint-cache");
         new FakeMaven(temp)
             .with("cache", cache.toFile()).with(
-                "skipSourceLints",
-                new SetOf<>(
+                "exclusions",
+                MjLintTest.sourceExclusions(
                     "void-attributes-not-higher-than-other",
                     "anonymous-objects-inside-formation",
                     "application-without-as-attributes",
@@ -767,5 +788,9 @@ final class MjLintTest {
     private static String restamped(final Path slot, final String content) {
         final String text = new UncheckedText(new TextOf(slot)).asString();
         return text.substring(0, text.indexOf(' ') + 1).concat(content);
+    }
+
+    private static Exclusions sourceExclusions(final String... names) {
+        return new Exclusions(Set.of(names), Set.of(), false);
     }
 }
