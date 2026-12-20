@@ -283,8 +283,8 @@
     </rendered>
   </xsl:template>
   <!--
-  An unused receiver input may appear in the bindings that construct
-  its receiver. Any other mention means the trace can observe the mock.
+  An opaque input may appear in the bindings that construct a formation.
+  Any other mention means the trace can observe the mock.
   -->
   <xsl:function name="eo:unobserved" as="empty-sequence()">
     <xsl:for-each select="map:keys($eo:voids)[$eo:voids(.)[2] = 'unused']">
@@ -294,7 +294,7 @@
       <xsl:variable name="pattern" select="concat('(^|[^\p{L}\d])', $symbol, '([^\d]|$)')"/>
       <xsl:variable name="values" select="$eo:run//@* | $eo:run//text()[not(parent::symbol[@attr = $binding][parent::applied or parent::formed][normalize-space(.) = $symbol])]"/>
       <xsl:if test="exists($values[matches(., $pattern)])">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' observes the unplanted receiver input ', $path))"/>
+        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' observes the opaque input ', $path))"/>
       </xsl:if>
     </xsl:for-each>
   </xsl:function>

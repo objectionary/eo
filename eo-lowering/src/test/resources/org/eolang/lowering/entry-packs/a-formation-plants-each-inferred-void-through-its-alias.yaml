@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  measure.eo: |
+    [low high] > measure
+      low > floor
+      high > ceiling
+      [^limits offset] > adjusted
+        limits.ceiling.plus (limits.floor.plus offset) > @
+  scale.eo: |
+    [limits] > scale
+      limits.adjusted 17 > @
+dealpha:
+  Φ.scale.φ.α0: v🌵offset
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.measure">
+        <attr name="v🌵low" void="true" holds="Φ.number"/>
+        <attr name="v🌵high" void="true" holds="Φ.number"/>
+      </type>
+      <type id="Φ.scale">
+        <attr name="v🌵limits" void="true" holds="Φ.measure"/>
+      </type>
+    </objects>
+  </facts>
+xmir:
+  - "//o[@base='Φ.scale']/o[@as='v🌵limits' and @base='Φ.measure']/\
+    o[@as='v🌵low' and @base='Φ.number']/following-sibling::\
+    o[@as='v🌵high' and @base='Φ.number']"
+voids:
+  - "𝜎1\t1\tv🌵limits.floor\tnumber"
+  - "𝜎2\t1\tv🌵limits.ceiling\tnumber"

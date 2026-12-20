@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  frame.eo: |
+    [opaque] > frame
+      [^owner x] > sum
+        x.plus 19 > @
+        [^total] > another
+          total.^.opaque > @
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.frame">
+        <attr name="v🌵opaque" void="true"/>
+      </type>
+      <type id="Φ.frame.sum">
+        <attr name="ρ" void="true" rho="Φ.frame"/>
+        <attr name="v🌵x" void="true" holds="Φ.number"/>
+      </type>
+      <type id="Φ.frame.sum.another">
+        <attr name="ρ" void="true" rho="Φ.frame.sum"/>
+      </type>
+    </objects>
+  </facts>
+voids:
+  - "𝜎1\t1\tρ.v🌵opaque\tunused"
+  - "𝜎2\t1\tv🌵x\tnumber"
