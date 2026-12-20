@@ -21,3 +21,12 @@ helpers.each { helper ->
     }
     assert !java.contains('.take("plus")')
 }
+String sine = new File(atoms, 'org/eolang/EOnumber$EOsine$EOφ.java').getText('UTF-8')
+List<String> captures = helpers.collect { File helper ->
+    String call = (helper.name - '.java') + '.number(() -> '
+    String line = sine.readLines().find { String statement ->
+        statement.contains('final double ') && statement.contains(call)
+    }
+    line?.substring(line.indexOf(call) + call.length())?.split(',')?.first()
+}
+assert captures.every() && captures.toSet().size() == 1

@@ -133,7 +133,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(new Level(new Dataized(this.take("ρ").take("v🌵depth")).asNumber()).lambda());
+          return new Data.ToPhi(number(() -> this.𝜎5(), new Dataized(this.take("ρ").take("v🌵depth")).asNumber()));
       }
 
       private byte[] 𝜎1;
@@ -154,10 +154,16 @@ java: |
           return this.𝜎5 = new BytesOf(this.𝜎1()).asNumber() * new BytesOf(this.𝜎1()).asNumber();
       }
 
-      private final class Level {
+      static double number(final java.util.function.DoubleSupplier capture, final double 𝜎2) {
+          return new Level(capture, 𝜎2).lambda();
+      }
+
+      private static final class Level {
+          private final java.util.function.DoubleSupplier capture;
           private final double 𝜎2;
 
-          Level(final double 𝜎2) {
+          Level(final java.util.function.DoubleSupplier capture, final double 𝜎2) {
+              this.capture = capture;
               this.𝜎2 = 𝜎2;
           }
 
@@ -180,7 +186,7 @@ java: |
               if (this.𝜎6 != null) {
                   return this.𝜎6;
               }
-              return this.𝜎6 = new Level((this.𝜎2 + 1.0d)).lambda();
+              return this.𝜎6 = new Level(this.capture, (this.𝜎2 + 1.0d)).lambda();
           }
 
           private Double 𝜎7;
@@ -189,7 +195,7 @@ java: |
               if (this.𝜎7 != null) {
                   return this.𝜎7;
               }
-              return this.𝜎7 = EOnumber$EOsine$EOfactor$EOφ.this.𝜎5() * this.𝜎6();
+              return this.𝜎7 = this.capture.getAsDouble() * this.𝜎6();
           }
 
           private Double 𝜎8;
