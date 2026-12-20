@@ -228,7 +228,9 @@
   </xsl:template>
   <xsl:template name="numeric-dispatch">
     <xsl:value-of select="eo:eol(1)"/>
-    <xsl:text>static Phi literal(final double value, final String name, final Supplier&lt;Phi&gt; origin) {</xsl:text>
+    <xsl:text>@Override</xsl:text>
+    <xsl:value-of select="eo:eol(1)"/>
+    <xsl:text>public Phi literal(final double value, final String name, final Supplier&lt;Phi&gt; origin) {</xsl:text>
     <xsl:value-of select="eo:eol(2)"/>
     <xsl:text>switch (name) {</xsl:text>
     <xsl:for-each select="attr[abstract/attr[@name = 'φ']/atom/o[@numeric]][not(eo:test-attr(.))]">

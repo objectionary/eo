@@ -35,6 +35,15 @@ final class PhiTest {
     }
 
     @Test
+    void takesOrdinaryDispatchForAnUnloweredFormation() {
+        MatcherAssert.assertThat(
+            "a formation without lowered dispatch must use the ordinary result",
+            new PhDefault().literal(7.25d, "unknown", () -> new PhDefault(new byte[] {17})).delta(),
+            Matchers.equalTo(new byte[] {17})
+        );
+    }
+
+    @Test
     void takesDirectly() {
         MatcherAssert.assertThat(
             "Phi should resolve nested attribute nan.is-finite and return false, but it didn't",

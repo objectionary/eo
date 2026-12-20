@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -23,10 +24,13 @@ final class DataTest {
 
     @Test
     void dataizesALoweredNumericDispatchWithoutItsGraph() {
+        Assumptions.assumeFalse(
+            Boolean.getBoolean("eo.lower.bypass"), "Numeric dispatch requires lowering"
+        );
         MatcherAssert.assertThat(
             "lowered dispatch must compute data without constructing the receiver",
             new Dataized(
-                EOnumber.literal(
+                new PhLazy(() -> Phi.Φ.take("number")).literal(
                     0.5d, "sine", () -> {
                         throw new IllegalStateException("The graph was built");
                     }

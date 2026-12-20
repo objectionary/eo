@@ -48,6 +48,11 @@ public interface Data {
     final class ToPhi implements Phi {
 
         /**
+         * Numeric formation, loaded once when a literal is dispatched.
+         */
+        private static final Phi NUMBER = new PhLazy(() -> Phi.Φ.take("number"));
+
+        /**
          * Phi object.
          */
         private final Phi object;
@@ -105,7 +110,7 @@ public interface Data {
         public Phi take(final String name) {
             final Phi taken;
             if (Double.isFinite(this.value) && !Thread.currentThread().isInterrupted()) {
-                taken = EOnumber.literal(this.value, name, () -> this.object.take(name));
+                taken = Data.ToPhi.NUMBER.literal(this.value, name, () -> this.object.take(name));
             } else {
                 taken = this.object.take(name);
             }
