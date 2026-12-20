@@ -298,7 +298,24 @@
   <xsl:function name="eo:plantable" as="xs:boolean">
     <xsl:param name="holds" as="xs:string"/>
     <xsl:param name="path" as="xs:string"/>
-    <xsl:sequence select="eo:carrier($holds) != '' or exists(eo:held($holds, $path)) and (every $v in eo:voids(eo:held($holds, $path)) satisfies eo:plantable(eo:holds($holds, string($v/@name)), concat($path, '.', $v/@name)))"/>
+    <xsl:variable name="carrier" select="eo:carrier($holds)"/>
+    <xsl:sequence select="if ($carrier = 'tuple') then exists(eo:tuple()) else $carrier != '' or exists(eo:held($holds, $path)) and (every $v in eo:voids(eo:held($holds, $path)) satisfies eo:plantable(eo:holds($holds, string($v/@name)), concat($path, '.', $v/@name)))"/>
+  </xsl:function>
+  <!-- The tuple interface exposes each stored field through one direct alias. -->
+  <xsl:function name="eo:tuple" as="element(field)*" cache="yes">
+    <xsl:variable name="tuple" select="($eo:sources ! key('eo:written', 'Φ.tuple', document(.)))[eo:formation(.)]"/>
+    <xsl:variable name="voids" select="$tuple/o[@base = '∅'][@name != 'ρ']"/>
+    <xsl:variable name="names" select="('length', 'head', 'tail')"/>
+    <xsl:variable name="fields" as="element(field)*">
+      <xsl:for-each select="$names">
+        <xsl:variable name="alias" select="."/>
+        <xsl:variable name="void" select="$voids[eo:aliases(.., @name) = $alias]"/>
+        <xsl:if test="count($void) = 1">
+          <field as="{$void/@name}" name="{$alias}"/>
+        </xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:sequence select="$fields[count($tuple) = 1 and count($tuple/o[@base = '∅']) = count($names) and count(distinct-values($fields/@as)) = count($names)]"/>
   </xsl:function>
   <!--
   A callable void can be planted when the body applies it at a single site.
@@ -454,11 +471,18 @@
         </plant>
       </xsl:when>
       <xsl:when test="$carrier = 'tuple'">
-        <plant carrier="tuple">
-          <sym path="{concat($path, '.length')}" carrier="number"/>
-          <sym path="{concat($path, '.head')}" carrier="object"/>
-          <sym path="{concat($path, '.tail')}" carrier="tuple"/>
-        </plant>
+        <xsl:if test="exists(eo:tuple())">
+          <plant carrier="tuple" base="Φ.tuple">
+            <xsl:for-each select="eo:tuple()">
+              <xsl:variable name="type" select="map {'length': 'number', 'head': 'object', 'tail': 'tuple'}(string(@name))"/>
+              <arg name="{@as}">
+                <plant carrier="{if ($type = 'number') then $type else 'object'}">
+                  <sym path="{$path}.{@name}" carrier="{$type}"/>
+                </plant>
+              </arg>
+            </xsl:for-each>
+          </plant>
+        </xsl:if>
       </xsl:when>
     </xsl:choose>
   </xsl:function>
@@ -524,12 +548,13 @@
           <xsl:for-each select="$voids[not(@name = 'ρ')][empty($returned)]">
             <arg name="{@name}">
               <xsl:variable name="plant" select="eo:plant(eo:holds($loc, string(@name)), string(@name))"/>
+              <xsl:variable name="members" select="eo:members(.)"/>
               <xsl:choose>
+                <xsl:when test="exists($members) and (empty($plant) or ($plant/@carrier = 'tuple' and exists($members[matches(@path, '\..+\.')])))">
+                  <xsl:sequence select="eo:structure($members, string(@name))"/>
+                </xsl:when>
                 <xsl:when test="exists($plant)">
                   <xsl:sequence select="$plant"/>
-                </xsl:when>
-                <xsl:when test="exists(eo:members(.))">
-                  <xsl:sequence select="eo:structure(eo:members(.), string(@name))"/>
                 </xsl:when>
                 <xsl:otherwise>
                   <plant carrier="callable">
@@ -722,7 +747,7 @@
     </xsl:apply-templates>
   </xsl:template>
   <!-- A formation is applied to what is planted in its voids, as an entry is. -->
-  <xsl:template match="plant[@carrier = 'formation']" mode="eo:xmir">
+  <xsl:template match="plant[@carrier = ('formation', 'tuple')]" mode="eo:xmir">
     <xsl:param name="as" as="xs:string" select="''"/>
     <o base="{@base}">
       <xsl:if test="$as != ''">
@@ -742,7 +767,7 @@
       </o>
     </o>
   </xsl:template>
-  <xsl:template match="plant[@carrier = 'unused']" mode="eo:xmir">
+  <xsl:template match="plant[@carrier = ('object', 'unused')]" mode="eo:xmir">
     <xsl:param name="as" as="xs:string"/>
     <o as="{$as}">
       <o name="λ">
@@ -814,30 +839,6 @@
         </o>
         <o base="ξ.v🌵left" name="left🌵"/>
         <o base="ξ.v🌵right" name="right🌵"/>
-      </o>
-    </o>
-  </xsl:template>
-  <!-- A tuple spends one symbol on each of its three voids, hidden as "v🌵count", "v🌵last" and "v🌵prior". -->
-  <xsl:template match="plant[@carrier = 'tuple']" mode="eo:xmir">
-    <xsl:param name="as" as="xs:string" select="''"/>
-    <o base="Φ.tuple">
-      <xsl:if test="$as != ''">
-        <xsl:attribute name="as" select="$as"/>
-      </xsl:if>
-      <o as="v🌵count" base="Φ.number">
-        <o as="φ" base="Φ.bytes">
-          <xsl:apply-templates select="sym[1]" mode="eo:xmir"/>
-        </o>
-      </o>
-      <o as="v🌵last">
-        <o name="λ">
-          <xsl:value-of select="concat('𝜎', index-of($eo:symbols, generate-id(sym[2])))"/>
-        </o>
-      </o>
-      <o as="v🌵prior">
-        <o name="λ">
-          <xsl:value-of select="concat('𝜎', index-of($eo:symbols, generate-id(sym[3])))"/>
-        </o>
       </o>
     </o>
   </xsl:template>
