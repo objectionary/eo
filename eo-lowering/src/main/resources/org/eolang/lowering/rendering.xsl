@@ -116,12 +116,15 @@
   so a count, which Java gives as an int, is cast to a double. The symbol
   an operation mints is of that type only when it is a double, as
   "eo:type" explains, and bytes otherwise. Out of its range, the atom of
-  "L_bytes_slice" returns the "cant-slice" its caller binds, which the
-  protocol does not hold. No object of eo-runtime binds it, so reading it
-  fails, and "Slice" fails the same way. A caller that binds it loses its
-  fallback, and this is accepted. The atom of "L_chunk_read" does the same
-  with its "cant-read" out of the bounds of its block, and its statement fails
-  there in the same way.
+  "L_bytes_slice" gives what the caller binds to its "cant-slice". No
+  object of eo-runtime binds it, so reading it fails, and "Slice" fails
+  the same way. When the protocol holds the bytes the bound fallback
+  carries, the atom checks the bounds of the slice and returns those
+  bytes only when the check fails. When the fallback is bound to anything
+  the protocol does not spell as bytes, the atom cannot say what to give
+  instead, and the entry stays in EO as written. The atom of
+  "L_chunk_read" does the same with its "cant-read" out of the bounds of
+  its block, the size of which the "size" attribute spells.
   An operation with "fields" is a call that answers a record, such as a
   system call that fills several fields at once. Its one firing mints one
   symbol for every field, in the order the fields are listed, and its Java
@@ -164,13 +167,13 @@
     <op λ="L_bytes_right" type="byte[]" args="byte[] double">new BytesOf(⟨1⟩).shift(new Int("b", new Data.ToPhi(⟨2⟩)).it()).take()</op>
     <op λ="L_bytes_left" type="byte[]" args="byte[] double">new BytesOf(⟨1⟩).shift(-new Int("b", new Data.ToPhi(⟨2⟩)).it()).take()</op>
     <op λ="L_bytes_concat" type="byte[]" args="byte[] byte[]">java.nio.ByteBuffer.allocate(⟨1⟩.length + ⟨2⟩.length).put(⟨1⟩).put(⟨2⟩).array()</op>
-    <op λ="L_bytes_slice" type="byte[]" args="byte[] double double">new Slice(⟨1⟩, ⟨2⟩, ⟨3⟩).delta()</op>
+    <op λ="L_bytes_slice" type="byte[]" args="byte[] double double" fallback="v🌵cant-slice" size="⟨1⟩.length">new Slice(⟨1⟩, ⟨2⟩, ⟨3⟩).delta()</op>
     <op λ="L_dataized" type="byte[]" args="byte[]">⟨1⟩</op>
     <op λ="L_os_name" type="byte[]" args="">System.getProperty("os.name").getBytes(java.nio.charset.StandardCharsets.UTF_8)</op>
     <op λ="L_posix_close" type="double" args="double">(double) org.eolang.posix.CStdLib.INSTANCE.close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
     <op λ="L_win32_close" type="double" args="double">(double) org.eolang.sys.win32.Msvcrt.INSTANCE._close(new Int("descriptor", new Data.ToPhi(⟨1⟩)).it())</op>
     <op λ="L_chunk_size" type="double" args="double">(double) Heaps.INSTANCE.size(new Natural(new Expect&lt;&gt;("id", () -&gt; new Data.ToPhi(⟨1⟩))).it())</op>
-    <op λ="L_chunk_read" type="byte[]" args="double double double">Heaps.INSTANCE.fetched(new Natural(new Expect&lt;&gt;("id", () -&gt; new Data.ToPhi(⟨1⟩))).it(), new Natural(new Expect&lt;&gt;("offset", () -&gt; new Data.ToPhi(⟨2⟩))).it(), new Natural(new Expect&lt;&gt;("length", () -&gt; new Data.ToPhi(⟨3⟩))).it()).bytes().get()</op>
+    <op λ="L_chunk_read" type="byte[]" args="double double double" fallback="v🌵cant-read" size="Heaps.INSTANCE.size(new Natural(new Expect&lt;&gt;(&quot;id&quot;, () -&gt; new Data.ToPhi(⟨1⟩))).it())">Heaps.INSTANCE.fetched(new Natural(new Expect&lt;&gt;("id", () -&gt; new Data.ToPhi(⟨1⟩))).it(), new Natural(new Expect&lt;&gt;("offset", () -&gt; new Data.ToPhi(⟨2⟩))).it(), new Natural(new Expect&lt;&gt;("length", () -&gt; new Data.ToPhi(⟨3⟩))).it()).bytes().get()</op>
     <op λ="L_posix_gettimeofday" type="Phi" args="" fields="code seconds micros">new EOposix$EOgettimeofday().take(Phi.LAMBDA)</op>
     <op λ="L_win32_ftime64_s" type="Phi" args="" fields="code seconds micros">new EOwin32$EOftime64_s().take(Phi.LAMBDA)</op>
     <op λ="L_posix_env" type="Phi" args="byte[]" fields="code value">new PhApplication(new EOposix$EOenv(), "name", new Data.ToPhi(⟨1⟩)).take(Phi.LAMBDA)</op>
@@ -324,6 +327,10 @@
         <xsl:sequence select="for $at in $index[count($index) = 1] return eo:recast(concat('⟨', $at, '⟩'), eo:held-as(substring-after($operands[$at], ':')), $want)"/>
       </xsl:when>
       <xsl:when test="exists(key('eo:minted', $token, $eo:doc)) and empty(eo:recorded($token)) and exists($eo:operations[@λ = eo:lambda($token)]) and count(eo:operands($token)) = count(eo:wants($token))">
+        <xsl:variable name="op" select="$eo:operations[@λ = eo:lambda($token)][1]"/>
+        <xsl:if test="exists($op/@fallback) and eo:bound-fallback($token, string($op/@fallback)) != ''">
+          <xsl:sequence select="eo:taint(concat('The symbol ', $token, ' of the entry ', $number, ' cannot fold the ', string($op/@fallback), ' its caller binds'))"/>
+        </xsl:if>
         <xsl:variable name="wants" select="eo:wants($token)"/>
         <xsl:variable name="parts" as="xs:string*" select="for $i in 1 to count($wants) return eo:spelled-out(eo:operands($token)[$i], $wants[$i], $operands)"/>
         <xsl:if test="count($parts) = count($wants)">
@@ -2004,6 +2011,56 @@
     <xsl:sequence select="tokenize(normalize-space(key('eo:minted', $symbol, $eo:doc)[1]), ' ')"/>
   </xsl:function>
   <!--
+  What the caller of the operation binds to the void of its error branch,
+  such as "cant-slice" of a slice, as the record of the protocol names it:
+  the copy whose dataization minted the symbol carries the binding among
+  the bindings of its operands, and the dataization that answered for the
+  copy points at the record the bindings landed in. Empty when the caller
+  binds nothing, since no caller of eo-runtime does.
+  -->
+  <xsl:function name="eo:bound-fallback" as="xs:string">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:variable name="evaluate" select="key('eo:minted', $symbol, $eo:doc)[1]/parent::evaluate"/>
+    <xsl:variable name="copy" select="normalize-space(($evaluate/(memoized|evaluated)/@of)[1])"/>
+    <xsl:variable name="record" select="key('eo:recorded', $copy, $eo:doc)[1][self::formed]"/>
+    <xsl:sequence select="normalize-space($record/*[@attr = $name][1])"/>
+  </xsl:function>
+  <!--
+  The bytes the bound fallback carries, when the record it names holds
+  them, alone or one record away, through the attribute the formation it
+  decorates gives them from. Empty when the record gives no bytes, which
+  is how a fallback of no data says that Java cannot spell it.
+  -->
+  <xsl:function name="eo:bytes-of" as="xs:string">
+    <xsl:param name="value" as="xs:string"/>
+    <xsl:variable name="record" select="key('eo:recorded', $value, $eo:doc)[1]"/>
+    <xsl:sequence select="normalize-space(($record/datum[@attr = 'φ'], key('eo:recorded', normalize-space($record/*[@attr = 'φ']), $eo:doc)[1]/datum[@attr = 'φ'])[1])"/>
+  </xsl:function>
+  <!--
+  The Java of the operation with the check of the bounds of its operands
+  in front of it: while the operands stay in the bounds, the symbol
+  computes what the operation computes, and out of them it gives the
+  bytes of the fallback the caller binds. The template of the guard
+  repeats the holes of the operation, so a hole that stands in it more
+  than once and takes a constant is held in a local, the way the plain
+  operation holds its own.
+  -->
+  <xsl:function name="eo:guarded" as="xs:string">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:param name="op" as="element()"/>
+    <xsl:param name="wants" as="xs:string*"/>
+    <xsl:param name="operands" as="xs:string*"/>
+    <xsl:param name="bytes" as="xs:string"/>
+    <xsl:param name="type" as="xs:string"/>
+    <xsl:variable name="template" as="xs:string" select="concat('((long) ⟨2⟩ + (long) ⟨3⟩ &lt;= ', string($op/@size), ' ? ', string($op), ' : ⟨', count($wants) + 1, '⟩)')"/>
+    <xsl:variable name="all-wants" as="xs:string*" select="($wants, 'byte[]')"/>
+    <xsl:variable name="all-operands" as="xs:string*" select="($operands, $bytes)"/>
+    <xsl:variable name="held" as="xs:integer*" select="for $i in 1 to count($all-wants) return (if (eo:constant($all-operands[$i]) and count(tokenize($template, '⟨' || $i || '⟩')) gt 2) then $i else ())"/>
+    <xsl:variable name="filled" as="xs:string" select="fold-left(1 to count($all-wants), $template, function($java, $i) { replace($java, '⟨' || $i || '⟩', if ($i = $held) then eo:held(eo:name($symbol), $i) else eo:value($all-operands[$i], $all-wants[$i]), 'q') })"/>
+    <xsl:sequence select="concat(string-join(for $i in $held return ('        final ' || $all-wants[$i] || ' ' || eo:held(eo:name($symbol), $i) || ' = ' || eo:value($all-operands[$i], $all-wants[$i]) || ';&#10;'), ''), '        return ', eo:cast($filled, eo:computing($symbol), $type), ';&#10;')"/>
+  </xsl:function>
+  <!--
   The arguments a copy takes, as the records of the protocol that bind
   them. A deferred copy with an argument that is no symbol cannot be made,
   since the atom has nothing to bind that argument to, and a void left
@@ -2681,8 +2738,10 @@
           <xsl:variable name="op" select="eo:operation($symbol)"/>
           <xsl:variable name="wants" select="eo:wants($symbol)"/>
           <xsl:variable name="operands" select="eo:operands($symbol)"/>
-          <xsl:variable name="held" as="xs:integer*" select="for $i in 1 to count($wants) return (if (eo:constant($operands[$i]) and count(tokenize(string($op), '⟨' || $i || '⟩')) gt 2) then $i else ())"/>
-          <xsl:sequence select="concat(string-join(for $i in $held return ('        final ' || $wants[$i] || ' ' || eo:held(eo:name($symbol), $i) || ' = ' || eo:value($operands[$i], $wants[$i]) || ';&#10;'), ''), '        return ', eo:cast(eo:filled($symbol, $held), eo:computing($symbol), $type), ';&#10;')"/>
+          <xsl:variable name="bound" as="xs:string" select="if (exists($op/@fallback)) then eo:bound-fallback($symbol, string($op/@fallback)) else ''"/>
+          <xsl:variable name="bytes" as="xs:string" select="if ($bound = '') then '' else eo:bytes-of($bound)"/>
+          <xsl:variable name="held" as="xs:integer*" select="if ($bound = '') then (for $i in 1 to count($wants) return (if (eo:constant($operands[$i]) and count(tokenize(string($op), '⟨' || $i || '⟩')) gt 2) then $i else ())) else ()"/>
+          <xsl:sequence select="if (not(exists($op/@fallback)) or $bound = '') then concat(string-join(for $i in $held return ('        final ' || $wants[$i] || ' ' || eo:held(eo:name($symbol), $i) || ' = ' || eo:value($operands[$i], $wants[$i]) || ';&#10;'), ''), '        return ', eo:cast(eo:filled($symbol, $held), eo:computing($symbol), $type), ';&#10;') else if (matches($bytes, '^(--|[0-9A-F]{2}-|[0-9A-F]{2}(-[0-9A-F]{2})+)$')) then eo:guarded($symbol, $op, $wants, $operands, $bytes, $type) else eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' cannot take the ', string($op/@fallback), ' its caller binds, since no record of the protocol gives the bytes it gives'))"/>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
