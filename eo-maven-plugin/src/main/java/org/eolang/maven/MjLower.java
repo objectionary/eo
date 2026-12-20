@@ -100,7 +100,7 @@ public final class MjLower extends MjOptions {
     @Parameter(
         alias = "lower.pin",
         property = "eo.lower.pin",
-        defaultValue = "0.0.178"
+        defaultValue = "0.0.179"
     )
     private String pin;
 

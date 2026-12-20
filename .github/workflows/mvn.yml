@@ -38,9 +38,9 @@ jobs:
       # macOS build with lowering explicitly off, keeping the disabled path
       # of the goal continuously covered.
       - if: ${{ matrix.os == 'ubuntu-24.04' }}
-        uses: objectionary/phino@7507f9186669861575728a66c1cc968935f3df61  # master
+        uses: objectionary/phino@7864b5e214eada138185cac34f76b4205d139c11  # 0.0.179
         with:
-          version: 0.0.178
+          version: 0.0.179
       - if: ${{ matrix.os != 'ubuntu-24.04' }}
         run: echo "LOWERING=-Deo.lower.bypass=true" >> "$GITHUB_ENV"
       - run: mvn -ntp -PskipITs --errors --batch-mode '-Deo.transpile.coverage=false' '-Deo.transpile.tests=false' '-Deo.deadline=2' ${{ env.LOWERING }} clean install
