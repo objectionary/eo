@@ -49,6 +49,13 @@ final class LoweringTest {
             new MapEntry<>("probe.eo", String.format(body, "probe", "second")),
             new MapEntry<>("control.eo", String.format(body, "control", "first")),
             new MapEntry<>(
+                "holder.eo", String.join(
+                    System.lineSeparator(), "[] > holder", "  2.plus 3 > result",
+                    "  [^owner] > child", "    owner.result.plus owner.result > @",
+                    "  child > @", ""
+                )
+            ),
+            new MapEntry<>(
                 "number.eo", String.join(
                     System.lineSeparator(), "[@] > number", "  [] > plus /Q.number", "    ? > ^",
                     "    ? > b /Q.number", "  [] > times /Q.number", "    ? > ^",
@@ -65,6 +72,8 @@ final class LoweringTest {
             new MapEntry<>("Φ.probe.φ.α0", "v🌵b"),
             new MapEntry<>("Φ.control.x.α0", "v🌵b"),
             new MapEntry<>("Φ.control.φ.α0", "v🌵b"),
+            new MapEntry<>("Φ.holder.result.α0", "v🌵b"),
+            new MapEntry<>("Φ.holder.child.φ.α0", "v🌵b"),
             new MapEntry<>("Φ.number.neg.φ.α0", "v🌵b")
         );
         final Collection<Path> sources = new ArrayList<>(programs.size());
@@ -95,6 +104,7 @@ final class LoweringTest {
             new ListOf<>(
                 Files.exists(atoms.resolve("EOprobe$EOφ.java")),
                 Files.readAllLines(home.resolve("patched.tsv")).contains("probe.xmir"),
+                Files.exists(atoms.resolve("EOholder$EOchild$EOφ.java")),
                 control.lines()
                     .filter(line -> line.contains("final double ") && line.contains(" + "))
                     .count(),
@@ -102,7 +112,7 @@ final class LoweringTest {
                     .filter(line -> line.contains("final double ") && line.contains(" * "))
                     .count()
             ),
-            Matchers.is(new ListOf<>(false, false, 2L, 1L))
+            Matchers.is(new ListOf<>(false, false, true, 2L, 1L))
         );
     }
 

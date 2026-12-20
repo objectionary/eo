@@ -514,9 +514,9 @@
   one place, forks afresh on a condition the flow decided before, forks on
   a side phino never ran, as it does when "max-paths" cuts the run, or
   takes a side of a condition no fork above decided, or the other side of
-  one a fork above did. A recall may also conflate independent dispatches
-  with the same path. The reachable bindings of the source distinguish
-  those sites from repeated reads of one binding.
+  one a fork above did. A recalled dispatch on a bound application may
+  also conflate independent sites with the same path. The reachable
+  bindings of the source distinguish them from reads of one binding.
   -->
   <xsl:function name="eo:checked">
     <xsl:variable name="timeout" select="($eo:doc//timeout)[1]"/>
@@ -538,10 +538,12 @@
     <xsl:if test="empty($eo:run)">
       <xsl:sequence select="eo:taint(concat('The protocol of the entry ', $number, ' holds no run, while phino writes the dataization of every run'))"/>
     </xsl:if>
-    <xsl:if test="exists($eo:doc//recalled)">
+    <xsl:variable name="recalls" select="$eo:doc//recalled[contains(@of, '.')]/@of ! tokenize(., '\.')[last()]"/>
+    <xsl:if test="exists($recalls)">
       <xsl:variable name="body" select="$eo:entry-formation/o[@name = 'φ']"/>
-      <xsl:for-each-group select="eo:bindings($body, $body)/descendant-or-self::o[ancestor::o[not(@base)][1] is $eo:entry-formation][matches(@base, '^ξ\.[^.]+\..+$')][tokenize(@base, '\.')[2] = $eo:entry-formation/o/@name]" group-by="for $length in 3 to count(tokenize(@base, '\.')) return string-join(subsequence(tokenize(@base, '\.'), 1, $length), '.')">
-        <xsl:if test="count(current-group()) &gt; 1">
+      <xsl:variable name="applications" select="$eo:entry-formation/o[@base][o[@as]]/@name"/>
+      <xsl:for-each-group select="eo:bindings($body, $body)/descendant-or-self::o[ancestor::o[not(@base)][1] is $eo:entry-formation][matches(@base, '^ξ\.[^.]+\..+$')][tokenize(@base, '\.')[2] = $applications]" group-by="for $length in 3 to (count(tokenize(@base, '\.')) - (if (o[@as]) then 1 else 0)) return string-join(subsequence(tokenize(@base, '\.'), 1, $length), '.')">
+        <xsl:if test="count(current-group()) &gt; 1 and tokenize(current-grouping-key(), '\.')[last()] = $recalls">
           <xsl:sequence select="eo:taint(concat('The entry ', $number, ' has independent dispatches of ', current-grouping-key(), ' which phino may have recalled as one'))"/>
         </xsl:if>
       </xsl:for-each-group>
