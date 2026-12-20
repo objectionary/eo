@@ -255,6 +255,7 @@
   <xsl:template match="/">
     <rendered>
       <xsl:try>
+        <xsl:sequence select="eo:unobserved()"/>
         <xsl:sequence select="eo:checked()"/>
         <xsl:if test="exists($eo:payload) and empty($eo:wrapper)">
           <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' dataizes ', $eo:applied/@of, ' without preserving its input ', $eo:payload))"/>
@@ -281,6 +282,22 @@
       </xsl:try>
     </rendered>
   </xsl:template>
+  <!--
+  An unused receiver input may appear in the bindings that construct
+  its receiver. Any other mention means the trace can observe the mock.
+  -->
+  <xsl:function name="eo:unobserved" as="empty-sequence()">
+    <xsl:for-each select="map:keys($eo:voids)[$eo:voids(.)[2] = 'unused']">
+      <xsl:variable name="symbol" select="."/>
+      <xsl:variable name="path" select="$eo:voids($symbol)[1]"/>
+      <xsl:variable name="binding" select="tokenize($path, '\.')[last()]"/>
+      <xsl:variable name="pattern" select="concat('(^|[^\p{L}\d])', $symbol, '([^\d]|$)')"/>
+      <xsl:variable name="values" select="$eo:run//@* | $eo:run//text()[not(parent::symbol[@attr = $binding][parent::applied or parent::formed][normalize-space(.) = $symbol])]"/>
+      <xsl:if test="exists($values[matches(., $pattern)])">
+        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' observes the unplanted receiver input ', $path))"/>
+      </xsl:if>
+    </xsl:for-each>
+  </xsl:function>
   <!--
   The operation of the stub of the formation of this entry, when Java can
   spell it as one expression over the operands of the stub, or nothing.
