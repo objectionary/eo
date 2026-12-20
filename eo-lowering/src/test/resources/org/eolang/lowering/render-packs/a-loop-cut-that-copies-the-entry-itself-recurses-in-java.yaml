@@ -179,34 +179,45 @@ java: |
               return this.𝜎3 = new byte[] {(byte) (this.𝜎2 > 15.0d ? 0xFF : 0x00)};
           }
 
-          private Double 𝜎6;
+          private double 𝜎6;
+          private boolean 𝜎6Ready;
 
           private double 𝜎6() {
-              if (this.𝜎6 != null) {
+              if (this.𝜎6Ready) {
                   return this.𝜎6;
               }
-              return this.𝜎6 = new Level(this.capture, (this.𝜎2 + 1.0d)).lambda();
+              this.𝜎6 = new Level(this.capture, (this.𝜎2 + 1.0d)).lambda();
+              this.𝜎6Ready = true;
+              return this.𝜎6;
           }
 
-          private Double 𝜎7;
+          private double 𝜎7;
+          private boolean 𝜎7Ready;
 
           private double 𝜎7() {
-              if (this.𝜎7 != null) {
+              if (this.𝜎7Ready) {
                   return this.𝜎7;
               }
-              return this.𝜎7 = this.capture.getAsDouble() * this.𝜎6();
+              this.𝜎7 = this.capture.getAsDouble() * this.𝜎6();
+              this.𝜎7Ready = true;
+              return this.𝜎7;
           }
 
-          private Double 𝜎8;
+          private double 𝜎8;
+          private boolean 𝜎8Ready;
 
           private double 𝜎8() {
-              if (this.𝜎8 != null) {
+              if (this.𝜎8Ready) {
                   return this.𝜎8;
               }
               if (this.𝜎3()[0] == -1) {
-                  return this.𝜎8 = 1.0d;
+                  this.𝜎8 = 1.0d;
+                  this.𝜎8Ready = true;
+                  return this.𝜎8;
               } else {
-                  return this.𝜎8 = this.𝜎7();
+                  this.𝜎8 = this.𝜎7();
+                  this.𝜎8Ready = true;
+                  return this.𝜎8;
               }
           }
       }

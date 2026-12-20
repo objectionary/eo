@@ -119,13 +119,16 @@ java: |
               return this.𝜎200 = java.nio.ByteBuffer.allocate(8).putDouble(this.input).array();
           }
 
-          private Double 𝜎752;
+          private double 𝜎752;
+          private boolean 𝜎752Ready;
 
           private double 𝜎752() {
-              if (this.𝜎752 != null) {
+              if (this.𝜎752Ready) {
                   return this.𝜎752;
               }
-              return this.𝜎752 = new BytesOf(this.𝜎200()).asNumber() * -1.0d;
+              this.𝜎752 = new BytesOf(this.𝜎200()).asNumber() * -1.0d;
+              this.𝜎752Ready = true;
+              return this.𝜎752;
           }
       }
   }
