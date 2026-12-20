@@ -4,26 +4,25 @@
 +spdx SPDX-License-Identifier: MIT
 +package examples
 +alias examples.fibonacci
-+alias io.stdout
 +alias string.sprintf
 +alias string.sscanf
 +architect yegor256@gmail.com
 
 [args] > app
   number > n
-    at. > nn!
+    at?. > nn!
       Q.string.sscanf
         "%d"
         args.at 0
       0
-  at. > e!
+  at?. > e!
     Q.string.sscanf
       "%d"
       args.at 1
     0
   fibonacci n > f!
-  and. > @
-    stdout
+  and?. > @
+    Q.stdout
       sprintf
         "%dth Fibonacci number is %d\n"
         * n f
