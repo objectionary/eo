@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -154,25 +153,8 @@ final class Rendering implements Proc<Path> {
     @Override
     public void exec(final Path home) throws IOException {
         final long start = System.currentTimeMillis();
-        for (final String table : new ListOf<>("facts.xml", "answers.xml")) {
-            if (!Files.exists(this.tables.resolve(table))) {
-                throw new IllegalStateException(
-                    String.format(
-                        "There is no '%s' in '%s', while rendering needs the tables of eo:infer to say what a body gives",
-                        table, this.tables
-                    )
-                );
-            }
-        }
+        this.validate(home);
         final Path entries = home.resolve("entries.tsv");
-        if (!Files.exists(entries)) {
-            throw new IllegalStateException(
-                String.format(
-                    "There is no '%s', while rendering needs the entries the planting writes",
-                    entries
-                )
-            );
-        }
         final Path protocols = new Seqdir(home, 1).dirs().find("protocols").orElseThrow(
             () -> new IllegalStateException(
                 String.format(
@@ -203,22 +185,21 @@ final class Rendering implements Proc<Path> {
         final Map<String, Collection<String>> claims = new HashMap<>(0);
         final Collection<String> tainted = new ArrayList<>(0);
         final Collection<String> lines = Rendering.lines(entries);
-        final List<String> folds = new ArrayList<>(0);
-        final Map<String, Integer> positions = new HashMap<>(0);
+        final Collection<String> folds = new ArrayList<>(0);
+        final Map<String, XSL> sheets = new HashMap<>(0);
         final Map<String, Collection<String>> closures = new HashMap<>(0);
         for (final String row : new Ordered(home.resolve("stubs.tsv"), protocols, lines)) {
             final String[] cells = row.split("\t", -1);
             final Path protocol = protocols.resolve(new Locator(cells[1]).protocol());
             if (Files.exists(protocol)) {
                 final String top = Rendering.top(tops, cells[1]);
-                positions.put(cells[1], folds.size());
-                final XML out = sheet
+                final XSL entry = sheet
                     .with("folds", String.join("", folds))
                     .with("number", cells[0])
                     .with("locator", cells[1])
                     .with("top", top)
-                    .with("source", tops.get(top).toUri().toString())
-                    .transform(new XMLDocument(protocol));
+                    .with("source", tops.get(top).toUri().toString());
+                final XML out = entry.transform(new XMLDocument(protocol));
                 if (out.nodes("/rendered/atom").isEmpty()) {
                     tainted.add(cells[1].replaceFirst("^Φ\\.", ""));
                     Logger.info(
@@ -237,10 +218,11 @@ final class Rendering implements Proc<Path> {
                     );
                     rendered.add(String.format("%s%n", row));
                     folds.addAll(Rendering.folds(out));
-                    for (final XML closure : out.nodes("/rendered/closure")) {
-                        closures.computeIfAbsent(cells[1], key -> new ArrayList<>(1))
-                            .add(closure.toString());
-                    }
+                    sheets.put(cells[1], entry);
+                    closures.put(
+                        cells[1], out.nodes("/rendered/closure").stream()
+                            .map(XML::toString).collect(Collectors.toList())
+                    );
                     claims.computeIfAbsent(
                         out.xpath("/rendered/atom/@file").get(0), key -> new ArrayList<>(1)
                     ).add(String.format("%s%n", row));
@@ -262,33 +244,7 @@ final class Rendering implements Proc<Path> {
             }
         }
         tainted.addAll(this.unshared(atoms, claims, rendered));
-        final Map<String, Collection<String>> children = new HashMap<>(0);
-        for (final String row : rendered) {
-            final String location = row.stripTrailing().split("\\t", -1)[1];
-            if (closures.containsKey(location)) {
-                children.computeIfAbsent(
-                    location.substring(0, location.lastIndexOf('.')), key -> new ArrayList<>(1)
-                ).addAll(closures.get(location));
-            }
-        }
-        for (final String row : rendered) {
-            final String[] cells = row.stripTrailing().split("\\t", -1);
-            if (children.containsKey(cells[1])) {
-                final String top = Rendering.top(tops, cells[1]);
-                final XML out = sheet.with(
-                    "closures", "<closures>" + String.join("", children.get(cells[1])) + "</closures>"
-                ).with("folds", String.join("", folds.subList(0, positions.get(cells[1]))))
-                    .with("number", cells[0]).with("locator", cells[1]).with("top", top)
-                    .with("source", tops.get(top).toUri().toString())
-                    .transform(new XMLDocument(protocols.resolve(new Locator(cells[1]).protocol())));
-                if (!out.nodes("/rendered/atom").isEmpty()) {
-                    Files.writeString(
-                        atoms.resolve(out.xpath("/rendered/atom/@file").get(0)),
-                        out.xpath("/rendered/atom/text()").get(0), StandardCharsets.UTF_8
-                    );
-                }
-            }
-        }
+        Rendering.link(atoms, protocols, rendered, sheets, closures);
         Files.write(
             home.resolve("rendered.tsv"),
             String.join(
@@ -300,6 +256,59 @@ final class Rendering implements Proc<Path> {
             ).getBytes(StandardCharsets.UTF_8)
         );
         this.summarize(atoms, rendered, tainted, System.currentTimeMillis() - start);
+    }
+
+    private void validate(final Path home) {
+        for (final String table : new ListOf<>("facts.xml", "answers.xml")) {
+            if (!Files.exists(this.tables.resolve(table))) {
+                throw new IllegalStateException(
+                    String.format(
+                        "There is no '%s' in '%s', while rendering needs the tables of eo:infer to say what a body gives",
+                        table, this.tables
+                    )
+                );
+            }
+        }
+        final Path entries = home.resolve("entries.tsv");
+        if (!Files.exists(entries)) {
+            throw new IllegalStateException(
+                String.format(
+                    "There is no '%s', while rendering needs the entries the planting writes",
+                    entries
+                )
+            );
+        }
+    }
+
+    private static void link(
+        final Path atoms, final Path protocols, final Collection<String> rendered,
+        final Map<String, XSL> sheets, final Map<String, Collection<String>> closures
+    ) throws IOException {
+        final Map<String, Collection<String>> children = new HashMap<>(0);
+        for (final String row : rendered) {
+            final String location = row.stripTrailing().split("\t", -1)[1];
+            if (!closures.get(location).isEmpty()) {
+                children.computeIfAbsent(
+                    location.substring(0, location.lastIndexOf('.')), key -> new ArrayList<>(1)
+                ).addAll(closures.get(location));
+            }
+        }
+        for (final String row : rendered) {
+            final String location = row.stripTrailing().split("\t", -1)[1];
+            if (children.containsKey(location)) {
+                final XML out = sheets.get(location).with(
+                    "closures", String.format(
+                        "<closures>%s</closures>", String.join("", children.get(location))
+                    )
+                ).transform(new XMLDocument(protocols.resolve(new Locator(location).protocol())));
+                if (!out.nodes("/rendered/atom").isEmpty()) {
+                    Files.writeString(
+                        atoms.resolve(out.xpath("/rendered/atom/@file").get(0)),
+                        out.xpath("/rendered/atom/text()").get(0), StandardCharsets.UTF_8
+                    );
+                }
+            }
+        }
     }
 
     private void summarize(

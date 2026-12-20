@@ -46,6 +46,22 @@ final class DataizedTest {
         );
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "0.5,0x1.eaee8744b05fp-2",
+        "1.5,0x1.feb7a9b2c6d8bp-1",
+        "-0.0,-0x0.0p0"
+    })
+    void dataizesSineWithoutEvaluatingTheTerminator(
+        final double angle, final double expected
+    ) {
+        MatcherAssert.assertThat(
+            "sine didnt preserve the bits of the selected branch",
+            Double.doubleToRawLongBits(new Dataized(new Data.ToPhi(angle).take("sine")).asNumber()),
+            Matchers.equalTo(Double.doubleToRawLongBits(expected))
+        );
+    }
+
     @Test
     void failsWithLocationThroughPhSafe() {
         MatcherAssert.assertThat(

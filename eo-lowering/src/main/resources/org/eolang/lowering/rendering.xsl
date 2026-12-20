@@ -2287,7 +2287,9 @@
               <xsl:sequence select="eo:closure($java, $capture, $signature, $voids, $parameters, $arguments)"/>
             </xsl:when>
             <xsl:otherwise>
-              <java><xsl:value-of select="$java"/></java>
+              <java>
+                <xsl:value-of select="$java"/>
+              </java>
             </xsl:otherwise>
           </xsl:choose>
         </flat>

@@ -7,7 +7,6 @@
   <xsl:variable name="eo:named-call" select="'this\.([𝜎𝑛𝑒][0-9_]+)\(\)'"/>
   <xsl:variable name="eo:numeric-read" select="'new (BytesOf|Dataized)\(' || $eo:named-call || '\)\.asNumber\(\)|' || $eo:named-call"/>
   <xsl:variable name="eo:numeric-return" select="'^        return (.+);&#10;$'"/>
-
   <!--
   Arithmetic pieces whose readers all stay in one straight-line region
   can give up their fields. Count readers even outside arithmetic, so
@@ -28,7 +27,6 @@
     <!-- Keep large methods away from the class-file limit on bytecode per method. -->
     <xsl:sequence select="if (map:size($joined) gt 256) then $java else map:merge(for $name in map:keys($java)[not(map:contains($joined, .))] return map{$name: if (map:contains($expressions, $name) and $name = $joined?*) then eo:linear($java($name), $name, map:merge(($invocations, $expressions)), $joined) else $java($name)})"/>
   </xsl:function>
-
   <!--
   Only strict, non-throwing floating-point operations may have their
   operands lifted out of their expression. Keep all calls that can
@@ -39,7 +37,6 @@
     <xsl:param name="name" as="xs:string"/>
     <xsl:sequence select="eo:calculation($java, $name)[not(contains(., 'new Dataized('))][matches(replace(replace(., $eo:numeric-read, '0'), 'Double\.longBitsToDouble\(0x[0-9A-F]+L\)|Math\.(abs|floor)|this\.[𝜎𝑛𝑒][0-9_]+|[0-9]+(\.[0-9]+(e-?[0-9]+)?d)?', '0'), '^[0\s()+*/-]+$')]"/>
   </xsl:function>
-
   <!-- The sole return expression of a double method. -->
   <xsl:function name="eo:calculation" as="xs:string?">
     <xsl:param name="java" as="xs:string"/>
@@ -47,7 +44,6 @@
     <xsl:variable name="returns" select="if ($name = '') then $eo:numeric-return else '^[\s\S]*        return this\.' || $name || ' = ([^&#10;]+);&#10;    \}&#10;$'"/>
     <xsl:sequence select="if (matches($java, $returns) and ($name = '' or contains($java, 'private double ' || $name || '()'))) then replace($java, $returns, '$1') else ()"/>
   </xsl:function>
-
   <!-- Expand a single region, leaving its cache in place if it has one. -->
   <xsl:function name="eo:linear" as="xs:string">
     <xsl:param name="java" as="xs:string"/>
@@ -58,7 +54,6 @@
     <xsl:variable name="prefix" select="if ($name = '') then '' else substring-before($java, '        return this.' || $name || ' = ')"/>
     <xsl:sequence select="$prefix || string-join($region?lines, '') || '        return ' || (if ($name = '') then '' else 'this.' || $name || ' = ') || $region?expression || ';&#10;' || (if ($name = '') then '' else '    }&#10;')"/>
   </xsl:function>
-
   <!-- Visit complete operand reads in textual Java evaluation order. -->
   <xsl:function name="eo:arithmetic-body" as="map(*)">
     <xsl:param name="name" as="xs:string"/>
@@ -79,7 +74,6 @@
       </xsl:next-iteration>
     </xsl:iterate>
   </xsl:function>
-
   <!-- A complete read, including its dataization or conversion, is a local. -->
   <xsl:function name="eo:local" as="map(*)">
     <xsl:param name="read" as="xs:string"/>
@@ -99,14 +93,12 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
-
   <!-- ByteBuffer writes and reads exactly the same double bits. -->
   <xsl:function name="eo:round-trip" as="xs:string">
     <xsl:param name="java" as="xs:string"/>
     <xsl:variable name="terms" select="if (contains($java, 'new BytesOf(') and contains($java, '.putDouble(')) then eo:calls($java) ! ('this.' || . || '()', 'new Dataized(this.' || . || '()).asNumber()') else ()"/>
     <xsl:sequence select="fold-left($terms, $java, function($code, $term) { fold-left(0 to 3, $code, function($text, $depth) { replace($text, 'new BytesOf(' || string-join((1 to $depth) ! '(', '') || eo:cast($term, 'double', 'byte[]') || string-join((1 to $depth) ! ')', '') || ').asNumber()', $term, 'q') }) })"/>
   </xsl:function>
-
   <!-- A structural key for pure arithmetic over the same numeric inputs. -->
   <xsl:function name="eo:signature" as="xs:string?" cache="yes">
     <xsl:param name="symbol" as="xs:string"/>
@@ -130,7 +122,6 @@
       </xsl:when>
     </xsl:choose>
   </xsl:function>
-
   <!--
   The level depends on the enclosing atom through one numeric expression.
   Pass that expression as a primitive supplier, at the place where the
@@ -157,7 +148,6 @@
     </java>
     <closure name="{tokenize($locator, '\.')[last()]}" class="{eo:class()}" signature="{$signature}" arguments="{string-join($voids ! $eo:voids(.)[1], ' ')}"/>
   </xsl:function>
-
   <!-- Replace only calls whose consumers dataize the entire result. -->
   <xsl:function name="eo:linked" as="map(xs:string, xs:string)*">
     <xsl:param name="body" as="xs:string"/>
@@ -179,7 +169,6 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
-
   <!--
   A direct application of a compiled child on this entry's receiver, or
   a numeric operation that dataizes such an application as its operand.
