@@ -225,6 +225,15 @@
         </xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="numeric" type="empty">
+      <xs:annotation>
+        <xs:appinfo>A lowered atom that can compute data from a known number</xs:appinfo>
+        <xs:documentation>
+          Marks the generated atom whose data can be computed from the numeric
+          receiver alone, without constructing its EO object graph.
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attribute name="atom" type="signature">
       <xs:annotation>
         <xs:appinfo>The return-type signature of an atom</xs:appinfo>

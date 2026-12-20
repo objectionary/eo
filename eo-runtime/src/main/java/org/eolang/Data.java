@@ -5,6 +5,7 @@
 
 package org.eolang;
 
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
@@ -47,30 +48,52 @@ public interface Data {
     final class ToPhi implements Phi {
 
         /**
+         * Numeric formation, loaded once when a literal is dispatched.
+         */
+        private static final Phi NUMBER = new PhLazy(() -> Phi.Φ.take("number"));
+
+        /**
          * Phi object.
          */
         private final Phi object;
 
         /**
+         * Known numeric receiver, or NaN for other objects.
+         */
+        private final double value;
+
+        /**
          * Ctor.
          *
-         * <p>The data becomes an object right here, so that a type nobody
-         * can convert is rejected at once, and not later, when the object
-         * is dataized far away from the place that made it.</p>
+         * <p>The Java type is checked here so that unsupported data is rejected
+         * at once. A finite number builds its EO object graph when an attribute
+         * or its structure is needed.</p>
          *
          * @param obj Data
          */
         public ToPhi(final Object obj) {
-            this(Data.ToPhi.toPhi(obj));
+            this(obj, Data.ToPhi.numeric(obj));
         }
 
         /**
          * Ctor.
          *
-         * @param phi Already converted object
+         * @param obj Data
+         * @param val Numeric value
          */
-        private ToPhi(final Phi phi) {
+        private ToPhi(final Object obj, final double val) {
+            this(Data.ToPhi.toPhi(obj, val), val);
+        }
+
+        /**
+         * Ctor.
+         *
+         * @param phi Converted data
+         * @param val Numeric value
+         */
+        private ToPhi(final Phi phi, final double val) {
             this.object = phi;
+            this.value = val;
         }
 
         @Override
@@ -85,7 +108,13 @@ public interface Data {
 
         @Override
         public Phi take(final String name) {
-            return this.object.take(name);
+            final Phi taken;
+            if (Double.isFinite(this.value) && !Thread.currentThread().isInterrupted()) {
+                taken = Data.ToPhi.NUMBER.literal(this.value, name, () -> this.object.take(name));
+            } else {
+                taken = this.object.take(name);
+            }
+            return taken;
         }
 
         @Override
@@ -123,7 +152,17 @@ public interface Data {
             return this.object.φTerm();
         }
 
-        private static Phi toPhi(final Object obj) {
+        private static double numeric(final Object obj) {
+            final double val;
+            if (obj instanceof Number number) {
+                val = number.doubleValue();
+            } else {
+                val = Double.NaN;
+            }
+            return val;
+        }
+
+        private static Phi toPhi(final Object obj, final double value) {
             if (obj == null) {
                 throw new IllegalArgumentException("Cannot convert null data to Phi");
             }
@@ -151,8 +190,8 @@ public interface Data {
                 final byte[] frozen = Arrays.copyOf(bytes, bytes.length);
                 phi.put(0, new PhDefault(frozen));
                 phi = new PhApplication(phi, frozen);
-            } else if (obj instanceof Number number) {
-                phi = Data.ToPhi.number(number.doubleValue());
+            } else if (obj instanceof Number) {
+                phi = Data.ToPhi.number(value);
             } else if (obj instanceof String text) {
                 phi = Phi.Φ.take("string");
                 final Phi bts = Phi.Φ.take("bytes");
@@ -170,7 +209,7 @@ public interface Data {
         }
 
         private static Phi number(final double value) {
-            Phi phi;
+            final Phi phi;
             if (Double.isNaN(value)) {
                 phi = Phi.Φ.take("nan");
             } else if (value == Double.POSITIVE_INFINITY) {
@@ -178,12 +217,16 @@ public interface Data {
             } else if (value == Double.NEGATIVE_INFINITY) {
                 phi = Phi.Φ.take("ninf");
             } else {
-                phi = Phi.Φ.take("number");
-                final Phi bts = Phi.Φ.take("bytes");
-                final byte[] bytes = new BytesOf(value).take();
-                bts.put(0, new PhDefault(bytes));
-                phi.put(0, bts);
-                phi = new PhApplication(phi, bytes);
+                phi = new PhApplication(
+                    () -> {
+                        final Phi num = Phi.Φ.take("number");
+                        final Phi bts = Phi.Φ.take("bytes");
+                        bts.put(0, new PhDefault(new BytesOf(value).take()));
+                        num.put(0, bts);
+                        return num;
+                    },
+                    () -> ByteBuffer.allocate(Double.BYTES).putDouble(value).array()
+                );
             }
             return phi;
         }

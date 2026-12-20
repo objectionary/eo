@@ -94,6 +94,11 @@ public abstract class PhOnce implements Phi {
     }
 
     @Override
+    public final Phi literal(final double value, final String name, final Supplier<Phi> origin) {
+        return this.object.get().literal(value, name, origin);
+    }
+
+    @Override
     public final void put(final int pos, final Phi obj) {
         this.object.get().put(pos, obj);
     }

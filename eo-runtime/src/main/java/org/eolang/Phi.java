@@ -18,7 +18,7 @@ package org.eolang;
  *
  * @since 0.1
  */
-public interface Phi extends Data, Term {
+public interface Phi extends Data, Term, NumericDispatch {
 
     /**
      * Lambda attribute.

@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  number.eo: |
+    [as-bytes] > number
+      [^num] > unary
+        num > @
+rendered:
+  - "1\tΦ.number.unary\tnumeric"
+patched:
+  number.xmir:
+    - "/object/o[@name='number']/o[@name='unary']/o[@name='φ' and @numeric]"

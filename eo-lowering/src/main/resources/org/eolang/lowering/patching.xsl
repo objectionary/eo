@@ -22,11 +22,15 @@
   <xsl:include href="/org/eolang/lowering/_branching.xsl"/>
   <xsl:param name="rendered" as="xs:string"/>
   <xsl:variable name="eo:locators" as="xs:string*" select="for $row in tokenize(unparsed-text($rendered, 'UTF-8'), '\r?\n')[. != ''] return tokenize($row, '\t')[2]"/>
+  <xsl:variable name="eo:numeric" as="xs:string*" select="for $row in unparsed-text-lines($rendered) return tokenize($row, '\t')[3][. = 'numeric'] ! tokenize($row, '\t')[2]"/>
   <xsl:template match="o[not(@base)][@loc = $eo:locators]/o[@name = 'φ']">
     <o>
       <xsl:copy-of select="@line | @pos"/>
       <xsl:attribute name="loc" select="concat(../@loc, '.φ')"/>
       <xsl:attribute name="name" select="'φ'"/>
+      <xsl:if test="../@loc = $eo:numeric">
+        <xsl:attribute name="numeric" select="''"/>
+      </xsl:if>
       <xsl:if test="ancestor::o[not(@name)]">
         <xsl:attribute name="lowered" select="../@loc"/>
       </xsl:if>

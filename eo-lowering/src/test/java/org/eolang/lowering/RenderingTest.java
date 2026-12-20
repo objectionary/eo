@@ -688,7 +688,7 @@ final class RenderingTest {
             for (final Object key : this.story.map().keySet()) {
                 if (!Arrays.asList(
                     "locator", "number", "eo", "voids", "stubs", "facts", "answers",
-                    "protocol", "file", "java", "fragment"
+                    "protocol", "file", "java", "fragment", "numeric"
                 ).contains(key)) {
                     failed.add(String.format("unknown key: %s", key));
                 }
@@ -697,8 +697,13 @@ final class RenderingTest {
             final String listed = Files.readString(
                 this.temp.resolve("rendered.tsv"), StandardCharsets.UTF_8
             );
+            String suffix = "";
+            if (this.story.map().containsKey("numeric")) {
+                suffix = "\tnumeric";
+            }
             final String row = String.format(
-                "%s\t%s%n", this.story.map().get("number"), this.story.map().get("locator")
+                "%s\t%s%s%n", this.story.map().get("number"), this.story.map().get("locator"),
+                suffix
             );
             if (this.story.map().containsKey("file")) {
                 failed.addAll(this.missing(atoms));
