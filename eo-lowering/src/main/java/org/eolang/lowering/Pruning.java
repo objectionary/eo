@@ -5,6 +5,7 @@
 package org.eolang.lowering;
 
 import com.jcabi.log.Logger;
+import com.jcabi.xml.XML;
 import com.jcabi.xml.XMLDocument;
 import com.jcabi.xml.XSL;
 import com.jcabi.xml.XSLChain;
@@ -16,14 +17,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import org.cactoos.Proc;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.iterable.Sorted;
 import org.cactoos.list.ListOf;
 
 /**
- * The stage that removes the tests from copies of all the sources, and
- * turns every {@code T} there into a copy of {@code throw}.
+ * The stage that removes the tests from copies of all the sources, turns
+ * every {@code T} there into a copy of {@code throw}, and tells phino
+ * where every {@code if} stands.
  *
  * <p>In EO, a test is written inside the object it tests. But a test is
  * really a separate small program: it makes the objects it needs, runs
@@ -46,6 +51,19 @@ import org.cactoos.list.ListOf;
  * in its protocol, and {@link Rendering} writes an atom that throws it.
  * The stylesheet {@code pruning.xsl} cuts the tests, and the stylesheet
  * {@code throwing.xsl} turns every {@code T} into such a copy.</p>
+ *
+ * <p>When phino can't work out the condition of an {@code if}, it fires
+ * the fork of {@code bool} and works out both sides. All forks look the
+ * same to phino, so a loop on an unknown condition, which runs one
+ * {@code if} inside itself, is unrolled until phino runs out of time. This
+ * is why the stylesheet {@code siting.xsl} gives every application of
+ * {@code if} one more argument, {@code site🌵}, with bytes that name the
+ * place of this {@code if}, and gives every fork of {@code true} and
+ * {@code false} a void for it. phino then cuts a loop through one
+ * {@code if}. An object of a user may have its own {@code if}, with no such
+ * void, and an argument it doesn't have would give nothing. So, when an
+ * object other than {@code bool} has an attribute {@code if}, no
+ * {@code if} gets a site, and this stage warns about it.</p>
  *
  * <p>The original sources are never changed. For every source, this stage
  * writes a copy with no tests and no {@code T} into the directory
@@ -92,6 +110,7 @@ final class Pruning implements Proc<Path> {
         for (final Path stale : new Copies(home)) {
             Files.delete(stale);
         }
+        final Map<String, XML> pruned = new TreeMap<>();
         for (final Path source : new Sorted<>(this.sources)) {
             if (!names.add(source.getFileName().toString())) {
                 throw new IllegalStateException(
@@ -101,15 +120,37 @@ final class Pruning implements Proc<Path> {
                     )
                 );
             }
+            pruned.put(
+                source.getFileName().toString(),
+                sheet.transform(new XMLDocument(source))
+            );
+        }
+        final Collection<String> owners = new TreeSet<>();
+        for (final XML xml : pruned.values()) {
+            owners.addAll(xml.xpath("//o[@name='if']/parent::o/@loc"));
+        }
+        owners.remove("Φ.bool");
+        if (!owners.isEmpty()) {
+            Logger.warn(
+                this,
+                "No 'if' gets a site, since these objects besides 'bool' have an attribute 'if': %s",
+                String.join(", ", owners)
+            );
+        }
+        final XSL siting = new XSLDocument(
+            Pruning.class.getResource("/org/eolang/lowering/siting.xsl"),
+            "/org/eolang/lowering/siting.xsl"
+        ).with("sited", String.valueOf(owners.isEmpty()));
+        for (final Map.Entry<String, XML> entry : pruned.entrySet()) {
             Files.write(
-                planting.resolve(source.getFileName().toString()),
-                sheet.transform(new XMLDocument(source)).toString()
+                planting.resolve(entry.getKey()),
+                siting.transform(entry.getValue()).toString()
                     .getBytes(StandardCharsets.UTF_8)
             );
         }
         Logger.info(
             this,
-            "Cut the tests out of %d XMIR files and turned every T into a throw, into %[file]s",
+            "Cut the tests out of %d XMIR files, turned every T into a throw, and gave every if its site, into %[file]s",
             this.sources.size(),
             planting
         );

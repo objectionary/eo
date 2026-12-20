@@ -11,7 +11,6 @@
 +package range
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
-+unlint redundant-attachment
 +version 0.0.0
 
 [^span] > naturals
@@ -24,10 +23,10 @@
         span.end.abs.lt safe
     range
       [^chain] >>
-        [^chain num] >> build
+        [^origin num] >> build
           num > @
-          chain.build > next
-            1.plus @
+          origin.build > next
+            1.plus num
         | chain.span.start > @
       span.end
     T
@@ -41,8 +40,9 @@
           printed span.end
 
   eq. ++> can-build-a-range-of-negatives
-    naturals.
-      range -5 0
+    list
+      naturals.
+        range -5 0
     *
       -5
       -4
@@ -51,25 +51,27 @@
       -1
 
   eq. ++> can-build-a-range-with-a-single-element
-    naturals.
-      range 5 6
+    list
+      naturals.
+        range 5 6
     * 5
 
-  is-empty. ++> can-build-an-empty-range-from-ten-to-ten
+  is-empty?. ++> can-build-an-empty-range-from-ten-to-ten
     naturals.
       range 10 10
 
-  is-empty. ++> can-build-an-empty-range-when-descending
+  is-empty?. ++> can-build-an-empty-range-when-descending
     naturals.
       range 10 1
 
-  is-empty. ++> can-build-an-empty-range-when-descending-in-negatives
+  is-empty?. ++> can-build-an-empty-range-when-descending-in-negatives
     naturals.
       range -1 -5
 
   eq. ++> can-build-naturals-crossing-zero
-    naturals.
-      range -2 3
+    list
+      naturals.
+        range -2 3
     *
       -2
       -1
@@ -78,8 +80,9 @@
       2
 
   eq. ++> can-build-naturals-from-one-to-ten
-    naturals.
-      range 1 10
+    list
+      naturals.
+        range 1 10
     *
       1
       2

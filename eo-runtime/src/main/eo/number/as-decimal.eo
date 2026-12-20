@@ -48,19 +48,17 @@
             and.
               num.lt 0
               not.
-                eq.
-                  num.abs.floor >> truncated
-                  0
+                num.abs.floor.eq 0
           "-".as-bytes.concat
             if. >> spelled
-              truncated.lt 10000000000
-              [^num m] >> quick
+              num.abs.floor.lt 10000000000
+              [^decimal m] >> quick
                 if. > @
                   m.lt 10
                   as-char.
                     m.plus 48
-                  concat.
-                    num.quick head
+                  concat?.
+                    decimal.quick head
                     as-char.
                       plus.
                         m.minus
@@ -69,25 +67,23 @@
                             10
                         48
               | num.abs.floor
-              concat.
+              concat?.
                 quick top
-                slice.
+                slice?.
                   quick
                     10000000000.plus
-                      truncated.minus
+                      num.abs.floor.minus
                         times.
-                          if. >> top
-                            lt.
-                              truncated.minus >> slack
-                                times.
-                                  floor. (truncated.div 10000000000) >> guess
-                                  10000000000
-                              0
-                            guess.minus 1
+                          guess.plus >> top
                             if.
-                              slack.gte 10000000000
-                              guess.plus 1
-                              guess
+                              lt.
+                                num.abs.floor.minus >> slack
+                                  times.
+                                    floor. (num.abs.floor.div 10000000000) >> guess
+                                    10000000000
+                                0
+                              -1
+                              if. (slack.gte 10000000000) 1 0
                           10000000000
                   1
                   10
@@ -179,7 +175,7 @@
 
   eq. ++> can-write-the-minimum-signed-64-bit-value
     "-9223372036854775808"
-    string 80-00-00-00-00-00-00-00.as-i64.as-number.as-decimal
+    string 80-00-00-00-00-00-00-00.as-i64?.as-number?.as-decimal
 
   eq. ++> can-write-zero
     "0"

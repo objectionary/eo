@@ -31,7 +31,7 @@ public final class EOposix$EOsymlink extends PhDefault implements Atom {
         super(
             new Attrs(
                 new Attr("target"),
-                new Attr("path")
+                new Attr("linkpath")
             )
         );
     }
@@ -39,7 +39,7 @@ public final class EOposix$EOsymlink extends PhDefault implements Atom {
     @Override
     public Phi lambda() {
         final String target = new Cstring(this.expected("target")).it();
-        final String path = new Cstring(this.expected("path")).it();
+        final String path = new Cstring(this.expected("linkpath")).it();
         final Phi result = Phi.Φ.take("posix").take("status-return").copy();
         final int code = CStdLib.INSTANCE.symlink(target, path);
         result.put(0, new Data.ToPhi(code));

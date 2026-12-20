@@ -9,83 +9,91 @@
 +version 0.0.0
 
 [^entry target] > moved
-  if. > @
-    renamed.code.eq 0
+  if?. > @
+    eq?.
+      code?.
+        called?. >> renamed
+          os.is-windows?.if
+            win32.rename entry.pathname target
+            posix.rename entry.pathname target
+      0
     file target
     T
       "Can't move the file '%s' to '%s': %s".printf
         *
-          entry.path
+          entry.pathname
           target
-          message.
-            called. >> renamed
-              os.is-windows.if
-                win32.rename entry.path target
-                posix.rename entry.path target
+          renamed?.message
 
   ++> can-move-a-directory
-    and. > @
-      exists.
-        d.as-file.moved
+    and?. > @
+      exists?.
+        d?.as-file?.moved
           "%s.dest".printf
             * d
-      d.as-file.exists.not
-    mktemp.tmpfile.deleted.as-path.as-dir.made.as-path > d
+      d?.as-file?.exists?.not
+    mktemp.tmpfile?.deleted?.as-path?.as-dir?.made?.as-path > d
 
   ++> can-move-a-file
-    and. > @
-      exists.
-        temp.moved
+    and?. > @
+      exists?.
+        temp?.moved
           "%s.dest".printf
-            * temp.path
-      temp.exists.not
+            * temp?.pathname
+      temp?.exists?.not
     mktemp.tmpfile > temp
 
   ++> can-overwrite-an-existing-destination-on-moving
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
-        source.open
+        source?.open
           "w"
-          f.write "first" > [f]
-        target.open
+          x.write "first" > [x]
+          T
+        copy?.open
           "w"
-          f.write "second" > [f]
-        source.moved dest
+          x.write "second" > [x]
+          T
+        source?.moved dest
         "first".eq
           malloc.of
             5
-            [^ m] >>
+            [^outer m] >>
               seq * > @
                 open.
-                  file ^.dest
+                  file outer.dest
                   "r"
-                  ^.m.put > [^ f] >>
-                    f.read 5
+                  owner.m.put > [^owner x] >>
+                    x.read 5
+                  T
                 m
-    target.path > dest
+    mktemp.tmpfile > copy
+    copy?.pathname > dest
     mktemp.tmpfile > source
-    mktemp.tmpfile > target
 
   ++> can-preserve-content-after-moving
     seq * > @
-      temp.open
+      temp?.open
         "w"
-        f.write "Hello, world" > [f]
-      temp.moved dest
+        x.write "Hello, world" > [x]
+        T
+      temp?.moved dest
       "Hello, world".eq
         malloc.of
           12
-          [^ m] >>
+          [^outer m] >>
             seq * > @
               open.
-                file ^.dest
+                file outer.dest
                 "r"
-                ^.m.put > [^ f] >>
-                  f.read 12
+                owner.m.put > [^owner x] >>
+                  x.read 12
+                T
               m
     "%s.dest".printf > dest
-      * temp.path
+      * temp?.pathname
     mktemp.tmpfile > temp
 
-  mktemp.tmpfile.deleted.moved --> stops-on-moving-an-absent-file
+  moved?. --> stops-on-moving-an-absent-file
+    mktemp.tmpfile?.deleted
     "irrelevant-target"

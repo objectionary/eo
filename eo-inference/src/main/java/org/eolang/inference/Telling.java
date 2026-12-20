@@ -27,7 +27,10 @@ import java.util.TreeSet;
  * no name, or gives D or a hidden name, and a copy whose {@code @} gives
  * only T is named T. A formation and its voids are told too, from the
  * copies of it that count: what each void holds, what Java gives, and how
- * many of those copies are copies a stop keeps. A copy Java made says what
+ * many of those copies are copies a stop keeps. A void also tells which of
+ * its labels name a copy that keeps its own name and leaves a void other
+ * than {@code φ} unbound, a function of that void still, which the least
+ * object cannot see as what it decorates (#10221). A copy Java made says what
  * the type of its atom puts into each void, or what EO code puts there when
  * the type has no brackets, and the unknown only Java fills in a void the
  * type leaves out, the same as a read of that void. A type a void declares,
@@ -116,8 +119,9 @@ final class Telling {
         }
         final Map<String, Map<String, Integer>> groups = new LinkedHashMap<>(0);
         final Map<String, Integer> study = new HashMap<>(0);
+        final Map<String, Set<String>> voids = new HashMap<>(0);
         for (final int copy : copies) {
-            this.group(copy, groups, holders);
+            this.group(copy, groups, holders, voids);
             if (this.state.kept(copy)) {
                 study.merge(this.world.value(copy).form(), 1, Integer::sum);
             }
@@ -127,7 +131,10 @@ final class Telling {
         }
         final Map<String, Map<String, Integer>> reduction = this.reduction();
         reduction.putAll(holders);
-        return new Told(sets, reduction, this.state.lands(), study);
+        return new Told(
+            sets, reduction, this.state.lands(), study, voids,
+            new Touches(this.world, sets).untouched(voids.keySet())
+        );
     }
 
     private boolean counted(final int ctx) {
@@ -203,14 +210,16 @@ final class Telling {
 
     private void group(
         final int copy, final Map<String, Map<String, Integer>> groups,
-        final Map<String, Map<String, Integer>> holders
+        final Map<String, Map<String, Integer>> holders, final Map<String, Set<String>> voids
     ) {
         final String form = this.world.value(copy).form();
         final Formation shape = this.world.form(form);
         Telling.count(groups, form, form);
         for (final String name : shape.order()) {
+            final String place = String.join(".", form, name);
+            voids.computeIfAbsent(place, key -> new HashSet<>(0)).addAll(this.open(copy, name));
             Telling.count(
-                groups, String.join(".", form, name), String.join("\t", this.said(copy, name))
+                groups, place, String.join("\t", this.said(copy, name))
             );
         }
         if (shape.open("ρ")) {
@@ -257,6 +266,21 @@ final class Telling {
             }
         }
         return said;
+    }
+
+    private Set<String> open(final int copy, final String name) {
+        final Value value = this.world.value(copy);
+        final Set<String> found = new HashSet<>(0);
+        if ((value.bound() & this.world.form(value.form()).bit(name)) != 0) {
+            for (final int val : this.state.row(copy, name).array()) {
+                final Value inside = this.world.value(this.world.bare(val));
+                if (inside.kind() == 'O' && this.last(val).contains(inside.form())
+                    && this.world.opened(inside).stream().anyMatch(left -> !"φ".equals(left))) {
+                    found.add(inside.form());
+                }
+            }
+        }
+        return found;
     }
 
     private Set<String> rho(final int copy) {
@@ -357,8 +381,13 @@ final class Telling {
                 final Ids got = this.state.attr(
                     num, name, new Site(String.join(".", value.form(), name), value.tag())
                 );
+                final boolean caught = this.world.form(value.form()).fragile(name);
                 for (int idx = 0; idx < got.size(); ++idx) {
-                    said.addAll(this.last(got.get(idx)));
+                    final Set<String> last = new HashSet<>(this.last(got.get(idx)));
+                    if (caught) {
+                        last.remove("T");
+                    }
+                    said.addAll(last);
                 }
             }
         } finally {

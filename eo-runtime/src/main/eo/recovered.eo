@@ -15,25 +15,28 @@
   ? > value /A?
   ? > alternative /A
 
-  eq. ++> can-fall-back-to-the-alternative-when-terminated
-    recovered
-      2.as-i64.div 0.as-i64
+  ++> can-fall-back-to-the-alternative-when-terminated
+    eq. > @
+      2.as-i64?.div
+        0.as-i64
+        7 <T
       7
-    7
 
-  eq. ++> can-fall-back-when-a-step-of-a-sequence-terminates
-    recovered
-      seq *
-        2.as-i64.div 0.as-i64
-        true
+  ++> can-fall-back-when-a-step-of-a-sequence-terminates
+    eq. > @
+      seq
+        *
+          2.as-i64?.div 0.as-i64
+          true
+        7 <T
       7
-    7
 
   ++> can-fall-back-when-forcing-a-cached-value-terminates
     eq. > @
-      recovered cached 7
+      cached
+        7 <T
       7
-    2.as-i64.div 0.as-i64 > cached!
+    2.as-i64?.div 0.as-i64 > cached!
 
   eq. ++> can-keep-the-value-when-not-terminated
     recovered
@@ -41,22 +44,24 @@
       7
     42
 
-  eq. ++> can-recover-an-inner-recovery
-    recovered
+  ++> can-recover-an-inner-recovery
+    eq. > @
       recovered
-        2.as-i64.div 0.as-i64
-        3.as-i64.div 0.as-i64
+        2.as-i64?.div 0.as-i64
+        3.as-i64?.div 0.as-i64
+        42 <T
       42
-    42
 
-  eq. ++> can-recover-when-a-provided-fallback-terminates
-    recovered
-      2.as-i64.div
+  ++> can-recover-when-a-provided-fallback-terminates
+    eq. > @
+      2.as-i64?.div
         0.as-i64
-        T "cannot divide" > [message]
+        T "cannot divide" > [x]
+        42 <T
       42
-    42
 
-  recovered --> stops-on-both-being-terminated
-    2.as-i64.div 0.as-i64
-    5.as-i64.div 0.as-i64
+  --> stops-on-both-being-terminated
+    2.as-i64?.div > @
+      0.as-i64
+      5.as-i64?.div <T
+        0.as-i64

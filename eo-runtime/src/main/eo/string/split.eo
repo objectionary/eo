@@ -1,6 +1,6 @@
 # Returns a `tuple` of `strings`: the string separated by `delimiter`.
-# If `delimiter` is empty, the `cant-split` fallback is returned, or the
-# terminator when unbound.
+# If `delimiter` is empty, `cant-split` takes an error message.
+# When unbound, it terminates with that message.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -15,39 +15,40 @@
     cant-split "The delimiter must not be empty"
     if.
       eq.
-        size. >> len!
-          text >> bts!
+        number >> len
+          size. >>!
+            text >> bts!
         0
       * ""
-      [^text accum start current] >> rec-split
+      [^owner accum start current] >> rec-split
         if. > @
           len.eq current
           accum.with >> appended
             string
               bts.slice
                 start
-                current.minus start
+                current?.minus start
           if.
             or.
               size.eq 0
-              gt.
-                current.plus size
+              gt?.
+                current?.plus size
                 len
-            text.rec-split
+            owner.rec-split
               accum
               start
-              as-number.
-                current.plus 1
+              as-number?.
+                current?.plus 1
             if.
               delim.eq
                 bts.slice current size
-              text.rec-split
+              owner.rec-split
                 appended
-                as-number.
-                  current.plus size
-                as-number.
-                  current.plus size
-              text.rec-split accum start (current.plus 1).as-number
+                as-number?.
+                  current?.plus size
+                as-number?.
+                  current?.plus size
+              owner.rec-split accum start (current?.plus 1)?.as-number
       |
         *
         0
@@ -57,14 +58,23 @@
       delimiter >> delim!
 
   eq. ++> can-recover-from-an-empty-delimiter
-    * "recovered"
+    list
+      * "recovered"
     "abc".split
       ""
-      * > [message]
+      * > [x]
         "recovered"
 
+  eq. ++> can-split-a-string-with-a-terminator-for-the-error
+    list
+      "a-b".split "-" T
+    *
+      "a"
+      "b"
+
   eq. ++> can-split-a-text-into-empty-strings
-    "-a-b-".split "-"
+    list
+      "-a-b-".split "-"
     *
       ""
       "a"
@@ -72,26 +82,29 @@
       ""
 
   eq. ++> can-split-a-text-on-a-dash
-    "a-b-c".split "-"
+    list
+      "a-b-c".split "-"
     *
       "a"
       "b"
       "c"
 
   eq. ++> can-split-a-text-on-a-multi-character-delimiter
-    "a::b::c".split "::"
+    list
+      "a::b::c".split "::"
     *
       "a"
       "b"
       "c"
 
   eq. ++> can-split-an-empty-text-into-one-empty-string
-    "".split "-"
+    list
+      "".split "-"
     * ""
 
-  eq. ++> can-split-into-strings
-    length.
-      at.
+  eq?. ++> can-split-into-strings
+    length?.
+      at?.
         "hello world!".split " "
         1
     6

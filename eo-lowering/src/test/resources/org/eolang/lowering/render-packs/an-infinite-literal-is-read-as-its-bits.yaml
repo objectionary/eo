@@ -61,14 +61,24 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎752())).asNumber());
+          return new Data.ToPhi(this.𝜎752());
       }
+
+      private byte[] 𝜎200;
 
       private byte[] 𝜎200() {
-          return new Dataized(this.take("ρ").take("ρ")).take();
+          if (this.𝜎200 != null) {
+              return this.𝜎200;
+          }
+          return this.𝜎200 = new Dataized(this.take("ρ").take("ρ")).take();
       }
 
-      private byte[] 𝜎752() {
-          return java.nio.ByteBuffer.allocate(8).putDouble(new Dataized(new Data.ToPhi(this.𝜎200())).asNumber() * Double.longBitsToDouble(0x7FF0000000000000L)).array();
+      private Double 𝜎752;
+
+      private double 𝜎752() {
+          if (this.𝜎752 != null) {
+              return this.𝜎752;
+          }
+          return this.𝜎752 = new BytesOf(this.𝜎200()).asNumber() * Double.longBitsToDouble(0x7FF0000000000000L);
       }
   }

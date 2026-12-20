@@ -7,7 +7,10 @@ package org.eolang.maven;
 import com.github.lombrozo.xnav.Filter;
 import com.github.lombrozo.xnav.Xnav;
 import com.jcabi.log.Logger;
+import com.jcabi.xml.ClasspathSources;
+import com.jcabi.xml.XML;
 import com.jcabi.xml.XMLDocument;
+import com.jcabi.xml.XSLDocument;
 import io.github.sekator778.seqdir.Seqdir;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,6 +38,18 @@ import org.w3c.dom.NodeList;
  * {@code loc} already reads as the locator the node will carry once it is an
  * attribute of {@code Φ.number}, so no reference can be captured by an
  * attribute of the object it lands in.</p>
+ *
+ * <p>The one exception is a member that says {@code +internal}. It is meant
+ * for its package alone, the way an attribute written with {@code >>} is
+ * meant for its file alone, so it arrives hidden the same way: {@code lt}
+ * becomes {@code a🌵lt}, and every read of it inside the object is renamed
+ * with it (#10172). Nobody can write the cactus in a name, so a read from
+ * outside the package finds no {@code lt} and fails. Its locators stay as
+ * they were, {@code Φ.number.lt}, because inference keys its answers on the
+ * locators the parser set, file by file, and dealpha finds them again by
+ * those. An internal member reads nothing of its object but what it is
+ * given, like any other member, so its object passes it what it needs as
+ * arguments.</p>
  *
  * <p>Every package this build compiles an object for is merged, and no other:
  * a package whose name no object carries, as {@code examples} in a program
@@ -88,6 +103,11 @@ final class Merging implements Step {
      * throw, and the cactus that follows it.
      */
     private static final int MARK = "p🌵".length();
+
+    /**
+     * The stylesheet that hides the members that say {@code +internal}.
+     */
+    private static final String SHEET = "/org/eolang/maven/merge/hide-internals.xsl";
 
     /**
      * The tojos of everything this build compiles.
@@ -183,9 +203,11 @@ final class Merging implements Step {
         final Map<String, TjForeign> members = Merging.members(pkg, all);
         final Node formation = Merging.formation(object.xmir());
         final Collection<String> taken = Merging.names(formation);
+        final Collection<String> hidden = new ArrayList<>(0);
         for (final Map.Entry<String, TjForeign> member : members.entrySet()) {
+            final Xnav source = Merging.source(member.getValue().xmir());
             final Node top = formation.getOwnerDocument().importNode(
-                Merging.top(member.getValue().xmir()).node(), true
+                source.element("object").element("o").node(), true
             );
             final String name = Merging.named(top);
             if (name.isEmpty()) {
@@ -197,6 +219,9 @@ final class Merging implements Step {
                 );
             }
             Merging.claimed(taken, name, member.getKey(), pkg);
+            if (source.path("/object/metas/meta[head='internal']").findAny().isPresent()) {
+                hidden.add(name);
+            }
             formation.appendChild(top);
             for (final Node test : Merging.tests(top)) {
                 final String lifted = Merging.prefixed(Merging.named(test), name);
@@ -206,7 +231,9 @@ final class Merging implements Step {
             }
         }
         final Path dest = new Place(pkg).make(this.dir(), MjAssemble.XMIR);
-        final String merged = new XMLDocument(formation.getOwnerDocument()).toString();
+        final String merged = Merging.hidden(
+            new XMLDocument(formation.getOwnerDocument()), hidden
+        ).toString();
         if (!Files.exists(dest) || !new Diff(Files.readString(dest), merged).same()) {
             new Saved(merged, dest).value();
         }
@@ -278,14 +305,26 @@ final class Merging implements Step {
         return found;
     }
 
-    private static Node formation(final Path xmir) throws IOException {
-        return Merging.top(xmir).node();
+    private static XML hidden(final XML merged, final Collection<String> names)
+        throws IOException {
+        final XML done;
+        if (names.isEmpty()) {
+            done = merged;
+        } else {
+            done = new XSLDocument(Merging.class.getResource(Merging.SHEET), Merging.SHEET)
+                .with(new ClasspathSources())
+                .with("internals", String.join(" ", names))
+                .transform(merged);
+        }
+        return done;
     }
 
-    private static Xnav top(final Path xmir) throws IOException {
-        return new Xnav(new XMLDocument(xmir).inner())
-            .element("object")
-            .element("o");
+    private static Node formation(final Path xmir) throws IOException {
+        return Merging.source(xmir).element("object").element("o").node();
+    }
+
+    private static Xnav source(final Path xmir) throws IOException {
+        return new Xnav(new XMLDocument(xmir).inner());
     }
 
     private static Collection<String> names(final Node formation) {

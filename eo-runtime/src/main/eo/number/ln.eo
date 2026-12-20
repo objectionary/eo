@@ -1,5 +1,5 @@
 # Natural logarithm of `num` with base `e` as `number`. The argument
-# is folded into [1/e, e] by peeling powers of `e` that double at each step
+# is folded into `[1/e, e]` by peeling powers of `e` that double at each step
 # (e, e^2, e^4, ..., e^512), so the depth is bounded regardless of how large
 # the argument is, then the remainder is summed with the area-hyperbolic-
 # tangent series. The limiting cases follow the usual conventions: zero is
@@ -18,65 +18,66 @@
 +version 0.0.0
 
 [^num] > ln
-  n.is-nan.if > @
+  if?. > @
+    is-nan?.
+      if. >> n
+        num.as-bytes.size.eq 8
+        number num.as-bytes
+        T "the 'ρ' attribute must be a number"
     nan
-    if.
-      lt.
-        if. >> n
-          num.as-bytes.size.eq 8
-          number num.as-bytes
-          T "the 'ρ' attribute must be a number"
-        0
+    if?.
+      n?.lt 0
       nan
-      if.
-        n.eq 0
+      if?.
+        n?.eq 0
         ninf
-        n.is-finite.if
+        if?.
+          n?.is-finite
           [p] >> lnp
-            if. > @
-              p.gte e
-              if. > [^fold level p] >> climb
+            if?. > @
+              p?.gte e
+              if. > [^fold level x] >> climb
                 level.lt 0
-                series p
-                if.
-                  p.gte
+                series x
+                if?.
+                  x?.gte
                     epow level
-                  plus.
+                  plus?.
                     fold.climb
                       level.minus 1
-                      p.div (epow level)
+                      x?.div (epow level)
                     step level
-                  fold.climb (level.minus 1) p
+                  fold.climb (level.minus 1) x
               | 9 p
-              if.
-                p.lt
+              if?.
+                p?.lt
                   1.div e
-                if. > [^fold level p] >> descend
+                if. > [^fold level x] >> descend
                   level.lt 0
-                  series p
-                  if.
-                    p.lt
+                  series x
+                  if?.
+                    x?.lt
                       1.div (epow level)
-                    minus.
+                    minus?.
                       fold.descend
                         level.minus 1
-                        p.times (epow level)
+                        x?.times (epow level)
                       step level
-                    fold.descend (level.minus 1) p
+                    fold.descend (level.minus 1) x
                 | 9 p
                 [m] >> series
                   2.times > @
-                    times.
-                      div. >> t
-                        m.minus 1
-                        m.plus 1
+                    times?.
+                      div?. >> t
+                        m?.minus 1
+                        m?.plus 1
                       if. > [^term k] >> horner
                         k.gt 40
                         0
                         plus.
                           1.div ((k.times 2).plus 1)
-                          times.
-                            t.times t
+                          times?.
+                            t?.times t
                             term.horner (k.plus 1)
                       | 0
                 | p
@@ -99,40 +100,40 @@
           | n
           pinf
 
-  -2.2.ln.is-nan ++> can-return-nan-for-a-logarithm-of-a-negative-float
+  -2.2.ln?.is-nan ++> can-return-nan-for-a-logarithm-of-a-negative-float
 
-  -42.ln.is-nan ++> can-return-nan-for-a-logarithm-of-a-negative-integer
+  -42.ln?.is-nan ++> can-return-nan-for-a-logarithm-of-a-negative-integer
 
-  nan.ln.is-nan ++> can-return-nan-for-a-logarithm-of-nan
+  nan.ln?.is-nan ++> can-return-nan-for-a-logarithm-of-nan
 
-  ninf.ln.is-nan ++> can-return-nan-for-a-logarithm-of-negative-infinity
+  ninf.ln?.is-nan ++> can-return-nan-for-a-logarithm-of-negative-infinity
 
-  2.ln.lt 3.ln ++> can-stay-monotonic
+  2.ln?.lt 3.ln ++> can-stay-monotonic
 
-  lt. ++> can-take-a-logarithm-of-a-fraction
-    abs.
-      0.5.ln.minus -0.6931471805599453
+  lt?. ++> can-take-a-logarithm-of-a-fraction
+    abs?.
+      0.5.ln?.minus -0.6931471805599453
     1.0e-11
 
-  lt. ++> can-take-a-logarithm-of-a-very-large-number-without-overflowing-the-stack
-    abs.
-      1.0e300.ln.minus 690.7755278982137
+  lt?. ++> can-take-a-logarithm-of-a-very-large-number-without-overflowing-the-stack
+    abs?.
+      1.0e300.ln?.minus 690.7755278982137
     1.0e-9
 
-  lt. ++> can-take-a-logarithm-of-a-very-small-fraction-without-overflowing-the-stack
-    abs.
-      1.0e-300.ln.minus -690.7755278982137
+  lt?. ++> can-take-a-logarithm-of-a-very-small-fraction-without-overflowing-the-stack
+    abs?.
+      1.0e-300.ln?.minus -690.7755278982137
     1.0e-9
 
-  e.ln.eq 1 ++> can-take-a-logarithm-of-e
+  e.ln?.eq 1 ++> can-take-a-logarithm-of-e
 
-  1.ln.eq 0 ++> can-take-a-logarithm-of-one
+  1.ln?.eq 0 ++> can-take-a-logarithm-of-one
 
-  pinf.ln.eq pinf ++> can-take-a-logarithm-of-positive-infinity
+  pinf.ln?.eq pinf ++> can-take-a-logarithm-of-positive-infinity
 
-  lt. ++> can-take-a-logarithm-of-twenty
-    abs.
-      20.ln.minus 2.995732273553991
+  lt?. ++> can-take-a-logarithm-of-twenty
+    abs?.
+      20.ln?.minus 2.995732273553991
     1.0e-11
 
-  0.ln.eq ninf ++> can-take-a-logarithm-of-zero
+  0.ln?.eq ninf ++> can-take-a-logarithm-of-zero

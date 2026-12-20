@@ -13,16 +13,15 @@
 +home https://github.com/objectionary/eo
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
-+unlint invalid-name-notation
 +version 0.0.0
 
 [bts] > u64
-  if. > @
-    as-bytes.size.eq 8
+  if?. > @
+    as-bytes?.size?.eq 8
     as-bytes
     T
       "A u64 needs exactly 8 bytes, got %d".printf
-        * as-bytes.size
+        * as-bytes?.size
   bts > as-bytes
   if. > [^num] > as-number
     eq.
@@ -37,122 +36,126 @@
       2
     as-number.
       i64 num.as-bytes
-  as-bytes.xor 80-00-00-00-00-00-00-00 > flip
+  as-bytes?.xor 80-00-00-00-00-00-00-00 > flip
   gt. > [^num b] > gt
     i64 num.flip
-    i64 b.as-u64.flip
+    i64 b?.as-u64?.flip
   gte. > [^num b] > gte
     i64 num.flip
-    i64 b.as-u64.flip
+    i64 b?.as-u64?.flip
   lt. > [^num b] > lt
     i64 num.flip
-    i64 b.as-u64.flip
+    i64 b?.as-u64?.flip
   lte. > [^num b] > lte
     i64 num.flip
-    i64 b.as-u64.flip
+    i64 b?.as-u64?.flip
   u64 > [^num b] > minus
     as-bytes.
       minus.
         i64 num.as-bytes
-        i64 b.as-u64.as-bytes
+        i64 b?.as-u64?.as-bytes
   u64 > [^num b] > plus
     as-bytes.
       plus.
         i64 num.as-bytes
-        i64 b.as-u64.as-bytes
+        i64 b?.as-u64?.as-bytes
   u64 > [^num b] > times
-    as-bytes.
+    as-bytes?.
       times.
         i64 num.as-bytes
-        i64 b.as-u64.as-bytes
+        i64 b?.as-u64?.as-bytes
 
-  eq. ++> can-add-one-to-one
-    00-00-00-00-00-00-00-01.as-u64.plus 00-00-00-00-00-00-00-01.as-u64
+  eq?. ++> can-add-one-to-one
+    00-00-00-00-00-00-00-01.as-u64?.plus 00-00-00-00-00-00-00-01.as-u64
     00-00-00-00-00-00-00-02.as-u64
 
-  eq. ++> can-add-with-overflow
-    FF-FF-FF-FF-FF-FF-FF-FF.as-u64.plus 00-00-00-00-00-00-00-01.as-u64
+  eq?. ++> can-add-with-overflow
+    FF-FF-FF-FF-FF-FF-FF-FF.as-u64?.plus 00-00-00-00-00-00-00-01.as-u64
     00-00-00-00-00-00-00-00.as-u64
 
-  gte. ++> can-be-greater-than-or-equal-to-an-equal-u64
+  gte?. ++> can-be-greater-than-or-equal-to-an-equal-u64
     00-00-00-00-00-00-00-32.as-u64
     00-00-00-00-00-00-00-32.as-u64
 
-  lt. ++> can-be-less-than-a-larger-u64
+  lt?. ++> can-be-less-than-a-larger-u64
     00-00-00-00-00-00-00-0A.as-u64
     00-00-00-00-00-00-00-32.as-u64
 
-  lte. ++> can-be-less-than-or-equal-to-an-equal-u64
+  lte?. ++> can-be-less-than-or-equal-to-an-equal-u64
     00-00-00-00-00-00-00-32.as-u64
     00-00-00-00-00-00-00-32.as-u64
 
-  lt. ++> can-be-less-than-the-maximum-when-zero
+  lt?. ++> can-be-less-than-the-maximum-when-zero
     00-00-00-00-00-00-00-00.as-u64
     FF-FF-FF-FF-FF-FF-FF-FF.as-u64
 
-  eq. ++> can-convert-a-small-value-to-a-number
-    00-00-00-00-00-00-00-2A.as-u64.as-number
+  eq?. ++> can-convert-a-small-value-to-a-number
+    00-00-00-00-00-00-00-2A.as-u64?.as-number
     42
 
-  eq. ++> can-convert-a-value-just-above-two-to-the-63rd
-    80-00-00-00-00-00-04-01.as-u64.as-number
+  eq?. ++> can-convert-a-value-just-above-two-to-the-63rd
+    80-00-00-00-00-00-04-01.as-u64?.as-number
     9.223372036854778e18
 
-  eq. ++> can-convert-a-value-just-below-two-to-the-63rd
-    7F-FF-FF-FF-FF-FF-FF-FF.as-u64.as-number
+  eq?. ++> can-convert-a-value-just-below-two-to-the-63rd
+    7F-FF-FF-FF-FF-FF-FF-FF.as-u64?.as-number
     9.223372036854776e18
 
-  eq. ++> can-convert-a-value-with-two-high-bits-to-a-number
-    C0-00-00-00-00-00-04-01.as-u64.as-number
+  eq?. ++> can-convert-a-value-with-two-high-bits-to-a-number
+    C0-00-00-00-00-00-04-01.as-u64?.as-number
     1.3835058055282166e19
 
-  eq. ++> can-convert-the-maximum-to-a-number
-    FF-FF-FF-FF-FF-FF-FF-FF.as-u64.as-number
+  eq?. ++> can-convert-the-maximum-to-a-number
+    FF-FF-FF-FF-FF-FF-FF-FF.as-u64?.as-number
     1.8446744073709552e19
 
-  gt. ++> can-convert-to-an-unsigned-number
-    FF-FF-FF-FF-FF-FF-FF-FF.as-u64.as-number
+  gt?. ++> can-convert-to-an-unsigned-number
+    FF-FF-FF-FF-FF-FF-FF-FF.as-u64?.as-number
     0
 
-  eq. ++> can-convert-two-to-the-63rd-to-a-number
-    80-00-00-00-00-00-00-00.as-u64.as-number
+  eq?. ++> can-convert-two-to-the-63rd-to-a-number
+    80-00-00-00-00-00-00-00.as-u64?.as-number
     9.223372036854776e18
 
-  eq. ++> can-equal-the-same-u64
+  eq?. ++> can-equal-the-same-u64
     00-00-00-00-00-00-00-2A.as-u64
     00-00-00-00-00-00-00-2A.as-u64
 
-  eq. ++> can-expose-valid-bytes
-    00-00-00-00-00-00-00-2A.as-u64.as-bytes
+  eq?. ++> can-expose-valid-bytes
+    00-00-00-00-00-00-00-2A.as-u64?.as-bytes
     00-00-00-00-00-00-00-2A
 
-  eq. ++> can-multiply
-    00-00-00-00-00-00-00-06.as-u64.times 00-00-00-00-00-00-00-07.as-u64
+  eq?. ++> can-flip-the-sign-bit
+    00-00-00-00-00-00-00-2A.as-u64?.flip
+    80-00-00-00-00-00-00-2A
+
+  eq?. ++> can-multiply
+    00-00-00-00-00-00-00-06.as-u64?.times 00-00-00-00-00-00-00-07.as-u64
     00-00-00-00-00-00-00-2A.as-u64
 
-  eq. ++> can-subtract
-    00-00-00-00-00-00-00-05.as-u64.minus 00-00-00-00-00-00-00-03.as-u64
+  eq?. ++> can-subtract
+    00-00-00-00-00-00-00-05.as-u64?.minus 00-00-00-00-00-00-00-03.as-u64
     00-00-00-00-00-00-00-02.as-u64
 
-  eq. ++> can-subtract-with-underflow
-    00-00-00-00-00-00-00-00.as-u64.minus 00-00-00-00-00-00-00-01.as-u64
+  eq?. ++> can-subtract-with-underflow
+    00-00-00-00-00-00-00-00.as-u64?.minus 00-00-00-00-00-00-00-01.as-u64
     FF-FF-FF-FF-FF-FF-FF-FF.as-u64
 
-  not. ++> can-tell-it-is-not-greater-than-or-equal-to-a-larger-u64
-    00-00-00-00-00-00-00-00.as-u64.gte 00-00-00-00-00-00-00-0A.as-u64
+  not?. ++> can-tell-it-is-not-greater-than-or-equal-to-a-larger-u64
+    00-00-00-00-00-00-00-00.as-u64?.gte 00-00-00-00-00-00-00-0A.as-u64
 
-  not. ++> can-tell-it-is-not-less-than-an-equal-u64
-    00-00-00-00-00-00-00-0A.as-u64.lt 00-00-00-00-00-00-00-0A.as-u64
+  not?. ++> can-tell-it-is-not-less-than-an-equal-u64
+    00-00-00-00-00-00-00-0A.as-u64?.lt 00-00-00-00-00-00-00-0A.as-u64
 
-  not. ++> can-tell-it-is-not-less-than-one-with-a-high-bit
-    FF-FF-FF-FF-FF-FF-FF-FF.as-u64.lt 00-00-00-00-00-00-00-01.as-u64
+  not?. ++> can-tell-it-is-not-less-than-one-with-a-high-bit
+    FF-FF-FF-FF-FF-FF-FF-FF.as-u64?.lt 00-00-00-00-00-00-00-01.as-u64
 
-  gt. ++> can-treat-a-high-bit-as-magnitude-when-greater
+  gt?. ++> can-treat-a-high-bit-as-magnitude-when-greater
     FF-FF-FF-FF-FF-FF-FF-FF.as-u64
     00-00-00-00-00-00-00-01.as-u64
 
-  eq. ++> can-wrap-a-product-modulo-two-to-the-sixty-fourth
-    00-00-00-01-00-00-00-00.as-u64.times 00-00-00-01-00-00-00-00.as-u64
+  eq?. ++> can-wrap-a-product-modulo-two-to-the-sixty-fourth
+    00-00-00-01-00-00-00-00.as-u64?.times 00-00-00-01-00-00-00-00.as-u64
     00-00-00-00-00-00-00-00.as-u64
 
   u64 01-02-03 --> stops-on-bytes-of-the-wrong-width

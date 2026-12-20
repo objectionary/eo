@@ -22,89 +22,87 @@
 +version 0.0.0
 
 [^folder] > made
-  folder.exists.if > @
-    folder.is-directory.if
+  folder.exists?.if > @
+    folder.is-directory?.if
       folder
       T
         "Can't make the directory '%s': a file already occupies that path".printf
-          * folder.path
+          * folder.pathname
     seq *
-      if.
-        folder.path.eq
-          path.
-            file folder.as-path.dirname >> above
+      if?.
+        folder.pathname?.eq
+          pathname.
+            file folder.as-path?.dirname >> above
         T
           "Can't make the directory '%s': it has no parent".printf
-            * folder.path
+            * folder.pathname
         made.
           directory above
-      if.
-        or.
-          created.code.eq 0
-          and.
-            eq.
-              os.is-windows.if win32.errno posix.errno
-              os.is-windows.if win32.eexist posix.eexist
+      if?.
+        or?.
+          eq?.
+            code?.
+              called?. >> created
+                os.is-windows?.if
+                  win32.mkdir folder.pathname
+                  posix.mkdir folder.pathname posix.permissions
+            0
+          and?.
+            eq?.
+              os.is-windows?.if win32.errno posix.errno
+              os.is-windows?.if win32.eexist posix.eexist
             folder.is-directory
         folder
         T
           "Can't make the directory '%s': %s".printf
-            *
-              folder.path
-              message.
-                called. >> created
-                  os.is-windows.if
-                    win32.mkdir folder.path
-                    posix.mkdir folder.path posix.permissions
+            * folder.pathname created?.message
 
   ++> can-make-a-directory-and-return-the-same-path
-    dir.made.path.eq dir.path > @
-    as-dir. > dir
-      mktemp.tmpfile.deleted.as-path.resolved "foo-same"
+    dir?.made?.pathname?.eq dir?.pathname > @
+    as-dir?. > dir
+      mktemp.tmpfile?.deleted?.as-path?.resolved "foo-same"
 
   ++> can-make-a-directory-with-a-unicode-name
-    dir.exists.and dir.is-directory > @
-    made. > dir
-      as-dir.
-        mktemp.tmpfile.deleted.as-path.resolved "плюшка-目录"
+    dir?.exists?.and dir?.is-directory > @
+    made?. > dir
+      as-dir?.
+        mktemp.tmpfile?.deleted?.as-path?.resolved "плюшка-目录"
 
   ++> can-make-a-new-directory
-    dir.exists.and dir.is-directory > @
-    made. > dir
-      as-dir.
-        mktemp.tmpfile.deleted.as-path.resolved "foo-new"
+    dir?.exists?.and dir?.is-directory > @
+    made?. > dir
+      as-dir?.
+        mktemp.tmpfile?.deleted?.as-path?.resolved "foo-new"
 
   ++> can-make-an-already-existing-directory
-    dir.made.exists.and dir.made.is-directory > @
-    made. > dir
-      as-dir.
-        mktemp.tmpfile.deleted.as-path.resolved "foo-existing"
+    dir?.made?.exists?.and dir?.made?.is-directory > @
+    made?. > dir
+      as-dir?.
+        mktemp.tmpfile?.deleted?.as-path?.resolved "foo-existing"
 
   ++> can-make-deeply-nested-directories
-    dir.exists.and dir.is-directory > @
-    made. > dir
-      as-dir.
-        mktemp.tmpfile.deleted.as-path.resolved "foo-1/foo-2/foo-3/foo-4"
+    dir?.exists?.and dir?.is-directory > @
+    made?. > dir
+      as-dir?.
+        mktemp.tmpfile?.deleted?.as-path?.resolved "foo-1/foo-2/foo-3/foo-4"
 
   ++> can-make-nested-directories-under-an-existing-parent
-    dir.exists.and dir.is-directory > @
-    made. > dir
-      as-dir.
-        parent.as-path.resolved "foo-inner/foo-deepest"
-    made. > parent
-      as-dir.
-        mktemp.tmpfile.deleted.as-path.resolved "foo-partial"
+    dir?.exists?.and dir?.is-directory > @
+    made?. > dir
+      as-dir?.
+        resolved?.
+          as-path?. (mktemp.tmpfile?.deleted?.as-path?.resolved "foo-partial")?.as-dir?.made
+          "foo-inner/foo-deepest"
 
   ++> can-make-nested-directories-with-missing-parents
-    dir.exists.and dir.is-directory > @
-    made. > dir
-      as-dir.
-        mktemp.tmpfile.deleted.as-path.resolved "foo-parent/foo-child"
+    dir?.exists?.and dir?.is-directory > @
+    made?. > dir
+      as-dir?.
+        mktemp.tmpfile?.deleted?.as-path?.resolved "foo-parent/foo-child"
 
-  mktemp.tmpfile.as-path.as-dir.made --> rejects-a-path-occupied-by-a-regular-file
+  made?. --> rejects-a-path-occupied-by-a-regular-file
+    mktemp.tmpfile?.as-path?.as-dir
 
-  --> rejects-a-path-whose-parent-is-occupied-by-a-regular-file
-    made. > @
-      as-dir.
-        occupied.resolved "foo-child"
-    mktemp.tmpfile.as-path > occupied
+  made?. --> rejects-a-path-whose-parent-is-occupied-by-a-regular-file
+    as-dir?.
+      mktemp.tmpfile?.as-path?.resolved "foo-child"

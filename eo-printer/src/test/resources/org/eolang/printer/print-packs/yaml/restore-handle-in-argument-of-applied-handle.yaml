@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A `>> b` handle is read only from an argument of the `>> n` handle, and the
+# nested `inner` formation applies `n` to an argument, so the printer never
+# folds `n` into it (#10178). The reference to `b` stays in `foo`, so `b` is
+# folded into `n` and needs no name.
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > foo
+    number b.size >> n
+    x.as-bytes >> b
+    [] >> inner
+      n 42 > @
+    inner > @
+
+printed: |
+  [x] > foo
+    number x.as-bytes.size >> n
+    n 42 > [] >>
+    | > @

@@ -60,6 +60,15 @@ final class Locator {
         return this.path(".txt");
     }
 
+    /**
+     * The path of the temporary minutes while Phino writes them.
+     *
+     * @return The path of the draft
+     */
+    Path draft() {
+        return this.path(".txt.draft");
+    }
+
     private Path path(final String suffix) {
         if (!this.text.startsWith("Φ.")) {
             throw new IllegalStateException(

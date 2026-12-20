@@ -245,7 +245,43 @@
               <xsl:text>'</xsl:text>
             </error>
           </xsl:if>
+          <xsl:if test="exists(key('attributes', current-grouping-key()) except current-group())">
+            <xsl:for-each select="current-group()">
+              <error>
+                <xsl:attribute name="check" select="'resolve-local-names'"/>
+                <xsl:attribute name="line" select="if (@line) then @line else 0"/>
+                <xsl:attribute name="severity" select="'error'"/>
+                <xsl:text>local name '</xsl:text>
+                <xsl:value-of select="@local"/>
+                <xsl:text>' hides the attribute '</xsl:text>
+                <xsl:value-of select="@local"/>
+                <xsl:text>'</xsl:text>
+              </error>
+            </xsl:for-each>
+          </xsl:if>
         </xsl:for-each-group>
+        <!-- A bare "^" that reads a named receiver must spell the handle. -->
+        <xsl:for-each select="//o[(@base='ρ' and not(@method) and ancestor::o[not(@base)][1]/o[@name='ρ'][@local]) or (@base='.ρ' and @method and preceding-sibling::o[1][@base='ρ' and not(@method)] and ancestor::o[not(@base)][2]/o[@name='ρ'][@local])]">
+          <xsl:variable name="deep" as="xs:boolean" select="@base='.ρ'"/>
+          <xsl:variable name="formation" as="element()" select="ancestor::o[not(@base)][if ($deep) then 2 else 1][1]"/>
+          <xsl:variable name="named" as="element()" select="$formation/o[@name='ρ'][@local][1]"/>
+          <xsl:variable name="suffix" as="xs:string" select="string(following-sibling::o[1][@method and @base != '.ρ']/@base)"/>
+          <xsl:variable name="caret" as="xs:string" select="if ($deep) then '^.^' else '^'"/>
+          <error>
+            <xsl:attribute name="check" select="'resolve-local-names'"/>
+            <xsl:attribute name="line" select="if (@line) then @line else 0"/>
+            <xsl:attribute name="severity" select="'error'"/>
+            <xsl:text>The receiver of "</xsl:text>
+            <xsl:value-of select="$formation/@name"/>
+            <xsl:text>" is named "</xsl:text>
+            <xsl:value-of select="$named/@local"/>
+            <xsl:text>", write "</xsl:text>
+            <xsl:value-of select="concat($named/@local, $suffix)"/>
+            <xsl:text>" instead of "</xsl:text>
+            <xsl:value-of select="concat($caret, $suffix)"/>
+            <xsl:text>"</xsl:text>
+          </error>
+        </xsl:for-each>
       </xsl:variable>
       <xsl:if test="not(empty($errors)) or exists(/object/errors)">
         <errors>

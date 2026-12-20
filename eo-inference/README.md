@@ -44,7 +44,10 @@ number. The first, `facts.xml`, has four parts:
   whether a type is declared (`holds`, from `? > code /Q.number`) and
   whether an atom calls it back (`args`, from `? > scope /{Q.chunk}`). For an
   atom it says what it returns, a type tree as the parser writes it, such as
-  `Φ.posix.status-return(Φ.number,Φ.string)` or `Φ.bool`.
+  `Φ.posix.status-return(Φ.number,Φ.string)` or `Φ.bool`, and which of its
+  voids may hold a termination (`fragile`, from `? > value /A?`). The atom
+  catches a termination in such a void, so what it gives back from there is
+  never `T`, and `recovered` is `T` only when its `alternative` may be.
 - `reads`: every name read, and what it is read off.
 - `heads`: what each chain starts from: `Φ`, the formation around a bare
   `ξ`, a datum or a termination.
@@ -73,6 +76,46 @@ lands in:
   </set>
 </o>
 ```
+
+The row of a void also says the least object, the one every object its sets
+name can be seen as: each of them walks the φ chain of its own through the
+rows of the φ attributes of the same table, itself being the first step of
+its own chain, and the nearest of these objects that every chain reaches is
+written as the least, here a number, since the number is what the callers
+pass and the `random` gives:
+
+```xml
+<o loc="Φ.directory.retried.v🌵fraction" copies="4">
+  <set copies="3">
+    <is loc="Φ.number"/>
+  </set>
+  <set copies="1">
+    <terminator/>
+    <is loc="Φ.number"/>
+    <is loc="Φ.number.random"/>
+  </set>
+  <least loc="Φ.number"/>
+</o>
+```
+
+When none of these objects is reached by every chain, the least is the
+nearest object that every chain reaches, though no copy binds it to the
+void. A number next to a string has bytes as the least, since both of them
+decorate bytes. Such an object comes second to one the sets name, even when
+it is nearer: every other object that all the chains reach is on the chain
+of the named one too, so the named one decorates them all. The least is
+absent when the chains share no object, as with a number next to an object
+that decorates nothing, and when two objects that no copy binds are equally
+near. It is absent as well when one of the named objects is a copy that
+leaves a void other than `φ` unbound, such as `42 > [x]`, a fallback a
+caller hands over with its `x` open, or `pair 3`, which binds the `a` of
+`[a b] > pair` and leaves its `b` open: such a copy is still a function of
+that void and cannot be seen as the object it decorates, even when every
+chain reaches it. A copy that binds every void, as `five 3` binds the `z`
+of `[z] > five`, is no function any more and can. It says what every bound
+object can be seen as, not that they all behave alike: an attribute that an
+object on the way down a chain overrides answers differently in the objects
+above it.
 
 A copy is named by its formation, but a copy of a decorator is named by what
 its `@` gives. Two rows are the exception and name the formation of each
@@ -108,11 +151,14 @@ copy is a study copy:
 ```
 
 The engine knows three lists of names of the program, which are parameters of
-the goal with no defaults, and the `pom.xml` of eo-runtime sets them:
-`infer.canon` (the kinds that are one shared copy each, `Φ.bytes`,
+the goal: `infer.canon` (the kinds that are one shared copy each, `Φ.bytes`,
 `Φ.number` and `Φ.string`), `infer.roots` (the packages of list code,
 `Φ.tuple`, `Φ.map` and `Φ.set`) and `infer.scalars` (the packages whose
-objects give back new data). A list left unset is empty.
+objects give back new data). A list left unset or empty holds the names of
+eo-runtime, which almost every program is compiled with, and a program with
+other names sets its own lists. The names of eo-runtime do no harm to a program
+that has none of these objects: the canon is made only when every kind of it is
+there, and the other names then match nothing.
 
 Before the facts are read, each file is made ready by `Prepared`: every chain
 of names is split into one read per name, the first one too, so `x.next.foo`
@@ -139,10 +185,14 @@ formation with a `study` ends with the line
 some of its copies are study copies. The marks of its attributes get no
 such line, and the bands and the tally ignore it. The goal logs how many objects
 fall in each band. An object that `answers.xml` says nothing of stops the
-report with an error that names its locator.
+report with an error that names its locator. Every page and the index end
+with a footer, such as
+`Drawn by eo-maven-plugin 0.71.0 at 2026-12-10T14:03:27Z`, that names the
+version of the plugin and the time of the run, in UTC, read once per run.
 
 `Report` draws the same bytes as the Python report it is ported from, with the
-same `page.xsl` and `index.xsl`. `ReportTest` compares the two
+same `page.xsl` and `index.xsl`, save the footer, which the Python report
+does not draw. `ReportTest` compares the two, leaving the footer out,
 on a whole run when given its files:
 
 ```bash

@@ -56,10 +56,15 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(new Dataized(new Data.ToPhi(this.𝜎1())).asNumber());
+          return new Data.ToPhi(this.𝜎1());
       }
 
-      private byte[] 𝜎1() {
-          return java.nio.ByteBuffer.allocate(8).putDouble(org.eolang.sys.win32.Msvcrt.INSTANCE._close(new Int("descriptor", new Data.ToPhi(7.0d)).it())).array();
+      private Double 𝜎1;
+
+      private double 𝜎1() {
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = (double) org.eolang.sys.win32.Msvcrt.INSTANCE._close(new Int("descriptor", new Data.ToPhi(7.0d)).it());
       }
   }

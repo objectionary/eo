@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# Which "run" the call needs depends on the receiver at runtime.
+eo:
+  app.eo: |
+    [] > app
+      [^owner] > call
+        owner.task.run 1 > @
+      work > task
+      [] > work
+        [x] > run
+          x > @
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.app.call">
+        <attr name="ρ" void="true" rho="Φ.app"/>
+      </type>
+    </objects>
+  </facts>
+answers: |
+  <answers>
+    <o loc="Φ.app.task" copies="1">
+      <is loc="Φ.app.work"/>
+      <is loc="Φ.app.other"/>
+    </o>
+  </answers>
+xmir:
+  - "//o[@name='e1']/o[@name='φ' and @base='ξ.ρ.task.run']/o"
+  - "//o[@name='e1']/o[@name='ρ']/o[@name='λ' and text()='𝜎1']"
+voids:
+  - "𝜎1\t1\tρ\tattribute"

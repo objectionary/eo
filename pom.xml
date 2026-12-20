@@ -8,7 +8,7 @@
   <parent>
     <groupId>com.jcabi</groupId>
     <artifactId>parent</artifactId>
-    <version>0.73.4</version>
+    <version>0.73.5</version>
   </parent>
   <groupId>org.eolang</groupId>
   <artifactId>eo-parent</artifactId>
@@ -101,7 +101,7 @@
       <dependency>
         <groupId>com.jcabi.incubator</groupId>
         <artifactId>xembly</artifactId>
-        <version>0.32.2</version>
+        <version>0.32.3</version>
       </dependency>
       <dependency>
         <groupId>xml-apis</groupId>
@@ -120,6 +120,11 @@
       </dependency>
       <dependency>
         <groupId>org.apache.commons</groupId>
+        <artifactId>commons-collections4</artifactId>
+        <version>4.6.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.commons</groupId>
         <artifactId>commons-lang3</artifactId>
         <version>3.22.0</version>
       </dependency>
@@ -128,6 +133,11 @@
         <artifactId>commons-text</artifactId>
         <version>1.15.0</version>
         <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>commons-codec</groupId>
+        <artifactId>commons-codec</artifactId>
+        <version>1.23.0</version>
       </dependency>
       <dependency>
         <groupId>commons-io</groupId>
@@ -243,6 +253,16 @@
         <scope>test</scope>
       </dependency>
       <dependency>
+        <groupId>org.jspecify</groupId>
+        <artifactId>jspecify</artifactId>
+        <version>1.0.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+        <version>2.0.20</version>
+      </dependency>
+      <dependency>
         <groupId>org.slf4j</groupId>
         <artifactId>slf4j-reload4j</artifactId>
         <version>2.0.20</version>
@@ -290,7 +310,7 @@
       <dependency>
         <groupId>com.yegor256</groupId>
         <artifactId>together</artifactId>
-        <version>0.2.0</version>
+        <version>0.2.1</version>
         <scope>test</scope>
       </dependency>
       <dependency>
@@ -311,13 +331,13 @@
     <dependency>
       <groupId>org.apache.groovy</groupId>
       <artifactId>groovy</artifactId>
-      <version>6.0.0</version>
+      <version>6.0.1</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.apache.groovy</groupId>
       <artifactId>groovy-xml</artifactId>
-      <version>6.0.0</version>
+      <version>6.0.1</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -330,25 +350,8 @@
       </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
-        <artifactId>license-maven-plugin</artifactId>
-        <version>2.9.0</version>
-        <executions>
-          <execution>
-            <id>check-licenses</id>
-            <phase>verify</phase>
-            <goals>
-              <goal>check-file-header</goal>
-            </goals>
-            <configuration>
-              <licenseName>mit</licenseName>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
         <artifactId>flatten-maven-plugin</artifactId>
-        <version>1.9.0</version>
+        <version>1.10.1</version>
         <executions>
           <execution>
             <goals>
@@ -396,6 +399,16 @@
           </configuration>
         </plugin>
         <plugin>
+          <artifactId>maven-site-plugin</artifactId>
+          <dependencies>
+            <dependency>
+              <groupId>org.apache.maven.doxia</groupId>
+              <artifactId>doxia-module-markdown</artifactId>
+              <version>2.2.0</version>
+            </dependency>
+          </dependencies>
+        </plugin>
+        <plugin>
           <groupId>com.github.github</groupId>
           <artifactId>site-maven-plugin</artifactId>
           <configuration>
@@ -406,6 +419,14 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <configuration>
             <skipTests>${skipUTs}</skipTests>
+            <!--
+            The parent asks for a random order, which surefire turns into
+            JUnit's random method orderer, and any method orderer makes the
+            methods of a class run one after another, on one thread. The
+            order of the file system leaves the orderers out, so the methods
+            run concurrently, as the parameters below ask.
+            -->
+            <runOrder>filesystem</runOrder>
             <systemPropertyVariables>
               <basedir>${project.basedir}</basedir>
             </systemPropertyVariables>
@@ -569,7 +590,7 @@
               <dependency>
                 <groupId>org.apache.groovy</groupId>
                 <artifactId>groovy-xml</artifactId>
-                <version>6.0.0</version>
+                <version>6.0.1</version>
               </dependency>
               <dependency>
                 <groupId>net.sf.saxon</groupId>

@@ -1,4 +1,4 @@
-# Create a new list without the i-th element of `list`.
+# Create a new list without the i-th element of `items`.
 # The `i` must be an integer, otherwise the object terminates. A negative
 # index counts from the end, the way `tuple.at` counts it, and an index
 # that names no element terminates too.
@@ -10,77 +10,79 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list i] > withouti
-  i.is-integer.if > @
+[^items position] > withouti
+  position.is-integer.if > @
     if.
       or.
-        0.gt index
-        list.length.lte index
+        0.gt
+          if. >> index
+            0.gt position
+            items.length?.plus position
+            position
+        items.length?.lte index
       T "Given index is out of tuple bounds"
-      list.reducedi
+      items.reducedi
         *
-        if. > [^list accum item position] >>
-          list.index.eq position
-          accum
-          accum.with item
+        if?. > [^owner a x i] >>
+          index?.eq i
+          a
+          a?.with x
     T "Given index must be an integer"
-  if. > index
-    0.gt i
-    list.length.plus i
-    i
 
   eq. ++> can-drop-an-item-by-index
-    withouti.
-      *
+    list
+      withouti.
+        *
+          1
+          2
+          3
         1
-        2
-        3
-      1
     *
       1
       3
 
   ++> can-drop-an-item-by-index-in-a-complex-list
     eq. > @
-      foo *
-        1
-        "text"
-        "f"
+      list
+        foo *
+          1
+          "text"
+          "f"
       * "text" "f"
     a.withouti 0 > [a] > foo
 
   eq. ++> can-drop-an-item-by-index-in-a-nested-list
-    withouti.
-      *
-        "smthg"
-        27
+    list
+      withouti.
         *
-          3
-          2
-          1
-      2
+          "smthg"
+          27
+          * 3 2 1
+        2
     *
       "smthg"
       27
 
   eq. ++> can-drop-the-first-item-by-a-negative-index
-    withouti.
-      *
-        1
-        2
-        3
-      -3
+    list
+      withouti.
+        *
+          1
+          2
+          3
+        -3
     *
       2
       3
 
   eq. ++> can-drop-the-last-item-by-a-negative-index
-    withouti.
-      *
-        1
-        2
-        3
-      -1
+    list
+      withouti.
+        *
+          1
+          2
+          3
+        -1
     *
       1
       2

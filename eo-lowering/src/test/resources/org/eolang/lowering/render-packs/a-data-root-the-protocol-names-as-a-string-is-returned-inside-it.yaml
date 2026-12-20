@@ -65,11 +65,21 @@ java: |
           return new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(this.𝜎2()));
       }
 
+      private byte[] 𝜎1;
+
       private byte[] 𝜎1() {
-          return new Dataized(this.take("ρ").take("v🌵text")).take();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵text")).take();
       }
 
+      private byte[] 𝜎2;
+
       private byte[] 𝜎2() {
-          return this.𝜎1();
+          if (this.𝜎2 != null) {
+              return this.𝜎2;
+          }
+          return this.𝜎2 = this.𝜎1();
       }
   }

@@ -30,5 +30,5 @@ answers:
   - /answers/o[@loc='Φ.app.φ' and count(*)=1]/unknown[@kind='java']
   - /answers/o[@loc='Φ.os.status.v🌵note']/set[@copies='1' and count(*)=1]/unknown[@kind='java']
   - /answers/o[@loc='Φ.os.status.v🌵note']/set[@copies='1' and count(*)=1]/is[@loc='Φ.string']
-  - /answers/o[@loc='Φ.os.status.v🌵code' and count(*)=1]/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.os.status.v🌵code' and count(*)=2]/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.report.φ.α1' and @lands='v🌵note']/is[@loc='Φ.string']

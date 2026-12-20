@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# The `ρ` a formation declares holds the formation it is written in, here
+# `reader`, which is planted the way its own entry would be. `reader` has a
+# void, `input`, that holds an object and no data, the way the `input-block`
+# of a `read` does, so `reader` cannot be planted, and neither `reader` nor
+# `block` gets an entry. `app` hands `block` a number, so the engine says
+# that `size` holds one, and only the `ρ` leaves `block` out.
+eo:
+  reader.eo: |
+    [input] > reader
+      [^ size] > block
+        ^.input.read size > @
+  app.eo: |
+    [] > app
+      (reader app).block 8 > used
+xmir:
+  - "/object/o[@name='l🌵'][not(o[starts-with(@name, 'e')])]"

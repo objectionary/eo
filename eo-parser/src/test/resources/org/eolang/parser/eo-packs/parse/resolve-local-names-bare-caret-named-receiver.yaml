@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A bare "^" that reads a named receiver ("[^p x] > foo") is rejected, so
+# the body must write the handle "p" instead. The second spelling climbs
+# through "inner" with "^.^" and reads the same named receiver.
+sheets:
+  - /org/eolang/parser/parse/resolve-local-names.xsl
+asserts:
+  - /object/errors[count(error)=2]
+  - /object/errors/error[@check='resolve-local-names' and @severity='error' and @line='2']
+  - /object/errors/error[@check='resolve-local-names' and @severity='error' and @line='4']
+input: |
+  [^p x] > foo
+    ^.bar > y
+    [] > inner
+      ^.^.bar > z
+      p.baz > w

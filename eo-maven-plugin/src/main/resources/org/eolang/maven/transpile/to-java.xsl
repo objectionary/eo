@@ -419,9 +419,10 @@
     main body, but a test body threads its own "Test"-prefixed root, and
     the atom class carries the main name - so an atom under a test
     attribute must reach for that class, the way the test body already
-    reaches for every other main-side class.
+    reaches for every other main-side class. A lowered anonymous atom
+    carries the locator the renderer used before the argument was lifted.
     -->
-    <xsl:variable name="class" select="string-join((eo:class-name(ancestor::class[1]/@name), for $a in ancestor::abstract return eo:class-name(eo:attr-name($a/@name, false())), eo:class-name($name)), '$')"/>
+    <xsl:variable name="class" select="if ($argument/@lowered) then eo:lowered-atom(string($argument/@lowered)) else string-join((eo:class-name(ancestor::class[1]/@name), for $a in ancestor::abstract return eo:class-name(eo:attr-name($a/@name, false())), eo:class-name($name)), '$')"/>
     <xsl:variable name="variable">
       <xsl:if test="$context!='this'">
         <xsl:value-of select="$context"/>

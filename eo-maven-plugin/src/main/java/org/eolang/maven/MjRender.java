@@ -8,6 +8,8 @@ import io.github.sekator778.seqdir.Seqdir;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -24,6 +26,11 @@ import org.apache.maven.plugins.annotations.Parameter;
  * and writes the same numbers down in {@code ladder.txt}, beside the
  * directory of the tables.</p>
  *
+ * <p>Every page, and the index, ends with a footer that names the version of
+ * this plugin and the time of the run, in ISO 8601 and in UTC, to the
+ * second. The goal reads both once, so that every page of a run says the
+ * same time.</p>
+ *
  * <p>A goal of its own rather than a flag on {@link MjInfer}: a build
  * that wants the pages asks for this goal, one that does not never runs
  * it.</p>
@@ -35,7 +42,7 @@ import org.apache.maven.plugins.annotations.Parameter;
     defaultPhase = LifecyclePhase.PROCESS_SOURCES,
     threadSafe = true
 )
-public final class MjRender extends MjSafe {
+public final class MjRender extends MjOptions {
 
     /**
      * The directory where the pages are written.
@@ -89,6 +96,9 @@ public final class MjRender extends MjSafe {
         } else {
             inference = this.tables.toPath();
         }
-        new Reporting(prepped, inference, this.pages.toPath()).exec();
+        new Reporting(
+            prepped, inference, this.pages.toPath(), this.plugin.getVersion(),
+            Instant.now().truncatedTo(ChronoUnit.SECONDS).toString()
+        ).exec();
     }
 }

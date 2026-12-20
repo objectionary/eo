@@ -7,28 +7,29 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list] > reversed
-  [^list rest acc] >> rec
-    if. > @
-      rest.length.eq 0
+[^items] > reversed
+  [^owner rest acc] >> rec
+    if?. > @
+      rest?.length?.eq 0
       acc
       seq *
         length.
-          acc.with rest.head >> next
-        list.rec rest.tail next
+          acc.with rest?.head >> next
+        owner.rec rest?.tail next
   | > @
-    list
+    items
     *
 
   eq. ++> can-reverse-a-tuple
-    reversed.
-      *
-        1
-        2
-        3
+    list
+      reversed.
+        *
+          1
+          2
+          3
     *
       3
       2
       1
 
-  0.eq tuple.empty.reversed.length ++> can-reverse-an-empty-tuple
+  0.eq tuple.empty.reversed?.length ++> can-reverse-an-empty-tuple

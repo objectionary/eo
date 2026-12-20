@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# `app` hands `gap` a string for `b` twice and bytes once. Every string
+# decorates bytes, so the least object of `b` is `bytes`, which every object
+# bound to `b` can be seen as. The planting takes that least object before
+# the carrier the most copies bind, a string, since a string atom would be
+# wrong for the copy that binds bytes.
+eo:
+  gap.eo: |
+    [a b] > gap
+      a.eq b > @
+  string.eo: |
+    [@] > string
+  app.eo: |
+    [] > app
+      gap "x" "one" > first
+      gap "y" "two" > second
+      gap "z" 01-02 > third
+xmir:
+  - "//o[@name='e1']/o[@as='v🌵b' and @base='Φ.bytes']\
+    /o[@as='φ']/o[@name='λ' and text()='𝜎2']"
+voids:
+  - "𝜎1\t1\tv🌵a\tstring"
+  - "𝜎2\t1\tv🌵b\tbytes"

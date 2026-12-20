@@ -168,6 +168,20 @@ final class PhinoTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
+    void letsPhinoCheatWhileDataizing(@Mktmp final Path temp) throws IOException {
+        new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "4.2.9").dataize(
+            temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 5,
+            temp.resolve("5.xml"), 32, 3, Duration.ofSeconds(3L)
+        );
+        MatcherAssert.assertThat(
+            "phino must be let to take the shortcuts of --cheat while dataizing, but it isnt",
+            new String(Files.readAllBytes(temp.resolve("args.txt")), StandardCharsets.UTF_8),
+            Matchers.containsString(" --cheat ")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
     void pinsTheMergingToTheVersionItWasGiven(@Mktmp final Path temp) throws IOException {
         new Phino(
             PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "0.8.12"

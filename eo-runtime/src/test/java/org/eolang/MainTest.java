@@ -7,10 +7,13 @@ package org.eolang;
 import com.yegor256.Jaxec;
 import com.yegor256.Jhome;
 import com.yegor256.Result;
+import java.nio.file.Path;
 import java.util.logging.Logger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Test case for {@link Main}.
@@ -137,6 +140,29 @@ final class MainTest {
     }
 
     @Test
+    @Timeout(30L)
+    void suggestsObjectsFromAJarWithSpaces(@TempDir final Path temp) throws Exception {
+        final Path classes = Path.of(
+            Main.class.getProtectionDomain().getCodeSource().getLocation().toURI()
+        );
+        final Path jar = temp.resolve("eo runtime.jar");
+        new Jaxec(
+            new Jhome().java().toString(), "--module", "jdk.jartool",
+            "--create", "--file", jar.toString(), "-C", classes.toString(), "."
+        ).exec();
+        MatcherAssert.assertThat(
+            "The CLI must suggest the five best names from the packaged runtime",
+            MainTest.exec(
+                System.getProperty("java.class.path").replace(classes.toString(), jar.toString()),
+                "datazed"
+            ).stderr(),
+            Matchers.matchesPattern(
+                "(?s).*Couldn't find object 'Φ.datazed'.*\\R\\RDid you mean\\?\\R  - dataized(?:\\R  - [^\\r\\n]+){4}\\R(?!  - ).*"
+            )
+        );
+    }
+
+    @Test
     void printsFullStacktraceIfVerboseIsEnabled() {
         MatcherAssert.assertThat(
             "Prints full stacktrace when verbose mode is enabled",
@@ -188,17 +214,17 @@ final class MainTest {
     }
 
     private static String stderr(final String... cmds) {
-        return MainTest.exec(cmds).stderr();
+        return MainTest.exec(System.getProperty("java.class.path"), cmds).stderr();
     }
 
-    private static Result exec(final String... cmds) {
+    private static Result exec(final String classpath, final String... cmds) {
         return new Jaxec(
             new Jhome().java().toString(),
             "-Dfile.encoding=UTF-8",
             "-Dsun.stdout.encoding=UTF-8",
             "-Dsun.stderr.encoding=UTF-8",
             "-cp",
-            System.getProperty("java.class.path"),
+            classpath,
             Main.class.getCanonicalName()
         ).with(cmds).withCheck(false).exec();
     }

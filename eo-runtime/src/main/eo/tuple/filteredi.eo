@@ -1,4 +1,4 @@
-# Filter `list` with index with the function `func`.
+# Filter `items` with index with the function `func`.
 # Here `func` must be an abstract
 # object with two attributes. The first
 # one for the element, the second one
@@ -12,69 +12,73 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list func] > filteredi
-  [^list rest acc index] >> recfilter
-    if. > @
-      rest.length.eq 0
+[^items func] > filteredi
+  [^owner rest acc index] >> recfilter
+    if?. > @
+      rest?.length?.eq 0
       acc
       seq *
-        length.
-          if. >> next
-            list.func rest.head index
-            acc.with rest.head
+        length?.
+          if?. >> next
+            owner.func rest?.head index
+            acc?.with rest?.head
             acc
-        list.recfilter
-          rest.tail
+        owner.recfilter
+          rest?.tail
           next
           index.plus 1
   | > @
-    list.reversed
+    items.reversed
     *
     0
 
   eq. ++> can-filter-by-a-less-than-condition
-    filteredi.
-      *
-        3
-        1
-        4
-        2
-        5
-      v.lt 3 > [v i]
+    list
+      filteredi.
+        *
+          3
+          1
+          4
+          2
+          5
+        x?.lt 3 > [x i]
     *
       1
       2
 
   eq. ++> can-filter-by-string-length
-    filteredi.
-      *
-        "Hello"
-        "Name"
-        "EO"
-        "List"
-      v.length.gt 4 > [v i]
+    list
+      filteredi.
+        *
+          "Hello"
+          "Name"
+          "EO"
+          "List"
+        x?.length?.gt 4 > [x i]
     * "Hello"
 
-  is-empty. ++> can-filter-an-empty-list
+  is-empty?. ++> can-filter-an-empty-list
     tuple.empty.filteredi
-      v.lt 3 > [v i]
+      3.gt x > [x i]
 
   eq. ++> can-filter-by-index
-    filteredi.
-      *
-        3
-        1
-        4
-      i.gt 0 > [v i]
+    list
+      filteredi.
+        *
+          3
+          1
+          4
+        i.gt 0 > [x i]
     *
       1
       4
 
   eq. ++> can-filter-bools-with-indexes
-    filteredi.
-      *
-        true
-        false
-        true
-      v.not > [v i]
+    list
+      filteredi.
+        *
+          true
+          false
+          true
+        x?.not > [x i]
     * false

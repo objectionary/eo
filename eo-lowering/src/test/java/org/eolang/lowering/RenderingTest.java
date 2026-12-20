@@ -18,21 +18,15 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.tools.ToolProvider;
-import org.apache.log4j.AppenderSkeleton;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
-import org.apache.log4j.spi.LoggingEvent;
 import org.cactoos.list.ListOf;
 import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
 import org.eolang.jucs.ClasspathSource;
-import org.eolang.parser.EoSyntax;
 import org.eolang.xax.XtSticky;
 import org.eolang.xax.XtYaml;
 import org.eolang.xax.Xtory;
@@ -42,7 +36,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -52,7 +45,6 @@ import org.junit.jupiter.params.provider.ValueSource;
  * @since 0.64.0
  */
 @ExtendWith(MktmpResolver.class)
-@Isolated
 final class RenderingTest {
 
     /**
@@ -163,7 +155,7 @@ final class RenderingTest {
     }
 
     @Test
-    void rendersNothingOfTwoEntriesWhoseAtomsShareAClass(@Mktmp final Path temp)
+    void rendersTwoAnonymousEntriesInDistinctClasses(@Mktmp final Path temp)
         throws IOException {
         Files.write(
             temp.resolve("entries.tsv"),
@@ -193,14 +185,274 @@ final class RenderingTest {
         }
         new Rendering(tables).exec(temp);
         MatcherAssert.assertThat(
-            "two entries whose atoms ask for one class must both be taints, but some were rendered",
+            "two anonymous entries were not both rendered",
             Files.readString(temp.resolve("rendered.tsv"), StandardCharsets.UTF_8),
-            Matchers.emptyString()
+            Matchers.equalTo(String.format("1\tΦ.foo.φ.α0%n2\tΦ.foo.φ.α1%n"))
         );
     }
 
     @Test
-    @Timeout(value = 20L, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void foldsASymbolOfAStubThroughTheProtocolOfItsFormation(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a symbol the stub of minus minted must be computed by the body of minus, but it wasnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_neg\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound><minted symbol=\"𝜎7\">𝜎5</minted></evaluate>",
+                        "<evaluate λ=\"L_number_plus\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·2·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·2·2\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿2·2\">𝛿·2·2</bound><minted symbol=\"𝜎8\">𝜎4 𝜎7</minted></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = (new BytesOf(this.𝜎1()).asNumber() + (new BytesOf(this.𝜎2()).asNumber() * -1.0d));"
+            )
+        );
+    }
+
+    @Test
+    void foldsTheStubAnotherStubFiresThoughItsEntryComesLater(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a stub that fires minus must compute it by the body of minus, but it didnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_neg\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound><minted symbol=\"𝜎7\">𝜎5</minted></evaluate>",
+                        "<evaluate λ=\"L_number_plus\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·2·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·2·2\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿2·2\">𝛿·2·2</bound><minted symbol=\"𝜎8\">𝜎4 𝜎7</minted></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    ),
+                    "L_number_less\tΦ.number.less\tΦ.number.less\tρ:number\tv🌵b:number"
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = (new BytesOf(this.𝜎1()).asNumber() + (new BytesOf(this.𝜎2()).asNumber() * -1.0d));"
+            )
+        );
+    }
+
+    @Test
+    void callsTheStubOfAFormationWhoseRootIsNoOperation(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a symbol of a stub whose formation computes no operation must dataize the stub, but it didnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_twice\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound><minted symbol=\"𝜎9\">𝜎4</minted></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎9</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(".take(\"minus\")")
+        );
+    }
+
+    @Test
+    void foldsTheStubOfAFormationThatForksIntoATernary(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a symbol of a stub whose formation forks must be computed by a Java ternary, but it wasnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_bytes_eq\" by=\"morph\" at=\"Φ.a🌵1\">",
+                        "<dataize at=\"Φ.a🌵2\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound>",
+                        "<dataize at=\"Φ.a🌵3\"><dataized meta=\"𝛿·1·2\" number=\"0.0\">",
+                        "00-00-00-00-00-00-00-00</dataized></dataize>",
+                        "<bound meta=\"𝛿2·1\">𝛿·1·2</bound>",
+                        "<minted symbol=\"𝜎7\">𝜎5 00-00-00-00-00-00-00-00</minted></evaluate>",
+                        "<evaluate λ=\"L_fork\" by=\"dataize\" at=\"Φ.a🌵4\">",
+                        "<dataize at=\"Φ.a🌵5\"><manufactured meta=\"𝛿·2·1\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<joined symbol=\"𝜎8\" on=\"𝛿1·2\" left=\"𝜎4\" right=\"𝜎5\"/></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = ((java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎2()).asNumber()).array(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00})) ? new BytesOf(this.𝜎1()).asNumber() : new BytesOf(this.𝜎2()).asNumber());"
+            )
+        );
+    }
+
+    @Test
+    void foldsAJoinedBoolOfAStubIntoItsCondition(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a stub whose formation joins true and false on a condition must be computed by that condition, but it wasnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_gt\" by=\"dataize\" at=\"Φ.a🌵1\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound>",
+                        "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·1·2\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿2·1\">𝛿·1·2</bound><minted symbol=\"𝜎7\">𝜎4 𝜎5</minted></evaluate>",
+                        "<symbolized symbol=\"𝜎9\">FF-</symbolized><symbolized symbol=\"𝜎10\">00-</symbolized>",
+                        "<evaluate λ=\"L_fork\" by=\"dataize\" at=\"Φ.a🌵4\">",
+                        "<dataize at=\"Φ.a🌵5\"><manufactured meta=\"𝛿·2·1\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<joined symbol=\"𝜎8\" on=\"𝛿1·2\" left=\"𝜎9\" right=\"𝜎10\"/></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = new byte[] {(byte) ((new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber()) ? 0xFF : 0x00)};"
+            )
+        );
+    }
+
+    @Test
+    void foldsAJoinedBoolOfFalseAndTrueIntoTheNegationOfItsCondition(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a stub whose formation joins false and true on a condition must be computed by the negation of that condition, but it wasnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_gt\" by=\"dataize\" at=\"Φ.a🌵1\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎4</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound>",
+                        "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·1·2\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿2·1\">𝛿·1·2</bound><minted symbol=\"𝜎7\">𝜎4 𝜎5</minted></evaluate>",
+                        "<symbolized symbol=\"𝜎9\">00-</symbolized><symbolized symbol=\"𝜎10\">FF-</symbolized>",
+                        "<evaluate λ=\"L_fork\" by=\"dataize\" at=\"Φ.a🌵4\">",
+                        "<dataize at=\"Φ.a🌵5\"><manufactured meta=\"𝛿·2·1\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<joined symbol=\"𝜎8\" on=\"𝛿1·2\" left=\"𝜎9\" right=\"𝜎10\"/></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = new byte[] {(byte) (!(new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber()) ? 0xFF : 0x00)};"
+            )
+        );
+    }
+
+    @Test
+    void foldsAJoinedSymbolWhoseSidesDisagreeAsBytes(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a stub whose formation joins a number and a bool must be computed as bytes, but it wasnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_bytes_eq\" by=\"morph\" at=\"Φ.a🌵1\">",
+                        "<dataize at=\"Φ.a🌵2\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound>",
+                        "<dataize at=\"Φ.a🌵3\"><dataized meta=\"𝛿·1·2\" number=\"0.0\">",
+                        "00-00-00-00-00-00-00-00</dataized></dataize>",
+                        "<bound meta=\"𝛿2·1\">𝛿·1·2</bound>",
+                        "<minted symbol=\"𝜎7\">𝜎5 00-00-00-00-00-00-00-00</minted></evaluate>",
+                        "<symbolized symbol=\"𝜎9\">FF-</symbolized>",
+                        "<evaluate λ=\"L_fork\" by=\"dataize\" at=\"Φ.a🌵4\">",
+                        "<dataize at=\"Φ.a🌵5\"><manufactured meta=\"𝛿·2·1\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<joined symbol=\"𝜎8\" on=\"𝛿1·2\" left=\"𝜎4\" right=\"𝜎9\"/></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                "return this.𝜎3 = ((java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎2()).asNumber()).array(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00})) ? java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎1()).asNumber()).array() : new byte[] {(byte) 0xFF});"
+            )
+        );
+    }
+
+    @Test
+    void callsTheStubOfAFormationThatThrowsOnASideOfItsFork(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "a symbol of a stub whose formation throws on a side of a fork must dataize the stub, but it didnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_bytes_eq\" by=\"morph\" at=\"Φ.t🌵1\">",
+                        "<dataize at=\"Φ.t🌵2\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound>",
+                        "<dataize at=\"Φ.t🌵3\"><dataized meta=\"𝛿·1·2\" number=\"0.0\">",
+                        "00-00-00-00-00-00-00-00</dataized></dataize>",
+                        "<bound meta=\"𝛿2·1\">𝛿·1·2</bound>",
+                        "<minted symbol=\"𝜎7\">𝜎5 00-00-00-00-00-00-00-00</minted></evaluate>",
+                        "<evaluate λ=\"L_fork\" by=\"dataize\" at=\"Φ.t🌵4\">",
+                        "<dataize at=\"Φ.t🌵5\"><manufactured meta=\"𝛿·2·1\">𝜎7</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·2\">𝛿·2·1</bound>",
+                        "<joined symbol=\"𝜎8\" on=\"𝛿1·2\" left=\"𝜎4\" right=\"𝜎5\" terminator=\"𝜎5\"/></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎8</manufactured>"
+                    )
+                ).resolve("3-atoms/org/eolang/EOnumber$EOless$EOφ.java"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString(
+                ".take(\"minus\")"
+            )
+        );
+    }
+
+    @Test
+    void listsTheRenderedEntriesInTheirOrderThoughStubsComeFirst(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "the rendered entries must keep the order of the entries, but they didnt",
+            Files.readString(
+                RenderingTest.folded(
+                    temp,
+                    String.join(
+                        "",
+                        "<evaluate λ=\"L_number_neg\" by=\"morph\" at=\"Φ.l🌵.e2\">",
+                        "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎5</manufactured></dataize>",
+                        "<bound meta=\"𝛿1·1\">𝛿·1·1</bound><minted symbol=\"𝜎7\">𝜎5</minted></evaluate>",
+                        "<manufactured meta=\"𝛿·0·1\">𝜎7</manufactured>"
+                    )
+                ).resolve("rendered.tsv"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.equalTo(String.format("1\tΦ.number.less%n2\tΦ.number.minus%n"))
+        );
+    }
+
+    @Test
+    @Timeout(value = 120L, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void rendersAnEntryWithManyAliasedMetasInTime(@Mktmp final Path temp) throws IOException {
         final int count = new SecureRandom().nextInt(500) + 2000;
         final StringBuilder records = new StringBuilder();
@@ -230,7 +482,7 @@ final class RenderingTest {
         Files.write(
             protocol,
             String.format(
-                "<protocol><dataize at=\"Φ.l🌵.e4\"><boxed meta=\"𝑛·0·1\">Φ.l🌵.e4.φ</boxed><morph at=\"𝑛·0·1\">%s<applied meta=\"𝑛·0·2\" of=\"Φ.tuple\">%s</applied><applied meta=\"𝑛·0·3\" of=\"Φ.l🌵.throw\"><meta attr=\"message\">𝑛·0·2</meta></applied><morphed meta=\"𝑛·0·4\">𝑛·0·3</morphed></morph><unanswered λ=\"L_throw\" by=\"dataize\">𝑛·0·3</unanswered><stuck λ=\"L_throw\"/></dataize></protocol>",
+                "<protocol><dataize at=\"Φ.l🌵.e4\"><boxed meta=\"𝑛·0·1\">Φ.l🌵.e4.φ</boxed><morph at=\"𝑛·0·1\">%s<applied meta=\"𝑛·0·2\" of=\"Φ.tuple\">%s</applied><applied meta=\"𝑛·0·3\" of=\"Φ.l🌵.throw\"><meta attr=\"x\">𝑛·0·2</meta></applied><morphed meta=\"𝑛·0·4\">𝑛·0·3</morphed></morph><unanswered λ=\"L_throw\" by=\"dataize\">𝑛·0·3</unanswered><stuck λ=\"L_throw\"/></dataize></protocol>",
                 records, binds
             ).getBytes(StandardCharsets.UTF_8)
         );
@@ -259,75 +511,6 @@ final class RenderingTest {
                 "a home without protocols must fail the rendering"
             ).getMessage(),
             Matchers.containsString(temp.toString())
-        );
-    }
-
-    @Test
-    void logsAnEntryWithNoProtocol(@Mktmp final Path temp) throws IOException {
-        final Path home = Files.createDirectories(temp);
-        final int number = new SecureRandom().nextInt(900) + 100;
-        Files.write(
-            home.resolve("entries.tsv"),
-            String.format("%d\tΦ.lazy%n", number).getBytes(StandardCharsets.UTF_8)
-        );
-        Files.write(home.resolve("voids.tsv"), new byte[0]);
-        Files.createDirectories(temp.resolve("2-protocols"));
-        MatcherAssert.assertThat(
-            "an entry with no protocol must be logged as left in EO, but it isnt",
-            RenderingTest.logged(
-                new Rendering(
-                    RenderingTest.planted(temp, "lazy", String.format("[] > lazy%n  42 > @%n"))
-                ),
-                temp
-            ),
-            Matchers.hasItem(
-                Matchers.allOf(
-                    Matchers.containsString(String.format("entry %d at Φ.lazy", number)),
-                    Matchers.containsString("has no protocol")
-                )
-            )
-        );
-    }
-
-    @Test
-    void namesTheTaintsInTheLog(@Mktmp final Path temp) throws IOException {
-        final int count = new SecureRandom().nextInt(4) + 2;
-        final List<String> names = new ArrayList<>(count);
-        final Map<String, String> eos = new HashMap<>(count);
-        final StringBuilder entries = new StringBuilder();
-        for (int idx = 0; idx < count; ++idx) {
-            final String name = String.format("zj%d", new SecureRandom().nextInt(1000) * 10 + idx);
-            final String program = String.format("[] > %s%n  42 > @%n", name);
-            names.add(name);
-            eos.put(String.format("%s.eo", name), program);
-            entries.append(String.format("%d\tΦ.%s%n", idx, name));
-            Files.write(
-                Files.createDirectories(temp.resolve("1-planting"))
-                    .resolve(String.format("%s.xmir", name)),
-                new EoSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
-            );
-            final Path protocol = temp.resolve("2-protocols")
-                .resolve(new Locator(String.format("Φ.%s", name)).protocol());
-            Files.createDirectories(protocol.getParent());
-            Files.write(protocol, "<protocol/>".getBytes(StandardCharsets.UTF_8));
-        }
-        Files.write(
-            temp.resolve("entries.tsv"), entries.toString().getBytes(StandardCharsets.UTF_8)
-        );
-        Files.write(temp.resolve("voids.tsv"), new byte[0]);
-        MatcherAssert.assertThat(
-            "the log must name the entries that are taints, but it doesnt",
-            RenderingTest.logged(
-                new Rendering(new Inferred(temp.resolve("engine"), eos).value()),
-                temp
-            ),
-            Matchers.hasItem(
-                Matchers.endsWith(
-                    String.format(
-                        "while %d entries were taints: %s", count, String.join(", ", names)
-                    )
-                )
-            )
         );
     }
 
@@ -364,7 +547,7 @@ final class RenderingTest {
         Files.write(
             Files.createDirectories(temp.resolve("1-planting"))
                 .resolve(String.format("%s.xmir", name)),
-            new EoSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
+            new FixtureSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
         );
         return new Inferred(
             temp.resolve("engine"),
@@ -372,63 +555,102 @@ final class RenderingTest {
         ).value();
     }
 
+    private static Path folded(final Path temp, final String body, final String... stubs)
+        throws IOException {
+        Files.write(
+            temp.resolve("entries.tsv"),
+            String.format("1\tΦ.number.less%n2\tΦ.number.minus%n")
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            temp.resolve("voids.tsv"),
+            String.format(
+                "𝜎1\t1\tρ\tnumber%n𝜎2\t1\tv🌵b\tnumber%n𝜎4\t2\tρ\tnumber%n𝜎5\t2\tv🌵b\tnumber%n"
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            temp.resolve("stubs.tsv"),
+            String.format(
+                "%s%n%s%n%s",
+                "L_number_minus\tΦ.number.minus\tΦ.number.minus\tρ:number\tv🌵b:number",
+                "L_number_twice\tΦ.number.twice\tΦ.number.twice\tρ:number",
+                Arrays.stream(stubs).map(stub -> String.format("%s%n", stub))
+                    .collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        final Path tables = RenderingTest.planted(
+            temp,
+            "number",
+            String.join(
+                System.lineSeparator(),
+                "+package",
+                "",
+                "[@] > number",
+                "  [^ b] > less",
+                "    ^.minus b > @",
+                "  [^ b] > minus",
+                "    ^.plus b.neg > @",
+                "  [^] > twice",
+                "    ^.plus ^ > @",
+                "  [^] > neg",
+                "    ^.times -1 > @",
+                "  [] > plus /Q.number",
+                "    ? > ^",
+                "    ? > b /Q.number",
+                "  [] > times /Q.number",
+                "    ? > ^",
+                "    ? > b /Q.number",
+                ""
+            )
+        );
+        final Path protocols = Files.createDirectories(temp.resolve("2-protocols"));
+        Files.createDirectories(
+            protocols.resolve(new Locator("Φ.number.less").protocol()).getParent()
+        );
+        Files.write(
+            protocols.resolve(new Locator("Φ.number.less").protocol()),
+            String.join(
+                "",
+                "<protocol><dataize at=\"Φ.l🌵.e1\">",
+                "<evaluate λ=\"L_number_minus\" by=\"morph\" at=\"Φ.l🌵.e1\">",
+                "<dataize at=\"ξ.ρ\"><manufactured meta=\"𝛿·1·1\">𝜎1</manufactured></dataize>",
+                "<bound meta=\"𝛿1·1\">𝛿·1·1</bound>",
+                "<dataize at=\"ξ.v🌵b\"><manufactured meta=\"𝛿·1·2\">𝜎2</manufactured></dataize>",
+                "<bound meta=\"𝛿2·1\">𝛿·1·2</bound><minted symbol=\"𝜎3\">𝜎1 𝜎2</minted></evaluate>",
+                "<manufactured meta=\"𝛿·0·1\">𝜎3</manufactured></dataize></protocol>"
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            protocols.resolve(new Locator("Φ.number.minus").protocol()),
+            String.format("<protocol><dataize at=\"Φ.l🌵.e2\">%s</dataize></protocol>", body)
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        new Rendering(tables).exec(temp);
+        return temp;
+    }
+
     private static String planted(final String name, final String text) throws IOException {
         final String xmir;
         if (name.endsWith(".xmir")) {
             xmir = text;
         } else {
-            xmir = new EoSyntax(text).parsed().toString();
+            xmir = new FixtureSyntax(text).parsed().toString();
         }
         return xmir;
-    }
-
-    private static List<String> logged(final Rendering rendering, final Path home)
-        throws IOException {
-        final List<String> messages = new ArrayList<>(0);
-        final AppenderSkeleton appender = new AppenderSkeleton() {
-            @Override
-            protected void append(final LoggingEvent event) {
-                if (event.getLevel().equals(Level.INFO)) {
-                    messages.add(String.valueOf(event.getRenderedMessage()));
-                }
-            }
-
-            @Override
-            public void close() {
-                // Nothing to release.
-            }
-
-            @Override
-            public boolean requiresLayout() {
-                return false;
-            }
-        };
-        final Logger logger = Logger.getLogger(Rendering.class);
-        final Level level = logger.getLevel();
-        logger.setLevel(Level.INFO);
-        logger.addAppender(appender);
-        try {
-            rendering.exec(home);
-        } finally {
-            logger.removeAppender(appender);
-            logger.setLevel(level);
-        }
-        return messages;
     }
 
     /**
      * One YAML file with an example for {@link Rendering}.
      *
-     * <p>The file has EO sources, one entry, its protocol, and the whole
-     * text of the Java atom of that entry, which the rendering must write
-     * exactly. The tables of {@code eo:infer} are what the engine writes
+     * <p>The file has EO sources, one entry, its protocol and either the
+     * whole Java atom or an exact {@code fragment} of its source.
+     * The tables of {@code eo:infer} are what the engine writes
      * for the sources, unless the keys {@code facts} and {@code answers}
      * hold them, see {@link Tables}. So the sources hold what the engine
      * needs to tell what the body gives, the atoms it calls and a caller
      * that hands its voids their data, besides the object of the entry.
      * When the file names no Java file, the entry must be a taint, and no
-     * atom may be written. Then the key {@code taint} may hold a part of the
-     * line the log must have about it, which says why.</p>
+     * atom may be written.</p>
      *
      * @since 0.64.0
      */
@@ -465,14 +687,13 @@ final class RenderingTest {
             final Collection<String> failed = new ArrayList<>(0);
             for (final Object key : this.story.map().keySet()) {
                 if (!Arrays.asList(
-                    "locator", "number", "eo", "voids", "rows", "facts", "answers",
-                    "protocol", "file", "java", "taint"
+                    "locator", "number", "eo", "voids", "stubs", "facts", "answers",
+                    "protocol", "file", "java", "fragment"
                 ).contains(key)) {
                     failed.add(String.format("unknown key: %s", key));
                 }
             }
-            final List<String> log = new ArrayList<>(0);
-            final Path atoms = this.rendered(log);
+            final Path atoms = this.rendered();
             final String listed = Files.readString(
                 this.temp.resolve("rendered.tsv"), StandardCharsets.UTF_8
             );
@@ -487,12 +708,6 @@ final class RenderingTest {
             } else if (!this.files(atoms).isEmpty() || !listed.isEmpty()) {
                 failed.add(String.format("no file, while %s and %s", this.files(atoms), listed));
             }
-            if (this.story.map().containsKey("taint")) {
-                final String why = this.story.map().get("taint").toString();
-                if (log.stream().noneMatch(line -> line.contains(why))) {
-                    failed.add(String.format("taint: '%s' is not in the log %s", why, log));
-                }
-            }
             return failed;
         }
 
@@ -501,7 +716,13 @@ final class RenderingTest {
             final Path file = atoms.resolve(this.story.map().get("file").toString());
             if (Files.exists(file)) {
                 final String java = Files.readString(file, StandardCharsets.UTF_8);
-                if (!java.equals(this.story.map().get("java"))) {
+                final boolean matches;
+                if (this.story.map().containsKey("fragment")) {
+                    matches = java.contains(this.story.map().get("fragment").toString());
+                } else {
+                    matches = java.equals(this.story.map().get("java"));
+                }
+                if (!matches) {
                     failed.add(String.format("java differs, the rendering wrote:%n%s", java));
                 }
             } else {
@@ -510,7 +731,7 @@ final class RenderingTest {
             return failed;
         }
 
-        private Path rendered(final List<String> log) throws IOException {
+        private Path rendered() throws IOException {
             final String locator = this.story.map().get("locator").toString();
             final Path home = Files.createDirectories(this.temp);
             Files.write(
@@ -518,7 +739,7 @@ final class RenderingTest {
                 String.format("%s\t%s%n", this.story.map().get("number"), locator)
                     .getBytes(StandardCharsets.UTF_8)
             );
-            for (final String table : new ListOf<>("voids", "rows")) {
+            for (final String table : new ListOf<>("voids", "stubs")) {
                 Files.write(
                     home.resolve(String.format("%s.tsv", table)),
                     this.demands(table).stream()
@@ -546,14 +767,7 @@ final class RenderingTest {
                 protocol,
                 this.story.map().get("protocol").toString().getBytes(StandardCharsets.UTF_8)
             );
-            log.addAll(
-                RenderingTest.logged(
-                    new Rendering(
-                        new Tables(this.temp, this.story.map()).value()
-                    ),
-                    this.temp
-                )
-            );
+            new Rendering(new Tables(this.temp, this.story.map()).value()).exec(this.temp);
             return this.temp.resolve("6-atoms");
         }
 

@@ -27,9 +27,11 @@ import java.util.TreeSet;
  * labels they say, the most copies first, what the copies of a formation
  * reduce to, what the copies a {@code ^} or the object a name is read off
  * holds reduce to when that is not what it names, and the void an argument
- * lands in. With one set its labels sit right under {@code <o>}. The text
- * is written by hand, one element per line and two spaces per level, so
- * that it is the same bytes the Python engine wrote.</p>
+ * lands in. The row of a void also says the least object, which every
+ * object its labels name can be seen as, when {@link Least} finds one. With
+ * one set its labels sit right under {@code <o>}. The text is written by
+ * hand, one element per line and two spaces per level, so that it is the
+ * same bytes the Python engine wrote.</p>
  *
  * @since 0.76.0
  */
@@ -78,18 +80,19 @@ public final class Answers {
         places.addAll(told.sets().keySet());
         places.addAll(told.reduction().keySet());
         places.addAll(told.lands().keySet());
+        final Least least = new Least(told, Answers.FIXED.keySet());
         Files.createDirectories(file.toAbsolutePath().getParent());
         try (Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
             out.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>").append(Answers.EOL)
                 .append("<answers>").append(Answers.EOL);
             for (final String place : places) {
-                out.write(Answers.place(told, place));
+                out.write(Answers.place(told, place, least));
             }
             out.append("</answers>").append(Answers.EOL);
         }
     }
 
-    private static String place(final Told told, final String place) {
+    private static String place(final Told told, final String place, final Least least) {
         final Map<String, Integer> sets = told.sets().getOrDefault(
             place, Collections.emptyMap()
         );
@@ -105,6 +108,13 @@ public final class Answers {
         }
         line.append('>').append(Answers.EOL);
         Answers.groups(sets, "\t", "    ", line);
+        if (told.voids().containsKey(place)) {
+            final String found = least.of(place);
+            if (!found.isEmpty()) {
+                line.append("    <least loc=\"").append(Answers.quoted(found))
+                    .append("\"/>").append(Answers.EOL);
+            }
+        }
         if (told.reduction().containsKey(place)) {
             final Map<String, Integer> reduced = told.reduction().get(place);
             line.append("    <reduced copies=\"").append(Answers.sum(reduced))

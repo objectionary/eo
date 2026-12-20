@@ -25,7 +25,7 @@ public final class EOwin32$EOaccess extends PhDefault implements Atom {
     public EOwin32$EOaccess() {
         super(
             new Attrs(
-                new Attr("path"),
+                new Attr("pathname"),
                 new Attr("mode")
             )
         );
@@ -35,7 +35,7 @@ public final class EOwin32$EOaccess extends PhDefault implements Atom {
     public Phi lambda() {
         return new Data.ToPhi(
             Msvcrt.INSTANCE._waccess(
-                new WString(new Cstring(this.expected("path")).it()),
+                new WString(new Cstring(this.expected("pathname")).it()),
                 new Int(this.expected("mode")).it()
             )
         );

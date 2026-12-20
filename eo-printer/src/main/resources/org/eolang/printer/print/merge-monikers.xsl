@@ -58,13 +58,14 @@
   arguments and no name of its own — indexed by owning formation and receiver
   name, the applied twin of `moniker-ref` above.
   -->
-  <xsl:key name="applied-ref" match="o[exists(@base) and starts-with(@base, $eo:xi-dot) and exists(o) and not(exists(@name))]" use="concat(generate-id(ancestor::o[eo:abstract(.)][1]), ' ', substring-after(@base, $eo:xi-dot))"/>
+  <xsl:key name="applied-ref" match="o[exists(@base) and starts-with(@base, $eo:xi-dot) and exists(o) and (not(exists(@name)) or eo:anonymous-pipe(.))]" use="concat(generate-id(ancestor::o[eo:abstract(.)][1]), ' ', substring-after(@base, $eo:xi-dot))"/>
   <!--
   Every eligible binding (`eo:moniker-binding`) indexed by its owning formation
   and name, so a reference reaches the binding it resolves to without scanning
   the formation's attributes.
   -->
   <xsl:key name="moniker-binding" match="o[eo:moniker-binding(.)]" use="concat(generate-id(..), ' ', @name)"/>
+  <xsl:key name="anonymous-pipe-binding" match="o[eo:anonymous-pipe(.)]" use="concat(generate-id(..), ' ', @name)"/>
   <!--
   The same bindings indexed by name alone, for the two "kept reference"
   lookups, which climb the ancestor formations looking for whichever one
@@ -145,6 +146,10 @@
   <xsl:function name="eo:moniker-binding" as="xs:boolean">
     <xsl:param name="attr" as="element()"/>
     <xsl:sequence select="exists($attr/@name) and (starts-with($attr/@name, $eo:cactus-name) or eo:recursive-handle($attr)) and (exists($attr/@base) or eo:abstract($attr)) and not(exists($attr/@pipe)) and not(eo:void($attr)) and $attr/@name != $eo:phi and not(eo:test-attr($attr)) and eo:abstract($attr/..)"/>
+  </xsl:function>
+  <xsl:function name="eo:anonymous-pipe" as="xs:boolean">
+    <xsl:param name="attr" as="element()"/>
+    <xsl:sequence select="exists($attr/@pipe) and exists($attr/@name) and starts-with($attr/@name, $eo:cactus-name) and empty($attr/@local) and empty($attr/@const)"/>
   </xsl:function>
   <!--
   The key `to-eo-tree.xsl` sorts a reference's own top-level binding under:
@@ -286,6 +291,66 @@
     <xsl:sequence select="if (empty($attr)) then () else key('applied-ref', concat(generate-id($owner), ' ', $attr/@name), root($attr))[not(ancestor::o[. is $attr])]"/>
   </xsl:function>
   <!--
+  The single-segment receiver a pipe names after `ξ.`, or the empty string
+  when `$node` is missing or its base is not `ξ.&lt;name&gt;`.
+  `eo:pipe-chain-terminal`, `eo:pipe-chain-from-binding` and
+  `eo:pipe-chain-from-ref` all ask for this name before they call `key(...)`,
+  so the admission test lives here and the three cannot drift apart (#9298).
+  -->
+  <xsl:function name="eo:pipe-receiver-name" as="xs:string">
+    <xsl:param name="node" as="element()?"/>
+    <xsl:variable name="name" select="substring-after($node/@base, $eo:xi-dot)"/>
+    <xsl:sequence select="if (exists($node) and starts-with($node/@base, $eo:xi-dot) and $name != '' and not(contains($name, '.'))) then $name else ''"/>
+  </xsl:function>
+  <xsl:function name="eo:pipe-chain-terminal" as="xs:boolean">
+    <xsl:param name="binding" as="element()?"/>
+    <xsl:param name="seen" as="element()*"/>
+    <xsl:choose>
+      <xsl:when test="empty($binding) or not(eo:anonymous-pipe($binding)) or (some $node in $seen satisfies $binding is $node)">
+        <xsl:sequence select="false()"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="refs" select="eo:applied-refs($binding)"/>
+        <xsl:variable name="ref" select="$refs[1]"/>
+        <xsl:variable name="name" select="eo:pipe-receiver-name($ref)"/>
+        <xsl:sequence select="if (count($refs) != 1 or exists(eo:moniker-refs($binding)) or empty($ref) or not($ref/ancestor::o[eo:abstract(.)][1] is $binding/..)) then false() else if (not(exists($ref/@name))) then exists($ref/o) and $name != '' else eo:pipe-chain-terminal($ref, ($seen, $binding))"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+  <xsl:function name="eo:pipe-chain-from-binding" as="element()*">
+    <xsl:param name="binding" as="element()?"/>
+    <xsl:param name="seen" as="element()*"/>
+    <xsl:choose>
+      <xsl:when test="empty($binding) or not(eo:anonymous-pipe($binding)) or (some $node in $seen satisfies $binding is $node)"/>
+      <xsl:otherwise>
+        <xsl:variable name="owner" select="$binding/.."/>
+        <xsl:variable name="name" select="eo:pipe-receiver-name($binding)"/>
+        <xsl:variable name="predecessor" as="element()?">
+          <xsl:sequence select="if ($name != '') then (let $lookup := concat(generate-id($owner), ' ', $name) return (key('moniker-binding', $lookup, root($binding)), key('anonymous-pipe-binding', $lookup, root($binding))))[1] else ()"/>
+        </xsl:variable>
+        <xsl:choose>
+          <xsl:when test="empty($predecessor) or not(eo:pipe-chain-terminal($binding, ()))"/>
+          <xsl:when test="eo:abstract($predecessor) and empty($predecessor/@local) and empty($predecessor/@const) and count(eo:applied-refs($predecessor)) = 1 and eo:applied-refs($predecessor)[1] is $binding and empty(eo:moniker-refs($predecessor))">
+            <xsl:sequence select="($predecessor, $binding)"/>
+          </xsl:when>
+          <xsl:when test="eo:anonymous-pipe($predecessor)">
+            <xsl:variable name="chain" select="eo:pipe-chain-from-binding($predecessor, ($seen, $binding))"/>
+            <xsl:sequence select="if (exists($chain)) then ($chain, $binding) else ()"/>
+          </xsl:when>
+        </xsl:choose>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+  <xsl:function name="eo:pipe-chain-from-ref" as="element()*">
+    <xsl:param name="ref" as="element()"/>
+    <xsl:variable name="name" select="eo:pipe-receiver-name($ref)"/>
+    <xsl:variable name="owner" select="$ref/ancestor::o[eo:abstract(.)][1]"/>
+    <xsl:variable name="binding" as="element()?">
+      <xsl:sequence select="if ($name != '' and not(exists($ref/@name)) and exists($ref/o)) then key('anonymous-pipe-binding', concat(generate-id($owner), ' ', $name), root($ref))[1] else ()"/>
+    </xsl:variable>
+    <xsl:sequence select="eo:pipe-chain-from-binding($binding, ())"/>
+  </xsl:function>
+  <!--
   Whether the applied reference `$ref` sits in a dispatch-receiver slot: the
   first child (the "ρ" receiver) of a reversed dispatch ("@base" starting with a
   dot), as in "(handle args).read" (#5844/#5848). "unnecessary-as" strips the
@@ -320,7 +385,7 @@
   <xsl:function name="eo:applied-hosted" as="xs:boolean">
     <xsl:param name="attr" as="element()"/>
     <xsl:variable name="refs" select="eo:applied-refs($attr)"/>
-    <xsl:sequence select="exists($refs) and eo:abstract($attr) and empty($refs[1]/@const) and (eo:receiver-ref($refs[1]) or eo:block-handle($attr) or (empty($attr/@local) and empty($refs[1]/@as)))"/>
+    <xsl:sequence select="exists($refs) and eo:abstract($attr) and empty($refs[1]/@const) and (if (eo:anonymous-pipe($refs[1])) then eo:pipe-chain-terminal($refs[1], ()) and exists(eo:pipe-chain-from-binding($refs[1], ())) else eo:receiver-ref($refs[1]) or eo:block-handle($attr) or (empty($attr/@local) and empty($refs[1]/@as)))"/>
   </xsl:function>
   <xsl:function name="eo:applied-handle" as="element()*">
     <xsl:param name="ref" as="element()"/>
@@ -367,8 +432,10 @@
   -->
   <xsl:function name="eo:kept-const-ref" as="element()*">
     <xsl:param name="ref" as="element()"/>
+    <xsl:variable name="owner" select="eo:own-formation($ref)"/>
     <xsl:variable name="candidates" select="key('moniker-name', tokenize($ref/@base, '\.'), root($ref))[eo:const-handle(.)][some $scope in $ref/ancestor::o satisfies $scope is ..]"/>
-    <xsl:variable name="binding" select="$candidates[last()]"/>
+    <xsl:variable name="owned" select="$candidates[.. is $owner]"/>
+    <xsl:variable name="binding" select="(if (count($candidates) gt 1 and exists($owned)) then $owned else $candidates)[last()]"/>
     <xsl:sequence select="if (exists($binding) and not($ref is $binding) and not($ref/ancestor::o[. is $binding]) and (exists($binding/@pipe) or not(eo:moniker-refs($binding)[1] is $ref))) then $binding else ()"/>
   </xsl:function>
   <!--
@@ -429,8 +496,10 @@
   -->
   <xsl:function name="eo:kept-local-ref" as="element()*">
     <xsl:param name="ref" as="element()"/>
+    <xsl:variable name="owner" select="eo:own-formation($ref)"/>
     <xsl:variable name="candidates" select="key('moniker-name', tokenize($ref/@base, '\.'), root($ref))[not(eo:const-handle(.)) and exists(@local)][some $scope in $ref/ancestor::o satisfies $scope is ..]"/>
-    <xsl:variable name="binding" select="$candidates[last()]"/>
+    <xsl:variable name="owned" select="$candidates[.. is $owner]"/>
+    <xsl:variable name="binding" select="(if (count($candidates) gt 1 and exists($owned)) then $owned else $candidates)[last()]"/>
     <xsl:sequence select="if (exists($binding) and not($ref is $binding) and not($ref/ancestor::o[. is $binding]) and (exists($binding/@pipe) or eo:applied-hosted($binding) or not(eo:moniker-refs($binding)[1] is $ref))) then $binding else ()"/>
   </xsl:function>
   <!--
@@ -448,6 +517,48 @@
   picked when the two templates collided, the later of two equal-priority
   rules winning (#7938).
   -->
+  <!--
+  The formation helper that the based handle "$handle" applies, when that
+  handle is about to land on a method dispatch with its name spent (see
+  `eo:spent-name`), or the empty sequence. The parser hoists a handle written
+  inside another handle's receiver (`scan t &gt;&gt; found` under
+  `found.eq -1`, itself inside `not. &gt;&gt; has-port`) out to its own binding,
+  so the helper (`[x] &gt;&gt; scan`) and the handle stand apart, and the only
+  reference to the helper is the handle's own "@base". Such a handle carries a
+  name, so neither `eo:resolved-ref` nor the "applied-ref" key counts it as a
+  use, and the helper was left standing as an anonymous `[x] &gt;&gt;` while
+  the handle landed on the dispatch as a "vL_P" that nothing declares
+  (#10091). Once the handle lands, its name is gone and it is a plain
+  reference to the helper, so the helper lands with it: inlined in place of
+  a bare handle, or followed by a "| args" pipe for an applied one. A handle
+  that keeps its readable name never gets here: "inline-cactoos" pipes it
+  right under the helper instead (see `eo:pipe-helper` there). The
+  landing site is always a dispatch receiver, where a pipe never risks the
+  "|:N" of an argument slot (#5983). Only a helper that nothing else reads
+  qualifies, or it would be printed twice (#9166).
+  -->
+  <xsl:function name="eo:spent-helper" as="element()?">
+    <xsl:param name="handle" as="element()"/>
+    <xsl:variable name="name" select="substring-after($handle/@base, $eo:xi-dot)"/>
+    <xsl:choose>
+      <!-- Shape tests first, for the reason on "eo:hosted-binding" above. -->
+      <xsl:when test="not(starts-with($handle/@base, $eo:xi-dot) and $name != '' and not(contains($name, '.')) and starts-with($handle/@name, $eo:cactus-name) and empty($handle/@local) and empty($handle/@const) and eo:moniker-binding($handle))"/>
+      <xsl:otherwise>
+        <xsl:variable name="helper" select="key('moniker-binding', concat(generate-id($handle/..), ' ', $name), root($handle))[1]"/>
+        <xsl:variable name="host" select="eo:moniker-refs($handle)[1]"/>
+        <xsl:sequence select="if (exists($helper) and eo:abstract($helper) and empty($helper/@local) and exists($host) and eo:dispatch-seg($host) != '' and empty(eo:moniker-refs($helper)) and empty(eo:applied-refs($helper)) and count($handle/../o[@base = $handle/@base]) = 1) then $helper else ()"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+  <!--
+  Whether the formation "$attr" lands with a spent handle (see
+  `eo:spent-helper`), so its standalone binding must go.
+  -->
+  <xsl:function name="eo:spent-landed" as="xs:boolean">
+    <xsl:param name="attr" as="element()"/>
+    <xsl:variable name="base" select="concat($eo:xi-dot, $attr/@name)"/>
+    <xsl:sequence select="eo:abstract($attr) and starts-with($attr/@name, $eo:cactus-name) and empty($attr/@local) and (some $handle in $attr/../o[@base = $base] satisfies eo:spent-helper($handle) is $attr)"/>
+  </xsl:function>
   <!--
   Replace the first hosting reference with the merged binding, always keeping
   the reference's positional `@as`. A bare reference becomes the binding
@@ -475,7 +586,9 @@
   cached object into one recomputed at every use — and a handle hosting another
   handle in its own receiver (`data.size >> len!` over `b >> data!`) keeps its
   readable name instead of printing as an anonymous `size. >>!` that its own
-  references no longer resolve to (#5914).
+  references no longer resolve to (#5914). It keeps `@fragile` too, so
+  `h?.size` prints as `size?.` over the handle and not as a plain `size.`
+  (#10281).
 
   The binding lands at the reference through the "merged" mode below, which
   carries whatever the binding hosts down with it (#5918).
@@ -506,7 +619,7 @@
           <xsl:with-param name="segs" select="tokenize($seg, '\.')"/>
           <xsl:with-param name="receiver" select="$receiver"/>
           <xsl:with-param name="args" select="$args"/>
-          <xsl:with-param name="attrs" select="@as|@name|@local|@const"/>
+          <xsl:with-param name="attrs" select="@as|@name|@local|@const|@fragile"/>
         </xsl:call-template>
       </xsl:otherwise>
     </xsl:choose>
@@ -514,7 +627,8 @@
   <!--
   Build the reversed-dispatch spelling of a hosted dispatch reference
   `ξ.<name>.<seg1>.<seg2>…` as nested `o` levels: the outermost `<segN>.` carries
-  the reference's own `$args` and `$attrs` (`@as`, `@name`, `@local`, `@const`),
+  the reference's own `$args` and `$attrs` (`@as`, `@name`, `@local`, `@const`,
+  `@fragile`),
   each further level wraps the one below, and the innermost `<seg1>.` holds the
   inlined `$receiver`. A single segment (#5782) degenerates to one level; a
   multi-segment chain (#5970) nests one reversed dispatch per segment.
@@ -577,6 +691,23 @@
           <xsl:with-param name="attrs" select="@*[name() != 'as' and name() != 'base']"/>
         </xsl:call-template>
       </xsl:when>
+      <xsl:when test="exists(eo:spent-helper(.)) and empty(o)">
+        <xsl:apply-templates select="eo:spent-helper(.)" mode="merged">
+          <xsl:with-param name="seen" select="($seen, .)"/>
+        </xsl:apply-templates>
+      </xsl:when>
+      <xsl:when test="exists(eo:spent-helper(.))">
+        <xsl:for-each select="eo:spent-helper(.)">
+          <xsl:copy>
+            <xsl:apply-templates select="node()|@*"/>
+          </xsl:copy>
+        </xsl:for-each>
+        <o>
+          <xsl:attribute name="pipe"/>
+          <xsl:attribute name="base" select="@base"/>
+          <xsl:apply-templates select="o"/>
+        </o>
+      </xsl:when>
       <xsl:otherwise>
         <o>
           <xsl:apply-templates select="@*[name() != 'as'][not(eo:spent-name(.))]|node()"/>
@@ -614,6 +745,20 @@
   kept on the pipe so an argument slot survives; the standalone binding is
   dropped below.
   -->
+  <xsl:template match="o[starts-with(@base, $eo:xi-dot)][exists(o)][not(exists(@name))][exists(eo:pipe-chain-from-ref(.))]" priority="3">
+    <xsl:variable name="chain" select="eo:pipe-chain-from-ref(.)"/>
+    <xsl:for-each select="$chain">
+      <xsl:copy>
+        <xsl:apply-templates select="node()|@*"/>
+      </xsl:copy>
+    </xsl:for-each>
+    <o>
+      <xsl:apply-templates select="@as"/>
+      <xsl:attribute name="pipe"/>
+      <xsl:attribute name="base" select="@base"/>
+      <xsl:apply-templates select="o"/>
+    </o>
+  </xsl:template>
   <xsl:template match="o[starts-with(@base, $eo:xi-dot)][exists(o)][not(exists(@name))][exists(eo:applied-handle(.))]" priority="2">
     <xsl:variable name="binding" select="eo:applied-handle(.)"/>
     <xsl:for-each select="$binding">
@@ -654,7 +799,9 @@
   whenever the binding is a host site itself: what it hosts travels with it to the
   reference in the "merged" mode, so here it only has to go (#5918).
   -->
+  <xsl:template match="o[eo:anonymous-pipe(.) and exists(eo:pipe-chain-from-binding(., ()))]" priority="3"/>
   <xsl:template match="o[eo:moniker-binding(.) and (exists(eo:moniker-refs(.)) or eo:applied-hosted(.))]" priority="3"/>
+  <xsl:template match="o[eo:spent-landed(.)]" priority="3"/>
   <xsl:template match="node()|@*">
     <xsl:copy>
       <xsl:apply-templates select="node()|@*"/>

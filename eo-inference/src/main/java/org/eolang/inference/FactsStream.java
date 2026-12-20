@@ -97,6 +97,7 @@ final class FactsStream {
             notes.put("returns", returns);
         }
         notes.put("complete", this.attr("complete"));
+        notes.put("fragile", this.attr("fragile"));
         int event = this.xml.next();
         while (!this.closes(event, "type")) {
             if (this.opens(event, "attr")) {
@@ -115,7 +116,13 @@ final class FactsStream {
     ) {
         final String name = this.attr("name");
         final boolean open = "true".equals(this.attr("void"));
-        attrs.put(name, new Attribute(open, this.attr("holds")));
+        attrs.put(
+            name,
+            new Attribute(
+                open, this.attr("holds"), this.attr("variable"),
+                "true".equals(this.attr("internal"))
+            )
+        );
         if (open && !this.attr("args").isEmpty()) {
             back.put(
                 name,

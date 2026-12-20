@@ -9,6 +9,7 @@
 +rt node eo2js-runtime:0.0.0
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
++unlint no-attribute-formation
 +version 0.0.0
 
 [] > posix
@@ -17,9 +18,9 @@
     ? > sockaddr /Q.posix.sockaddr-in
     ? > length /Q.number
   [] > access /Q.number
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > mode /Q.number
-  os.is-macos.if > append
+  os.is-macos?.if > append
     8
     1024
   [] > bind /Q.number
@@ -34,7 +35,7 @@
     ? > descriptor /Q.number
     ? > sockaddr /Q.posix.sockaddr-in
     ? > length /Q.number
-  os.is-macos.if > creat
+  os.is-macos?.if > creat
     512
     64
   [cde nme] > dir-return
@@ -46,20 +47,22 @@
   17 > eexist
   22 > einval
   2 > enoent
-  [] > errno /Q.number
-  os.is-macos.if > exclusive
-    2048
-    128
-  [] > getenv /Q.posix.getenv-return(Q.bool,Q.string)
+  [] > env /Q.posix.env-return(Q.bool,Q.string)
     ? > name /Q.string
-  [cde vle] > getenv-return
-    posix.getenv-return > called
+  [cde vle] > env-return
+    posix.env-return > called
       cde
       value
     cde > code
     vle > value
+  2 > err
+  [] > errno /Q.number
+  os.is-macos?.if > exclusive
+    2048
+    128
   [] > getpid /Q.number
   [] > gettimeofday /Q.posix.time-return(Q.number,Q.number,Q.number)
+  0 > in
   2 > inet
   [] > inet-addr /Q.number
     ? > address /Q.string
@@ -67,18 +70,18 @@
     ? > descriptor /Q.number
     ? > backlog /Q.number
   [] > lstat /Q.posix.stat-return(Q.number,Q.string,Q.number,Q.number)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [] > mkdir /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > mode /Q.number
-  420 > mode
   -1 > none
   [] > open /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
     ? > flags /Q.number
     ? > mode /Q.number
   [] > opendir /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
+  1 > out
   511 > permissions
   384 > private
   0 > rdonly
@@ -102,29 +105,30 @@
   [] > rename /Q.posix.status-return(Q.number,Q.string)
     ? > from /Q.string
     ? > to /Q.string
+  420 > rights
   [] > rmdir /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [] > send /Q.number
     ? > descriptor /Q.number
-    ? > buffer
+    ? > payload /Q.bytes
     ? > size /Q.number
     ? > flags /Q.number
+  [] > sock /Q.number
+    ? > domain /Q.number
+    ? > type /Q.number
+    ? > protocol /Q.number
   [domain service host] > sockaddr-in
     host > address
     domain > family
     00-00-00-00-00-00-00-00 > padding
     service > port
-    plus. > size
-      plus.
-        domain.size.plus service.size
-        host.size
+    plus?. > size
+      plus?.
+        domain?.size?.plus service?.size
+        host?.size
       padding.size
-  [] > socket /Q.number
-    ? > domain /Q.number
-    ? > type /Q.number
-    ? > protocol /Q.number
   [] > stat /Q.posix.stat-return(Q.number,Q.string,Q.number,Q.number)
-    ? > path /Q.string
+    ? > pathname /Q.string
   [cde msg mde sze] > stat-return
     posix.stat-return > called
       code
@@ -141,15 +145,12 @@
       message
     cde > code
     msg > message
-  2 > stderr
-  0 > stdin
-  1 > stdout
   1 > stream
   [] > strerror /Q.string
-    ? > errno /Q.number
+    ? > code /Q.number
   [] > symlink /Q.posix.status-return(Q.number,Q.string)
     ? > target /Q.string
-    ? > path /Q.string
+    ? > linkpath /Q.string
   6 > tcp
   [cde scnds mcrs] > time-return
     posix.time-return > called
@@ -159,20 +160,20 @@
     cde > code
     mcrs > micros
     scnds > seconds
-  os.is-macos.if > trunc
+  os.is-macos?.if > trunc
     1024
     512
   [] > unlink /Q.posix.status-return(Q.number,Q.string)
-    ? > path /Q.string
+    ? > pathname /Q.string
   4294967295 > unresolved
   [] > write /Q.number
     ? > descriptor /Q.number
-    ? > buffer
+    ? > payload /Q.bytes
     ? > size /Q.number
   1 > wronly
 
   ++> can-close-a-tcp-socket
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         sd
         not.
@@ -180,35 +181,36 @@
             posix.close sd
             -1
     as-number. > sd
-      posix.socket >>!
+      posix.sock >>!
         posix.inet
         posix.stream
         posix.tcp
 
-  ++> can-compute-the-size-of-a-sockaddr-in
-    addr.size.eq 16 > @
-    posix.sockaddr-in > addr
-      i16 00-00
-      i16 00-00
-      i32 00-00-00-00
+  eq?. ++> can-compute-the-size-of-a-sockaddr-in
+    size.
+      posix.sockaddr-in
+        i16 00-00
+        i16 00-00
+        i32 00-00-00-00
+    16
 
-  os.is-windows.or ++> can-convert-the-limited-broadcast-address-without-an-error
+  os.is-windows?.or ++> can-convert-the-limited-broadcast-address-without-an-error
     seq *
       posix.access "/there-is-no-such-path" 0
       posix.inet-addr "255.255.255.255"
       posix.errno.eq posix.enoent
 
-  os.is-windows.or ++> can-invoke-getpid
+  os.is-windows?.or ++> can-invoke-getpid
     posix.getpid.gt 0
 
-  os.is-windows.or ++> can-leave-errno-alone-after-converting-an-address
+  os.is-windows?.or ++> can-leave-errno-alone-after-converting-an-address
     seq *
       posix.access "/there-is-no-such-path" 0
       posix.inet-addr "127.0.0.1"
       posix.errno.eq posix.enoent
 
   ++> can-open-a-file-with-the-append-flag
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         posix.close fd
         fd.gt -1
@@ -219,7 +221,7 @@
         0
 
   ++> can-open-a-file-with-the-trunc-flag
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         posix.close fd
         fd.gt -1
@@ -230,18 +232,18 @@
         0
 
   ++> can-open-a-tcp-socket
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         posix.close sd
-        sd.gt 0
+        sd?.gt 0
     as-number. > sd
-      posix.socket >>!
+      posix.sock >>!
         posix.inet
         posix.stream
         posix.tcp
 
   ++> can-open-and-close-a-file-through-a-syscall
-    os.is-windows.or > @
+    os.is-windows?.or > @
       seq *
         fd.gt -1
         not.
@@ -254,12 +256,12 @@
         0
         0
 
-  os.is-windows.or ++> can-report-an-address-it-cannot-convert-as-invalid
+  os.is-windows?.or ++> can-report-an-address-it-cannot-convert-as-invalid
     seq *
       posix.inet-addr "nope"
       posix.errno.eq posix.einval
 
-  os.is-windows.or ++> can-report-eexist-when-creating-an-existing-file-exclusively
+  os.is-windows?.or ++> can-report-eexist-when-creating-an-existing-file-exclusively
     seq *
       code.
         posix.open
@@ -270,17 +272,17 @@
           posix.private
       posix.errno.eq posix.eexist
 
-  os.is-windows.or ++> can-return-an-inet-address-above-the-signed-range
+  os.is-windows?.or ++> can-return-an-inet-address-above-the-signed-range
     eq.
       posix.inet-addr "10.0.0.200"
       3355443210
 
-  os.is-windows.or ++> can-return-an-inet-address-for-localhost
+  os.is-windows?.or ++> can-return-an-inet-address-for-localhost
     eq.
       posix.inet-addr "127.0.0.1"
       16777343
 
-  os.is-windows.or ++> can-return-the-limited-broadcast-address
+  os.is-windows?.or ++> can-return-the-limited-broadcast-address
     eq.
       posix.inet-addr "255.255.255.255"
       posix.unresolved
@@ -291,17 +293,19 @@
       D0-B6-21
     D0-B6-21
 
-  ++> can-stat-the-size-of-dev-null
-    os.is-windows.or > @
-      info.size.eq 0
-    posix.stat "/dev/null" > info
-
-  ++> can-store-seconds-in-a-time-return
-    tv.seconds.eq 5 > @
-    posix.time-return > tv
+  os.is-windows?.or ++> can-stat-the-size-of-dev-null
+    eq.
+      size.
+        posix.stat "/dev/null"
       0
-      5
-      100
+
+  eq. ++> can-store-seconds-in-a-time-return
+    seconds.
+      posix.time-return
+        0
+        5
+        100
+    5
 
   posix.send --> stops-on-send-size-exceeding-buffer-length
     0
@@ -309,32 +313,24 @@
     4096
     0
 
-  --> stops-on-write-size-being-negative
-    os.is-windows.if > @
-      T "posix.write is not available on Windows"
-      seq *
-        posix.write
-          fd
-          "ab"
-          -1
-        true
-    code. > fd
-      posix.open
-        "/dev/null"
-        posix.wronly
-        0
+  seq * --> stops-on-write-size-being-negative
+    posix.write
+      code.
+        posix.open
+          "/dev/null"
+          posix.wronly
+          0
+      "ab"
+      -1
+    true
 
-  --> stops-on-write-size-exceeding-buffer-length
-    os.is-windows.if > @
-      T "posix.write is not available on Windows"
-      seq *
-        posix.write
-          fd
-          "ab"
-          4096
-        true
-    code. > fd
-      posix.open
-        "/dev/null"
-        posix.wronly
-        0
+  seq * --> stops-on-write-size-exceeding-buffer-length
+    posix.write
+      code.
+        posix.open
+          "/dev/null"
+          posix.wronly
+          0
+      "ab"
+      4096
+    true

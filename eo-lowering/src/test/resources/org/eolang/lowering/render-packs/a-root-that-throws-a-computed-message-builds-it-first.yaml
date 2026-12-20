@@ -22,7 +22,7 @@ protocol: |
       <morph at="𝑛·0·1">
         <morph at="Φ.a🌵1">
           <applied meta="𝑛·1·3" of="Φ.string"><symbol attr="φ">𝜎1</symbol></applied>
-          <applied meta="𝑛·1·4" by="morph" at="Φ.a🌵1" of="Φ.l🌵.throw"><meta attr="message">𝑛·1·3</meta></applied>
+          <applied meta="𝑛·1·4" by="morph" at="Φ.a🌵1" of="Φ.l🌵.throw"><meta attr="x">𝑛·1·3</meta></applied>
         </morph>
         <morphed meta="𝑛·0·2">𝑛·1·4</morphed>
       </morph>
@@ -57,6 +57,15 @@ java: |
 
       @Override
       public Phi lambda() {
-          throw new ExFailure("%s", new Dataized(new PhApplication(Phi.Φ.take("string"), "φ", this.take("ρ").take("v🌵b"))).asString());
+          throw new ExFailure("%s", new Dataized(this.𝑛_1_3()).asString());
+      }
+
+      private Phi 𝑛_1_3;
+
+      private Phi 𝑛_1_3() {
+          if (this.𝑛_1_3 != null) {
+              return this.𝑛_1_3;
+          }
+          return this.𝑛_1_3 = new PhApplication(Phi.Φ.take("string"), "φ", this.take("ρ").take("v🌵b"));
       }
   }

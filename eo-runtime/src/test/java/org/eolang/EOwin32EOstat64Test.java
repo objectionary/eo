@@ -39,7 +39,7 @@ final class EOwin32EOstat64Test {
             new Dataized(
                 new PhApplication(
                     new EOwin32$EOstat64(),
-                    new Bind("path", new Data.ToPhi(file.toString()))
+                    new Bind("pathname", new Data.ToPhi(file.toString()))
                 ).take("size")
             ).asNumber().longValue(),
             Matchers.equalTo((long) content.length)
@@ -49,22 +49,22 @@ final class EOwin32EOstat64Test {
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'path' attribute carrying a NUL must be refused by name, but it wasnt",
+            "the 'pathname' attribute carrying a NUL must be refused by name, but it wasnt",
             Assertions.assertThrows(
                 ExAbstract.class,
                 () -> new Dataized(
                     new PhApplication(
                         new EOwin32$EOstat64(),
                         new Bind(
-                            "path",
+                            "pathname",
                             new Data.ToPhi(String.join(String.valueOf((char) 0), "one", "two"))
                         )
                     ).take("size")
                 ).take(),
-                "a 'path' attribute with a NUL was expected to fail"
+                "a 'pathname' attribute with a NUL was expected to fail"
             ).getMessage(),
             Matchers.allOf(
-                Matchers.containsString("'path' attribute"),
+                Matchers.containsString("'pathname' attribute"),
                 Matchers.containsString("NUL")
             )
         );

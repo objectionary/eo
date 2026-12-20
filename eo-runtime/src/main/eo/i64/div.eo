@@ -1,11 +1,12 @@
 # Integer division of an `i64` number by the `i64` number `b`, truncated
 # toward zero. The quotient is built by restoring long division over the
 # magnitudes of both operands, with the sign applied afterwards. When `b` is
-# zero, the caller-supplied `cant-divide` fallback is returned, and so it is
+# zero, `cant-divide` takes an error message, as it does
 # when the smallest `i64` is divided by minus one, since that quotient is one
 # past the largest `i64` and has no answer here. The magnitude of the
 # dividend is taken once, since the restoring loop reads one bit of it
 # per step and negating a negative dividend costs a full carry chain.
+# When unbound, the fallback terminates with the error message.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -15,18 +16,21 @@
 +version 0.0.0
 
 [^num b cant-divide] > div
-  if. > @
-    b.as-bytes.eq 00-00-00-00-00-00-00-00
-    cant-divide "i64 cannot be divided by zero"
-    if.
-      and.
-        num.as-bytes.eq 80-00-00-00-00-00-00-00
-        b.as-bytes.eq FF-FF-FF-FF-FF-FF-FF-FF
+  if?. > @
+    b?.as-bytes?.eq 00-00-00-00-00-00-00-00
+    cant-divide
+      "Can't divide %s by i64 zero".printf
+        *
+          string num.as-decimal
+    if?.
+      and?.
+        num.as-bytes?.eq 80-00-00-00-00-00-00-00
+        b?.as-bytes?.eq FF-FF-FF-FF-FF-FF-FF-FF
       cant-divide "the smallest i64 divided by minus one is past the largest i64"
-      if.
-        eq.
-          and.
-            num.as-bytes.xor b.as-bytes
+      if?.
+        eq?.
+          and?.
+            num.as-bytes?.xor b?.as-bytes
             80-00-00-00-00-00-00-00
           80-00-00-00-00-00-00-00
         plus.
@@ -41,7 +45,7 @@
                       if.
                         shifted.eq 00-00-00-00-00-00-00-00 >> empty
                         m
-                        m.right step >> shifted!
+                        m?.right step >> shifted!
                       empty.if acc (acc.plus step)
                       step.div 2
                 |
@@ -52,24 +56,25 @@
                 00-00-00-00-00-00-00-00
           i64 00-00-00-00-00-00-00-01
         i64 quotient
-  00-00-00-00-00-00-00-01.left i > [i] >> bit
   [^loop index remainder quot] >> looped
     if. > @
       index.lt 0
       quot
       if.
         eq.
-          or. >> carry-out!
-            and. >> both-negative!
-              shifted.and 80-00-00-00-00-00-00-00 >> shifted-sign!
-              subtrahend.and 80-00-00-00-00-00-00-00 >> divisor-sign!
-            and. >> mixed-signs-with-nonneg-trial!
-              shifted-sign.xor divisor-sign >> signs-differ!
-              next-rem.xor 80-00-00-00-00-00-00-00 >> trial-nonnegative!
+          or.
+            and.
+              shifted.and subtrahend
+              80-00-00-00-00-00-00-00
+            and?.
+              and?.
+                shifted.xor subtrahend
+                80-00-00-00-00-00-00-00
+              trial.xor 80-00-00-00-00-00-00-00
           80-00-00-00-00-00-00-00
         loop.looped
           index.minus 1
-          as-bytes. >> next-rem!
+          as-bytes. >> trial!
             plus.
               i64 shifted
               i64 subtrahend
@@ -79,72 +84,89 @@
           index.minus 1
           or. >> shifted!
             remainder.left 1
-            and.
-              dividend.right index
+            and?.
+              dividend?.right index
               00-00-00-00-00-00-00-01
           quot
+    00-00-00-00-00-00-00-01.left i > [i] >> bit
   as-bytes. >> subtrahend!
     plus.
       i64
-        not.
-          if. > [value] >> magnitude
-            eq.
-              value.and 80-00-00-00-00-00-00-00
+        not?.
+          if?. > [value] >> magnitude
+            eq?.
+              value?.and 80-00-00-00-00-00-00-00
               80-00-00-00-00-00-00-00
             as-bytes.
               plus.
-                i64 value.not
+                i64 value?.not
                 i64 00-00-00-00-00-00-00-01
             value
-          | b.as-bytes
+          | b?.as-bytes
       i64 00-00-00-00-00-00-00-01
 
-  eq. ++> can-divide-a-large-dividend
-    4611686018427387904.as-i64.div 2.as-i64
+  eq?. ++> can-divide-a-large-dividend
+    4611686018427387904.as-i64?.div 2.as-i64
     2305843009213693952.as-i64
 
   ++> can-divide-by-one
-    eq. > @
-      dividend.div 1.as-i64
-      dividend
-    -235.as-i64 > dividend
+    eq?. > @
+      numerator?.div 1.as-i64
+      numerator
+    -235.as-i64 > numerator
 
-  lt. ++> can-divide-into-less-than-one
-    1.as-i64.div 5.as-i64
+  eq?. ++> can-divide-i64-with-a-terminator-for-the-error
+    div.
+      i64 00-00-00-00-00-00-00-0D
+      i64 FF-FF-FF-FF-FF-FF-FF-FB
+      T
+    i64 FF-FF-FF-FF-FF-FF-FF-FE
+
+  lt?. ++> can-divide-into-less-than-one
+    1.as-i64?.div 5.as-i64
     1.as-i64
 
-  eq. ++> can-divide-min-by-one
+  eq?. ++> can-divide-min-by-one
     div.
       i64 80-00-00-00-00-00-00-00
       1.as-i64
     i64 80-00-00-00-00-00-00-00
 
-  eq. ++> can-divide-two-negatives
-    -13.as-i64.div -5.as-i64
+  eq?. ++> can-divide-two-negatives
+    -13.as-i64?.div -5.as-i64
     2.as-i64
 
-  eq. ++> can-divide-with-a-remainder
-    13.as-i64.div -5.as-i64
+  eq?. ++> can-divide-with-a-remainder
+    13.as-i64?.div -5.as-i64
     -2.as-i64
 
   eq. ++> can-recover-from-division-by-zero
     i64 00-00-00-00-00-00-00-2A
-    2.as-i64.div
+    2.as-i64?.div
       0.as-i64
-      i64 00-00-00-00-00-00-00-2A > [message]
+      i64 00-00-00-00-00-00-00-2A > [x]
+
+  eq. ++> can-recover-from-division-by-zero-after-reading-the-message
+    i64 00-00-00-00-00-00-00-2A
+    div.
+      i64 80-00-00-00-00-00-00-00
+      0.as-i64
+      seq * > [x]
+        x
+        i64 00-00-00-00-00-00-00-2A
 
   eq. ++> can-recover-from-min-divided-by-minus-one
     i64 00-00-00-00-00-00-00-2A
     div.
       i64 80-00-00-00-00-00-00-00
       -1.as-i64
-      i64 00-00-00-00-00-00-00-2A > [message]
+      i64 00-00-00-00-00-00-00-2A > [x]
 
-  eq. ++> can-truncate-toward-zero
-    -13.as-i64.div 5.as-i64
+  eq?. ++> can-truncate-toward-zero
+    -13.as-i64?.div 5.as-i64
     -2.as-i64
 
-  2.as-i64.div 0.as-i64 --> stops-on-division-by-zero
+  2.as-i64?.div 0.as-i64 --> stops-on-division-by-zero
 
   div. --> stops-on-min-divided-by-minus-one
     i64 80-00-00-00-00-00-00-00

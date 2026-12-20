@@ -10,23 +10,23 @@
 
 [^text items] > joined
   string > @
-    if. >>!
-      items.length.eq 0
+    if?. >>!
+      items?.length?.eq 0
       --
-      if. > [^text acc tup] >> with-delimiter
-        tup.length.eq 0
+      if?. > [^owner acc tup] >> with-delimiter
+        tup?.length?.eq 0
         acc
-        text.with-delimiter
+        owner.with-delimiter
           concat.
             concat.
-              dataized tup.head
+              dataized tup?.head
               delimiter
             acc
-          tup.tail
-      | (dataized items.head) items.tail
+          tup?.tail
+      | (dataized items?.head) items?.tail
   text >> delimiter!
 
-  matches. ++> can-apply-regex-to-a-joined-string
+  matches?. ++> can-apply-regex-to-a-joined-string
     compiled.
       regex.
         "".joined

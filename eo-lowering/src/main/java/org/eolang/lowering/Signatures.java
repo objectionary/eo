@@ -124,7 +124,7 @@ final class Signatures {
         final List<String> found = new ArrayList<>(this.names(place, ""));
         if (found.size() != 1 || !this.answers.value().nodes(
             String.format(
-                "%1$s/*[not(self::is or self::set or self::reduced or %2$s)] | %1$s/set/*[not(self::is or %2$s)]",
+                "%1$s/*[not(self::is or self::set or self::reduced or self::least or %2$s)] | %1$s/set/*[not(self::is or %2$s)]",
                 String.format("/answers/o[@loc='%s']", place),
                 "self::terminator or self::unknown"
             )

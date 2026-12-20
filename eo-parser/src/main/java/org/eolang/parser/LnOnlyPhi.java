@@ -38,7 +38,9 @@ import java.util.List;
  * vertical application arguments (§4.5) — {@code foo > [x] > bar} with
  * a body block is {@code [x] > bar} whose φ is {@code foo} applied to
  * that block. With horizontal args the φ is already a full application
- * and the line is {@link Openness#HCOMPLETED} — no body is accepted.
+ * and the line is {@link Openness#HCOMPLETED} — no body is accepted but
+ * a {@code <T} alternative of the φ (§3.17), which is why the φ
+ * {@code <o>} stays open until the level closes, whatever its openness.
  * A parenthesised φ counts as a full application too, so that a pair of
  * parentheses cannot turn a closed φ into an open one: {@code (foo x) >
  * [y] > bar} accepts no body, exactly as {@code foo x > [y] > bar} does
@@ -53,7 +55,7 @@ import java.util.List;
  * {@link Openness#OPEN} and flags the level {@link Level#star()}, so its
  * deeper-indent lines are absorbed into a {@code Φ.tuple} as §3.9 does
  * for a bare {@link LnCompactTuple} rather than
- * {@link Lhs#bare(Tokens, Value, boolean)} reading the {@code *} as a
+ * {@link Lhs#bare()} reading the {@code *} as a
  * completed empty-tuple argument.</p>
  *
  * <p>This iteration accepts identifier and root LHS heads with
@@ -160,14 +162,9 @@ final class LnOnlyPhi implements Line {
             suffix.attribute(this.span.line(), this.span.indent()),
             this.span.line(), this.span.indent()
         );
-        if (!suffix.handle().isEmpty()) {
-            emit.local(suffix.handle());
-        }
-        if (suffix.constant()) {
-            emit.constant();
-        }
+        new Marked(emit, suffix).apply();
         this.emitVoids(emit, params, origin);
-        this.emitPhi(emit, tokens, stack.top().openness() == Openness.OPEN);
+        this.emitPhi(emit, tokens);
     }
 
     private Tokens slot(
@@ -175,27 +172,15 @@ final class LnOnlyPhi implements Line {
     ) {
         final Lhs lhs = new Lhs(inner);
         final int stars = lhs.stars();
-        final Tokens tokens = lhs.tokens(stars);
-        final boolean open;
-        final boolean reversed;
-        if (stars >= 0) {
-            open = true;
-            reversed = false;
-        } else {
-            final Value head = tokens.readValue();
-            reversed = tokens.reversedAhead(head);
-            open = lhs.bare(tokens, head, reversed);
-        }
-        final Level level = this.transition(stack, suffix, open, emit);
-        if (!reversed) {
+        final Level level = this.transition(stack, suffix, stars >= 0 || lhs.bare(), emit);
+        if (stars >= 0 || !lhs.reversed()) {
             level.consumeReceiver();
         }
-        tokens.seek(0);
         if (stars >= 0) {
             level.compact(stars);
             level.markStar();
         }
-        return tokens;
+        return lhs.tokens(stars);
     }
 
     private static int shorthandArrow(final String body) {
@@ -217,16 +202,13 @@ final class LnOnlyPhi implements Line {
         }
     }
 
-    private void emitPhi(final Emit emit, final Tokens tokens, final boolean open) {
+    private void emitPhi(final Emit emit, final Tokens tokens) {
         Emissions.expression(emit, "φ", tokens, this.span.line());
         if (!tokens.atEnd()) {
             throw new ParseError(
                 this.span.line(), this.span.indent() + tokens.cursor(),
                 "unexpected content in the body of an only-phi formation"
             );
-        }
-        if (!open) {
-            emit.close();
         }
     }
 

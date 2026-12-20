@@ -29,7 +29,7 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
     threadSafe = true,
     requiresDependencyResolution = ResolutionScope.COMPILE
 )
-public final class MjParse extends MjSafe {
+public final class MjParse extends MjOptions {
 
     /**
      * Ctor.
@@ -45,7 +45,8 @@ public final class MjParse extends MjSafe {
                 tojos,
                 this.target.toPath(),
                 this.sourcesDir.toPath(),
-                this.caching(Parsing.CACHE)
+                this.caching(Parsing.CACHE),
+                this.parseTests
             ).exec();
         }
     }

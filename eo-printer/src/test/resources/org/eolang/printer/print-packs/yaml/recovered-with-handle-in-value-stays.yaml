@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# #10281: a value with a handle of its own keeps the long recovered layout,
+# since under <T the handle would bind the whole recovered object instead.
+penalties:
+  INDENT: 2
+  BRACKET: 19
+  EXCESS: 3
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [] > main
+    seq * > @
+      recovered
+        scope >> value!
+        true
+      value

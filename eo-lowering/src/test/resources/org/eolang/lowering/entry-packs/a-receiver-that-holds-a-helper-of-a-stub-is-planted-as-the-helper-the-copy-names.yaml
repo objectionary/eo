@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The `ρ` of `inner` holds `factor`, a helper the parser lifted out of
+# `sine`, and `sine` has a stub, so the copy names the helper with a trailing
+# 🌵. That `ρ` is planted as `factor`, by the name the copy gives it, with
+# its own `ρ` planted as `sine` and its `depth` as a number. Whether a
+# formation gets an entry is settled before the stubs are, so it is settled
+# without walking to the helper.
+eo:
+  sine.eo: |
+    +package number
+
+    [^num] > sine
+      num.plus > @
+        factor 1
+      [^num depth] >> factor
+        inner 2 > @
+        [^f k] > inner
+          k.plus f.depth > @
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+  app.eo: |
+    [] > app
+      5.sine > used
+xmir:
+  - "//o[@name='e3' and @base='.inner']/o[1][starts-with(@base, '.a🌵') and ends-with(@base, '🌵')]/o[1][@base='.sine']/o[1][@base='Φ.number']"
+  - "//o[@name='e3']/o[1]/o[2][@base='Φ.number' and @as='v🌵depth']"
+  - "//o[@name='e3']/o[2][@base='Φ.number' and @as='v🌵k']"
+voids:
+  - "𝜎4\t3\tρ.ρ.ρ\tnumber"
+  - "𝜎5\t3\tρ.v🌵depth\tnumber"
+  - "𝜎6\t3\tv🌵k\tnumber"
+stubs:
+  - "L_number_sine\tΦ.number.sine\tΦ.number.sine\tρ:number"

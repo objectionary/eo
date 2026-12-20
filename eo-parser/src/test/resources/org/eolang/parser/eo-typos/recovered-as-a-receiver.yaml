@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+line: 3
+message: |-
+  a `<T` alternative cannot be the receiver of a reversed dispatch
+input: |
+  [] > foo
+    if. > @
+      x <T
+      1
+      2

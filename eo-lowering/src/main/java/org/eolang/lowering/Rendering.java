@@ -19,9 +19,9 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.cactoos.Proc;
-import org.cactoos.Text;
 import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
@@ -61,11 +61,20 @@ import org.cactoos.text.TextOf;
  * only by the stylesheet {@code rendering.xsl}, one protocol at a time.
  * This class only finds what the stylesheet needs to know about the
  * entry: its number, its locator, the top object it is inside, and the
- * package of that object. The stylesheet also reads {@code rows.tsv},
- * which {@link Planting} writes: a symbol that the λ of a row made is
- * turned into a call of the object the row is about, with its inputs
+ * package of that object. The stylesheet also reads {@code stubs.tsv},
+ * which {@link Planting} writes: a symbol that the λ of a stub made is
+ * turned into a call of the object the stub is about, with its inputs
  * wrapped back into their types, and that call dataizes the object,
- * whether it became an atom or stayed in EO.</p>
+ * whether it became an atom or stayed in EO. The entries of the objects
+ * with stubs are rendered before all the others, each after the stubs it
+ * fires, as {@link Ordered} puts them, and when the protocol of
+ * such an object comes down to one expression of operations over the
+ * inputs of the stub, the stylesheet gives that expression back, and every
+ * later entry computes a symbol of that stub by it, with no object built.
+ * Such an expression stays in use even when the atom of its own entry is
+ * dropped later, because two entries ask for one class: it is made of the
+ * protocol, which is right all the same. The list of rendered entries
+ * keeps the order of the entries.</p>
  *
  * <p>An entry that phino did not run has no protocol, so it is skipped.
  * When the stylesheet finds that an entry is a taint, this class only
@@ -81,19 +90,12 @@ import org.cactoos.text.TextOf;
  * the top object only, so two entries may ask for one class. Each of them
  * is a taint then, since javac would find only one of the two.</p>
  *
- * <p>The atom gives back the result of the body inside the object the
- * protocol names around it, when the answer of the run for the body is an
- * object of the world applied to its {@code φ} alone: a string, for
- * example, is {@code Φ.string} applied to its bytes again. Otherwise the
- * atom gives the result back as the object it is when that result is a
- * copy of another object, and as plain data when the atom computed it.
- * Plain data has no object around it, so a string or an {@code i16}, for
- * example, would lose every attribute of its own. This is why, when the
- * result is plain data the protocol names no object around, this stage
- * asks the tables of {@code eo:infer} what the body gives, and an
- * entry whose body is not a number, a bool or bytes is a taint. The tables
- * must be there before the stage starts, even though most entries never
- * ask them.</p>
+ * <p>The atom preserves the object around computed data. The protocol
+ * can name an object applied to its {@code φ} or to a named byte input.
+ * The renderer checks the source of a named input to confirm the object
+ * dataizes to that input before rebuilding it. Copies keep their own
+ * attributes. An entry stays in EO when the atom cannot rebuild the
+ * result object.</p>
  *
  * <p>Every {@code T} of the copies is a copy of {@code throw} by now, see
  * {@link Pruning}. phino stops at the λ of {@code throw}, since nothing
@@ -122,16 +124,10 @@ import org.cactoos.text.TextOf;
  * where the message is an object.</p>
  *
  * @since 0.64.0
- * @todo #9248:45min Put the object around a root that comes out of an
- *  {@code if} or a dispatch. The protocol names the object around the root
- *  only when the answer of the run for the body is that object applied to
- *  its {@code φ}. The body of {@code Φ.bytes.as-i8} is an {@code if} whose
- *  branch is {@code i8} applied to the void {@code data}, so its atom
- *  returns the void bare, as bytes, and the {@code i8} around it is lost.
- *  A body that copies a decorator of a string, like {@code separator.joined
- *  parts}, is a taint now for the same reason. Once phino names, in the
- *  dataization of the entry, the object each root reduced to, read the
- *  object around the root there as well.
+ * @todo #9248:45min Recover the object around each branch of an
+ *  {@code if} when the branches return different objects. Inference
+ *  names the possible results of the whole body. Once phino names the
+ *  object each root reduced to, read it from that branch of the protocol.
  */
 final class Rendering implements Proc<Path> {
 
@@ -190,22 +186,27 @@ final class Rendering implements Proc<Path> {
             "/org/eolang/lowering/rendering.xsl"
         ).with(new Hrefs())
             .with("voids", home.resolve("voids.tsv").toUri().toString())
-            .with("rows", home.resolve("rows.tsv").toUri().toString())
-            .with("inference", this.tables.toUri().toString());
+            .with("stubs", home.resolve("stubs.tsv").toUri().toString())
+            .with("inference", this.tables.toUri().toString()).with(
+                "sources",
+                tops.entrySet().stream()
+                    .map(entry -> String.format("%s\t%s", entry.getKey(), entry.getValue().toUri()))
+                    .collect(Collectors.joining(System.lineSeparator()))
+            );
         final Path atoms = new Seqdir(home, 1).dirs().once("atoms");
         Rendering.clean(atoms);
         final Collection<String> rendered = new ArrayList<>(0);
         final Map<String, Collection<String>> claims = new HashMap<>(0);
         final Collection<String> tainted = new ArrayList<>(0);
-        for (final String row : new Filtered<>(
-            line -> !line.isEmpty(),
-            new Mapped<>(Text::asString, new Split(new TextOf(entries), "\\R"))
-        )) {
+        final Collection<String> lines = Rendering.lines(entries);
+        final Collection<String> folds = new ArrayList<>(0);
+        for (final String row : new Ordered(home.resolve("stubs.tsv"), protocols, lines)) {
             final String[] cells = row.split("\t", -1);
             final Path protocol = protocols.resolve(new Locator(cells[1]).protocol());
             if (Files.exists(protocol)) {
                 final String top = Rendering.top(tops, cells[1]);
                 final XML out = sheet
+                    .with("folds", String.join("", folds))
                     .with("number", cells[0])
                     .with("locator", cells[1])
                     .with("top", top)
@@ -228,6 +229,7 @@ final class Rendering implements Proc<Path> {
                         out.xpath("/rendered/atom/text()").get(0).getBytes(StandardCharsets.UTF_8)
                     );
                     rendered.add(String.format("%s%n", row));
+                    folds.addAll(Rendering.folds(out));
                     claims.computeIfAbsent(
                         out.xpath("/rendered/atom/@file").get(0), key -> new ArrayList<>(1)
                     ).add(String.format("%s%n", row));
@@ -251,7 +253,13 @@ final class Rendering implements Proc<Path> {
         tainted.addAll(this.unshared(atoms, claims, rendered));
         Files.write(
             home.resolve("rendered.tsv"),
-            String.join("", rendered).getBytes(StandardCharsets.UTF_8)
+            String.join(
+                "",
+                new Filtered<>(
+                    rendered::contains,
+                    new Mapped<>(line -> String.format("%s%n", line), lines)
+                )
+            ).getBytes(StandardCharsets.UTF_8)
         );
         this.summarize(atoms, rendered, tainted, System.currentTimeMillis() - start);
     }
@@ -307,6 +315,39 @@ final class Rendering implements Proc<Path> {
             }
         }
         return dropped;
+    }
+
+    private static Collection<String> folds(final XML out) {
+        return new ListOf<>(
+            new Mapped<>(
+                fold -> String.format(
+                    "%s\t%s\t%s\t%s%n",
+                    fold.xpath("@λ").get(0),
+                    fold.xpath("@type").get(0),
+                    fold.xpath("@args").get(0),
+                    fold.xpath("text()").get(0)
+                ),
+                out.nodes("/rendered/fold")
+            )
+        );
+    }
+
+    private static Collection<String> lines(final Path table) {
+        final Collection<String> lines;
+        if (Files.exists(table)) {
+            lines = new ListOf<>(
+                new Filtered<>(
+                    line -> !line.isEmpty(),
+                    new Mapped<>(
+                        line -> line.asString().replaceFirst("^([^\\t]*\\t[^\\t]*)\\t.*$", "$1"),
+                        new Split(new TextOf(table), "\\R")
+                    )
+                )
+            );
+        } else {
+            lines = new ListOf<>();
+        }
+        return lines;
     }
 
     private static String top(final Map<String, Path> tops, final String locator) {

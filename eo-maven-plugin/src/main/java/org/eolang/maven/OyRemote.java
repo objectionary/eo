@@ -4,7 +4,6 @@
  */
 package org.eolang.maven;
 
-import com.jcabi.aspects.RetryOnFailure;
 import com.jcabi.log.Logger;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,7 +15,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.concurrent.TimeUnit;
 import org.cactoos.Input;
 import org.cactoos.iterable.IterableOf;
 
@@ -169,7 +167,6 @@ final class OyRemote implements Objectionary {
         return new IterableOf<>();
     }
 
-    @RetryOnFailure(delay = 1L, unit = TimeUnit.SECONDS)
     private boolean exists(final URL url) throws IOException {
         final int code = this.send(url, HttpResponse.BodyHandlers.discarding()).statusCode();
         if (code == HttpURLConnection.HTTP_CLIENT_TIMEOUT || code == 429
@@ -189,7 +186,6 @@ final class OyRemote implements Objectionary {
         return code >= HttpURLConnection.HTTP_OK && code < HttpURLConnection.HTTP_BAD_REQUEST;
     }
 
-    @RetryOnFailure(delay = 1L, unit = TimeUnit.SECONDS)
     private InputStream fetch(final String name, final URL url) throws IOException {
         final HttpResponse<InputStream> response;
         try {

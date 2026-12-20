@@ -1,7 +1,7 @@
 # Returns the string repeated `times` times.
 # If `times` is not a finite non-negative integer (negative, fractional, nan
-# or infinite), the `cant-repeat` fallback is returned,
-# or the terminator when unbound.
+# or infinite), `cant-repeat` takes an error message.
+# When unbound, it terminates with that message.
 # If `times` == 0, empty text is returned.
 
 +architect yegor256@gmail.com
@@ -15,27 +15,28 @@
   if. > @
     or.
       0.gt times
-      times.is-integer.not
+      times?.is-integer?.not
     cant-repeat
-      times.is-finite.if
+      if?.
+        times?.is-finite
         "Can't repeat text %f times".printf
           * times
         "Can't repeat text %s times".printf
           *
-            string times.as-scientific
+            string times?.as-scientific
     string
-      [^text n] >> rec-repeated
+      [^owner n] >> rec-repeated
         if. > @
           0.eq n
           --
           if.
             0.eq
-              n.mod 2
+              n?.mod 2
             twice
             concat.
               half.concat >> twice
-                text.rec-repeated (n.div 2).floor >> half!
-              text.text.as-bytes
+                owner.rec-repeated (n?.div 2)?.floor >> half!
+              owner.text.as-bytes
       | times
 
   eq. ++> can-format-the-error-message-of-a-negative-count
@@ -54,19 +55,19 @@
     "recovered"
     "x".repeated
       -1
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-a-non-integer-count
     "recovered"
     "x".repeated
       2.5
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-an-infinite-count
     "recovered"
     "x".repeated
       pinf
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-repeat-a-text-five-times
     "heyheyheyheyhey"
@@ -78,9 +79,15 @@
 
   eq. ++> can-repeat-a-text-twenty-thousand-times
     20000
-    size.
-      as-bytes.
+    size?.
+      as-bytes?.
         "x".repeated 20000
+
+  eq. ++> can-repeat-a-text-with-a-terminator-for-the-error
+    "xxx"
+    "x".repeated
+      3
+      T
 
   eq. ++> can-repeat-a-text-zero-times
     ""

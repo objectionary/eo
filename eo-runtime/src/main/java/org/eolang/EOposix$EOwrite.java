@@ -25,7 +25,7 @@ public final class EOposix$EOwrite extends PhDefault implements Atom {
         super(
             new Attrs(
                 new Attr("descriptor"),
-                new Attr("buffer"),
+                new Attr("payload"),
                 new Attr("size")
             )
         );
@@ -33,7 +33,7 @@ public final class EOposix$EOwrite extends PhDefault implements Atom {
 
     @Override
     public Phi lambda() {
-        final byte[] chunk = new Portion(this.free("buffer"), this.expected("size")).it();
+        final byte[] chunk = new Portion(this.free("payload"), this.expected("size")).it();
         return new Data.ToPhi(
             CStdLib.INSTANCE.write(
                 new Int(this.expected("descriptor")).it(), chunk, chunk.length

@@ -7,8 +7,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - /object[count(//o[@name='k🌵'])=2]
-  - //o[@name='rec']//o[starts-with(@name,'c🌵')]/o[@name='φ' and @base='ξ.ρ.k🌵']/o[@base='.plus']/o[@as='α0' and @base='ξ.ρ.ρ.other' and count(o)=2]/o[@as='α1']/o[@name='φ' and @base='ξ.r🌵']
-  - //o[@name='main']/o[@name='φ' and @base='ξ.rec']/o[@as='α1']/o[@name='φ' and @base='ξ.r🌵']
+  - //o[@name='rec🌵cps']//o[starts-with(@name,'c🌵')]/o[@name='φ' and @base='ξ.ρ.k🌵']/o[@base='.plus']/o[@as='α0' and @base='ξ.ρ.ρ.other🌵cps' and count(o)=2]/o[@as='α1']/o[@name='φ' and @base='ξ.r🌵']
+  - //o[@name='main']/o[@name='φ' and @base='ξ.rec🌵cps']/o[@as='α1']/o[@name='φ' and @base='ξ.r🌵']
 input: |
   [] > main
     [i] > rec

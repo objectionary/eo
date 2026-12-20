@@ -5,6 +5,7 @@
 package org.eolang;
 
 import com.yegor256.Together;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -13,11 +14,20 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test case for {@link PhTerminator}.
+ *
+ * <p>A {@code printf} refusal is a terminator, and the message is its cause.
+ * EO cannot read a cause, so the wording of {@code %d} and {@code %f}
+ * refusals is checked here, by forcing the terminator.</p>
+ *
+ * <p>So is the reason of an {@code i64} or {@code u64} divided by zero with
+ * {@code cant-divide} left unbound, which names the exact dividend. Such a
+ * division may outlive {@code eo.deadline}, so it gets its own timeout.</p>
  *
  * @since 0.73.1
  */
@@ -192,6 +202,109 @@ final class PhTerminatorTest {
     }
 
     @Test
+    void reportsAStringAsNotANumber() {
+        MatcherAssert.assertThat(
+            "printf must identify a short datum as not a number",
+            PhTerminatorTest.failure(new Data.ToPhi("x")),
+            Matchers.allOf(
+                Matchers.endsWith(PhTerminatorTest.notNumber("78")),
+                Matchers.not(Matchers.containsString("non-finite"))
+            )
+        );
+    }
+
+    @Test
+    void reportsAnEmptyDatumAsNotANumber() {
+        MatcherAssert.assertThat(
+            "printf must identify an empty datum as not a number",
+            PhTerminatorTest.failure(new Data.ToPhi("")),
+            Matchers.endsWith(PhTerminatorTest.notNumber(""))
+        );
+    }
+
+    @Test
+    void reportsANineByteDatumAsNotANumber() {
+        MatcherAssert.assertThat(
+            "printf must identify a nine-byte datum as not a number",
+            PhTerminatorTest.failure(new Data.ToPhi("xxxxxxxxx")),
+            Matchers.endsWith(
+                PhTerminatorTest.notNumber(
+                    "78-78-78-78-78-78-78-78-78"
+                )
+            )
+        );
+    }
+
+    @Test
+    void keepsFormattingAFiniteNumber() {
+        MatcherAssert.assertThat(
+            "printf must keep formatting an eight-byte finite number",
+            new Dataized(
+                PhTerminatorTest.formatted(new Data.ToPhi(1.25))
+            ).take(String.class),
+            Matchers.equalTo("1.250000")
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        doubles = {
+            Double.NaN,
+            Double.POSITIVE_INFINITY,
+            Double.NEGATIVE_INFINITY
+        }
+    )
+    void keepsTheNonFiniteReason(final double number) {
+        MatcherAssert.assertThat(
+            "printf must preserve the reason for a non-finite number",
+            PhTerminatorTest.failure(new Data.ToPhi(number)),
+            Matchers.endsWith(
+                "Can't write a non-finite number as a fixed-point decimal"
+            )
+        );
+    }
+
+    @Test
+    @Timeout(30L)
+    void namesTheExactSignedDividendDividedByZero() {
+        MatcherAssert.assertThat(
+            "the smallest i64 divided by zero is not named exactly in the reason",
+            Assertions.assertThrows(
+                ExFailure.class,
+                () -> new Dataized(
+                    new PhApplication(
+                        new Data.ToPhi(
+                            new byte[]{(byte) 0x80, 0, 0, 0, 0, 0, 0, 0}
+                        ).take("as-i64").take("div").copy(),
+                        "b", new Data.ToPhi(new byte[8]).take("as-i64")
+                    )
+                ).take()
+            ).getMessage(),
+            Matchers.endsWith("; Can't divide -9223372036854775808 by i64 zero")
+        );
+    }
+
+    @Test
+    @Timeout(30L)
+    void namesTheExactUnsignedDividendDividedByZero() {
+        final byte[] max = new byte[8];
+        Arrays.fill(max, (byte) 0xFF);
+        MatcherAssert.assertThat(
+            "the largest u64 divided by zero is not named exactly in the reason",
+            Assertions.assertThrows(
+                ExFailure.class,
+                () -> new Dataized(
+                    new PhApplication(
+                        new Data.ToPhi(max).take("as-u64").take("div").copy(),
+                        "b", new Data.ToPhi(new byte[8]).take("as-u64")
+                    )
+                ).take()
+            ).getMessage(),
+            Matchers.endsWith("; Can't divide FF-FF-FF-FF-FF-FF-FF-FF by u64 zero")
+        );
+    }
+
+    @Test
     void keepsDispatchArgumentsOutOfTheCause() {
         MatcherAssert.assertThat(
             "a terminator reached by a dispatch names the argument it got, not the termination",
@@ -235,11 +348,13 @@ final class PhTerminatorTest {
     }
 
     @Test
-    void rejectsPutByName() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> new PhTerminator().put("cause", new Data.ToPhi("nope")),
-            "putting into the terminator by name, even cause, must abort"
+    void takesCauseByName() {
+        final Phi term = new PhTerminator();
+        term.put("x", new Data.ToPhi("named reason"));
+        MatcherAssert.assertThat(
+            "putting into the terminator by name must keep the object as its cause, but it doesnt",
+            Assertions.assertThrows(ExFailure.class, () -> new Dataized(term).take()).getMessage(),
+            Matchers.equalTo("named reason")
         );
     }
 
@@ -275,6 +390,27 @@ final class PhTerminatorTest {
             "a lazy dispatch that yields a terminator must resolve to a PhTerminator lazily",
             new PhDispatch(new PhDefault(), "missing").normalized(),
             Matchers.instanceOf(PhTerminator.class)
+        );
+    }
+
+    private static Phi formatted(final Phi argument) {
+        return new PhApplication(
+            new Data.ToPhi("%f").take("printf").copy(),
+            "args", new Data.ToPhi(new Phi[]{argument})
+        );
+    }
+
+    private static String failure(final Phi argument) {
+        return Assertions.assertThrows(
+            ExAbstract.class,
+            new Dataized(PhTerminatorTest.formatted(argument))::take
+        ).getMessage();
+    }
+
+    private static String notNumber(final String bytes) {
+        return String.format(
+            "The argument %s is not a number, the %%f conversion takes an eight-byte number",
+            bytes
         );
     }
 }

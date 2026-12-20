@@ -35,7 +35,7 @@ import org.eolang.cache.GlobalCache;
  * <li>the home directory itself holds the world and the other files that
  * are made on the way to it, among them {@code atoms.yaml}, the table of
  * the operations phino may write down, where every formation that the
- * planting gave a row to stands after the atoms of the library;</li>
+ * planting gave a stub to stands after the atoms of the library;</li>
  * <li>{@code 1-planting}, inside the home directory, holds the copies of the
  * sources, without the tests, and with every {@code T} turned into a copy
  * of {@code throw};</li>
@@ -107,8 +107,7 @@ public final class Lowering {
     private final int loops;
 
     /**
-     * The time that one run of phino on one entry may take before it is
-     * stopped.
+     * The time budget shared by the Phino runs on one entry.
      */
     private final Duration budget;
 
@@ -131,7 +130,7 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time that one run of phino may take before it is stopped
+     * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
      * @checkstyle ParameterNumberCheck (10 lines)
      */
@@ -161,7 +160,7 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time that one run of phino may take before it is stopped
+     * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
      * @checkstyle ParameterNumberCheck (10 lines)
      */
@@ -189,7 +188,7 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time that one run of phino may take before it is stopped
+     * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
      */
     Lowering(

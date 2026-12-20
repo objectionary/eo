@@ -55,9 +55,10 @@ final class MjPullTest {
             "[] > main",
             "  Q.stdout > @",
             "    \"I am 18 years old\""
-            )
-            .with("objectionary", new ScalarOf<>(() -> new OyRemote(new ChRemote("master"))))
-            .execute(new PpPull());
+            ).with(
+                "objectionary",
+                new ScalarOf<>(() -> new OyRetried(new OyRemote(new ChRemote("master"))))
+            ).execute(new PpPull());
         MatcherAssert.assertThat(
             "PullMojo should have pulled from probes, but it didn't",
             MjPullTest.exists(temp, this.stdout()),

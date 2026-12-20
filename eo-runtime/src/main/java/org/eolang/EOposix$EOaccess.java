@@ -24,7 +24,7 @@ public final class EOposix$EOaccess extends PhDefault implements Atom {
     public EOposix$EOaccess() {
         super(
             new Attrs(
-                new Attr("path"),
+                new Attr("pathname"),
                 new Attr("mode")
             )
         );
@@ -34,7 +34,7 @@ public final class EOposix$EOaccess extends PhDefault implements Atom {
     public Phi lambda() {
         return new Data.ToPhi(
             CStdLib.INSTANCE.access(
-                new Cstring(this.expected("path")).it(),
+                new Cstring(this.expected("pathname")).it(),
                 new Int(this.expected("mode")).it()
             )
         );

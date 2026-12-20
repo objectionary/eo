@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of keep gets an oak in x and another gets a pine. Keep hands x to
+# the atom grab, whose code is Java, but the void of grab carries the bare
+# type variable A, so grab never asks it anything. Keep asks x nothing, and
+# the least of x is the empty formation.
+sources:
+  oak.eo: |
+    [] > oak
+  pine.eo: |
+    [] > pine
+  grab.eo: |
+    [] > grab /A
+      ? > what /A
+  keep.eo: |
+    [x] > keep
+      grab x > @
+  app.eo: |
+    [] > app
+      keep oak > first
+      keep pine > second
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+answers:
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.pine']
+  - /answers/o[@loc='Φ.keep.v🌵x']/least[@loc='[]']

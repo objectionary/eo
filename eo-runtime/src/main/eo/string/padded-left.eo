@@ -5,7 +5,7 @@
 # or longer is returned unchanged.
 # If `width` is not a finite non-negative integer (negative, fractional, nan
 # or infinite), or `fill` is not a single character, the `cant-pad` fallback
-# is returned, or the terminator when unbound.
+# takes an error message. When unbound, it terminates with that message.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -19,24 +19,25 @@
     or.
       or.
         0.gt width
-        width.is-integer.not
+        width?.is-integer?.not
       not.
         1.eq fill.length
     cant-pad
-      width.is-finite.if
+      if?.
+        width?.is-finite
         "Can't pad text to %f characters with %s".printf
           * width fill
         "Can't pad text to %s characters with %s".printf
           *
-            string width.as-scientific
+            string width?.as-scientific
             fill
-    if.
-      width.gt
-        text.length >> len!
+    if?.
+      width?.gt
+        number text.length! >> len
       string
-        concat.
-          as-bytes.
-            fill.repeated (width.minus len).as-number cant-pad
+        concat?.
+          as-bytes?.
+            fill.repeated (width?.minus len)?.as-number cant-pad
           text.as-bytes
       text
 
@@ -66,6 +67,13 @@
       5
       " "
 
+  eq. ++> can-pad-left-with-a-terminator-for-the-error
+    "0042"
+    "42".padded-left
+      4
+      "0"
+      T
+
   eq. ++> can-pad-with-leading-zeros
     "0042"
     "42".padded-left
@@ -77,28 +85,28 @@
     "y".padded-left
       5
       "ab"
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-a-negative-width-when-padding-left
     "recovered"
     "y".padded-left
       -1
       "x"
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-a-non-integer-width-when-padding-left
     "recovered"
     "y".padded-left
       2.5
       "x"
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-recover-from-an-infinite-width-when-padding-left
     "recovered"
     "y".padded-left
       pinf
       "x"
-      "recovered" > [message]
+      "recovered" > [x]
 
   eq. ++> can-return-a-longer-text-unchanged-when-padding-left
     "hello"

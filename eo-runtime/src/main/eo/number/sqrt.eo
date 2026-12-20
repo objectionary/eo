@@ -4,10 +4,18 @@
 # The half power goes through a logarithm and an exponential, both of which
 # lose digits as the exponent of the receiver grows, so at `1e300` only
 # fourteen of the sixteen digits a double holds are right. One Heron step
-# takes that seed to the last place: the step squares the relative error, and
-# an error of `1e-14` squared is far below what a double can tell apart. A
-# seed that is zero, infinite or nan has nothing to polish and is the answer
-# already.
+# brings that seed within a unit in the last place, as it squares the
+# relative error, but it rounds twice and misses the last place for about a
+# quarter of all doubles (#10220). A second step takes the root to the last
+# place: it splits the root into two halves of twenty-six bits, as Dekker
+# does, to find the residual `arg - root * root` exactly, and moves the root
+# by that residual over twice the root. The move always overshoots the true
+# root a little, so it is shortened by a relative `2^-52`, or else a root
+# just under a power of two lands exactly between two doubles and rounds up.
+# A receiver above `2^1000` or below `2^-960` is scaled by `2^-600` or
+# `2^600` first, so that the square neither overflows nor loses its foot to
+# underflow. A seed that is zero, infinite or nan has nothing to polish and
+# is the answer already.
 #
 # `arg` says that the receiver is not a number itself, rather than letting
 # the comparison with zero blame its own `b`, which is an attribute the
@@ -21,26 +29,58 @@
 +version 0.0.0
 
 [^num] > sqrt
-  if. > @
-    lt.
+  if?. > @
+    lt?.
       if. >> arg
         num.as-bytes.size.eq 8
         number num.as-bytes
         T "the 'ρ' attribute must be a number"
       0
     nan
-    if.
-      arg.as-bytes.eq 80-00-00-00-00-00-00-00
+    if?.
+      arg?.as-bytes?.eq 80-00-00-00-00-00-00-00
       arg
-      if.
-        seed.is-finite.and
-          gt.
-            arg.power 0.5 >> seed
-            0
-        div.
-          seed.plus
-            arg.div seed
-          2
+      if?.
+        and?.
+          is-finite?.
+            arg?.power 0.5 >> seed
+          seed?.gt 0
+        times?.
+          plus?.
+            div?. >> root
+              div?.
+                seed?.plus
+                  arg?.div seed
+                2
+              scale
+            minus?.
+              div?. >> step
+                minus?.
+                  minus?.
+                    arg?.div
+                      times?.
+                        if?. >> scale
+                          arg?.gt 1.0715086071862673e301
+                          2.037035976334486e90
+                          if?. (arg?.lt 1.0261342003245941e-289) 4.909093465297727e-91 1
+                        scale
+                    root?.times root >> square
+                  plus?.
+                    plus?.
+                      minus?.
+                        times?.
+                          minus?. >> top
+                            root?.times 134217729 >> spread
+                            spread?.minus root
+                          top
+                        square
+                      times?. (top?.times foot) 2
+                    times?.
+                      root?.minus top >> foot
+                      foot
+                root?.times 2
+              step?.abs?.times 2.220446049250313e-16
+          scale
         seed
 
   lt. ++> can-approximate-a-square-root-of-four
@@ -53,39 +93,60 @@
       0.minus 0.sqrt
     1.0e-11
 
-  -0.1.sqrt.is-nan ++> can-return-nan-for-a-square-root-of-a-negative
+  -0.1.sqrt?.is-nan ++> can-return-nan-for-a-square-root-of-a-negative
 
-  nan.sqrt.is-nan ++> can-return-nan-for-a-square-root-of-nan
+  nan.sqrt?.is-nan ++> can-return-nan-for-a-square-root-of-nan
 
-  ninf.sqrt.is-nan ++> can-return-nan-for-a-square-root-of-negative-infinity
+  ninf.sqrt?.is-nan ++> can-return-nan-for-a-square-root-of-negative-infinity
 
-  lt. ++> can-take-a-square-root-of-a-half
-    abs.
-      0.25.sqrt.minus 0.5
+  eq?. ++> can-take-a-square-root-just-below-a-power-of-four
+    3.9999999999999996.sqrt
+    1.9999999999999998
+
+  eq?. ++> can-take-a-square-root-just-below-a-tiny-power-of-four
+    8.900295434028805e-308.sqrt
+    2.9833362924800824e-154
+
+  lt?. ++> can-take-a-square-root-of-a-half
+    abs?.
+      0.25.sqrt?.minus 0.5
     1.0e-9
 
-  1.0e300.sqrt.eq 1.0e150 ++> can-take-a-square-root-of-a-huge-magnitude
+  1.0e300.sqrt?.eq 1.0e150 ++> can-take-a-square-root-of-a-huge-magnitude
 
-  1.0e-300.sqrt.eq 1.0e-150 ++> can-take-a-square-root-of-a-tiny-magnitude
+  eq?. ++> can-take-a-square-root-of-a-large-receiver-to-the-last-place
+    6.1513506433254055e34.sqrt
+    248019165455522912
 
-  lt. ++> can-take-a-square-root-of-four
-    abs.
-      4.sqrt.minus 2
+  1.0e-300.sqrt?.eq 1.0e-150 ++> can-take-a-square-root-of-a-tiny-magnitude
+
+  lt?. ++> can-take-a-square-root-of-four
+    abs?.
+      4.sqrt?.minus 2
     1.0e-9
 
-  eq. ++> can-take-a-square-root-of-negative-zero-preserving-sign
-    0.neg.sqrt.as-bytes
+  eq?. ++> can-take-a-square-root-of-negative-zero-preserving-sign
+    0.neg.sqrt?.as-bytes
     80-00-00-00-00-00-00-00
 
-  1.sqrt.eq 1 ++> can-take-a-square-root-of-one
+  1.sqrt?.eq 1 ++> can-take-a-square-root-of-one
 
-  pinf.sqrt.eq pinf ++> can-take-a-square-root-of-positive-infinity
+  pinf.sqrt?.eq pinf ++> can-take-a-square-root-of-positive-infinity
 
-  1.0e308.sqrt.eq 1.0e154 ++> can-take-a-square-root-of-the-largest-power-of-ten
+  eq?. ++> can-take-a-square-root-of-ten-to-the-last-place
+    10.sqrt
+    3.1622776601683795
 
-  lt. ++> can-take-a-square-root-of-two
-    abs.
-      2.sqrt.minus 1.4142135623730951
-    1.0e-9
+  eq?. ++> can-take-a-square-root-of-the-largest-double
+    1.7976931348623157e308.sqrt
+    1.3407807929942596e154
 
-  0.sqrt.eq 0 ++> can-take-a-square-root-of-zero
+  1.0e308.sqrt?.eq 1.0e154 ++> can-take-a-square-root-of-the-largest-power-of-ten
+
+  eq?. ++> can-take-a-square-root-of-the-smallest-double
+    4.9e-324.sqrt
+    2.2227587494850775e-162
+
+  2.sqrt?.eq 1.4142135623730951 ++> can-take-a-square-root-of-two
+
+  0.sqrt?.eq 0 ++> can-take-a-square-root-of-zero

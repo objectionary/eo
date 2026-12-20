@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of keep gets a number in x and another gets a string. Neither of
+# them decorates the other, so no object bound to x is the least. Both
+# decorate bytes, which nobody binds to x, so the chain of each reaches bytes
+# in one step, and bytes is the least.
+sources:
+  keep.eo: |
+    [x] > keep
+      x > @
+  app.eo: |
+    [] > app
+      keep 1 > first
+      keep "a" > second
+answers:
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.string']
+  - /answers[not(o[@loc='Φ.keep.v🌵x']//is[@loc='Φ.bytes'])]
+  - /answers/o[@loc='Φ.keep.v🌵x']/least[@loc='Φ.bytes']

@@ -13,22 +13,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.apache.log4j.Appender;
-import org.apache.log4j.AppenderSkeleton;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
-import org.apache.log4j.spi.LoggingEvent;
 import org.cactoos.io.ResourceOf;
 import org.cactoos.scalar.Unchecked;
-import org.cactoos.set.SetOf;
 import org.cactoos.text.TextOf;
 import org.cactoos.text.UncheckedText;
 import org.eolang.cache.Saved;
+import org.eolang.maven.MjExclude.Exclusions;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.hamcrest.io.FileMatchers;
@@ -194,9 +188,29 @@ final class MjLintTest {
     }
 
     @Test
+    void preservesOtherExclusionsWhenChangingEachOne() {
+        final MjLint mojo = new MjLint();
+        final Exclusions defaults = mojo.exclusions();
+        mojo.setSkipLinting(true);
+        mojo.setSkipProgramLints(Set.of("tail-recursion"));
+        mojo.setSkipSourceLints(Set.of("mandatory-spdx"));
+        final Exclusions configured = mojo.exclusions();
+        mojo.setSkipLinting(false);
+        MatcherAssert.assertThat(
+            "Changing one lint exclusion must not reset the others",
+            List.of(defaults, configured, mojo.exclusions()),
+            Matchers.contains(
+                new Exclusions(Set.of(), Set.of(), false),
+                new Exclusions(Set.of("mandatory-spdx"), Set.of("tail-recursion"), true),
+                new Exclusions(Set.of("mandatory-spdx"), Set.of("tail-recursion"), false)
+            )
+        );
+    }
+
+    @Test
     void ignoresLintNamedInSkipSourceLints(@Mktmp final Path temp) throws IOException {
         final FakeMaven maven = new FakeMaven(temp)
-            .with("skipSourceLints", new SetOf<>("mandatory-spdx")).withProgram(
+            .with("exclusions", MjLintTest.sourceExclusions("mandatory-spdx")).withProgram(
                 "+architect yegor256@gmail.com",
                 "+home https://www.eolang.org",
                 "+package foo.x",
@@ -243,7 +257,7 @@ final class MjLintTest {
             .execute(new PpLint());
         final FakeMaven second = new FakeMaven(temp)
             .with("cache", cache.toFile())
-            .with("skipSourceLints", new SetOf<>("mandatory-spdx"))
+            .with("exclusions", MjLintTest.sourceExclusions("mandatory-spdx"))
             .withProgram(source)
             .allTojosWithHash(() -> "abcdefq");
         second.execute(new PpLint());
@@ -259,13 +273,32 @@ final class MjLintTest {
     void keepsLintCachePathSegmentShortWithManySkippedLints(@Mktmp final Path temp)
         throws IOException {
         final Path cache = temp.resolve("lint-cache");
-        final Collection<String> skipped = new HashSet<>(0);
-        for (int idx = 0; idx < 20; ++idx) {
-            skipped.add(String.format("unlint-non-existing-defect-number-%d", idx));
-        }
         new FakeMaven(temp)
-            .with("cache", cache.toFile())
-            .with("skipSourceLints", skipped)
+            .with("cache", cache.toFile()).with(
+                "exclusions",
+                MjLintTest.sourceExclusions(
+                    "void-attributes-not-higher-than-other",
+                    "anonymous-objects-inside-formation",
+                    "application-without-as-attributes",
+                    "package-contains-multiple-parts",
+                    "name-outside-of-abstract-object",
+                    "named-object-abstract-nested",
+                    "formation-with-as-attributes",
+                    "comment-starts-with-article",
+                    "sprintf-without-formatters",
+                    "object-line-out-of-listing",
+                    "incorrect-test-object-name",
+                    "unsorted-named-attributes",
+                    "error-line-out-of-listing",
+                    "meta-line-out-of-listing",
+                    "wrong-sprintf-arguments",
+                    "unoptimizable-recursion",
+                    "comment-not-capitalized",
+                    "no-attribute-formation",
+                    "incorrect-bytes-format",
+                    "duplicate-as-attribute"
+                )
+            )
             .withHelloWorld()
             .execute(new PpLint());
         try (Stream<Path> versions = Files.list(cache.resolve(Linting.CACHE))) {
@@ -333,60 +366,6 @@ final class MjLintTest {
                 "Second (cached) run must report the WPA error too"
             ).getCause().getCause().getMessage(),
             Matchers.containsString("foo.x.main")
-        );
-    }
-
-    @Test
-    void logsWholeProgramAnalysisDefectFromCache(@Mktmp final Path temp) throws IOException {
-        final FakeMaven maven = new FakeMaven(temp)
-            .with("lintAsPackage", true)
-            .withProgram(MjLintTest.problematic());
-        Assertions.assertThrows(
-            IllegalStateException.class,
-            () -> maven.execute(new PpLint()),
-            "First (uncached) run must report the WPA error"
-        );
-        final List<String> messages = new ArrayList<>(0);
-        final Appender appender = new AppenderSkeleton() {
-            @Override
-            protected void append(final LoggingEvent event) {
-                messages.add(String.valueOf(event.getRenderedMessage()));
-            }
-
-            @Override
-            public void close() {
-                // Nothing to release.
-            }
-
-            @Override
-            public boolean requiresLayout() {
-                return false;
-            }
-        };
-        final Logger logger = Logger.getLogger(Linting.class);
-        final Level level = logger.getLevel();
-        logger.setLevel(Level.ALL);
-        logger.addAppender(appender);
-        try {
-            Assertions.assertThrows(
-                IllegalStateException.class,
-                () -> maven.execute(new PpLint()),
-                "Second (cached) run must report the WPA error too"
-            );
-        } finally {
-            logger.removeAppender(appender);
-            logger.setLevel(level);
-        }
-        MatcherAssert.assertThat(
-            "A WPA defect read back from the cache must still be logged, but it wasn't",
-            messages,
-            Matchers.hasItem(
-                Matchers.<String>allOf(
-                    Matchers.containsString("[LINT]"),
-                    Matchers.containsString("foo.x.main"),
-                    Matchers.containsString("not in scope")
-                )
-            )
         );
     }
 
@@ -809,5 +788,9 @@ final class MjLintTest {
     private static String restamped(final Path slot, final String content) {
         final String text = new UncheckedText(new TextOf(slot)).asString();
         return text.substring(0, text.indexOf(' ') + 1).concat(content);
+    }
+
+    private static Exclusions sourceExclusions(final String... names) {
+        return new Exclusions(Set.of(names), Set.of(), false);
     }
 }

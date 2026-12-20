@@ -364,6 +364,55 @@
       </line>
     </xsl:for-each>
   </xsl:template>
+  <!-- RECOVERY -->
+  <!--
+  An application of "recovered" to a value and an alternative is printed
+  the way "&lt;T" spells it (#10281): the value on its own line, with the
+  name suffix of the whole application, and the alternative as its last
+  child, marked with "&lt;T". The parser turns that spelling back into the
+  same application, and the name on the value line binds the whole of it.
+  The marker leaves the alternative no inline spelling, so the value always
+  lays out vertically and is never inlined into its parent.
+
+  The spelling has no room for some shapes, which keep the long layout. A
+  value with a name, a handle or a "!" of its own would hand them to the
+  whole application. A formation, a data literal, a tuple and the identity
+  glyph take no vertical children. An alternative with a name, a handle
+  or a "!" has no line of its own to carry them next to the marker. And
+  the value of a recovery spelled so is never spelled so itself, since two
+  "&lt;T" lines under one expression do not parse: the outer one keeps the
+  marker and the inner one stays long.
+  -->
+  <xsl:function name="eo:recovery" as="xs:boolean">
+    <xsl:param name="o" as="element()"/>
+    <xsl:sequence select="eo:recoverable($o) and not(exists($o/parent::o) and eo:recoverable($o/parent::o) and $o is $o/parent::o/o[1])"/>
+  </xsl:function>
+  <xsl:function name="eo:recoverable" as="xs:boolean">
+    <xsl:param name="o" as="element()"/>
+    <xsl:sequence select="string($o/@base) = concat($eo:root-prefix, 'recovered') and count($o/o) = 2 and empty($o/o/(@name, @local, @const)) and not(eo:abstract($o/o[1])) and not(eo:has-data($o/o[1])) and empty($o/o[1]/@star) and not(eo:identity($o/o[1])) and not(eo:void($o/o[2]))"/>
+  </xsl:function>
+  <xsl:template match="o[eo:recovery(.)]" mode="tree" priority="4">
+    <xsl:variable name="value" as="element()">
+      <xsl:apply-templates select="o[1]" mode="tree"/>
+    </xsl:variable>
+    <xsl:variable name="alternative" as="element()">
+      <xsl:apply-templates select="o[2]" mode="tree"/>
+    </xsl:variable>
+    <xsl:variable name="suffix">
+      <xsl:apply-templates select="." mode="tail"/>
+    </xsl:variable>
+    <line>
+      <xsl:copy-of select="$value/@*"/>
+      <xsl:attribute name="tail" select="eo:printable(string($suffix))"/>
+      <xsl:attribute name="test" select="if (eo:test-attr(.)) then 'yes' else 'no'"/>
+      <xsl:copy-of select="$value/node()"/>
+      <line>
+        <xsl:copy-of select="$alternative/@*"/>
+        <xsl:attribute name="tail" select="concat($alternative/@tail, ' &lt;T')"/>
+        <xsl:copy-of select="$alternative/node()"/>
+      </line>
+    </line>
+  </xsl:template>
   <!-- IDENTITY OBJECT -->
   <!--
   An identity object is a leaf on the line tree: its void and its φ are
@@ -407,9 +456,12 @@
   restore the compact "|" head only when that predecessor is still the
   immediately preceding sibling, so the emitted pipe has a valid target
   directly above it — the base then reads "ξ.&lt;name&gt;" (or the bare
-  "&lt;name&gt;" if reference resolution has not rooted it). When the
-  predecessor has floated away (#5526) the guard fails and the node
-  prints as an ordinary application, which round-trips just as safely.
+  "&lt;name&gt;" if reference resolution has not rooted it). A named
+  formation lifted away from the only pipe that reads it is put back above
+  that pipe by "renest-pipe-monikers" (#5732), so the guard holds for it
+  too. Any other predecessor that has floated away (#5526) fails the guard,
+  and the node prints as an ordinary application, which round-trips just
+  as safely.
   -->
   <xsl:template match="o[@pipe and (@base = concat($eo:xi-prefix, preceding-sibling::o[1]/@name) or @base = preceding-sibling::o[1]/@name)]" mode="head" priority="2">
     <xsl:text>|</xsl:text>

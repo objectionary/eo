@@ -76,7 +76,12 @@ java: |
           return new Data.ToPhi(this.𝜎1());
       }
 
+      private byte[] 𝜎1;
+
       private byte[] 𝜎1() {
-          return Heaps.INSTANCE.fetched(new Natural(new Expect<>("id", () -> new Data.ToPhi(5.0d))).it(), new Natural(new Expect<>("offset", () -> new Data.ToPhi(1.0d))).it(), new Natural(new Expect<>("length", () -> new Data.ToPhi(2.0d))).it()).bytes().get();
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = Heaps.INSTANCE.fetched(new Natural(new Expect<>("id", () -> new Data.ToPhi(5.0d))).it(), new Natural(new Expect<>("offset", () -> new Data.ToPhi(1.0d))).it(), new Natural(new Expect<>("length", () -> new Data.ToPhi(2.0d))).it()).bytes().get();
       }
   }

@@ -7,6 +7,7 @@ package org.eolang.parser;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.IntPredicate;
 
 /**
  * A stream-style token reader over one source-line body.
@@ -186,7 +187,7 @@ final class Tokens {
         final int start = this.cursor;
         if (this.atEnd()) {
             throw new ParseError(
-                this.span.line(), Tokens.clamped(this.span.indent() + start, this.span),
+                this.span.line(), Suffix.clamped(this.span.indent() + start, this.span),
                 "expected identifier"
             );
         }
@@ -202,19 +203,7 @@ final class Tokens {
             idx = idx + 1;
         }
         final String raw = this.body.substring(start, idx);
-        if (Tokens.cactus(raw)) {
-            throw new ParseError(
-                this.span.line(), this.span.indent() + start,
-                "cactus emoji is reserved for auto-names; not allowed in identifiers"
-            );
-        }
-        final int control = new Scrubbed(raw).found();
-        if (control >= 0) {
-            throw new ParseError(
-                this.span.line(), this.span.indent() + start + control,
-                "control character is not allowed in an identifier"
-            );
-        }
+        Suffix.checkGlyphs(raw, this.span.line(), this.span.indent() + start);
         this.cursor = idx;
         return new Value(Value.Kind.IDENTIFIER, raw, this.span.indent() + start);
     }
@@ -515,7 +504,7 @@ final class Tokens {
         }
         if (this.cursor == start) {
             throw new ParseError(
-                this.span.line(), Tokens.clamped(this.span.indent() + start, this.span),
+                this.span.line(), Suffix.clamped(this.span.indent() + start, this.span),
                 "expected binding label after `:`"
             );
         }
@@ -649,18 +638,30 @@ final class Tokens {
      * @return Index of the suffix, or -1
      */
     static int inlinePhi(final String text) {
+        return Tokens.topLevelMarker(text, idx -> Tokens.opensPhi(text, idx));
+    }
+
+    /**
+     * Find a marker outside strings and parenthesized expressions.
+     * The marker predicate may inspect the next two characters.
+     *
+     * @param text Source text
+     * @param marker Predicate checking a candidate position
+     * @return The first matching index, or -1
+     */
+    static int topLevelMarker(final String text, final IntPredicate marker) {
         int depth = 0;
         int found = -1;
         int idx = 0;
         while (idx < text.length() - 2 && found < 0) {
             final char glyph = text.charAt(idx);
-            if (glyph == '"' && Tokens.opensString(text, idx)) {
+            if (Tokens.opensString(text, idx)) {
                 idx = Tokens.closingQuote(text, idx);
             } else if (glyph == '(') {
                 depth = depth + 1;
             } else if (glyph == ')') {
                 depth = depth - 1;
-            } else if (depth == 0 && Tokens.opensPhi(text, idx)) {
+            } else if (depth == 0 && marker.test(idx)) {
                 found = idx;
             }
             idx = idx + 1;
@@ -680,6 +681,17 @@ final class Tokens {
      */
     static boolean terminates(final char glyph) {
         return " \t,.|':;!?*/[]{}()".indexOf(glyph) >= 0;
+    }
+
+    /**
+     * Whether a fragile dispatch starts at the given position.
+     *
+     * @param body Source text
+     * @param idx Position in the text
+     * @return True if the next two characters are {@code ?.}
+     */
+    static boolean fragileAhead(final String body, final int idx) {
+        return idx + 1 < body.length() && body.charAt(idx) == '?' && body.charAt(idx + 1) == '.';
     }
 
     private ParseError malformed(final int start) {
@@ -752,10 +764,6 @@ final class Tokens {
             && Tokens.digitAt(this.body, idx + 1);
     }
 
-    private static int clamped(final int pos, final Span source) {
-        return Math.min(pos, source.text().length() - 1);
-    }
-
     private static boolean singleToken(final String inside) {
         boolean single = true;
         int idx = 0;
@@ -770,10 +778,6 @@ final class Tokens {
             idx = idx + 1;
         }
         return single;
-    }
-
-    private static boolean fragileAhead(final String body, final int idx) {
-        return idx + 1 < body.length() && body.charAt(idx) == '?' && body.charAt(idx + 1) == '.';
     }
 
     private static boolean hexDigit(final char glyph) {
@@ -830,10 +834,6 @@ final class Tokens {
     private static boolean opensPhi(final String text, final int idx) {
         return text.charAt(idx) == '>' && text.charAt(idx + 1) == ' '
             && text.charAt(idx + 2) == '[';
-    }
-
-    private static boolean cactus(final String text) {
-        return text.codePoints().anyMatch(cp -> cp == 0x1F335);
     }
 
     private static boolean validBinding(final String text) {

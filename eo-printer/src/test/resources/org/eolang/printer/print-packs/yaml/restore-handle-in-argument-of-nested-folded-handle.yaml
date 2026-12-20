@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A `>> b` handle is read only from an argument of the `>> n` handle, which is
+# read only from the nested `inner` formation (#10178). The printer used to
+# drop the name of `b` and print the reference to it as a dangling `v3_2`.
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > foo
+    number b.size >> n
+    x.as-bytes >> b
+    [] >> inner
+      n > @
+    inner > @
+
+printed: |
+  [x] > foo
+    x.as-bytes >> b
+    number b.size > [] >>
+    | > @

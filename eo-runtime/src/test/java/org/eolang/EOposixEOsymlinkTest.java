@@ -41,7 +41,7 @@ final class EOposixEOsymlinkTest {
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'path' attribute of posix.symlink carrying a NUL must be refused, but it wasnt",
+            "the 'linkpath' attribute of posix.symlink carrying a NUL must be refused, but it wasnt",
             Assertions.assertThrows(
                 ExAbstract.class,
                 () -> new Dataized(
@@ -51,14 +51,14 @@ final class EOposixEOsymlinkTest {
                             "target",
                             new Data.ToPhi("плюшка")
                         ),
-                        "path",
+                        "linkpath",
                         new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
                     ).take("code")
                 ).take(),
-                "a 'path' attribute of posix.symlink with a NUL was expected to fail"
+                "a 'linkpath' attribute of posix.symlink with a NUL was expected to fail"
             ).getMessage(),
             Matchers.allOf(
-                Matchers.containsString("'path' attribute"),
+                Matchers.containsString("'linkpath' attribute"),
                 Matchers.containsString("NUL")
             )
         );

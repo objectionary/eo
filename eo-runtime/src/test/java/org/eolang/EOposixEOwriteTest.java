@@ -30,7 +30,7 @@ final class EOposixEOwriteTest {
                     new PhApplication(
                         new EOposix$EOwrite(),
                         new Bind("descriptor", new Data.ToPhi(0L)),
-                        new Bind("buffer", new Data.ToPhi(new byte[]{1, 2})),
+                        new Bind("payload", new Data.ToPhi(new byte[]{1, 2})),
                         new Bind("size", new Data.ToPhi(-0.5))
                     )
                 ).take(),

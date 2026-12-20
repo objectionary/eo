@@ -17,8 +17,8 @@
       store.mp.without item
   | > @
     map
-      lst.mapped
-        map.entry item true > [item]
+      lst?.mapped
+        map.entry x true > [x]
 
   has. ++> can-append-a-new-item
     with.
@@ -28,7 +28,7 @@
       3
     3
 
-  eq. ++> can-skip-an-existing-item-when-appending
+  eq?. ++> can-skip-an-existing-item-when-appending
     size.
       with.
         set *
@@ -37,17 +37,18 @@
         1
     2
 
-  eq. ++> can-have-a-size-of-zero-when-empty
+  eq?. ++> can-have-a-size-of-zero-when-empty
     size.
       set
         *
     0
 
   eq. ++> can-rebuild-itself
-    set *
-      1
-      2
-      2
+    list
+      set *
+        1
+        2
+        2
     *
       1
       2

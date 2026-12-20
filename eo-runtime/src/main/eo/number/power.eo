@@ -3,22 +3,26 @@
 # with every product carried in two doubles, `wide` being the power so far:
 # `halved` splits a factor by Dekker's method, as `sine` does, so that
 # `joined` keeps what each product drops, and the answer is rounded once.
+# A factor above about 1.3e300 overflows when `halved` multiplies it by
+# 134217729. Such a factor is divided by two to the 28th and split there,
+# and the high half is multiplied back: subtracting it from the factor
+# restores the low half, so the split stays exact and the pair is kept.
+# `10.power 305` is then the double nearest to the true power.
 # A negative exponent takes the `reciprocal` of the pair. Where the `answer`
 # overflows, comes to nan or to zero, the squaring is done in single doubles.
 # A fractional exponent of a positive base is taken as e raised to `b` times
-# the natural logarithm of the base. Zeros, infinities and nan follow the
-# same IEEE rules that Math.pow obeys.
+# the natural logarithm of the base. That power is split into e to the
+# nearest integer `k` and a Taylor `fraction` of what is left, and e to `k`
+# is taken in two halves with the fraction multiplied in between, so that
+# a power near the largest double or below the smallest normal one is not
+# lost to the e to 710 or its reciprocal that the whole of `k` would make
+# on the way (#10090). Zeros, infinities and nan follow the same IEEE rules
+# that Math.pow obeys.
 #
 # `expo` says that `b` is not a number itself, rather than letting the
 # first atom it reaches say it of its own attribute: the exponent of a
 # string is eight bytes short, and the comparison that met it blamed its
 # own receiver, which is an attribute the caller never wrote (#9283).
-#
-# @todo #9030:30min Keep the pair for powers above about 1.3e300. There
-#  `halved` overflows multiplying a factor by 134217729, and the power falls
-#  back to single doubles: `10.power 305` is 9.999999999999995E304. Splitting
-#  such a factor after dividing it by two to the 28th, and multiplying the
-#  halves back, keeps the split exact.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -28,43 +32,39 @@
 +version 0.0.0
 
 [^num b] > power
-  if. > @
-    eq.
-      if. >> expo
-        b.as-bytes.size.eq 8
-        number b.as-bytes
-        T "the 'b' attribute must be a number"
-      0
-    1
-    base.is-nan.if
-      nan
-      expo.is-nan.if
+  [^owner degree radix] >>
+    if?. > @
+      degree?.eq 0
+      1
+      if.
+        radix.is-nan.or degree?.is-nan
         nan
-        expo.is-finite.if
-          base.is-finite.if
+        if?.
+          degree?.is-finite
+          radix.is-finite.if
             if.
-              eq.
-                number num.as-bytes >> base
-                0
-              if.
+              radix.eq 0
+              if. > [bits expo odd] >> zeroed
                 and.
-                  num.as-bytes.eq 80-00-00-00-00-00-00-00
+                  bits.eq 80-00-00-00-00-00-00-00
                   odd
-                if.
-                  expo.gt 0
+                if?.
+                  expo?.gt 0
                   0.neg
                   ninf
-                if.
-                  expo.gt 0
+                if?.
+                  expo?.gt 0
                   0
                   pinf
-              expo.is-integer.if
-                if.
-                  answer.is-finite.and
-                    not.
-                      eq.
-                        if. >> answer
-                          expo.lt 0
+              | radix.as-bytes degree (degree?.is-integer?.and (degree?.div 2)?.is-integer?.not)
+              if?.
+                degree?.is-integer
+                [^pw base expo] >> integral
+                  if?. > @
+                    and?.
+                      is-finite?.
+                        if?. >> answer
+                          expo?.lt 0
                           plus.
                             1.div high >> rough
                             div.
@@ -74,75 +74,67 @@
                                     slice.
                                       joined >> check
                                         paired rough 0
-                                        wide base expo.abs >> exact!
+                                        wide base expo?.abs >> exact!
                                       0
                                       8
                                 number (check.slice 8 8)
                               number (exact.slice 0 8) >> high
                           high
-                        0
-                  answer
-                  if.
-                    expo.lt 0
-                    [^num factor n] >> ipow
-                      if. > @
-                        n.eq 0
-                        1
-                        if.
-                          is-integer. (n.div 2)
-                          times.
+                      not?. (answer?.eq 0)
+                    answer
+                    if?.
+                      expo?.lt 0
+                      ipow (1.div base) expo?.abs
+                      ipow base expo?.abs
+                | radix degree
+                [^pw base expo] >> fractional
+                  if. > @
+                    base.gt 0
+                    [^ y] >> expon
+                      times. > @
+                        times.
+                          [^outer n] >> scaled
+                            if. > @
+                              n.lt 0
+                              1.div
+                                ipow e n.abs >> scale
+                              scale
+                          |
                             number
-                              num.ipow factor (n.div 2) >> half!
+                              floor. ((number k).div 2) >> half!
+                          if. > [^series j] >> fraction
+                            j.gt 20
+                            1
+                            1.plus
+                              times.
+                                ((number arg).minus (number k)).div j
+                                series.fraction (j.plus 1)
+                          | 1
+                        scaled
+                          minus.
+                            number
+                              floor. >> k!
+                                plus.
+                                  number
+                                    y >> arg!
+                                  0.5
                             number half
-                          factor.times
-                            num.ipow factor (n.minus 1)
-                    | (1.div base) expo.abs
-                    ipow base expo.abs
-                if.
-                  base.gt 0
-                  [^num y] >> expon
-                    times. > @
-                      if.
-                        lt.
-                          number
-                            floor. >> k!
-                              plus.
-                                number
-                                  y >> arg!
-                                0.5
-                          0
-                        1.div
-                          ipow e (number k).abs
-                        ipow e (number k).abs
-                      if. > [^num j] >> fraction
-                        j.gt 20
-                        1
-                        1.plus
-                          times.
-                            div.
-                              minus.
-                                number arg
-                                number k
-                              j
-                            num.fraction (j.plus 1)
-                      | 1
-                  | (expo.times base.ln)
-                  nan
-            if.
+                    | (expo?.times base.ln)
+                    nan
+                | radix degree
+            if. > [base expo odd] >> infinite
               base.gt 0
-              if.
-                expo.gt 0
+              if?.
+                expo?.gt 0
                 pinf
                 0
-              if.
-                expo.gt 0
-                if.
-                  expo.is-integer.and (expo.div 2).is-integer.not >> odd
-                  ninf
-                  pinf
-                odd.if 0.neg 0
-          if.
-            expo.gt 0
+              if?.
+                expo?.gt 0
+                odd?.if ninf pinf
+                odd?.if 0.neg 0
+            | radix degree (degree?.is-integer?.and (degree?.div 2)?.is-integer?.not)
+          if?. > [base expo] >> unbounded
+            expo?.gt 0
             if.
               base.abs.gt 1
               pinf
@@ -157,12 +149,31 @@
                 base.abs.eq 1
                 nan
                 pinf
-  [^num a] >> halved
-    a.minus top > foot
-    minus. > top
-      a.times 134217729 >> spread
-      spread.minus a
-  [^num x y] >> joined
+          | radix degree
+  | > @
+    if?.
+      b?.as-bytes?.size?.eq 8
+      number b?.as-bytes
+      T "the 'b' attribute must be a number"
+    number num.as-bytes
+  [^owner factor n] >> ipow
+    if?. > @
+      n?.eq 0
+      1
+      if?.
+        is-integer?.
+          n?.div 2
+        times.
+          number
+            owner.ipow >> half!
+              factor
+              n?.div 2
+          number half
+        factor.times
+          owner.ipow
+            factor
+            n?.minus 1
+  [^owner x y] >> joined
     paired > @
       hi
       minus.
@@ -197,315 +208,369 @@
                 y.slice 0 8
             slip
           product
+    [a] >> halved
+      a.minus top > foot
+      spread.is-finite.if > top
+        minus.
+          a.times 134217729 >> spread
+          spread.minus a
+        times.
+          minus.
+            times. >> broad
+              a.div 268435456 >> shrunk
+              134217729
+            broad.minus shrunk
+          268435456
   hi.as-bytes.concat lo.as-bytes > [hi lo] >> paired
-  [^num factor n] >> wide
-    if. > @
-      n.eq 0
+  [^owner factor n] >> wide
+    if?. > @
+      n?.eq 0
       paired 1 0
-      if.
-        is-integer.
-          n.div 2
+      if?.
+        is-integer?.
+          n?.div 2
         joined
-          num.wide >> half!
+          owner.wide >> half!
             factor
-            n.div 2
+            n?.div 2
           half
-        joined (paired factor 0) (num.wide factor (n.minus 1))!
+        joined (paired factor 0) (owner.wide factor (n?.minus 1))!
 
-  gt. ++> can-avoid-underflow-for-a-negative-exponent-that-overflows-positive
+  lt?. ++> can-raise-e-to-a-fractional-power
+    abs?.
+      minus?.
+        e.power 1.5
+        4.4816890703380645
+    1.0e-9
+
+  gt?. ++> can-avoid-underflow-for-a-negative-exponent-that-overflows-positive
     10.power -315
     0
 
-  eq. ++> can-be-called-as-a-method-on-a-number
+  eq?. ++> can-be-called-as-a-method-on-a-number
     2.power 4
     16
 
-  eq. ++> can-be-called-as-a-method-with-a-bound-receiver
+  eq?. ++> can-be-called-as-a-method-with-a-bound-receiver
     3.power 2
     9
 
-  eq. ++> can-keep-the-sign-of-a-negative-base-that-underflows
-    as-bytes.
+  eq?. ++> can-keep-the-sign-of-a-negative-base-that-underflows
+    as-bytes?.
       -1.0e-200.power 3
     80-00-00-00-00-00-00-00
 
-  eq. ++> can-overflow-a-tiny-float-raised-to-a-negative-integer
+  eq?. ++> can-overflow-a-fraction-past-the-largest-double
+    2.power 1234.57
+    pinf
+
+  eq?. ++> can-overflow-a-tiny-float-raised-to-a-negative-integer
     1.0e-200.power -2
     pinf
 
-  eq. ++> can-raise-a-float-to-zero
+  eq?. ++> can-raise-a-float-to-zero
     42.5.power 0
     1
 
-  lt. ++> can-raise-a-fraction-to-a-fraction
-    abs.
-      minus.
+  lt?. ++> can-raise-a-fraction-below-the-smallest-normal-double
+    abs?.
+      minus?.
+        div?.
+          0.5625.power 1234.57
+          3.226769111569705e-309
+        1
+    1.0e-6
+
+  lt?. ++> can-raise-a-fraction-near-the-largest-double
+    abs?.
+      minus?.
+        div?.
+          1.7768.power 1234.57
+          1.5713002074152402e308
+        1
+    1.0e-9
+
+  lt?. ++> can-raise-a-fraction-to-a-fraction
+    abs?.
+      minus?.
         0.5.power 1.5
         0.35355339059327373
     1.0e-9
 
-  eq. ++> can-raise-a-negative-float-to-a-large-odd-integer
+  eq?. ++> can-raise-a-negative-float-to-a-large-odd-integer
     -2.5264073185977667.power 353
     -1.2125226888853189e142
 
-  eq. ++> can-raise-a-negative-float-to-a-negative-odd-integer
+  eq?. ++> can-raise-a-negative-float-to-a-negative-odd-integer
     -1.1.power -359
     -1.3804669964634422e-15
 
-  eq. ++> can-raise-a-negative-float-to-negative-infinity
+  eq?. ++> can-raise-a-negative-float-to-negative-infinity
     -42.5.power ninf
     0
 
-  eq. ++> can-raise-a-negative-float-to-positive-infinity
+  eq?. ++> can-raise-a-negative-float-to-positive-infinity
     -4.2.power pinf
     pinf
 
-  eq. ++> can-raise-a-negative-integer-to-negative-infinity
+  eq?. ++> can-raise-a-negative-integer-to-negative-infinity
     -42.power ninf
     0
 
-  eq. ++> can-raise-a-negative-integer-to-positive-infinity
+  eq?. ++> can-raise-a-negative-integer-to-positive-infinity
     -10.power pinf
     pinf
 
-  eq. ++> can-raise-a-number-near-one-to-a-large-integer
+  eq?. ++> can-raise-a-number-near-one-to-a-large-integer
     1.0000001.power 10000000
     2.7182816941320818
 
-  eq. ++> can-raise-a-number-near-one-to-a-large-negative-integer
+  eq?. ++> can-raise-a-number-near-one-to-a-large-negative-integer
     0.9997391950564872.power -764148
     3.6592231555530986e86
 
-  eq. ++> can-raise-a-positive-float-to-a-negative-integer
+  eq?. ++> can-raise-a-positive-float-to-a-negative-integer
     1.2.power -3
     0.5787037037037037
 
-  eq. ++> can-raise-a-positive-float-to-a-positive-integer
+  eq?. ++> can-raise-a-positive-float-to-a-positive-integer
     3.5.power 4
     150.0625
 
-  eq. ++> can-raise-a-positive-float-to-negative-infinity
+  eq?. ++> can-raise-a-positive-float-to-negative-infinity
     42.5.power ninf
     0
 
-  eq. ++> can-raise-a-positive-float-to-positive-infinity
+  eq?. ++> can-raise-a-positive-float-to-positive-infinity
     42.5.power pinf
     pinf
 
-  eq. ++> can-raise-a-positive-integer-to-a-positive-integer
+  eq?. ++> can-raise-a-positive-integer-to-a-positive-integer
     2.power 3
     8
 
-  eq. ++> can-raise-a-positive-integer-to-negative-infinity
+  eq?. ++> can-raise-a-positive-integer-to-negative-infinity
     42.power ninf
     0
 
-  eq. ++> can-raise-a-positive-integer-to-positive-infinity
+  eq?. ++> can-raise-a-positive-integer-to-positive-infinity
     42.power pinf
     pinf
 
-  eq. ++> can-raise-a-tenth-to-a-large-integer
+  eq?. ++> can-raise-a-tenth-to-a-large-integer
     0.1.power 289
     1.0000000000000161e-289
 
-  eq. ++> can-raise-a-zero-base
+  eq?. ++> can-raise-a-zero-base
     0.power 145
     0
 
-  eq. ++> can-raise-an-integer-to-zero
+  eq?. ++> can-raise-an-integer-to-zero
     42.power 0
     1
 
-  eq. ++> can-raise-four-to-five
+  eq?. ++> can-raise-four-to-five
     4.power 5
     1024
 
-  eq. ++> can-raise-four-to-minus-three
+  eq?. ++> can-raise-four-to-minus-three
     4.power -3
     0.015625
 
-  eq. ++> can-raise-negative-infinity-to-a-negative-odd-integer
-    as-bytes.
+  eq?. ++> can-raise-minus-ten-to-three-hundred-five
+    -10.power 305
+    -1.0e305
+
+  eq?. ++> can-raise-negative-infinity-to-a-negative-odd-integer
+    as-bytes?.
       ninf.power -3
     80-00-00-00-00-00-00-00
 
-  eq. ++> can-raise-negative-infinity-to-a-positive-float
+  eq?. ++> can-raise-negative-infinity-to-a-positive-float
     ninf.power 9.9
     pinf
 
-  eq. ++> can-raise-negative-infinity-to-an-even-integer
+  eq?. ++> can-raise-negative-infinity-to-an-even-integer
     ninf.power 10
     pinf
 
-  eq. ++> can-raise-negative-infinity-to-an-odd-integer
+  eq?. ++> can-raise-negative-infinity-to-an-odd-integer
     ninf.power 9
     ninf
 
-  eq. ++> can-raise-negative-infinity-to-an-odd-negative-integer
-    as-bytes.
+  eq?. ++> can-raise-negative-infinity-to-an-odd-negative-integer
+    as-bytes?.
       ninf.power -3
     80-00-00-00-00-00-00-00
 
-  eq. ++> can-raise-negative-infinity-to-negative-infinity
+  eq?. ++> can-raise-negative-infinity-to-negative-infinity
     ninf.power ninf
     0
 
-  eq. ++> can-raise-negative-zero-to-even-negative
+  eq?. ++> can-raise-negative-zero-to-even-negative
     -0.power -4
     pinf
 
-  eq. ++> can-raise-negative-zero-to-even-positive
+  eq?. ++> can-raise-negative-zero-to-even-positive
     -0.power 4
     0
 
-  eq. ++> can-raise-negative-zero-to-odd-negative
+  eq?. ++> can-raise-negative-zero-to-odd-negative
     -0.power -3
     ninf
 
-  eq. ++> can-raise-negative-zero-to-odd-positive
-    as-bytes.
+  eq?. ++> can-raise-negative-zero-to-odd-positive
+    as-bytes?.
       -0.power 3
     80-00-00-00-00-00-00-00
 
-  lt. ++> can-raise-one-to-a-fraction
-    abs.
-      minus.
+  lt?. ++> can-raise-one-to-a-fraction
+    abs?.
+      minus?.
         1.power 0.75
         1
     1.0e-9
 
-  eq. ++> can-raise-positive-infinity-to-a-negative-float
+  eq?. ++> can-raise-positive-infinity-to-a-negative-float
     pinf.power -42.2
     0
 
-  eq. ++> can-raise-positive-infinity-to-a-negative-integer
+  eq?. ++> can-raise-positive-infinity-to-a-negative-integer
     pinf.power -42
     0
 
-  eq. ++> can-raise-positive-infinity-to-a-positive-float
+  eq?. ++> can-raise-positive-infinity-to-a-positive-float
     pinf.power 10.8
     pinf
 
-  eq. ++> can-raise-positive-infinity-to-a-positive-integer
+  eq?. ++> can-raise-positive-infinity-to-a-positive-integer
     pinf.power 42
     pinf
 
-  eq. ++> can-raise-positive-infinity-to-negative-infinity
+  eq?. ++> can-raise-positive-infinity-to-negative-infinity
     pinf.power ninf
     0
 
-  eq. ++> can-raise-positive-infinity-to-positive-infinity
+  eq?. ++> can-raise-positive-infinity-to-positive-infinity
     pinf.power pinf
     pinf
 
-  eq. ++> can-raise-ten-to-a-large-negative-integer
+  eq?. ++> can-raise-ten-to-a-large-negative-integer
     10.power -292
     1.0e-292
 
-  eq. ++> can-raise-ten-to-minus-five
+  eq?. ++> can-raise-ten-to-minus-five
     10.power -5
     1.0e-5
 
-  eq. ++> can-raise-three-to-two
+  eq?. ++> can-raise-ten-to-minus-three-hundred-five
+    10.power -305
+    1.0e-305
+
+  eq?. ++> can-raise-ten-to-three-hundred-five
+    10.power 305
+    1.0e305
+
+  eq?. ++> can-raise-three-to-two
     3.power 2
     9
 
-  eq. ++> can-raise-to-a-large-negative-exponent
+  eq?. ++> can-raise-to-a-large-negative-exponent
     984782.power -12341
     0
 
-  eq. ++> can-raise-to-a-zero-exponent
+  eq?. ++> can-raise-to-a-zero-exponent
     2.power 0
     1
 
-  lt. ++> can-raise-two-to-a-negative-fraction
-    abs.
-      minus.
+  lt?. ++> can-raise-two-to-a-negative-fraction
+    abs?.
+      minus?.
         2.power -0.5
         0.7071067811865476
     1.0e-9
 
-  eq. ++> can-raise-two-to-four
+  eq?. ++> can-raise-two-to-four
     2.power 4
     16
 
-  eq. ++> can-raise-two-to-minus-one
+  eq?. ++> can-raise-two-to-minus-one
     2.power -1
     0.5
 
-  eq. ++> can-raise-two-to-minus-one-thousand
+  eq?. ++> can-raise-two-to-minus-one-thousand
     2.power -1000
     9.332636185032189e-302
 
-  eq. ++> can-raise-two-to-minus-three
+  eq?. ++> can-raise-two-to-minus-three
     2.power -3
     0.125
 
-  eq. ++> can-raise-two-to-minus-two
+  eq?. ++> can-raise-two-to-minus-two
     2.power -2
     0.25
 
-  lt. ++> can-raise-two-to-three-and-a-half
-    abs.
-      minus.
+  lt?. ++> can-raise-two-to-three-and-a-half
+    abs?.
+      minus?.
         2.power 3.5
         11.313708498984761
     1.0e-9
 
-  eq. ++> can-raise-zero-to-a-negative
+  eq?. ++> can-raise-zero-to-a-negative
     0.power -52
     pinf
 
-  eq. ++> can-raise-zero-to-a-negative-odd-integer
+  eq?. ++> can-raise-zero-to-a-negative-odd-integer
     0.power -567
     pinf
 
-  eq. ++> can-raise-zero-to-a-positive-float
+  eq?. ++> can-raise-zero-to-a-positive-float
     0.power 4.2
     0
 
-  eq. ++> can-raise-zero-to-a-positive-integer
+  eq?. ++> can-raise-zero-to-a-positive-integer
     0.power 4
     0
 
-  eq. ++> can-raise-zero-to-negative-infinity
+  eq?. ++> can-raise-zero-to-negative-infinity
     0.power ninf
     pinf
 
-  eq. ++> can-raise-zero-to-positive-infinity
+  eq?. ++> can-raise-zero-to-positive-infinity
     0.power pinf
     0
 
-  is-nan. ++> can-return-nan-when-raising-a-negative-to-a-fraction
+  is-nan?. ++> can-return-nan-when-raising-a-negative-to-a-fraction
     -4.power 0.5
 
-  is-nan. ++> can-return-nan-when-raising-anything-to-nan
+  is-nan?. ++> can-return-nan-when-raising-anything-to-nan
     52.power nan
 
-  is-nan. ++> can-return-nan-when-raising-nan-to-anything
+  is-nan?. ++> can-return-nan-when-raising-nan-to-anything
     nan.power 42
 
-  is-nan. ++> can-return-nan-when-raising-nan-to-nan
+  is-nan?. ++> can-return-nan-when-raising-nan-to-nan
     nan.power nan
 
-  lt. ++> can-take-a-cube-root-of-twenty-seven
-    abs.
-      minus.
+  lt?. ++> can-take-a-cube-root-of-twenty-seven
+    abs?.
+      minus?.
         27.power
           1.div 3
         3
     1.0e-9
 
-  lt. ++> can-take-a-square-root-of-nine
-    abs.
-      minus.
+  lt?. ++> can-take-a-square-root-of-nine
+    abs?.
+      minus?.
         9.power 0.5
         3
     1.0e-9
 
-  lt. ++> can-take-a-square-root-of-two-by-raising-to-a-power
-    abs.
-      minus.
+  lt?. ++> can-take-a-square-root-of-two-by-raising-to-a-power
+    abs?.
+      minus?.
         2.power 0.5
         1.4142135623730951
     1.0e-9

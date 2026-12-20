@@ -11,6 +11,7 @@ import com.yegor256.MktmpResolver;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -111,6 +112,51 @@ final class MjInferTest {
     }
 
     @Test
+    void takesCanonOfRuntimeWhenUnset(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = new FakeMaven(temp)
+            .withProgram(String.join(System.lineSeparator(), "[] > app", "  number 5 > five", ""))
+            .withProgram("[@] > bytes", "bytes")
+            .withProgram("[@] > number", "number")
+            .withProgram("[@] > string", "string");
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "a number must hold bytes and nothing else, as in the canon of eo-runtime, but it didnt",
+            new XMLDocument(
+                maven.targetPath()
+                    .resolve(maven.dirName("inference"))
+                    .resolve("answers.xml")
+            ),
+            XhtmlMatchers.hasXPath(
+                "/answers/o[@loc='Φ.number.φ' and count(*)=2]/is[@loc='Φ.bytes']"
+            )
+        );
+    }
+
+    @Test
+    void takesCanonOfRuntimeWhenEmpty(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = new FakeMaven(temp)
+            .withProgram(String.join(System.lineSeparator(), "[] > app", "  number 5 > five", ""))
+            .withProgram("[@] > bytes", "bytes")
+            .withProgram("[@] > number", "number")
+            .withProgram("[@] > string", "string")
+            .with("canon", List.of())
+            .with("roots", List.of())
+            .with("scalars", List.of());
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "empty lists, which Maven gives when nothing is set, must mean the canon of eo-runtime, but they didnt",
+            new XMLDocument(
+                maven.targetPath()
+                    .resolve(maven.dirName("inference"))
+                    .resolve("answers.xml")
+            ),
+            XhtmlMatchers.hasXPath(
+                "/answers/o[@loc='Φ.number.φ' and count(*)=2]/is[@loc='Φ.bytes']"
+            )
+        );
+    }
+
+    @Test
     void keepsPreparedXmirOfProgram(@Mktmp final Path temp) throws IOException {
         final FakeMaven maven = new FakeMaven(temp).withProgram(
             String.join(
@@ -133,6 +179,70 @@ final class MjInferTest {
             XhtmlMatchers.hasXPath(
                 "//o[@base='.hinge']/o[@base='.lid']/o[@base='.v🌵x']/o[@base='ξ']"
             )
+        );
+    }
+
+    @Test
+    void givesKindsThatShareNoObjectObjectOfTheirOwn(@Mktmp final Path temp)
+        throws IOException {
+        final FakeMaven maven = MjInferTest.lonely(temp);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "the void must be seen as the object made up for its kinds, but it isnt",
+            new XMLDocument(
+                maven.targetPath()
+                    .resolve(maven.dirName("inference"))
+                    .resolve("answers.xml")
+            ),
+            XhtmlMatchers.hasXPath("/answers/o[@loc='Φ.app.keep.v🌵x']/least[@loc='Φ.a🌵inf-1']")
+        );
+    }
+
+    @Test
+    void writesObjectMadeUpForKindsBesideAnswers(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = MjInferTest.lonely(temp);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "the object made up for the kinds must lie in the directory of the tables, but it doesnt",
+            new XMLDocument(
+                maven.targetPath()
+                    .resolve(maven.dirName("inference"))
+                    .resolve("decorated")
+                    .resolve("a🌵inf-1.xmir")
+            ),
+            XhtmlMatchers.hasXPath("/object/o[@name='a🌵inf-1']/o[@name='run' and @base='⊥']")
+        );
+    }
+
+    @Test
+    void leavesXmirOfProgramAsItWas(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = MjInferTest.lonely(temp);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "the XMIR later goals compile must not decorate the made-up object, but it does",
+            new XMLDocument(maven.foreignTojos().find("app").xmir())
+                .nodes("//o[@base='Φ.a🌵inf-1']"),
+            Matchers.empty()
+        );
+    }
+
+    private static FakeMaven lonely(final Path temp) throws IOException {
+        return new FakeMaven(temp).withProgram(
+            String.join(
+                System.lineSeparator(),
+                "[] > app",
+                "  [] > ant",
+                "    [] > run",
+                "  [] > bee",
+                "    [] > run",
+                "  [x] > keep",
+                "    x.run > @",
+                "  keep ant > a",
+                "  keep bee > b",
+                ""
+            ),
+            "app",
+            "app.eo"
         );
     }
 }

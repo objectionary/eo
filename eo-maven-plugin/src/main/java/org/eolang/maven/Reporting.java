@@ -22,7 +22,10 @@ import org.eolang.inference.Report;
  * {@code target/site}, beside the coverage report, and not in
  * {@code target/eo/}, which is the compiler's scratch space. With no
  * {@code answers.xml}, or no prepared XMIR, nothing is drawn and nothing is
- * touched.</p>
+ * touched. Every page, and the index, ends with a footer that names the
+ * version of the plugin and the time of the run, both given to the
+ * constructor, so that a reader can tell a fresh report from one an older
+ * build left behind.</p>
  *
  * <p>How many objects fall in each band is logged, and written down in
  * {@code ladder.txt} beside the directory of the tables as well, as a
@@ -50,24 +53,41 @@ final class Reporting implements Step {
     private final Path pages;
 
     /**
+     * The version of the plugin that draws the pages.
+     */
+    private final String version;
+
+    /**
+     * The time of the run, in ISO 8601 and in UTC.
+     */
+    private final String time;
+
+    /**
      * Ctor.
      *
      * @param pre The directory with the prepared XMIR files
      * @param rows The directory with the tables
      * @param site The directory for the pages
+     * @param release The version of the plugin that draws the pages
+     * @param when The time of the run, in ISO 8601 and in UTC
      */
-    Reporting(final Path pre, final Path rows, final Path site) {
+    Reporting(
+        final Path pre, final Path rows, final Path site, final String release, final String when
+    ) {
         this.prepared = pre;
         this.tables = rows;
         this.pages = site;
+        this.version = release;
+        this.time = when;
     }
 
     @Override
     public void exec() throws IOException {
         final Path answers = this.tables.resolve("answers.xml");
         if (Files.exists(answers) && Files.exists(this.prepared)) {
-            final Map<String, Integer> tally = new Report(this.prepared, answers)
-                .written(this.pages);
+            final Map<String, Integer> tally = new Report(
+                this.prepared, answers, this.version, this.time
+            ).written(this.pages);
             final Path ladder = this.tables.resolveSibling("ladder.txt");
             Files.write(ladder, new Ladder(tally), StandardCharsets.UTF_8);
             Logger.info(

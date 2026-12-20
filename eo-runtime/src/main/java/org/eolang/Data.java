@@ -31,9 +31,9 @@ public interface Data {
      * This class is used in Java tests mostly for the sake of brevity.
      * In auto-generated Java code we do:
      * {@code
-     * Phi bytes = Phi.Φ.take("bytes").copy();
+     * Phi bytes = Phi.Φ.take("bytes");
      * Phi attached = new PhApplication(bytes, 0, new byte[] {...});
-     * Phi str = Phi.Φ.take("string").copy();
+     * Phi str = Phi.Φ.take("string");
      * Phi applied = new PhApplication(str, 0, attached);
      * return applied;
      * }</p>
@@ -139,7 +139,7 @@ public interface Data {
                 int length = 0;
                 for (final Phi element : elements) {
                     length += 1;
-                    final Phi cell = Phi.Φ.take("tuple").copy();
+                    final Phi cell = Phi.Φ.take("tuple");
                     cell.put(0, tuple);
                     cell.put(1, element);
                     cell.put(2, new Data.ToPhi(length));
@@ -147,15 +147,15 @@ public interface Data {
                 }
                 phi = tuple;
             } else if (obj instanceof byte[] bytes) {
-                phi = Phi.Φ.take("bytes").copy();
+                phi = Phi.Φ.take("bytes");
                 final byte[] frozen = Arrays.copyOf(bytes, bytes.length);
                 phi.put(0, new PhDefault(frozen));
                 phi = new PhApplication(phi, frozen);
             } else if (obj instanceof Number number) {
                 phi = Data.ToPhi.number(number.doubleValue());
             } else if (obj instanceof String text) {
-                phi = Phi.Φ.take("string").copy();
-                final Phi bts = Phi.Φ.take("bytes").copy();
+                phi = Phi.Φ.take("string");
+                final Phi bts = Phi.Φ.take("bytes");
                 final byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
                 bts.put(0, new PhDefault(bytes));
                 phi.put(0, bts);
@@ -178,8 +178,8 @@ public interface Data {
             } else if (value == Double.NEGATIVE_INFINITY) {
                 phi = Phi.Φ.take("ninf");
             } else {
-                phi = Phi.Φ.take("number").copy();
-                final Phi bts = Phi.Φ.take("bytes").copy();
+                phi = Phi.Φ.take("number");
+                final Phi bts = Phi.Φ.take("bytes");
                 final byte[] bytes = new BytesOf(value).take();
                 bts.put(0, new PhDefault(bytes));
                 phi.put(0, bts);

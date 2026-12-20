@@ -9,7 +9,6 @@
 # bare, without the object around them, so the entry stays in EO.
 locator: Φ.pick
 number: 1
-taint: is bare data, while inference says Φ.pick returns Φ.string, and bare data would lose the object around it
 eo:
   pick.eo: |
     [c] > pick

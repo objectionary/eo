@@ -28,6 +28,6 @@ sources:
   string.eo: |
     [@] > string
 answers:
-  - /answers/o[@loc='Φ.box.a.v🌵x' and count(*)=1]/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.box.a.v🌵x' and count(*)=2]/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.box.a.got' and count(*)=1]/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.box.a.b.φ' and @copies='1']/is[@loc='Φ.box.a']

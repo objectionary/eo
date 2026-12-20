@@ -27,18 +27,17 @@
 +home https://github.com/objectionary/eo
 +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 +spdx SPDX-License-Identifier: MIT
-+unlint redundant-attachment
 +version 0.0.0
 
 [condition body] > while
-  if. > @
-    as-bool.
+  if?. > @
+    as-bool?.
       condition 0
     [^spec index] >> loop
       seq * > @
         current
-        if.
-          as-bool.
+        if?.
+          as-bool?.
             spec.condition next
           spec.loop next
           current
@@ -52,128 +51,129 @@
     0.eq > @
       malloc.for
         42
-        [m]
+        [x]
           while > @
             i.eq 0 > [i]
-            ^.m.put i > [^ i] >>
+            owner.x.put i > [^owner i] >>
 
   ++> can-iterate-a-tuple-with-an-external-iterator
-    data.eq array.length > @
+    eq. > @
+      malloc.of
+        8
+        [^ sum] >>
+          malloc.for > @
+            0
+            [^ x] >>
+              while > @
+                owner.^.^.array.length.gt owner.x.as-number > [^owner i] >>
+                seq * > [^owner i] >>
+                  owner.^.sum.put
+                    owner.^.sum.as-number?.plus
+                      owner.^.^.array.at owner.x.as-number
+                  owner.x.put
+                    owner.x.as-number?.plus 1
+      array.length
     * > array
       1
       1
       1
       1
-    malloc.for > data
-      0
-      [^ acc] >>
-        malloc.for > @
-          0
-          [^ iter] >>
-            while > @
-              ^.^.^.max.gt ^.iter > [^ i] >>
-              seq * > [^ i] >>
-                ^.^.acc.put
-                  ^.^.acc.as-number.plus
-                    ^.^.^.array.at ^.iter
-                ^.iter.put
-                  ^.iter.as-number.plus 1
-    array.length > max
 
   ++> can-iterate-a-tuple-with-an-internal-iterator
-    data.eq array.length > @
+    eq. > @
+      malloc.of
+        8
+        [^ sum] >>
+          malloc.for > @
+            0
+            [^outer x] >>
+              if. > @
+                outer.^.array.length.eq 0
+                outer.sum.put
+                  outer.sum.as-number?.plus
+                    outer.^.array.at 0
+                while
+                  owner.outer.^.array.length.gt owner.x.as-number > [^owner i] >>
+                  seq * > [^owner i] >>
+                    owner.outer.sum.put
+                      owner.outer.sum.as-number?.plus (owner.outer.^.array.at i)
+                    owner.x.put (owner.x.as-number?.plus 1)
+      array.length
     * > array
       1
       1
       1
       1
-    malloc.for > data
-      0
-      [^ acc] >>
-        malloc.for > @
-          0
-          [^ iter] >>
-            if. > @
-              ^.^.max.eq 0
-              ^.acc.put
-                ^.acc.as-number.plus
-                  ^.^.array.at 0
-              while
-                ^.^.^.max.gt ^.iter > [^ i] >>
-                seq * > [^ i] >>
-                  ^.^.acc.put
-                    ^.^.acc.as-number.plus (^.^.^.array.at i)
-                  ^.iter.put
-                    ^.iter.as-number.plus 1
-    array.length > max
 
   ++> can-iterate-a-tuple-without-a-body-many-times
-    data.eq array.length > @
+    eq. > @
+      malloc.of
+        8
+        [^ sum] >>
+          malloc.for > @
+            0
+            [^outer x] >>
+              seq * > @
+                while
+                  if. > [^owner i] >>
+                    owner.outer.^.array.length.gt owner.x.as-number
+                    seq *
+                      owner.outer.sum.put
+                        owner.outer.sum.as-number?.plus
+                          owner.outer.^.array.at owner.x.as-number
+                      owner.x.put (owner.x.as-number?.plus 1)
+                      true
+                    false
+                  true > [i]
+                outer.sum
+      array.length
     * > array
       1
       1
       1
-    malloc.for > data
-      0
-      [^ acc] >>
-        malloc.for > @
-          0
-          [^ iter] >>
-            seq * > @
-              while
-                if. > [^ i] >>
-                  ^.^.^.max.gt ^.iter
-                  seq *
-                    ^.^.acc.put
-                      ^.^.acc.as-number.plus (^.^.^.array.at ^.iter.as-number)
-                    ^.iter.put (^.iter.as-number.plus 1)
-                    true
-                  false
-                true > [i]
-              ^.acc
-    array.length > max
 
   ++> can-iterate-a-tuple-without-a-body-once
-    data.eq array.length > @
+    eq. > @
+      malloc.of
+        8
+        [^ sum] >>
+          malloc.for > @
+            0
+            [^outer x] >>
+              seq * > @
+                while
+                  if. > [^owner i] >>
+                    owner.outer.^.array.length.gt owner.x.as-number
+                    seq *
+                      owner.outer.sum.put
+                        owner.outer.sum.as-number?.plus
+                          owner.outer.^.array.at owner.x.as-number
+                      owner.x.put (owner.x.as-number?.plus 1)
+                      true
+                    false
+                  true > [i]
+                outer.sum
+      array.length
     * 1 > array
-    malloc.for > data
-      0
-      [^ acc] >>
-        malloc.for > @
-          0
-          [^ iter] >>
-            seq * > @
-              while
-                if. > [^ i] >>
-                  ^.^.^.max.gt ^.iter
-                  seq *
-                    ^.^.acc.put
-                      ^.^.acc.as-number.plus (^.^.^.array.at ^.iter.as-number)
-                    ^.iter.put (^.iter.as-number.plus 1)
-                    true
-                  false
-                true > [i]
-              ^.acc
-    array.length > max
 
   ++> can-loop-on-a-bool-expression-kept-in-malloc
     eq. > @
       malloc.for
         true
-        [m]
+        [x]
           while > @
-            ^.m > [^ i] >>
-            ^.m.put false > [^ i] >>
+            owner.x > [^owner i] >>
+            owner.x.put false > [^owner i] >>
       false
 
   ++> can-loop-over-a-simple-iteration
     eq. > @
       malloc.for
         0
-        [m]
+        [x]
           while > @
             i.lt 10 > [i]
-            ^.m.put i > [^ i] >>
+            owner.x.put i > [^owner i] >>
       9
 
   not. ++> can-loop-when-the-condition-is-false-first
@@ -185,11 +185,11 @@
     eq. > @
       malloc.for
         0
-        [m]
+        [x]
           while > @
-            2.gt ^.m > [^ i] >>
-            ^.m.put > [^ i] >>
-              ^.m.as-number.plus 1
+            2.gt owner.x.as-number > [^owner i] >>
+            owner.x.put > [^owner i] >>
+              owner.x.as-number?.plus 1
       2
 
   not. ++> can-return-the-last-dataized-object-with-a-false-condition
@@ -201,27 +201,27 @@
     1.eq > @
       malloc.for
         0
-        [^ x] >>
+        [x]
           while > @
-            ^.x.as-number.eq 0 > [^ i] >>
-            ^.x.put > [^ i] >>
-              ^.x.as-number.plus 1
+            owner.x.as-number?.eq 0 > [^owner i] >>
+            owner.x.put > [^owner i] >>
+              owner.x.as-number?.plus 1
 
   ++> can-run-hundreds-of-cycles
     199.eq > @
       malloc.for
         0
-        [m]
+        [x]
           while > @
             i.lt 200 > [i]
-            ^.m.put i > [^ i] >>
+            owner.x.put i > [^owner i] >>
 
   ++> can-stop-before-a-body-whose-memory-condition-is-false
     6.eq > @
       malloc.for
         2
-        [^ x] >>
+        [x]
           while > @
-            ^.x.as-number.lt 6 > [^ i] >>
-            ^.x.put > [^ i] >>
-              ^.x.as-number.plus 1
+            owner.x.as-number?.lt 6 > [^owner i] >>
+            owner.x.put > [^owner i] >>
+              owner.x.as-number?.plus 1

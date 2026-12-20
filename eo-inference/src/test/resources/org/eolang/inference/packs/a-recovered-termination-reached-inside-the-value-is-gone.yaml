@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The value of recovered is a copy of slice, which is no termination
+# itself, but its @ may call fail, a void that nobody fills, and so may be
+# T. recovered catches that termination too, so safe is an oak and never T,
+# since its alternative never is (#10281).
+sources:
+  recovered.eo: |
+    [] > recovered /A
+      ? > value /A?
+      ? > alternative /A
+  bool.eo: |
+    [] > bool
+      [left right] > if /A
+  oak.eo: |
+    [] > oak
+      [^num b fail] > slice
+        b.if > @
+          fail oak
+          oak
+  app.eo: |
+    [] > app
+      recovered (oak.slice oak) oak > safe
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+answers:
+  - /answers/o[@loc='Φ.app.safe']/is[@loc='Φ.oak']
+  - /answers[not(o[@loc='Φ.app.safe']/terminator)]
+  - /answers[not(o[@loc='Φ.app.safe']/set/terminator)]

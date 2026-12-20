@@ -27,7 +27,7 @@ public final class EOwin32$EOsend extends PhDefault implements Atom {
         super(
             new Attrs(
                 new Attr("descriptor"),
-                new Attr("buffer"),
+                new Attr("payload"),
                 new Attr("size"),
                 new Attr("flags")
             )
@@ -36,7 +36,7 @@ public final class EOwin32$EOsend extends PhDefault implements Atom {
 
     @Override
     public Phi lambda() {
-        final byte[] chunk = new Portion(this.free("buffer"), this.expected("size")).it();
+        final byte[] chunk = new Portion(this.free("payload"), this.expected("size")).it();
         return new Data.ToPhi(
             Winsock.INSTANCE.send(
                 new Pointer(new Handle("the socket of send", this.free("descriptor")).it()),

@@ -32,7 +32,7 @@ public final class EOposix$EOopen extends PhDefault implements Atom {
     public EOposix$EOopen() {
         super(
             new Attrs(
-                new Attr("path"),
+                new Attr("pathname"),
                 new Attr("flags"),
                 new Attr("mode")
             )
@@ -41,7 +41,7 @@ public final class EOposix$EOopen extends PhDefault implements Atom {
 
     @Override
     public Phi lambda() {
-        final String path = new Cstring(this.expected("path")).it();
+        final String path = new Cstring(this.expected("pathname")).it();
         final int flags = new Int(this.expected("flags")).it();
         final int mode = new Int(this.expected("mode")).it();
         final Phi result = Phi.Φ.take("posix").take("status-return").copy();

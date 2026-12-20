@@ -75,7 +75,7 @@ final class Reads {
         final Value value = this.world.value(num);
         final Ints out = new Ints();
         final char kind = value.kind();
-        if (kind == 'A' || kind == 'B') {
+        if (kind == 'A') {
             out.addAll(this.attr(value.base(), name, site));
         } else if (kind == 'Φ') {
             out.addAll(this.root(name, site));
@@ -226,8 +226,14 @@ final class Reads {
     private Ints through(final int num, final String via, final String name, final Site site) {
         final Ints out = new Ints();
         final Ids got = this.attr(num, via, site);
+        final boolean caught = this.world.form(this.world.value(num).form()).fragile(via);
         for (int idx = 0; idx < got.size(); ++idx) {
-            out.addAll(this.attr(got.get(idx), name, site));
+            final Ids read = this.attr(got.get(idx), name, site);
+            for (int pos = 0; pos < read.size(); ++pos) {
+                if (!caught || this.world.value(read.get(pos)).kind() != 'T') {
+                    out.add(read.get(pos));
+                }
+            }
         }
         return out;
     }
@@ -244,7 +250,7 @@ final class Reads {
 
     private Ints returned(final int num, final String name, final Site site) {
         final String form = this.world.value(num).form();
-        final Annotation type = new Annotation(this.world.form(form).returns());
+        final Annotation type = new Annotation(this.world.form(form).returns(), num);
         if (!this.world.formation(type.head()) && this.world.own(form).isEmpty()) {
             throw new IllegalStateException(
                 String.format(

@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# The other members of the package reach an internal member through their
+# object, the way they reach any attribute of it, and so does the member
+# itself when it calls itself again. Their reads climb one `ρ` hop above their
+# own file, which, once merged, lands on the object, so they are renamed too.
+eo:
+  number.eo: |
+    [as-bytes] > number
+      as-bytes > @
+  number/lt.eo: |
+    +internal
+    +package number
+
+    [^num x] > lt
+      if. > @
+        x.eq 0
+        false
+        num.lt
+          x.minus 1
+  number/gt.eo: |
+    +package number
+
+    [^num x] > gt
+      num.lt x > @
+xmir:
+  number.eo:
+    - "//o[@name='gt']/o[@name='φ' and @base='ξ.ρ.a🌵lt']"
+    - "//o[@name='a🌵lt']//o[@base='ξ.ρ.a🌵lt']"

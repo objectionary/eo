@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Each copy of keep gets a formation with a void in x and calls it with a
+# text, the way a fallback is called. Both formations decorate a number,
+# so the chain of each reaches the number in one step. Yet each of them has
+# a void of its own, so neither can be seen as that number, and x has no
+# least.
+sources:
+  keep.eo: |
+    [x] > keep
+      x "oops" > @
+  app.eo: |
+    [] > app
+      keep > first
+        1 > [y]
+      keep > second
+        2 > [z]
+answers:
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.app.first.α0']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.app.second.α0']
+  - /answers/o[@loc='Φ.app.first.α0.φ']/is[@loc='Φ.number']
+  - /answers[not(o[@loc='Φ.keep.v🌵x']/least)]

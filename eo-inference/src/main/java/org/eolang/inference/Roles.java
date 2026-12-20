@@ -14,9 +14,9 @@ import java.util.Map;
  * What the facts say of the role each formation plays, before any walk.
  *
  * <ul>
- * <li>A <b>decorator</b> (4.2) has only voids, a {@code @} and hidden
- * {@code >>} helpers of its own, and reduces to what its {@code @}
- * gives.</li>
+ * <li>A <b>decorator</b> (4.2) has only voids, a {@code @}, hidden
+ * {@code >>} helpers of its own and members its package keeps to itself
+ * with {@code +internal}, and reduces to what its {@code @} gives.</li>
  * <li>An <b>atom</b> has no {@code @} and says what Java returns: a
  * formation, with the types of its voids in brackets or none, or its own
  * voids it names, which it gives back.</li>
@@ -99,6 +99,20 @@ final class Roles {
     }
 
     /**
+     * Whether a formation is an atom that may ask anything of the object in
+     * its void of this name, since inference cannot see into Java, unless
+     * the void carries a bare type variable, which says the atom hands the
+     * object back as it is (#10243).
+     *
+     * @param form The formation
+     * @param name The void
+     * @return TRUE if it is
+     */
+    boolean opaque(final String form, final String name) {
+        return this.atom(form) && !this.program.form(form).generic(name);
+    }
+
+    /**
      * The own voids an atom gives back, in the order it names them.
      *
      * @param form The formation
@@ -147,6 +161,7 @@ final class Roles {
         return shape.has("φ") && !shape.open("φ")
             && shape.names().stream().allMatch(
                 name -> shape.open(name) || "φ".equals(name) || Roles.hidden(name, true)
+                    || shape.internal(name)
             );
     }
 

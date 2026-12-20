@@ -399,6 +399,25 @@ final class Emit {
     }
 
     /**
+     * Add the {@code @alternative=""} attribute to the most recently
+     * opened {@code <o>} — marks the {@code <T} alternative of the
+     * expression it sits in (R-3.17), which the {@code wrap-recoveries}
+     * reshape turns into an application of {@code Φ.recovered}.
+     */
+    void alternative() {
+        this.append(new Directives().attr("alternative", ""));
+    }
+
+    /**
+     * Add the {@code @alternative=""} attribute to the object that holds
+     * the most recently opened {@code <o>} — the formation of an only-phi
+     * {@code <T} alternative, whose open {@code <o>} is its φ (R-3.17).
+     */
+    void outerAlternative() {
+        this.append(new Directives().push().up().attr("alternative", "").pop());
+    }
+
+    /**
      * Add the {@code @star=""} attribute to the most recently opened
      * {@code <o>} (§9.4 compact-tuple wrapper marker and §9.4.2 star
      * head).

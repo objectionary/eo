@@ -7,9 +7,9 @@ package org.eolang.maven;
 import com.jcabi.log.Logger;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Paths;
 import java.util.List;
-import java.util.Set;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.descriptor.PluginDescriptor;
@@ -19,7 +19,6 @@ import org.apache.maven.project.MavenProject;
 import org.apache.maven.settings.Settings;
 import org.cactoos.Scalar;
 import org.cactoos.scalar.Unchecked;
-import org.cactoos.set.SetOf;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.repository.RemoteRepository;
@@ -343,52 +342,25 @@ abstract class MjSafe extends AbstractMojo {
     protected boolean discover;
 
     /**
-     * List of inclusion GLOB filters for finding class files while placing them from where
-     * they were resolved to classes directory.
+     * Shall the unit tests stay in the XMIR made by {@code parse}?
      *
-     * @since 0.15
+     * <p>A unit test is an attribute made with {@code ++>}, {@code +>},
+     * {@code -->} or {@code ->}. When this is {@code false}, the
+     * {@code parse} goal (and {@code assemble}, which parses too) drops
+     * every such attribute from the XMIR it makes, so no later goal sees
+     * the tests. A tool that only reads the XMIR, and has no use for the
+     * tests, may turn it off.</p>
+     *
+     * @since 0.63.5
      * @checkstyle MemberNameCheck (10 lines)
      */
-    @Parameter
-    protected Set<String> placeBinaries = new SetOf<>("**");
-
-    /**
-     * List of individual lints which must be skipped during the linting.
-     *
-     * @since 0.57
-     * @checkstyle MemberNameCheck (10 lines)
-     */
-    @Parameter
-    protected Set<String> skipSourceLints = new SetOf<>();
-
-    /**
-     * List of WPA lints which must be skipped during the linting.
-     *
-     * @since 0.57
-     * @checkstyle MemberNameCheck (10 lines)
-     */
-    @Parameter
-    protected Set<String> skipProgramLints = new SetOf<>();
-
-    /**
-     * List of exclusion GLOB filters for finding class files while placing them from where
-     * they were resolved to classed directory.
-     *
-     * @since 0.15
-     * @checkstyle MemberNameCheck (10 lines)
-     */
-    @Parameter
-    protected Set<String> skipBinaries = new SetOf<>();
-
-    /**
-     * List of inclusion GLOB filters for unplacing and unspiling (ONLY these files will stay).
-     *
-     * @see <a href="https://news.eolang.org/2022-07-15-placing-and-unplacing.html">Placing and Unplacing in JAR Artifacts</a>
-     * @since 0.24
-     * @checkstyle MemberNameCheck (7 lines)
-     */
-    @Parameter
-    protected Set<String> keepBinaries = new SetOf<>();
+    @Parameter(
+        alias = "parse.tests",
+        property = "eo.parse.tests",
+        required = true,
+        defaultValue = "true"
+    )
+    protected boolean parseTests = true;
 
     /**
      * Add eo-runtime dependency to the classpath.
@@ -435,19 +407,6 @@ abstract class MjSafe extends AbstractMojo {
         defaultValue = "true"
     )
     protected boolean lintAsPackage;
-
-    /**
-     * Whether we should skip linting at all.
-     *
-     * @checkstyle MemberNameCheck (10 lines)
-     */
-    @Parameter(
-        alias = "lint.bypass",
-        property = "eo.lint.bypass",
-        required = true,
-        defaultValue = "false"
-    )
-    protected boolean skipLinting;
 
     /**
      * The current version of eo-maven-plugin.
@@ -531,6 +490,7 @@ abstract class MjSafe extends AbstractMojo {
             final long start = System.nanoTime();
             new Deadline(this, this.timeout, this.unroll).spent(
                 () -> {
+                    new Naming(FileSystems.getDefault(), "EOΦ").exec();
                     this.exec();
                     return new Object();
                 }
@@ -616,7 +576,8 @@ abstract class MjSafe extends AbstractMojo {
                 tojos,
                 this.target.toPath(),
                 this.sourcesDir.toPath(),
-                this.caching(Parsing.CACHE)
+                this.caching(Parsing.CACHE),
+                this.parseTests
             ),
             new Probing(tojos, this.objectionary(), !this.offline),
             new Pulling(

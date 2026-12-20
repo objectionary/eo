@@ -11,31 +11,31 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list func] > eachi
-  if. > [^list rest index] >> rec
-    rest.length.eq 0
+[^items func] > eachi
+  if?. > [^owner rest index] >> rec
+    rest?.length?.eq 0
     true
-    if.
-      rest.length.eq 1
-      list.func rest.head index
+    if?.
+      rest?.length?.eq 1
+      owner.func rest?.head index
       seq *
-        list.func rest.head index
-        list.rec
-          rest.tail
+        owner.func rest?.head index
+        owner.rec
+          rest?.tail
           index.plus 1
   | > @
-    list.reversed
+    items.reversed
     0
 
   ++> can-iterate-over-a-list-with-indexes
     eq. > @
-      malloc.for
-        0
-        [m]
+      malloc.of
+        8
+        [sum]
           eachi. > @
             * 1 2 3
-            ^.m.put > [^ item index] >>
-              plus.
-                ^.m.as-number.plus item
-                index
+            owner.sum.put > [^owner x i] >>
+              plus?.
+                owner.sum.as-number?.plus x
+                i
       9
