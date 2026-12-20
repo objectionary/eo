@@ -1838,7 +1838,7 @@
     <xsl:variable name="locals" select="eo:locals($entry, $pieces, ())"/>
     <xsl:variable name="changed" select="$numeric and $locals('') != $entry"/>
     <xsl:variable name="methods" select="string-join(for $piece in $pieces return $locals(map:keys($piece)), '')"/>
-    <xsl:variable name="literal" select="if ($numeric) then eo:numeric-literal($locals(''), $methods, $pieces) else ''"/>
+    <xsl:variable name="literal" select="if ($numeric) then eo:numeric-literal($locals(''), string-join(for $piece in $pieces return eo:primitive-cache($locals(map:keys($piece)), map:keys($piece)), ''), $pieces) else ''"/>
     <xsl:sequence select="if ($changed) then eo:java('        if (!this.computed) {&#10;            this.result = this.number();&#10;            this.computed = true;&#10;        }&#10;        return new Data.ToPhi(this.result);&#10;', '&#10;    private volatile boolean computed;&#10;    private double result;&#10;&#10;    private double number() {&#10;' || $locals('') || '    }&#10;' || $methods || $literal) else eo:java($body, $methods || $literal)"/>
   </xsl:function>
   <!--
@@ -2259,7 +2259,7 @@
     <xsl:variable name="own" select="eo:owned($pieces, $fields)"/>
     <xsl:variable name="shared" select="($pieces ! map:keys(.))[not(. = $own)]"/>
     <xsl:variable name="class" select="eo:class()"/>
-    <xsl:variable name="level" select="concat('&#10;    private final class Level {&#10;', $head, eo:leveling('    ' || $body, $shared, $class), '        }&#10;', string-join($pieces[map:keys(.) = $own] ! eo:leveling(.?*, $shared, $class), ''), '    }&#10;')"/>
+    <xsl:variable name="level" select="concat('&#10;    private final class Level {&#10;', $head, eo:leveling('    ' || $body, $shared, $class), '        }&#10;', string-join($pieces[map:keys(.) = $own] ! eo:leveling(eo:primitive-cache(.?*, map:keys(.)), $shared, $class), ''), '    }&#10;')"/>
     <xsl:sequence select="eo:java($top, string-join($pieces[not(map:keys(.) = $own)] ! .?*, '') || $level)"/>
   </xsl:function>
   <!-- Methods that read the copy or values that vary between recursive levels. -->

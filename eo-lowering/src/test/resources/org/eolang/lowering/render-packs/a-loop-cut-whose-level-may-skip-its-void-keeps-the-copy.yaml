@@ -180,25 +180,33 @@ java: |
               return this.𝜎6 = new PhLazy(() -> new Level(this.𝑛_3_5()).lambda());
           }
 
-          private Double 𝜎7;
+          private double 𝜎7;
+          private boolean 𝜎7Ready;
 
           private double 𝜎7() {
-              if (this.𝜎7 != null) {
+              if (this.𝜎7Ready) {
                   return this.𝜎7;
               }
-              return this.𝜎7 = EOnumber$EOsine$EOfactor$EOφ.this.𝜎5() * new Dataized(this.𝜎6()).asNumber();
+              this.𝜎7 = EOnumber$EOsine$EOfactor$EOφ.this.𝜎5() * new Dataized(this.𝜎6()).asNumber();
+              this.𝜎7Ready = true;
+              return this.𝜎7;
           }
 
-          private Double 𝜎8;
+          private double 𝜎8;
+          private boolean 𝜎8Ready;
 
           private double 𝜎8() {
-              if (this.𝜎8 != null) {
+              if (this.𝜎8Ready) {
                   return this.𝜎8;
               }
               if (EOnumber$EOsine$EOfactor$EOφ.this.𝜎3()[0] == -1) {
-                  return this.𝜎8 = 1.0d;
+                  this.𝜎8 = 1.0d;
+                  this.𝜎8Ready = true;
+                  return this.𝜎8;
               } else {
-                  return this.𝜎8 = this.𝜎7();
+                  this.𝜎8 = this.𝜎7();
+                  this.𝜎8Ready = true;
+                  return this.𝜎8;
               }
           }
 

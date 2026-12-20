@@ -93,6 +93,19 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
+  <!--
+  A helper created for one evaluation can keep its double in a primitive
+  field. Every successful return sets its own flag after computing the
+  value, including the returns on different sides of a fork.
+  -->
+  <xsl:function name="eo:primitive-cache" as="xs:string">
+    <xsl:param name="java" as="xs:string?"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:variable name="field" select="'private Double ' || $name || ';'"/>
+    <xsl:variable name="ready" select="$name || 'Ready'"/>
+    <xsl:variable name="access" select="'this.' || $name"/>
+    <xsl:sequence select="if (contains($java, $field)) then replace(replace(replace($java, $field, 'private double ' || $name || ';&#10;    private boolean ' || $ready || ';', 'q'), $access || ' != null', 'this.' || $ready, 'q'), '^( +)return this\.' || $name || ' = (.+);$', '$1' || $access || ' = $2;&#10;$1this.' || $ready || ' = true;&#10;$1return ' || $access || ';', 'm') else string($java)"/>
+  </xsl:function>
   <!-- ByteBuffer writes and reads exactly the same double bits. -->
   <xsl:function name="eo:round-trip" as="xs:string">
     <xsl:param name="java" as="xs:string"/>

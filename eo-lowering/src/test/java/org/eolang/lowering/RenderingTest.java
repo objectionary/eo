@@ -101,6 +101,71 @@ final class RenderingTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"-0.0, false, 2", "NaN, false, 2", "7.25, true, 3"})
+    void keepsPrimitiveCachesLazy(final double value, final boolean retry, final long attempts)
+        throws Exception {
+        final String methods = new XSLDocument(
+            String.join(
+                "",
+                "<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" ",
+                "xmlns:eo=\"https://www.eolang.org\" version=\"3.0\">",
+                "<xsl:import href=\"/org/eolang/lowering/rendering.xsl\"/>",
+                "<xsl:template match=\"/\"><methods>",
+                "<xsl:value-of select=\"eo:primitive-cache(eo:cached('double', '𝜎7', 'this.read()'), '𝜎7')\"/>",
+                "<xsl:value-of select=\"eo:primitive-cache(eo:cached('double', '𝜎8', 'this.read()'), '𝜎8')\"/>",
+                "<xsl:value-of select=\"eo:primitive-cache(eo:cached('double', '𝜎9', 'this.fail()'), '𝜎9')\"/>",
+                "</methods></xsl:template></xsl:stylesheet>"
+            )
+        ).with(new Hrefs()).transform(new XMLDocument("<input/>")).xpath("/methods/text()").get(0);
+        final Path output = Files.createTempDirectory(this.dir, "cache-");
+        final Path source = output.resolve("Cache.java");
+        Files.writeString(
+            source,
+            String.join(
+                System.lineSeparator(),
+                "public final class Cache {",
+                "    private double value;",
+                "    private boolean retry;",
+                "    private int attempts;",
+                "    private double read() {",
+                "        if (++this.attempts == 1 && this.retry) {",
+                "            throw new IllegalStateException();",
+                "        }",
+                "        return this.value;",
+                "    }",
+                "    private double fail() { throw new IllegalStateException(); }",
+                methods,
+                "    public static long[] check(double value, boolean retry) {",
+                "        Cache cache = new Cache();",
+                "        cache.value = value;",
+                "        cache.retry = retry;",
+                "        if (retry) {",
+                "            try { cache.𝜎7(); } catch (IllegalStateException ignored) { }",
+                "        }",
+                "        return new long[] {",
+                "            Double.doubleToRawLongBits(cache.𝜎7()),",
+                "            Double.doubleToRawLongBits(cache.attempts > 0 ? cache.𝜎7() : cache.𝜎9()),",
+                "            Double.doubleToRawLongBits(cache.𝜎8()),",
+                "            cache.attempts",
+                "        };",
+                "    }",
+                "}"
+            ),
+            StandardCharsets.UTF_8
+        );
+        RenderingTest.compile(source);
+        final long bits = Double.doubleToRawLongBits(value);
+        try (URLClassLoader loader = new URLClassLoader(new URL[]{output.toUri().toURL()})) {
+            MatcherAssert.assertThat(
+                "the primitive caches did not retain their independently computed bits",
+                (long[]) loader.loadClass("Cache")
+                    .getMethod("check", double.class, boolean.class).invoke(null, value, retry),
+                Matchers.equalTo(new long[]{bits, bits, bits, attempts})
+            );
+        }
+    }
+
+    @ParameterizedTest
     @ValueSource(ints = {0, 1, 255, 256, 257, 1023, 1024, 1025, 4696, 10_000, 65_536})
     void preservesTheBytesOfACompiledLiteral(final int size) throws Exception {
         final byte[] expected = new byte[size];
