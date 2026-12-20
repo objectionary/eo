@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  channel.eo: |
+    [format] > channel
+      [^owner value] > send
+        owner.format value > @
+dealpha:
+  Φ.channel.send.φ.α0: v🌵message
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.channel">
+        <attr name="v🌵format" void="true"/>
+      </type>
+      <type id="Φ.channel.send">
+        <attr name="ρ" void="true" rho="Φ.channel"/>
+        <attr name="v🌵value" void="true" holds="Φ.string"/>
+      </type>
+    </objects>
+    <calls>
+      <call loc="Φ.channel.send.φ">
+        <arg loc="Φ.channel.send.φ.α0" n="0"/>
+      </call>
+    </calls>
+  </facts>
+xmir:
+  - "//o[@base='.send']/o[@base='Φ.channel']/o[@as='v🌵format'][o[@name='v🌵message' and @base='∅'] and o[@name='λ']]"
+voids:
+  - "L_lowering_apply_1\t1\tρ.v🌵format\tcallable\tv🌵message:0"

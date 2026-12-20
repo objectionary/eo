@@ -58,4 +58,16 @@
     <xsl:param name="use" as="element(o)"/>
     <xsl:sequence select="eo:own-formation($use)/o[@name = eo:own-name($use)][1]"/>
   </xsl:function>
+  <!-- The definitions reached by the lexical references in one body. -->
+  <xsl:function name="eo:dependencies" as="element(o)*" cache="yes">
+    <xsl:param name="body" as="element(o)?"/>
+    <xsl:sequence select="eo:dependencies($body, ())"/>
+  </xsl:function>
+  <xsl:function name="eo:dependencies" as="element(o)*">
+    <xsl:param name="pending" as="element(o)*"/>
+    <xsl:param name="visited" as="element(o)*"/>
+    <xsl:variable name="fresh" select="$pending except $visited"/>
+    <xsl:sequence select="if (empty($fresh)) then $visited else
+      eo:dependencies($fresh/descendant-or-self::o[starts-with(@base, 'ξ.')] ! eo:definition(.), $visited | $fresh)"/>
+  </xsl:function>
 </xsl:stylesheet>
