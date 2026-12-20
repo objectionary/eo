@@ -22,6 +22,33 @@ import org.junit.jupiter.params.provider.ValueSource;
 final class PhApplicationTest {
 
     @Test
+    void dataizesWithoutBuildingTheApplication() {
+        MatcherAssert.assertThat(
+            "known data must be available without building the object graph",
+            new PhApplication(
+                () -> {
+                    throw new IllegalStateException("The graph was built");
+                },
+                () -> new byte[] {42, 17}
+            ).delta(),
+            Matchers.equalTo(new byte[] {42, 17})
+        );
+    }
+
+    @Test
+    void takesAnAttributeAfterDataization() {
+        final Phi application = new PhApplication(
+            PhApplicationTest.Dummy::new, () -> new BytesOf(1.0d).take()
+        );
+        application.delta();
+        MatcherAssert.assertThat(
+            "a dataized application lost its ordinary attributes",
+            new Dataized(application.take(Phi.PHI)).asNumber(),
+            Matchers.equalTo(1.0d)
+        );
+    }
+
+    @Test
     void rendersSeveralBindingsAsTerm() {
         MatcherAssert.assertThat(
             "PhApplication with several bindings must render them comma-separated, but it didnt",

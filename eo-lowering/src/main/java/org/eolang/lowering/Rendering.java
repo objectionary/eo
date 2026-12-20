@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -181,7 +182,7 @@ final class Rendering implements Proc<Path> {
             );
         final Path atoms = new Seqdir(home, 1).dirs().once("atoms");
         Rendering.clean(atoms);
-        final Collection<String> rendered = new ArrayList<>(0);
+        final Map<String, String> rendered = new LinkedHashMap<>(0);
         final Map<String, Collection<String>> claims = new HashMap<>(0);
         final Collection<String> tainted = new ArrayList<>(0);
         final Collection<String> lines = Rendering.lines(entries);
@@ -216,7 +217,7 @@ final class Rendering implements Proc<Path> {
                         file,
                         out.xpath("/rendered/atom/text()").get(0).getBytes(StandardCharsets.UTF_8)
                     );
-                    rendered.add(String.format("%s%n", row));
+                    rendered.put(String.format("%s%n", row), Rendering.marker(out));
                     folds.addAll(Rendering.folds(out));
                     sheets.put(cells[1], entry);
                     closures.put(
@@ -243,19 +244,34 @@ final class Rendering implements Proc<Path> {
                 );
             }
         }
-        tainted.addAll(this.unshared(atoms, claims, rendered));
+        tainted.addAll(this.unshared(atoms, claims, rendered.keySet()));
         Rendering.link(atoms, protocols, rendered, sheets, closures);
+        Rendering.rows(home, lines, rendered);
+        this.summarize(atoms, rendered.keySet(), tainted, System.currentTimeMillis() - start);
+    }
+
+    private static String marker(final XML out) {
+        return String.join(
+            "", new Mapped<>(flag -> "\tnumeric", out.xpath("/rendered/atom/@numeric"))
+        );
+    }
+
+    private static void rows(
+        final Path home, final Collection<String> lines, final Map<String, String> rendered
+    ) throws IOException {
         Files.write(
             home.resolve("rendered.tsv"),
             String.join(
                 "",
-                new Filtered<>(
-                    rendered::contains,
-                    new Mapped<>(line -> String.format("%s%n", line), lines)
+                new Mapped<>(
+                    line -> String.format("%s%s%n", line.stripTrailing(), rendered.get(line)),
+                    new Filtered<>(
+                        rendered::containsKey,
+                        new Mapped<>(line -> String.format("%s%n", line), lines)
+                    )
                 )
             ).getBytes(StandardCharsets.UTF_8)
         );
-        this.summarize(atoms, rendered, tainted, System.currentTimeMillis() - start);
     }
 
     private void validate(final Path home) {
@@ -281,11 +297,11 @@ final class Rendering implements Proc<Path> {
     }
 
     private static void link(
-        final Path atoms, final Path protocols, final Collection<String> rendered,
+        final Path atoms, final Path protocols, final Map<String, String> rendered,
         final Map<String, XSL> sheets, final Map<String, Collection<String>> closures
     ) throws IOException {
         final Map<String, Collection<String>> children = new HashMap<>(0);
-        for (final String row : rendered) {
+        for (final String row : rendered.keySet()) {
             final String location = row.stripTrailing().split("\t", -1)[1];
             if (!closures.get(location).isEmpty()) {
                 children.computeIfAbsent(
@@ -293,8 +309,8 @@ final class Rendering implements Proc<Path> {
                 ).addAll(closures.get(location));
             }
         }
-        for (final String row : rendered) {
-            final String location = row.stripTrailing().split("\t", -1)[1];
+        for (final Map.Entry<String, String> row : rendered.entrySet()) {
+            final String location = row.getKey().stripTrailing().split("\t", -1)[1];
             if (children.containsKey(location)) {
                 final XML out = sheets.get(location).with(
                     "closures", String.format(
@@ -302,6 +318,7 @@ final class Rendering implements Proc<Path> {
                     )
                 ).transform(new XMLDocument(protocols.resolve(new Locator(location).protocol())));
                 if (!out.nodes("/rendered/atom").isEmpty()) {
+                    row.setValue(Rendering.marker(out));
                     Files.writeString(
                         atoms.resolve(out.xpath("/rendered/atom/@file").get(0)),
                         out.xpath("/rendered/atom/text()").get(0), StandardCharsets.UTF_8

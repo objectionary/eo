@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test case for {@link Data}.
@@ -19,6 +20,67 @@ import org.junit.jupiter.params.provider.MethodSource;
  * @since 0.1
  */
 final class DataTest {
+
+    @Test
+    void dataizesALoweredNumericDispatchWithoutItsGraph() {
+        MatcherAssert.assertThat(
+            "lowered dispatch must compute data without constructing the receiver",
+            new Dataized(
+                EOnumber.literal(
+                    0.5d, "sine", () -> {
+                        throw new IllegalStateException("The graph was built");
+                    }
+                )
+            ).asNumber(),
+            Matchers.equalTo(0x1.EAEE8744B05Fp-2)
+        );
+    }
+
+    @Test
+    void takesAnAttributeOfALoweredNumericDispatchAfterDataization() {
+        final Phi result = new Data.ToPhi(0.125d).take("sine");
+        MatcherAssert.assertThat(
+            "lowered dispatch lost its ordinary result attributes",
+            -new Dataized(result).asNumber(),
+            Matchers.equalTo(new Dataized(result.take("neg")).asNumber())
+        );
+    }
+
+    @Test
+    void dispatchesOnAnUnknownReceiver() {
+        MatcherAssert.assertThat(
+            "an unknown receiver must use its own attribute",
+            new Dataized(
+                new PhDefault(
+                    new Attrs(
+                        new Attr(
+                            "sine", new AtComposite(new PhDefault(), self -> new Data.ToPhi(19))
+                        )
+                    )
+                ).take("sine")
+            ).asNumber(),
+            Matchers.equalTo(19.0d)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {-0.0d, 0.0d, -0.17d, 0.93d, 3.141_592_653_589_793d, 1.0e15d})
+    void agreesWithTheOrdinaryNumericDispatch(final double value) {
+        final Phi literal = new Data.ToPhi(value);
+        MatcherAssert.assertThat(
+            "the lowered data differs from the ordinary numeric dispatch",
+            literal.take("sine").delta(),
+            Matchers.equalTo(literal.copy().take("sine").delta())
+        );
+    }
+
+    @Test
+    void preservesFailureOfTheOrdinaryNumericDispatch() {
+        Assertions.assertThrows(
+            ExFailure.class, () -> new Data.ToPhi(1.1e15d).take("sine").delta(),
+            "the lowered numeric dispatch lost its ordinary failure"
+        );
+    }
 
     @Test
     void printsWholeNumberValueAsTerm() {

@@ -275,8 +275,12 @@
         <xsl:variable name="pieces" as="map(xs:string, xs:string)*" select="($symbols, eo:pieces($body || string-join($symbols ! .?*, ''), ()))"/>
         <xsl:variable name="recursive" select="some $piece in $pieces satisfies contains($piece?*, 'new Level(')"/>
         <xsl:variable name="flat" select="if ($recursive) then eo:flat($body, $pieces) else ()"/>
+        <xsl:variable name="java" select="if (exists($flat)) then $flat/java else if ($recursive) then eo:leveled($body, $pieces) else eo:localized($body, eo:linked($body, $pieces))"/>
         <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
-          <xsl:value-of select="if (exists($flat)) then $flat/java else if ($recursive) then eo:leveled($body, $pieces) else eo:localized($body, eo:linked($body, $pieces))"/>
+          <xsl:if test="contains($java, 'static Phi literal(')">
+            <xsl:attribute name="numeric" select="'true'"/>
+          </xsl:if>
+          <xsl:value-of select="$java"/>
         </atom>
         <xsl:sequence select="$flat/closure"/>
         <xsl:sequence select="eo:fold()"/>
@@ -1814,7 +1818,22 @@
     <xsl:variable name="locals" select="eo:locals($entry, $pieces, ())"/>
     <xsl:variable name="changed" select="$numeric and $locals('') != $entry"/>
     <xsl:variable name="methods" select="string-join(for $piece in $pieces return $locals(map:keys($piece)), '')"/>
-    <xsl:sequence select="if ($changed) then eo:java('        if (!this.computed) {&#10;            this.result = this.number();&#10;            this.computed = true;&#10;        }&#10;        return new Data.ToPhi(this.result);&#10;', '&#10;    private volatile boolean computed;&#10;    private double result;&#10;&#10;    private double number() {&#10;' || $locals('') || '    }&#10;' || $methods) else eo:java($body, $methods)"/>
+    <xsl:variable name="literal" select="if ($numeric) then eo:numeric-literal($locals(''), $methods, $pieces) else ''"/>
+    <xsl:sequence select="if ($changed) then eo:java('        if (!this.computed) {&#10;            this.result = this.number();&#10;            this.computed = true;&#10;        }&#10;        return new Data.ToPhi(this.result);&#10;', '&#10;    private volatile boolean computed;&#10;    private double result;&#10;&#10;    private double number() {&#10;' || $locals('') || '    }&#10;' || $methods || $literal) else eo:java($body, $methods || $literal)"/>
+  </xsl:function>
+  <!--
+  A direct numeric member whose only input is the receiver's data can
+  compute the same result without building the receiver or the result.
+  -->
+  <xsl:function name="eo:numeric-literal" as="xs:string">
+    <xsl:param name="body" as="xs:string"/>
+    <xsl:param name="methods" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
+    <xsl:variable name="input" select="'new Dataized(this.take(&quot;ρ&quot;).take(&quot;ρ&quot;)).take()'"/>
+    <xsl:variable name="kernel" select="replace($methods, $input, 'java.nio.ByteBuffer.allocate(8).putDouble(this.input).array()', 'q')"/>
+    <xsl:variable name="operations" select="('L_number_plus', 'L_number_minus', 'L_number_times', 'L_number_div', 'L_number_abs', 'L_number_floor', 'L_number_neg', 'L_number_gt', 'L_number_lt', 'L_number_eq', 'L_number_is_nan', 'L_number_is_finite', 'L_bool_and', 'L_bool_or', 'L_dataized', 'L_bytes_as_bytes', 'L_bytes_eq')"/>
+    <xsl:variable name="pure" select="every $piece in $pieces satisfies (map:keys($piece) = map:keys($eo:voids) or exists(key('eo:joined', map:keys($piece), $eo:doc)) or eo:lambda(map:keys($piece)) = $operations or contains($piece?*, '.number(() -&gt; '))"/>
+    <xsl:sequence select="if (matches($locator, '^Φ\.number\.[^.]+$') and map:size($eo:voids) = 1 and deep-equal($eo:voids?*, ('ρ', 'number')) and $pure and contains($methods, $input) and not(matches($body || $kernel, 'new (Dataized|Ph\w+|Data\.ToPhi)|this\.take\(|Phi\.Φ|Phi\s'))) then '&#10;    static Phi literal(final double value, final java.util.function.Supplier&lt;Phi&gt; origin) {&#10;        final Phi ordinary = new PhLazy(origin);&#10;        return new PhApplication(() -&gt; ordinary, () -&gt; {&#10;            try {&#10;                final double result = new Literal(value).number();&#10;                if (Double.isFinite(result)) {&#10;                    return java.nio.ByteBuffer.allocate(8).putDouble(result).array();&#10;                }&#10;            } catch (final ExFailure failure) {&#10;                return ordinary.delta();&#10;            }&#10;            return ordinary.delta();&#10;        });&#10;    }&#10;&#10;    private static final class Literal {&#10;        private final double input;&#10;&#10;        Literal(final double input) {&#10;            this.input = input;&#10;        }&#10;&#10;        double number() {&#10;' || replace($body, '^ +', '    $0', 'm') || '        }&#10;' || replace($kernel, '^ +', '    $0', 'm') || '    }&#10;' else ''"/>
   </xsl:function>
   <!--
   The whole Java file of the atom, around the body of its lambda and the

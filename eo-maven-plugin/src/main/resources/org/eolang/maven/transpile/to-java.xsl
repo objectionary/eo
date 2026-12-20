@@ -214,12 +214,36 @@
     <xsl:value-of select="eo:eol(1)"/>
     <xsl:call-template name="hits"/>
     <xsl:apply-templates select="." mode="ctors"/>
+    <xsl:if test="@loc = 'Φ.number'">
+      <xsl:call-template name="numeric-dispatch"/>
+    </xsl:if>
     <xsl:if test="@base">
       <xsl:call-template name="wrapper">
         <xsl:with-param name="class" select="eo:class-name(@name)"/>
       </xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="nested"/>
+    <xsl:text>}</xsl:text>
+    <xsl:value-of select="eo:eol(0)"/>
+  </xsl:template>
+  <xsl:template name="numeric-dispatch">
+    <xsl:value-of select="eo:eol(1)"/>
+    <xsl:text>static Phi literal(final double value, final String name, final Supplier&lt;Phi&gt; origin) {</xsl:text>
+    <xsl:value-of select="eo:eol(2)"/>
+    <xsl:text>switch (name) {</xsl:text>
+    <xsl:for-each select="attr[abstract/attr[@name = 'φ']/atom/o[@numeric]][not(eo:test-attr(.))]">
+      <xsl:value-of select="eo:eol(3)"/>
+      <xsl:text>case "</xsl:text>
+      <xsl:value-of select="eo:literal(@name)"/>
+      <xsl:text>": return </xsl:text>
+      <xsl:value-of select="string-join(('EOnumber', eo:class-name(eo:attr-name(@name, false())), 'EOφ'), '$')"/>
+      <xsl:text>.literal(value, origin);</xsl:text>
+    </xsl:for-each>
+    <xsl:value-of select="eo:eol(3)"/>
+    <xsl:text>default: return origin.get();</xsl:text>
+    <xsl:value-of select="eo:eol(2)"/>
+    <xsl:text>}</xsl:text>
+    <xsl:value-of select="eo:eol(1)"/>
     <xsl:text>}</xsl:text>
     <xsl:value-of select="eo:eol(0)"/>
   </xsl:template>
