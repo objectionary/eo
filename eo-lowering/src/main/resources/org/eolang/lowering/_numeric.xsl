@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+* SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+* SPDX-License-Identifier: MIT
+-->
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:map="http://www.w3.org/2005/xpath-functions/map" exclude-result-prefixes="eo xs map" id="_numeric" version="3.0">
+  <xsl:variable name="eo:named-call" select="'this\.([𝜎𝑛𝑒][0-9_]+)\(\)'"/>
+  <xsl:variable name="eo:numeric-read" select="'new (BytesOf|Dataized)\(' || $eo:named-call || '\)\.asNumber\(\)|' || $eo:named-call"/>
+  <xsl:variable name="eo:numeric-return" select="'^        return (.+);&#10;$'"/>
+
+  <!--
+  Arithmetic pieces whose readers all stay in one straight-line region
+  can give up their fields. Count readers even outside arithmetic, so
+  a branch or another method can still share a value through its cache.
+  The members of a recursive level and the methods shared by the levels
+  have different lifetimes, so keep the boundary between them.
+  -->
+  <xsl:function name="eo:locals" as="map(xs:string, xs:string)">
+    <xsl:param name="body" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
+    <xsl:param name="owned" as="xs:string*"/>
+    <xsl:variable name="java" select="map:merge((map{'': $body}, $pieces))"/>
+    <xsl:variable name="expressions" as="map(xs:string, xs:string)" select="map:merge(for $name in map:keys($java) return eo:arithmetic($java($name), $name) ! map{$name: .})"/>
+    <xsl:variable name="invocations" as="map(xs:string, xs:string)" select="map:merge(for $name in map:keys($java)[. != ''] return eo:calculation($java($name), $name)[contains(., '.number(() -&gt; ')] ! map{$name: .})"/>
+    <xsl:variable name="readers" as="map(xs:string, xs:string*)" select="map:merge(for $name in map:keys($java) return eo:calls($java($name)) ! map{.: $name}, map{'duplicates': 'combine'})"/>
+    <xsl:variable name="parents" as="map(xs:string, xs:string)" select="map:merge(for $name in (map:keys($expressions)[. != ''], map:keys($invocations)) return $readers($name)[count($readers($name)) = 1][map:contains($expressions, .)][analyze-string($expressions(.), $eo:numeric-read)/*:match = 'this.' || $name || '()'][(. = $owned) = ($name = $owned)] ! map{$name: .})"/>
+    <xsl:variable name="joined" select="if (count(map:keys($parents)) = 1 and $parents?* = '') then map{} else $parents"/>
+    <!-- Keep large methods away from the class-file limit on bytecode per method. -->
+    <xsl:sequence select="if (map:size($joined) gt 256) then $java else map:merge(for $name in map:keys($java)[not(map:contains($joined, .))] return map{$name: if (map:contains($expressions, $name) and $name = $joined?*) then eo:linear($java($name), $name, map:merge(($invocations, $expressions)), $joined) else $java($name)})"/>
+  </xsl:function>
+
+  <!--
+  Only strict, non-throwing floating-point operations may have their
+  operands lifted out of their expression. Keep all calls that can
+  evaluate EO in the order in which the original expression made them.
+  -->
+  <xsl:function name="eo:arithmetic" as="xs:string?">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:sequence select="eo:calculation($java, $name)[not(contains(., 'new Dataized('))][matches(replace(replace(., $eo:numeric-read, '0'), 'Double\.longBitsToDouble\(0x[0-9A-F]+L\)|Math\.(abs|floor)|this\.[𝜎𝑛𝑒][0-9_]+|[0-9]+(\.[0-9]+(e-?[0-9]+)?d)?', '0'), '^[0\s()+*/-]+$')]"/>
+  </xsl:function>
+
+  <!-- The sole return expression of a double method. -->
+  <xsl:function name="eo:calculation" as="xs:string?">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:variable name="returns" select="if ($name = '') then $eo:numeric-return else '^[\s\S]*        return this\.' || $name || ' = ([^&#10;]+);&#10;    \}&#10;$'"/>
+    <xsl:sequence select="if (matches($java, $returns) and ($name = '' or contains($java, 'private double ' || $name || '()'))) then replace($java, $returns, '$1') else ()"/>
+  </xsl:function>
+
+  <!-- Expand a single region, leaving its cache in place if it has one. -->
+  <xsl:function name="eo:linear" as="xs:string">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:param name="expressions" as="map(xs:string, xs:string)"/>
+    <xsl:param name="parents" as="map(xs:string, xs:string)"/>
+    <xsl:variable name="region" select="eo:arithmetic-body($name, $expressions, $parents, map{}, ())"/>
+    <xsl:variable name="prefix" select="if ($name = '') then '' else substring-before($java, '        return this.' || $name || ' = ')"/>
+    <xsl:sequence select="$prefix || string-join($region?lines, '') || '        return ' || (if ($name = '') then '' else 'this.' || $name || ' = ') || $region?expression || ';&#10;' || (if ($name = '') then '' else '    }&#10;')"/>
+  </xsl:function>
+
+  <!-- Visit complete operand reads in textual Java evaluation order. -->
+  <xsl:function name="eo:arithmetic-body" as="map(*)">
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:param name="expressions" as="map(xs:string, xs:string)"/>
+    <xsl:param name="parents" as="map(xs:string, xs:string)"/>
+    <xsl:param name="values" as="map(xs:string, xs:string)"/>
+    <xsl:param name="lines" as="xs:string*"/>
+    <xsl:variable name="expression" select="$expressions($name)"/>
+    <xsl:variable name="parts" select="if (contains($expression, '.number(() -&gt; ')) then () else analyze-string($expression, $eo:numeric-read)/*"/>
+    <xsl:iterate select="$parts">
+      <xsl:param name="state" select="map{'values': $values, 'lines': $lines}"/>
+      <xsl:param name="java" as="xs:string*" select="()"/>
+      <xsl:on-completion select="map:put($state, 'expression', if (empty($parts)) then $expression else string-join($java, ''))"/>
+      <xsl:variable name="read" select="if (self::*:match) then eo:local(string(.), $expressions, $parents, $state) else map:put($state, 'expression', string(.))"/>
+      <xsl:next-iteration>
+        <xsl:with-param name="state" select="$read"/>
+        <xsl:with-param name="java" select="($java, $read?expression)"/>
+      </xsl:next-iteration>
+    </xsl:iterate>
+  </xsl:function>
+
+  <!-- A complete read, including its dataization or conversion, is a local. -->
+  <xsl:function name="eo:local" as="map(*)">
+    <xsl:param name="read" as="xs:string"/>
+    <xsl:param name="expressions" as="map(xs:string, xs:string)"/>
+    <xsl:param name="parents" as="map(xs:string, xs:string)"/>
+    <xsl:param name="state" as="map(*)"/>
+    <xsl:variable name="name" select="eo:calls($read)[1]"/>
+    <xsl:variable name="inline" select="$read = 'this.' || $name || '()' and map:contains($parents, $name)"/>
+    <xsl:choose>
+      <xsl:when test="$inline and map:contains($state?values, $read)">
+        <xsl:sequence select="map:put($state, 'expression', $state?values($read))"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="region" select="if ($inline) then eo:arithmetic-body($name, $expressions, $parents, $state?values, $state?lines) else map:put($state, 'expression', $read)"/>
+        <xsl:variable name="local" select="if ($inline) then $name else 'operand' || count($region?lines)"/>
+        <xsl:sequence select="map{'values': if ($inline) then map:put($region?values, $read, $local) else $region?values, 'lines': ($region?lines, '        final double ' || $local || ' = ' || $region?expression || ';&#10;'), 'expression': $local}"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+
+  <!-- ByteBuffer writes and reads exactly the same double bits. -->
+  <xsl:function name="eo:round-trip" as="xs:string">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:variable name="terms" select="if (contains($java, 'new BytesOf(') and contains($java, '.putDouble(')) then eo:calls($java) ! ('this.' || . || '()', 'new Dataized(this.' || . || '()).asNumber()') else ()"/>
+    <xsl:sequence select="fold-left($terms, $java, function($code, $term) { fold-left(0 to 3, $code, function($text, $depth) { replace($text, 'new BytesOf(' || string-join((1 to $depth) ! '(', '') || eo:cast($term, 'double', 'byte[]') || string-join((1 to $depth) ! ')', '') || ').asNumber()', $term, 'q') }) })"/>
+  </xsl:function>
+
+  <!-- A structural key for pure arithmetic over the same numeric inputs. -->
+  <xsl:function name="eo:signature" as="xs:string?" cache="yes">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="lambda" select="key('eo:minted', $symbol, $eo:doc)[1] ! eo:lambda($symbol)"/>
+    <xsl:choose>
+      <xsl:when test="eo:constant($symbol)">
+        <xsl:sequence select="upper-case(eo:bytes($symbol))[matches(., '^([0-9A-F]{2}-){7}[0-9A-F]{2}$')]"/>
+      </xsl:when>
+      <xsl:when test="map:contains($eo:voids, $symbol)">
+        <xsl:variable name="binding" select="$eo:voids($symbol)"/>
+        <xsl:sequence select="if ($binding[2] = 'number' and starts-with($binding[1], $prefix)) then 'input(' || substring($binding[1], string-length($prefix) + 1) || ')' else ()"/>
+      </xsl:when>
+      <xsl:when test="$lambda = ('L_bytes_as_bytes', 'L_dataized') and count(eo:operands($symbol)) = 1">
+        <xsl:sequence select="eo:signature(eo:operands($symbol), $prefix)"/>
+      </xsl:when>
+      <xsl:when test="$lambda = ('L_number_plus', 'L_number_minus', 'L_number_times', 'L_number_div', 'L_number_abs', 'L_number_floor', 'L_number_neg') and eo:type($symbol) = 'double'">
+        <xsl:variable name="operands" select="eo:operands($symbol)"/>
+        <xsl:variable name="parts" select="$operands ! eo:signature(., $prefix)"/>
+        <xsl:sequence select="if (count($parts) = count($operands) and sum($parts ! string-length(.)) lt 65536) then concat($lambda, '(', string-join($parts, ','), ')') else ()"/>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
+
+  <!--
+  The level depends on the enclosing atom through one numeric expression.
+  Pass that expression as a primitive supplier, at the place where the
+  level already reads it. A base case can finish without touching it.
+  -->
+  <xsl:function name="eo:closure" as="element()+">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="capture" as="xs:string"/>
+    <xsl:param name="signature" as="xs:string"/>
+    <xsl:param name="voids" as="xs:string*"/>
+    <xsl:param name="parameters" as="xs:string"/>
+    <xsl:param name="arguments" as="xs:string"/>
+    <xsl:variable name="supplier" select="'java.util.function.DoubleSupplier'"/>
+    <xsl:variable name="outer" select="substring-before($java, '    private final class Level {')"/>
+    <xsl:variable name="inner" select="substring-after($java, '    private final class Level {')"/>
+    <xsl:variable name="passed" select="string-join($voids, ', ')"/>
+    <xsl:variable name="setup" select="replace($inner, '        Level\(', '        Level(final ' || $supplier || ' capture, ')"/>
+    <xsl:variable name="body" select="replace($setup, '            this\.' || $voids[1] || ' = ', '            this.capture = capture;&#10;            this.' || $voids[1] || ' = ')"/>
+    <java>
+      <xsl:value-of select="replace($outer, 'new Level(' || $arguments || ').lambda()', 'number(() -&gt; this.' || $capture || '(), ' || $arguments || ')', 'q')"/>
+      <xsl:value-of select="'    static double number(final ' || $supplier || ' capture, ' || $parameters || ') {&#10;        return new Level(capture, ' || $passed || ').lambda();&#10;    }&#10;&#10;'"/>
+      <xsl:value-of select="'    private static final class Level {&#10;        private final ' || $supplier || ' capture;'"/>
+      <xsl:value-of select="replace(replace($body, 'new Level(', 'new Level(this.capture, ', 'q'), eo:class() || '.this.' || $capture || '()', 'this.capture.getAsDouble()', 'q')"/>
+    </java>
+    <closure name="{tokenize($locator, '\.')[last()]}" class="{eo:class()}" signature="{$signature}" arguments="{string-join($voids ! $eo:voids(.)[1], ' ')}"/>
+  </xsl:function>
+
+  <!-- Replace only calls whose consumers dataize the entire result. -->
+  <xsl:function name="eo:linked" as="map(xs:string, xs:string)*">
+    <xsl:param name="body" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
+    <xsl:choose>
+      <xsl:when test="empty($eo:closures)">
+        <xsl:sequence select="$pieces"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="names" select="$pieces ! map:keys(.)"/>
+        <xsl:variable name="java" select="$body || string-join($pieces ! .?*, '')"/>
+        <xsl:variable name="linked" as="map(xs:string, xs:string)" select="map:merge(for $name in $names return key('eo:deferred', $name, $eo:doc)[1][self::looped][@by = 'dataize'][matches(string(@dispatch), '^(φ(\.φ)*)?$')][eo:dataized($name, $java)][not(eo:calls($body) = $name)] ! eo:primitive(string(@object), $names) ! map{$name: .})"/>
+        <xsl:variable name="cuts" select="map:keys($linked)"/>
+        <xsl:variable name="updated" as="map(xs:string, xs:string)*" select="for $piece in $pieces return map:for-each($piece, function($name, $code) {map{$name: if (map:contains($linked, $name)) then eo:cached('double', $name, $linked($name)) else eo:unboxed($code, (), $cuts)}})"/>
+        <xsl:variable name="fresh" select="if (exists($cuts)) then eo:pieces(string-join($linked?*, ''), $names) else ()"/>
+        <xsl:variable name="retained" select="($updated, $fresh)"/>
+        <xsl:variable name="used" select="eo:called(map:merge($retained ! map{map:keys(.): eo:calls(.?*)}), eo:calls($body))"/>
+        <xsl:sequence select="if (empty($cuts)) then $pieces else $retained[map:keys(.) = $used]"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+
+  <!--
+  A direct application of a compiled child on this entry's receiver, or
+  a numeric operation that dataizes such an application as its operand.
+  A capture is reused only when its full arithmetic and input paths
+  agree with a computation already available in the caller.
+  -->
+  <xsl:function name="eo:primitive" as="xs:string?">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:param name="names" as="xs:string*"/>
+    <xsl:variable name="record" select="eo:record($meta)"/>
+    <xsl:variable name="attribute" select="eo:spelled(substring-after($record/@of, '.'))"/>
+    <xsl:variable name="binds" select="eo:binds($record)"/>
+    <xsl:variable name="operation" select="eo:folding($meta)[@λ = ('L_number_plus', 'L_number_times', 'L_number_div')]"/>
+    <xsl:variable name="closure" select="$eo:closures[@name = $attribute][deep-equal(sort(tokenize(@arguments, ' ')), sort($binds/@attr ! string(.)))][starts-with(eo:application($meta), 'new PhApplication(this.take(&quot;ρ&quot;).take(&quot;' || eo:literal($attribute) || '&quot;), ')]"/>
+    <xsl:choose>
+      <xsl:when test="count($closure) = 1">
+        <xsl:variable name="capture" select="$names[starts-with(., '𝜎')][eo:signature(., '') = $closure/@signature][1]"/>
+        <xsl:if test="exists($capture)">
+          <xsl:variable name="args" select="for $arg in tokenize($closure/@arguments, ' ') return $binds[@attr = $arg] ! (if (self::meta) then eo:figure(normalize-space(.), 'The numeric helper ' || $meta, true()) else 'new Dataized(' || eo:bound(., 'The numeric helper ' || $meta) || ').asNumber()')"/>
+          <xsl:if test="every $argument in $args satisfies not(contains($argument, 'new Dataized('))">
+            <xsl:sequence select="$closure/@class || '.number(() -&gt; ' || eo:call($capture) || ', ' || string-join($args, ', ') || ')'"/>
+          </xsl:if>
+        </xsl:if>
+      </xsl:when>
+      <xsl:when test="exists($operation) and $binds[self::meta]">
+        <xsl:variable name="right" select="eo:primitive(normalize-space($binds), $names)"/>
+        <xsl:if test="exists($right)">
+          <xsl:variable name="receiver" select="substring-before($record/@of, '.')"/>
+          <xsl:variable name="payload" select="eo:number-payload($receiver)"/>
+          <xsl:if test="exists($payload) and eo:type($payload) = 'double'">
+            <xsl:sequence select="replace(replace(string($operation), '⟨1⟩', eo:call($payload), 'q'), '⟨2⟩', '(' || $right || ')', 'q')"/>
+          </xsl:if>
+        </xsl:if>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
+</xsl:stylesheet>

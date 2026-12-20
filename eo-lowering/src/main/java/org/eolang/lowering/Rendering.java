@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -74,7 +75,10 @@ import org.cactoos.text.TextOf;
  * Such an expression stays in use even when the atom of its own entry is
  * dropped later, because two entries ask for one class: it is made of the
  * protocol, which is right all the same. The list of rendered entries
- * keeps the order of the entries.</p>
+ * keeps the order of the entries. Once all class names have been claimed,
+ * a second pass links enclosing atoms to the primitive calculations of
+ * their recursive children, where the protocol proves the call only
+ * needs data and the child can reuse a value its caller computes.</p>
  *
  * <p>An entry that phino did not run has no protocol, so it is skipped.
  * When the stylesheet finds that an entry is a taint, this class only
@@ -199,12 +203,15 @@ final class Rendering implements Proc<Path> {
         final Map<String, Collection<String>> claims = new HashMap<>(0);
         final Collection<String> tainted = new ArrayList<>(0);
         final Collection<String> lines = Rendering.lines(entries);
-        final Collection<String> folds = new ArrayList<>(0);
+        final List<String> folds = new ArrayList<>(0);
+        final Map<String, Integer> positions = new HashMap<>(0);
+        final Map<String, Collection<String>> closures = new HashMap<>(0);
         for (final String row : new Ordered(home.resolve("stubs.tsv"), protocols, lines)) {
             final String[] cells = row.split("\t", -1);
             final Path protocol = protocols.resolve(new Locator(cells[1]).protocol());
             if (Files.exists(protocol)) {
                 final String top = Rendering.top(tops, cells[1]);
+                positions.put(cells[1], folds.size());
                 final XML out = sheet
                     .with("folds", String.join("", folds))
                     .with("number", cells[0])
@@ -230,6 +237,10 @@ final class Rendering implements Proc<Path> {
                     );
                     rendered.add(String.format("%s%n", row));
                     folds.addAll(Rendering.folds(out));
+                    for (final XML closure : out.nodes("/rendered/closure")) {
+                        closures.computeIfAbsent(cells[1], key -> new ArrayList<>(1))
+                            .add(closure.toString());
+                    }
                     claims.computeIfAbsent(
                         out.xpath("/rendered/atom/@file").get(0), key -> new ArrayList<>(1)
                     ).add(String.format("%s%n", row));
@@ -251,6 +262,33 @@ final class Rendering implements Proc<Path> {
             }
         }
         tainted.addAll(this.unshared(atoms, claims, rendered));
+        final Map<String, Collection<String>> children = new HashMap<>(0);
+        for (final String row : rendered) {
+            final String location = row.stripTrailing().split("\\t", -1)[1];
+            if (closures.containsKey(location)) {
+                children.computeIfAbsent(
+                    location.substring(0, location.lastIndexOf('.')), key -> new ArrayList<>(1)
+                ).addAll(closures.get(location));
+            }
+        }
+        for (final String row : rendered) {
+            final String[] cells = row.stripTrailing().split("\\t", -1);
+            if (children.containsKey(cells[1])) {
+                final String top = Rendering.top(tops, cells[1]);
+                final XML out = sheet.with(
+                    "closures", "<closures>" + String.join("", children.get(cells[1])) + "</closures>"
+                ).with("folds", String.join("", folds.subList(0, positions.get(cells[1]))))
+                    .with("number", cells[0]).with("locator", cells[1]).with("top", top)
+                    .with("source", tops.get(top).toUri().toString())
+                    .transform(new XMLDocument(protocols.resolve(new Locator(cells[1]).protocol())));
+                if (!out.nodes("/rendered/atom").isEmpty()) {
+                    Files.writeString(
+                        atoms.resolve(out.xpath("/rendered/atom/@file").get(0)),
+                        out.xpath("/rendered/atom/text()").get(0), StandardCharsets.UTF_8
+                    );
+                }
+            }
+        }
         Files.write(
             home.resolve("rendered.tsv"),
             String.join(

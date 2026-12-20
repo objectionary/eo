@@ -73,6 +73,7 @@
   -->
   <xsl:import href="/org/eolang/lowering/_java-names.xsl"/>
   <xsl:include href="/org/eolang/lowering/_returns.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_numeric.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
   <!-- The number of the entry, the one "entries.tsv" gives it. -->
   <xsl:param name="number" as="xs:string" select="''"/>
@@ -93,6 +94,8 @@
   the Java types of its operands and its Java, with a tab between them.
   -->
   <xsl:param name="folds" as="xs:string" select="''"/>
+  <xsl:param name="closures" as="xs:string" select="''"/>
+  <xsl:variable name="eo:closures" select="if ($closures = '') then () else parse-xml($closures)/closures/closure"/>
   <!--
   The directory with the tables of "eo:infer", as a URI, which holds
   "facts.xml" and "answers.xml". The tables are opened only when the root
@@ -267,12 +270,15 @@
         <xsl:for-each select="$eo:doc//opaque[@symbol = $reached][$eo:voids(substring-before(@of, '.'))[2] = 'tuple'][exists(eo:returning())]">
           <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on an unresolved branch on the tuple tail at ', @of))"/>
         </xsl:for-each>
+        <xsl:variable name="body" select="eo:kept($reached) || eo:block((), 2)"/>
+        <xsl:variable name="symbols" as="map(xs:string, xs:string)*" select="$reached ! map {eo:name(.): concat('&#10;', eo:method(.))}"/>
+        <xsl:variable name="pieces" as="map(xs:string, xs:string)*" select="($symbols, eo:pieces($body || string-join($symbols ! .?*, ''), ()))"/>
+        <xsl:variable name="recursive" select="some $piece in $pieces satisfies contains($piece?*, 'new Level(')"/>
+        <xsl:variable name="flat" select="if ($recursive) then eo:flat($body, $pieces) else ()"/>
         <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
-          <xsl:variable name="body" select="eo:kept($reached) || eo:block((), 2)"/>
-          <xsl:variable name="symbols" as="map(xs:string, xs:string)*" select="$reached ! map {eo:name(.): concat('&#10;', eo:method(.))}"/>
-          <xsl:variable name="pieces" as="map(xs:string, xs:string)*" select="($symbols, eo:pieces($body || string-join($symbols ! .?*, ''), ()))"/>
-          <xsl:value-of select="if (some $piece in $pieces satisfies contains($piece?*, 'new Level(')) then eo:leveled($body, $pieces) else eo:java($body, string-join($pieces ! .?*, ''))"/>
+          <xsl:value-of select="if (exists($flat)) then $flat/java else if ($recursive) then eo:leveled($body, $pieces) else eo:localized($body, eo:linked($body, $pieces))"/>
         </atom>
+        <xsl:sequence select="$flat/closure"/>
         <xsl:sequence select="eo:fold()"/>
         <xsl:catch errors="eo:taint">
           <taint>
@@ -1179,6 +1185,13 @@
     <xsl:variable name="inner" select="eo:binds($record[@of = 'Φ.number'])[self::meta][@attr = 'φ'][count(eo:binds($record)) = 1] ! eo:record(normalize-space(.))"/>
     <xsl:sequence select="normalize-space($inner[@of = 'Φ.bytes'][count(eo:binds(.)) = 1]/datum[@attr = 'φ'])[matches(., '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$')]"/>
   </xsl:function>
+  <!-- The symbol inside a plain number constructed from a plain bytes object. -->
+  <xsl:function name="eo:number-payload" as="xs:string?">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="record" select="eo:record($meta)[@of = 'Φ.number'][count(eo:binds(.)) = 1]"/>
+    <xsl:variable name="bytes" select="$record/meta[@attr = 'φ'] ! eo:record(normalize-space(.))"/>
+    <xsl:sequence select="$bytes[@of = 'Φ.bytes'][count(eo:binds(.)) = 1]/symbol[@attr = 'φ'] ! normalize-space(.)"/>
+  </xsl:function>
   <!--
   The arguments a record of the protocol binds, without the "ρ" it binds,
   which the atom leaves out. The object a record copies is taken off
@@ -1792,6 +1805,17 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
+  <!-- A numeric lambda exposes the primitive calculation through the EO adapter. -->
+  <xsl:function name="eo:localized" as="xs:string">
+    <xsl:param name="body" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
+    <xsl:variable name="numeric" select="matches($body, '^        return new Data\.ToPhi\([^&#10;]+\);&#10;$') and eo:numbered()"/>
+    <xsl:variable name="entry" select="if ($numeric) then replace($body, '^        return new Data\.ToPhi\(([^&#10;]+)\);&#10;$', '        return $1;&#10;') else $body"/>
+    <xsl:variable name="locals" select="eo:locals($entry, $pieces, ())"/>
+    <xsl:variable name="changed" select="$numeric and $locals('') != $entry"/>
+    <xsl:variable name="methods" select="string-join(for $piece in $pieces return $locals(map:keys($piece)), '')"/>
+    <xsl:sequence select="if ($changed) then eo:java('        if (!this.computed) {&#10;            this.result = this.number();&#10;            this.computed = true;&#10;        }&#10;        return new Data.ToPhi(this.result);&#10;', '&#10;    private volatile boolean computed;&#10;    private double result;&#10;&#10;    private double number() {&#10;' || $locals('') || '    }&#10;' || $methods) else eo:java($body, $methods)"/>
+  </xsl:function>
   <!--
   The whole Java file of the atom, around the body of its lambda and the
   methods of its symbols, each of which starts with an empty line.
@@ -2175,8 +2199,7 @@
   <xsl:function name="eo:leveled" as="xs:string">
     <xsl:param name="body" as="xs:string"/>
     <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
-    <xsl:variable name="flat" select="eo:flat($body, $pieces)"/>
-    <xsl:sequence select="if (exists($flat)) then $flat else eo:level('        return new Level(this.take(&quot;ρ&quot;)).lambda();&#10;', '        private final Phi copy;&#10;&#10;        Level(final Phi copy) {&#10;            this.copy = copy;&#10;        }&#10;&#10;        Phi lambda() {&#10;', $body, $pieces, ())"/>
+    <xsl:sequence select="eo:level('        return new Level(this.take(&quot;ρ&quot;)).lambda();&#10;', '        private final Phi copy;&#10;&#10;        Level(final Phi copy) {&#10;            this.copy = copy;&#10;        }&#10;&#10;        Phi lambda() {&#10;', $body, $pieces, ())"/>
   </xsl:function>
   <!--
   The whole Java file of an atom with a "Level", which the lambda of the
@@ -2194,12 +2217,18 @@
     <xsl:param name="body" as="xs:string"/>
     <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
     <xsl:param name="fields" as="xs:string*"/>
-    <xsl:variable name="calls" as="map(xs:string, xs:string*)" select="map:merge($pieces ! map {map:keys(.): eo:calls(.?*)})"/>
-    <xsl:variable name="own" select="eo:spread($calls, $pieces[eo:copying(.?*) or (some $field in $fields satisfies matches(.?*, concat('this\.', $field, '([^\w(]|$)')))] ! map:keys(.))"/>
+    <xsl:variable name="own" select="eo:owned($pieces, $fields)"/>
     <xsl:variable name="shared" select="($pieces ! map:keys(.))[not(. = $own)]"/>
     <xsl:variable name="class" select="eo:class()"/>
     <xsl:variable name="level" select="concat('&#10;    private final class Level {&#10;', $head, eo:leveling('    ' || $body, $shared, $class), '        }&#10;', string-join($pieces[map:keys(.) = $own] ! eo:leveling(.?*, $shared, $class), ''), '    }&#10;')"/>
     <xsl:sequence select="eo:java($top, string-join($pieces[not(map:keys(.) = $own)] ! .?*, '') || $level)"/>
+  </xsl:function>
+  <!-- Methods that read the copy or values that vary between recursive levels. -->
+  <xsl:function name="eo:owned" as="xs:string*">
+    <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
+    <xsl:param name="fields" as="xs:string*"/>
+    <xsl:variable name="calls" as="map(xs:string, xs:string*)" select="map:merge($pieces ! map {map:keys(.): eo:calls(.?*)})"/>
+    <xsl:sequence select="eo:spread($calls, $pieces[eo:copying(.?*) or (some $field in $fields satisfies matches(.?*, concat('this\.', $field, '([^\w(]|$)')))] ! map:keys(.))"/>
   </xsl:function>
   <!-- The methods of symbols and records a piece of Java calls, each once. -->
   <xsl:function name="eo:calls" as="xs:string*">
@@ -2225,7 +2254,7 @@
   of the copy of the cut, is left out. A level that still reads its copy
   anywhere is no such level.
   -->
-  <xsl:function name="eo:flat" as="xs:string?">
+  <xsl:function name="eo:flat" as="element(flat)?">
     <xsl:param name="body" as="xs:string"/>
     <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
     <xsl:variable name="voids" select="eo:own()"/>
@@ -2234,12 +2263,35 @@
     <xsl:if test="eo:steady($voids) and eo:numbered() and (every $cut in $cuts satisfies eo:dataized($cut, $all)) and (every $line in tokenize($body, '&#10;')[matches(., '^ *return ')] satisfies matches($line, '^ *return new Data\.ToPhi\(.+\);$'))">
       <xsl:variable name="args" as="map(xs:string, xs:string)" select="map:merge($cuts ! map {.: eo:unboxed(eo:passing(., $voids), $voids, $cuts)})"/>
       <xsl:variable name="fresh" select="eo:pieces(string-join($args?*, ''), $pieces ! map:keys(.))"/>
-      <xsl:variable name="rewritten" as="map(xs:string, xs:string)*" select="($pieces, $fresh) ! map:for-each(., function($name, $java) { map {$name: if ($name = $cuts) then eo:cached('double', $name, concat('new Level(', $args($name), ').lambda()')) else if ($name = $voids) then concat('&#10;    private byte[] ', $name, '() {&#10;        return ', eo:cast('this.' || $name, 'double', 'byte[]'), ';&#10;    }&#10;') else eo:unboxed($java, $voids, $cuts)} })"/>
+      <xsl:variable name="rewritten" as="map(xs:string, xs:string)*" select="($pieces, $fresh) ! map:for-each(., function($name, $java) { map {$name: if ($name = $cuts) then eo:cached('double', $name, concat('new Level(', $args($name), ').lambda()')) else if ($name = $voids) then concat('&#10;    private byte[] ', $name, '() {&#10;        return ', eo:cast('this.' || $name, 'double', 'byte[]'), ';&#10;    }&#10;') else eo:round-trip(eo:unboxed($java, $voids, $cuts))} })"/>
       <xsl:variable name="lambda" select="replace(eo:unboxed($body, $voids, $cuts), '^( *)return new Data\.ToPhi\((.+)\);$', '$1return $2;', 'm')"/>
       <xsl:variable name="used" select="eo:called(map:merge($rewritten ! map {map:keys(.): eo:calls(.?*)}), eo:calls($lambda))"/>
-      <xsl:variable name="top" select="concat('        return new Data.ToPhi(new Level(', string-join($voids ! concat('new Dataized(', eo:object(.), ').asNumber()'), ', '), ').lambda());&#10;')"/>
-      <xsl:variable name="head" select="concat(string-join($voids ! concat('        private final double ', ., ';&#10;'), ''), '&#10;        Level(', string-join($voids ! concat('final double ', .), ', '), ') {&#10;', string-join($voids ! concat('            this.', ., ' = ', ., ';&#10;'), ''), '        }&#10;&#10;        double lambda() {&#10;')"/>
-      <xsl:sequence select="eo:level($top, $head, $lambda, $rewritten[map:keys(.) = $used], $voids)[not(contains(., 'this.copy'))]"/>
+      <xsl:variable name="live" select="$rewritten[map:keys(.) = $used]"/>
+      <xsl:variable name="owned" select="eo:owned($live, $voids)"/>
+      <xsl:variable name="locals" select="eo:locals($lambda, $live, ('', $owned))"/>
+      <xsl:variable name="retained" select="for $piece in $live return $locals(map:keys($piece)) ! map{map:keys($piece): .}"/>
+      <xsl:variable name="parameters" select="string-join($voids ! concat('final double ', .), ', ')"/>
+      <xsl:variable name="arguments" select="string-join($voids ! concat('new Dataized(', eo:object(.), ').asNumber()'), ', ')"/>
+      <xsl:variable name="head" select="concat(string-join($voids ! concat('        private final double ', ., ';&#10;'), ''), '&#10;        Level(', $parameters, ') {&#10;', string-join($voids ! concat('            this.', ., ' = ', ., ';&#10;'), ''), '        }&#10;&#10;        double lambda() {&#10;')"/>
+      <xsl:variable name="top" select="concat('        return new Data.ToPhi(new Level(', $arguments, ').lambda());&#10;')"/>
+      <xsl:variable name="java" select="eo:level($top, $head, $locals(''), $retained, $voids)[not(contains(., 'this.copy'))]"/>
+      <xsl:if test="exists($java)">
+        <flat>
+          <xsl:variable name="capture" select="distinct-values(eo:calls($locals('') || string-join($retained[map:keys(.) = $owned] ! .?*, '')))[not(. = $owned)]"/>
+          <xsl:variable name="signature" select="$capture[count($capture) = 1][eo:type(.) = 'double'] ! eo:signature(., 'ρ.')"/>
+          <xsl:variable name="effects" select="matches($locals('') || string-join($retained[map:keys(.) = $owned] ! .?*, ''), 'this\.take\(|new (Dataized|Ph)|throw ')"/>
+          <xsl:variable name="operations" select="('L_number_plus', 'L_number_minus', 'L_number_times', 'L_number_div', 'L_number_abs', 'L_number_floor', 'L_number_neg', 'L_number_gt', 'L_number_lt', 'L_dataized', 'L_bytes_as_bytes')"/>
+          <xsl:variable name="pure" select="every $slot in ($retained[map:keys(.) = $owned] ! map:keys(.)) satisfies ($slot = ($cuts, $voids) or exists(key('eo:joined', $slot, $eo:doc)[empty(@terminator)]) or exists(key('eo:minted', $slot, $eo:doc)[eo:lambda($slot) = $operations]))"/>
+          <xsl:choose>
+            <xsl:when test="count($voids) = 1 and exists($signature) and not($effects) and $pure">
+              <xsl:sequence select="eo:closure($java, $capture, $signature, $voids, $parameters, $arguments)"/>
+            </xsl:when>
+            <xsl:otherwise>
+              <java><xsl:value-of select="$java"/></java>
+            </xsl:otherwise>
+          </xsl:choose>
+        </flat>
+      </xsl:if>
     </xsl:if>
   </xsl:function>
   <!--
@@ -2763,7 +2815,7 @@
           <xsl:variable name="bound" as="xs:string" select="if (exists($op/@fallback)) then eo:bound-fallback($symbol, string($op/@fallback)) else ''"/>
           <xsl:variable name="bytes" as="xs:string" select="if ($bound = '') then '' else eo:bytes-of($bound)"/>
           <xsl:variable name="held" as="xs:integer*" select="if ($bound = '') then (for $i in 1 to count($wants) return (if (eo:constant($operands[$i]) and count(tokenize(string($op), '⟨' || $i || '⟩')) gt 2) then $i else ())) else ()"/>
-          <xsl:sequence select="if (not(exists($op/@fallback)) or $bound = '') then concat(string-join(for $i in $held return ('        final ' || $wants[$i] || ' ' || eo:held(eo:name($symbol), $i) || ' = ' || eo:value($operands[$i], $wants[$i]) || ';&#10;'), ''), '        return ', eo:cast(eo:filled($symbol, $held), eo:computing($symbol), $type), ';&#10;') else if (matches($bytes, '^(--|[0-9A-F]{2}-|[0-9A-F]{2}(-[0-9A-F]{2})+)$')) then eo:guarded($symbol, $op, $wants, $operands, $bytes, $type) else eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' cannot take the ', string($op/@fallback), ' its caller binds, since no record of the protocol gives the bytes it gives'))"/>
+          <xsl:sequence select="if (not(exists($op/@fallback)) or $bound = '') then concat(string-join(for $i in $held return ('        final ' || $wants[$i] || ' ' || eo:held(eo:name($symbol), $i) || ' = ' || eo:value($operands[$i], $wants[$i]) || ';&#10;'), ''), '        return ', eo:cast(eo:round-trip(eo:filled($symbol, $held)), eo:computing($symbol), $type), ';&#10;') else if (matches($bytes, '^(--|[0-9A-F]{2}-|[0-9A-F]{2}(-[0-9A-F]{2})+)$')) then eo:guarded($symbol, $op, $wants, $operands, $bytes, $type) else eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' cannot take the ', string($op/@fallback), ' its caller binds, since no record of the protocol gives the bytes it gives'))"/>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
