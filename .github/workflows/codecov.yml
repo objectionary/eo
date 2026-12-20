@@ -30,7 +30,7 @@ jobs:
             maven-
       # The `lower` goal needs the exact phino version pinned in the plugin,
       # and this job is the one that always builds with lowering on.
-      - uses: objectionary/phino@7507f9186669861575728a66c1cc968935f3df61  # master
+      - uses: objectionary/phino@bcdf4e9890e56d8da4eae20c6976b34ce7b699d1  # master
         with:
           version: 0.0.178
       - run: mvn install '-Deo.transpile.coverage=true' '-Deo.lower.bypass=false'

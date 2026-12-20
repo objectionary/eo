@@ -38,7 +38,7 @@ jobs:
       # macOS build with lowering explicitly off, keeping the disabled path
       # of the goal continuously covered.
       - if: ${{ matrix.os == 'ubuntu-24.04' }}
-        uses: objectionary/phino@7507f9186669861575728a66c1cc968935f3df61  # master
+        uses: objectionary/phino@bcdf4e9890e56d8da4eae20c6976b34ce7b699d1  # master
         with:
           version: 0.0.178
       - if: ${{ matrix.os != 'ubuntu-24.04' }}
