@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  ring.eo: |
+    [value rest] > ring
+      value > item
+      rest > next
+      [^owner] > step
+        owner.value.plus owner.next.item > @
+dealpha:
+  Φ.ring.step.φ.α0: v🌵b
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.ring">
+        <attr name="v🌵value" void="true" holds="Φ.number"/>
+        <attr name="v🌵rest" void="true" holds="Φ.ring"/>
+      </type>
+      <type id="Φ.ring.step">
+        <attr name="ρ" void="true" rho="Φ.ring"/>
+      </type>
+    </objects>
+  </facts>
+xmir:
+  - "/object/o[@name='l🌵']/o[@base='.step']/o[@base='Φ.ring']\
+    [o[@as='v🌵value' and @base='Φ.number'] and o[@as='v🌵rest']/o[@name='λ']]"
+voids:
+  - "𝜎1\t1\tρ.v🌵value\tnumber"
+  - "𝜎2\t1\tρ.v🌵rest\tunused"

@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  ring.eo: |
+    [value rest] > ring
+      value > item
+      rest > next
+      [^owner] > doubled
+        owner.value.plus owner.value > @
+  begin.eo: |
+    [data addend] > begin
+      data.doubled.plus addend > @
+dealpha:
+  Φ.begin.φ.α0: v🌵b
+  Φ.ring.doubled.φ.α0: v🌵b
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.ring">
+        <attr name="v🌵value" void="true" holds="Φ.number"/>
+        <attr name="v🌵rest" void="true" holds="Φ.ring"/>
+      </type>
+      <type id="Φ.begin">
+        <attr name="v🌵data" void="true" holds="Φ.ring"/>
+        <attr name="v🌵addend" void="true" holds="Φ.number"/>
+      </type>
+    </objects>
+  </facts>
+answers: |
+  <answers>
+    <o loc="Φ.begin.φ"><is loc="Φ.number"/></o>
+  </answers>
+xmir:
+  - "/object/o[@name='l🌵']/o[@base='Φ.begin']/\
+    o[@as='v🌵data' and @base='Φ.ring']\
+    [o[@as='v🌵value' and @base='Φ.number'] and o[@as='v🌵rest']/o[@name='λ']]"
+voids:
+  - "𝜎1\t1\tv🌵data.item\tnumber"
+  - "𝜎2\t1\tv🌵data.v🌵rest\tunused"

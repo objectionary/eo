@@ -114,9 +114,9 @@ jobs:
       # leg builds with lowering explicitly off, keeping the disabled path
       # of the goal continuously covered.
       - if: ${{ matrix.os == 'ubuntu-24.04' }}
-        uses: objectionary/phino@7864b5e214eada138185cac34f76b4205d139c11  # 0.0.179
+        uses: objectionary/phino@f4296512ddda0f209a6bf36ce00deeaa4d524bbd  # 0.0.180
         with:
-          version: 0.0.179
+          version: 0.0.180
       - if: ${{ matrix.os != 'ubuntu-24.04' }}
         run: echo "LOWERING=-Deo.lower.bypass=true" >> "$GITHUB_ENV"
       # `OyRemote` reads `GITHUB_TOKEN`: without it every directory check asks

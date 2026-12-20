@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  ring.eo: |
+    [rest] > ring
+      rest > next
+  begin.eo: |
+    [data] > begin
+      data.next.run 17 > @
+dealpha:
+  Φ.begin.φ.α0: v🌵offset
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.ring">
+        <attr name="v🌵rest" void="true" holds="Φ.ring"/>
+      </type>
+      <type id="Φ.begin">
+        <attr name="v🌵data" void="true" holds="Φ.ring"/>
+      </type>
+    </objects>
+  </facts>
+xmir:
+  - "/object/o[@name='l🌵'][not(o[starts-with(@name, 'e')])]"
