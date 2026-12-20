@@ -514,7 +514,9 @@
   one place, forks afresh on a condition the flow decided before, forks on
   a side phino never ran, as it does when "max-paths" cuts the run, or
   takes a side of a condition no fork above decided, or the other side of
-  one a fork above did.
+  one a fork above did. A recall may also conflate independent dispatches
+  with the same path. The reachable bindings of the source distinguish
+  those sites from repeated reads of one binding.
   -->
   <xsl:function name="eo:checked">
     <xsl:variable name="timeout" select="($eo:doc//timeout)[1]"/>
@@ -535,6 +537,14 @@
     </xsl:if>
     <xsl:if test="empty($eo:run)">
       <xsl:sequence select="eo:taint(concat('The protocol of the entry ', $number, ' holds no run, while phino writes the dataization of every run'))"/>
+    </xsl:if>
+    <xsl:if test="exists($eo:doc//recalled)">
+      <xsl:variable name="body" select="$eo:entry-formation/o[@name = 'φ']"/>
+      <xsl:for-each-group select="eo:bindings($body, $body)/descendant-or-self::o[ancestor::o[not(@base)][1] is $eo:entry-formation][matches(@base, '^ξ\.[^.]+\..+$')][tokenize(@base, '\.')[2] = $eo:entry-formation/o/@name]" group-by="for $length in 3 to count(tokenize(@base, '\.')) return string-join(subsequence(tokenize(@base, '\.'), 1, $length), '.')">
+        <xsl:if test="count(current-group()) &gt; 1">
+          <xsl:sequence select="eo:taint(concat('The entry ', $number, ' has independent dispatches of ', current-grouping-key(), ' which phino may have recalled as one'))"/>
+        </xsl:if>
+      </xsl:for-each-group>
     </xsl:if>
     <xsl:for-each-group select="$eo:doc//(minted | joined | symbolized | deferred | looped | fed | opaque)/@symbol" group-by=".">
       <xsl:if test="count(current-group()) &gt; 1">
@@ -574,6 +584,14 @@
         </xsl:when>
       </xsl:choose>
     </xsl:for-each>
+  </xsl:function>
+  <!-- Follow the local bindings the body reads, visiting each binding once. -->
+  <xsl:function name="eo:bindings" as="element(o)*">
+    <xsl:param name="seen" as="element(o)*"/>
+    <xsl:param name="fresh" as="element(o)*"/>
+    <xsl:variable name="names" select="$fresh/descendant-or-self::o[ancestor::o[not(@base)][1] is $eo:entry-formation][starts-with(@base, 'ξ.')]/@base ! tokenize(., '\.')[2]"/>
+    <xsl:variable name="next" select="$eo:entry-formation/o[@name = $names] except $seen"/>
+    <xsl:sequence select="if (empty($next)) then $seen else eo:bindings($seen | $next, $next)"/>
   </xsl:function>
   <!--
   Stop the rendering of an entry with a flow that dataized no root, saying
