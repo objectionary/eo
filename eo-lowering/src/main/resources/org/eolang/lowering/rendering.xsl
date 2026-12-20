@@ -846,7 +846,7 @@
       <xsl:when test="empty($binds)">
         <xsl:sequence select="eo:dispatched(string($record/@of), $prefix)"/>
       </xsl:when>
-      <xsl:when test="exists(eo:folding($meta))">
+      <xsl:when test="exists(eo:folding($meta)) and eo:proven-double($meta)">
         <xsl:sequence select="concat('new PhLazy(() -&gt; new Data.ToPhi(this.', eo:slot(string($record/@meta)), '()))')"/>
       </xsl:when>
       <xsl:otherwise>
@@ -1010,7 +1010,7 @@
   <xsl:function name="eo:built" as="xs:string">
     <xsl:param name="slot" as="xs:string"/>
     <xsl:variable name="meta" select="translate($slot, '_', '·')"/>
-    <xsl:variable name="folded" select="eo:folded($meta)"/>
+    <xsl:variable name="folded" select="if (eo:proven-double($meta)) then eo:folded($meta) else ()"/>
     <xsl:sequence select="eo:cached(if (exists($folded)) then 'double' else 'Phi', $slot, ($folded, eo:application($meta))[1])"/>
   </xsl:function>
   <!--
@@ -1035,9 +1035,9 @@
   other reader gets a number of that double, built only when the reader
   first asks it for anything, as "eo:computed" writes it, since EO
   computes the copy only then. The number has no "ρ" and no "b" of the
-  copy, so a reader that took either of them off it would get what the
-  number has instead; no object of eo-runtime does that, and this is
-  accepted.
+  copy, so the atom folds the copy only where the trace proves it takes
+  the copy as a number, as "eo:proven-double" tells, and keeps the
+  application the copy binds wherever it proves nothing.
   -->
   <xsl:function name="eo:folded" as="xs:string?">
     <xsl:param name="meta" as="xs:string"/>
@@ -1048,6 +1048,18 @@
       <xsl:variable name="operands" select="(eo:figure(substring-before($record/@of, '.'), $prefix), eo:binds($record) ! (if (self::meta) then eo:figure(normalize-space(.), $prefix) else concat('new Dataized(', eo:bound(., $prefix), ').asNumber()')))"/>
       <xsl:sequence select="replace(replace(string($op), '⟨1⟩', $operands[1], 'q'), '⟨2⟩', $operands[2], 'q')"/>
     </xsl:if>
+  </xsl:function>
+  <!--
+  Whether the trace proves the atom takes the copy as a number: phino put
+  the body of the copy, or of a copy that only shares it, in a box, and
+  dataized or evaluated it there; where it proves nothing, the application
+  stays, as "eo:folded" explains.
+  -->
+  <xsl:function name="eo:proven-double" as="xs:boolean" cache="yes">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="names" as="xs:string*" select="distinct-values(($meta, $eo:run/shared[normalize-space(.) = $meta]/@meta ! string(.)))"/>
+    <xsl:variable name="boxed" select="$eo:run/boxed[normalize-space(.) = $names ! concat(., '.φ')]"/>
+    <xsl:sequence select="exists($boxed[ancestor::dataize]) or exists($eo:run/evaluate[@at = $boxed/@meta])"/>
   </xsl:function>
   <!--
   The operation the atom computes a record with, as "eo:folded" explains,
