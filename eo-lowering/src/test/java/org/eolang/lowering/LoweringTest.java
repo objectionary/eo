@@ -11,15 +11,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.cactoos.list.ListOf;
+import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
 import org.eolang.cache.GlobalCache;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.hamcrest.io.FileMatchers;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
@@ -32,6 +37,84 @@ import org.junit.jupiter.api.extension.ExtendWith;
  */
 @ExtendWith(MktmpResolver.class)
 final class LoweringTest {
+
+    @Test
+    void keepsIndependentDispatchesAndSharesReadsOfOneBinding(@Mktmp final Path temp)
+        throws IOException {
+        final String body = String.join(
+            System.lineSeparator(), "[] > %s", "  2.plus 3 > x", "  x.neg > first",
+            "  x.neg > second", "  first.plus %s > @", ""
+        );
+        final Map<String, String> programs = new MapOf<>(
+            new MapEntry<>("probe.eo", String.format(body, "probe", "second")),
+            new MapEntry<>("control.eo", String.format(body, "control", "first")),
+            new MapEntry<>(
+                "holder.eo", String.join(
+                    System.lineSeparator(), "[] > holder", "  2.plus 3 > result",
+                    "  [^owner] > child", "    owner.result.plus owner.result > @",
+                    "  child > @", ""
+                )
+            ),
+            new MapEntry<>(
+                "number.eo", String.join(
+                    System.lineSeparator(), "[@] > number", "  [] > plus /Q.number", "    ? > ^",
+                    "    ? > b /Q.number", "  [] > times /Q.number", "    ? > ^",
+                    "    ? > b /Q.number", ""
+                )
+            ),
+            new MapEntry<>(
+                "neg.eo", String.format("+package number%n%n[^num] > neg%n  num.times -1 > @%n")
+            ),
+            new MapEntry<>("bytes.eo", String.format("[@] > bytes%n"))
+        );
+        final Map<String, String> names = new MapOf<>(
+            new MapEntry<>("Φ.probe.x.α0", "v🌵b"),
+            new MapEntry<>("Φ.probe.φ.α0", "v🌵b"),
+            new MapEntry<>("Φ.control.x.α0", "v🌵b"),
+            new MapEntry<>("Φ.control.φ.α0", "v🌵b"),
+            new MapEntry<>("Φ.holder.result.α0", "v🌵b"),
+            new MapEntry<>("Φ.holder.child.φ.α0", "v🌵b"),
+            new MapEntry<>("Φ.number.neg.φ.α0", "v🌵b")
+        );
+        final Collection<Path> sources = new ArrayList<>(programs.size());
+        for (final Map.Entry<String, String> program : programs.entrySet()) {
+            sources.add(
+                Files.writeString(
+                    temp.resolve(program.getKey().replace(".eo", ".xmir")),
+                    new Dealphaed(new FixtureSyntax(program.getValue()).parsed().toString(), names)
+                        .value()
+                )
+            );
+        }
+        final Path home = temp.resolve("lowering");
+        final Lowering lowering = new Lowering(
+            sources, new Inferred(temp.resolve("engine"), programs).value(), home,
+            "phino", "0.0.180", new GlobalCache.GcFresh(), new Scope(".*", "(?!)"), 32, 2,
+            Duration.ofMinutes(1L), false
+        );
+        Assumptions.assumeTrue(
+            lowering.available() && "0.0.180".equals(new Phino("phino", "0.0.180").version()),
+            "the pinned phino is not available"
+        );
+        lowering.exec();
+        final Path atoms = home.resolve("3-atoms/org/eolang");
+        final String control = Files.readString(atoms.resolve("EOcontrol$EOφ.java"));
+        MatcherAssert.assertThat(
+            "independent dispatches must stay separate and repeated reads must share a computation",
+            new ListOf<>(
+                Files.exists(atoms.resolve("EOprobe$EOφ.java")),
+                Files.readAllLines(home.resolve("patched.tsv")).contains("probe.xmir"),
+                Files.exists(atoms.resolve("EOholder$EOchild$EOφ.java")),
+                control.lines()
+                    .filter(line -> line.contains("final double ") && line.contains(" + "))
+                    .count(),
+                control.lines()
+                    .filter(line -> line.contains("final double ") && line.contains(" * "))
+                    .count()
+            ),
+            Matchers.is(new ListOf<>(false, false, true, 2L, 1L))
+        );
+    }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
