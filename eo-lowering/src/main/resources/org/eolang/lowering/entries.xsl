@@ -309,10 +309,7 @@
     <xsl:param name="seen" as="element(o)*"/>
     <xsl:variable name="carrier" select="eo:carrier($holds)"/>
     <xsl:variable name="formation" select="eo:held($holds, $path) except $seen"/>
-    <xsl:sequence select="if ($carrier = 'tuple') then exists(eo:tuple())
-      else $carrier != '' or exists($formation) and
-      (every $void in eo:voids($formation) satisfies
-        eo:plantable(eo:holds($holds, string($void/@name)), $path || '.' || $void/@name, ($seen, $formation)))"/>
+    <xsl:sequence select="if ($carrier = 'tuple') then exists(eo:tuple()) else $carrier != '' or exists($formation) and (every $void in eo:voids($formation) satisfies eo:plantable(eo:holds($holds, string($void/@name)), $path || '.' || $void/@name, ($seen, $formation)))"/>
   </xsl:function>
   <!-- The tuple interface exposes each stored field through one direct alias. -->
   <xsl:function name="eo:tuple" as="element(field)*" cache="yes">
@@ -368,9 +365,7 @@
     <xsl:variable name="root" select="$voids[@name = $parts[1]][1]"/>
     <xsl:variable name="holds" select="eo:holds(string($formation/@loc), string($parts[1]))"/>
     <xsl:variable name="member" select="tokenize(replace($path, '^(ρ\.)+', ''), '\.')"/>
-    <xsl:if test="exists($root) and empty($member[. = ('ρ', 'φ', 'λ')]) and
-      ((some $void in $voids satisfies not(eo:plantable(eo:holds(string($formation/@loc), string($void/@name)), string($void/@name)))) or
-        (eo:carrier($holds) = '' and (count($parts) = 1 or exists(eo:members($root)))))">
+    <xsl:if test="exists($root) and empty($member[. = ('ρ', 'φ', 'λ')]) and ((some $void in $voids satisfies not(eo:plantable(eo:holds(string($formation/@loc), string($void/@name)), string($void/@name)))) or (eo:carrier($holds) = '' and (count($parts) = 1 or exists(eo:members($root)))))">
       <xsl:sequence select="$path"/>
     </xsl:if>
   </xsl:function>
@@ -436,15 +431,13 @@
     <xsl:param name="partial" as="xs:boolean"/>
     <xsl:variable name="parent" select="tokenize($path, '\.')[last()] = 'ρ'"/>
     <xsl:if test="$holds != '' and eo:carrier($holds) = ''">
-      <xsl:sequence select="($eo:sources ! key('eo:written', $holds, document(.)))[eo:formation(.)]
-        [$parent or (eo:walkable(eo:path(.)) and (eo:accessible(.) or ($partial and exists(eo:voids(.)[@name != 'ρ'][eo:access(.., @name)]))))][1]"/>
+      <xsl:sequence select="($eo:sources ! key('eo:written', $holds, document(.)))[eo:formation(.)] [$parent or (eo:walkable(eo:path(.)) and (eo:accessible(.) or ($partial and exists(eo:voids(.)[@name != 'ρ'][eo:access(.., @name)]))))][1]"/>
     </xsl:if>
   </xsl:function>
   <xsl:function name="eo:accessible" as="xs:boolean" cache="yes">
     <xsl:param name="formation" as="element(o)"/>
     <xsl:variable name="voids" select="eo:voids($formation)[@name != 'ρ']"/>
-    <xsl:sequence select="exists($voids) and
-      (every $void in $voids satisfies exists(eo:access($formation, $void/@name)))"/>
+    <xsl:sequence select="exists($voids) and (every $void in $voids satisfies exists(eo:access($formation, $void/@name)))"/>
   </xsl:function>
   <xsl:function name="eo:access" as="attribute()?">
     <xsl:param name="formation" as="element(o)"/>

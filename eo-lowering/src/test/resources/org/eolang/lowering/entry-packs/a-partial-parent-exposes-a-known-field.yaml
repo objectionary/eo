@@ -23,7 +23,8 @@ facts: |
     </objects>
   </facts>
 xmir:
-  - "/object/o[@name='l🌵']/o[@base='.step']/o[@base='Φ.ring'][o[@as='v🌵value' and @base='Φ.number'] and o[@as='v🌵rest']/o[@name='λ']]"
+  - "/object/o[@name='l🌵']/o[@base='.step']/o[@base='Φ.ring']\
+    [o[@as='v🌵value' and @base='Φ.number'] and o[@as='v🌵rest']/o[@name='λ']]"
 voids:
   - "𝜎1\t1\tρ.v🌵value\tnumber"
   - "𝜎2\t1\tρ.v🌵rest\tunused"

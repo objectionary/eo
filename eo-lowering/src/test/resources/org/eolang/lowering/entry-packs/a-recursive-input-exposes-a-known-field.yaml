@@ -32,7 +32,9 @@ answers: |
     <o loc="Φ.begin.φ"><is loc="Φ.number"/></o>
   </answers>
 xmir:
-  - "/object/o[@name='l🌵']/o[@base='Φ.begin']/o[@as='v🌵data' and @base='Φ.ring'][o[@as='v🌵value' and @base='Φ.number'] and o[@as='v🌵rest']/o[@name='λ']]"
+  - "/object/o[@name='l🌵']/o[@base='Φ.begin']/\
+    o[@as='v🌵data' and @base='Φ.ring']\
+    [o[@as='v🌵value' and @base='Φ.number'] and o[@as='v🌵rest']/o[@name='λ']]"
 voids:
   - "𝜎1\t1\tv🌵data.item\tnumber"
   - "𝜎2\t1\tv🌵data.v🌵rest\tunused"

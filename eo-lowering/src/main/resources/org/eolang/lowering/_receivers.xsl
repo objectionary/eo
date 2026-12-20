@@ -67,7 +67,6 @@
     <xsl:param name="pending" as="element(o)*"/>
     <xsl:param name="visited" as="element(o)*"/>
     <xsl:variable name="fresh" select="$pending except $visited"/>
-    <xsl:sequence select="if (empty($fresh)) then $visited else
-      eo:dependencies($fresh/descendant-or-self::o[starts-with(@base, 'ξ.')] ! eo:definition(.), $visited | $fresh)"/>
+    <xsl:sequence select="if (empty($fresh)) then $visited else eo:dependencies($fresh/descendant-or-self::o[starts-with(@base, 'ξ.')] ! eo:definition(.), $visited | $fresh)"/>
   </xsl:function>
 </xsl:stylesheet>

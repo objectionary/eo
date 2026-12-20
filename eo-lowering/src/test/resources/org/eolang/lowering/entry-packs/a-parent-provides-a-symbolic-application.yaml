@@ -26,6 +26,7 @@ facts: |
     </calls>
   </facts>
 xmir:
-  - "//o[@base='.send']/o[@base='Φ.channel']/o[@as='v🌵format'][o[@name='v🌵message' and @base='∅'] and o[@name='λ']]"
+  - "//o[@base='.send']/o[@base='Φ.channel']/\
+    o[@as='v🌵format'][o[@name='v🌵message' and @base='∅'] and o[@name='λ']]"
 voids:
   - "L_lowering_apply_1\t1\tρ.v🌵format\tcallable\tv🌵message:0"
