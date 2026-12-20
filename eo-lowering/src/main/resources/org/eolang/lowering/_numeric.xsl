@@ -96,8 +96,21 @@
   <!-- ByteBuffer writes and reads exactly the same double bits. -->
   <xsl:function name="eo:round-trip" as="xs:string">
     <xsl:param name="java" as="xs:string"/>
-    <xsl:variable name="terms" select="if (contains($java, 'new BytesOf(') and contains($java, '.putDouble(')) then eo:calls($java) ! ('this.' || . || '()', 'new Dataized(this.' || . || '()).asNumber()') else ()"/>
-    <xsl:sequence select="fold-left($terms, $java, function($code, $term) { fold-left(0 to 3, $code, function($text, $depth) { replace($text, 'new BytesOf(' || string-join((1 to $depth) ! '(', '') || eo:cast($term, 'double', 'byte[]') || string-join((1 to $depth) ! ')', '') || ').asNumber()', $term, 'q') }) })"/>
+    <xsl:variable name="strings" select="'&quot;([^&quot;\\]|\\.)*&quot;'"/>
+    <xsl:choose>
+      <xsl:when test="not(contains($java, 'new BytesOf(') and contains($java, '.putDouble('))">
+        <xsl:sequence select="$java"/>
+      </xsl:when>
+      <xsl:when test="matches($java, $strings)">
+        <xsl:sequence select="string-join(analyze-string($java, $strings)/* ! (if (self::*:match) then string(.) else eo:round-trip(string(.))), '')"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="literals" select="analyze-string($java, '\.putDouble\((-?[0-9]+\.[0-9]+(e-?[0-9]+)?d|Double\.longBitsToDouble\(0x[0-9A-F]{16}L\))\)')//*:group[@nr = 1] ! string(.)"/>
+        <xsl:variable name="terms" select="distinct-values((eo:calls($java) ! ('this.' || . || '()', 'new Dataized(this.' || . || '()).asNumber()'), $literals))"/>
+        <xsl:variable name="rewritten" select="fold-left($terms, $java, function($code, $term) { fold-left(0 to 3, $code, function($text, $depth) { replace($text, 'new BytesOf(' || string-join((1 to $depth) ! '(', '') || eo:cast($term, 'double', 'byte[]') || string-join((1 to $depth) ! ')', '') || ').asNumber()', $term, 'q') }) })"/>
+        <xsl:sequence select="if ($java = $rewritten) then $java else eo:round-trip($rewritten)"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:function>
   <!-- A structural key for pure arithmetic over the same numeric inputs. -->
   <xsl:function name="eo:signature" as="xs:string?" cache="yes">
