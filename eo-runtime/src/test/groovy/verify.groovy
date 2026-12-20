@@ -14,6 +14,7 @@ Path folder = basedir.toPath().resolve('src/test/groovy')
 List<String> tests = [
     'check-all-java-classes-compiled.groovy',
     'check-runtime-deps.groovy',
+    'check-sine-recursion.groovy',
     'check-target-files.groovy',
 ]
 for (it in tests) {

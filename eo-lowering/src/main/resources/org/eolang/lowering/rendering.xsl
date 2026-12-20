@@ -1034,7 +1034,7 @@
   <xsl:function name="eo:built" as="xs:string">
     <xsl:param name="slot" as="xs:string"/>
     <xsl:variable name="meta" select="translate($slot, '_', '·')"/>
-    <xsl:variable name="folded" select="if (eo:proven-double($meta)) then eo:folded($meta) else ()"/>
+    <xsl:variable name="folded" select="if (eo:proven-double($meta)) then eo:folded($meta, false()) else ()"/>
     <xsl:sequence select="eo:cached(if (exists($folded)) then 'double' else 'Phi', $slot, ($folded, eo:application($meta))[1])"/>
   </xsl:function>
   <!--
@@ -1065,11 +1065,12 @@
   -->
   <xsl:function name="eo:folded" as="xs:string?">
     <xsl:param name="meta" as="xs:string"/>
+    <xsl:param name="inline" as="xs:boolean"/>
     <xsl:variable name="op" select="eo:folding($meta)"/>
     <xsl:if test="exists($op)">
       <xsl:variable name="record" select="eo:record($meta)"/>
       <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
-      <xsl:variable name="operands" select="(eo:figure(substring-before($record/@of, '.'), $prefix), eo:binds($record) ! (if (self::meta) then eo:figure(normalize-space(.), $prefix) else concat('new Dataized(', eo:bound(., $prefix), ').asNumber()')))"/>
+      <xsl:variable name="operands" select="(eo:figure(substring-before($record/@of, '.'), $prefix, $inline), eo:binds($record) ! (if (self::meta) then eo:figure(normalize-space(.), $prefix, $inline) else concat('new Dataized(', eo:bound(., $prefix), ').asNumber()')))"/>
       <xsl:sequence select="replace(replace(string($op), '⟨1⟩', $operands[1], 'q'), '⟨2⟩', $operands[2], 'q')"/>
     </xsl:if>
   </xsl:function>
@@ -1145,17 +1146,21 @@
   <xsl:function name="eo:figure" as="xs:string">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:param name="prefix" as="xs:string"/>
+    <xsl:param name="inline" as="xs:boolean"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="datum" select="eo:datum($meta)"/>
     <xsl:choose>
       <xsl:when test="exists($datum)">
         <xsl:sequence select="eo:literal-of($datum, 'double')"/>
       </xsl:when>
+      <xsl:when test="$inline and exists(eo:folding($meta)) and not(eo:proven-double(string($record/@meta)))">
+        <xsl:sequence select="concat('(', eo:folded($meta, true()), ')')"/>
+      </xsl:when>
       <xsl:when test="exists(eo:folding($meta))">
         <xsl:sequence select="concat('this.', eo:slot(string($record/@meta)), '()')"/>
       </xsl:when>
       <xsl:when test="exists($record) and eo:path($meta) = '' and empty(eo:sides($meta)) and not(eo:entry(string($record/@meta))) and empty(eo:binds($record)) and matches(string($record/@of), '^[^.Φ]+$')">
-        <xsl:sequence select="eo:figure(string($record/@of), $prefix)"/>
+        <xsl:sequence select="eo:figure(string($record/@of), $prefix, $inline)"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="concat('new Dataized(', eo:computed($meta, $prefix), ').asNumber()')"/>
@@ -2304,7 +2309,7 @@
     <xsl:param name="voids" as="xs:string*"/>
     <xsl:variable name="binds" select="eo:binds(eo:record(eo:repeated(key('eo:deferred', $cut, $eo:doc)[1])))"/>
     <xsl:variable name="prefix" select="concat('The looped symbol ', $cut, ' of the entry ', $number)"/>
-    <xsl:sequence select="string-join(for $void in $voids return $binds[@attr = $eo:voids($void)[1]] ! (if (self::meta) then eo:figure(normalize-space(.), $prefix) else concat('new Dataized(', eo:bound(., $prefix), ').asNumber()')), ', ')"/>
+    <xsl:sequence select="string-join(for $void in $voids return $binds[@attr = $eo:voids($void)[1]] ! (if (self::meta) then eo:figure(normalize-space(.), $prefix, true()) else concat('new Dataized(', eo:bound(., $prefix), ').asNumber()')), ', ')"/>
   </xsl:function>
   <!--
   The Java of a level that holds its voids as doubles, in fields named
