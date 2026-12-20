@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -62,6 +63,40 @@ final class RenderingTest {
             "every demand of the pack must be met by what the rendering wrote, but some werent",
             new RenderingTest.Pack(new XtSticky(new XtYaml(yaml)), this.dir).unmet(),
             Matchers.empty()
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "return this.𝜎2423 = (this.𝜎2422() + (new BytesOf(((java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()))).asNumber() * -1.0d));|return this.𝜎2423 = (this.𝜎2422() + (1.0d * -1.0d));",
+            "new BytesOf(((java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(((java.nio.ByteBuffer.allocate(8).putDouble(0.0d).array()))).asNumber()).array()))).asNumber()|0.0d",
+            "new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(-0.0d).array()).asNumber()|-0.0d",
+            "new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(Double.longBitsToDouble(0x8000000000000000L)).array()).asNumber()|Double.longBitsToDouble(0x8000000000000000L)",
+            "new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(2.5e-7d).array()).asNumber()|2.5e-7d",
+            "new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()).take()|new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()).take()",
+            "java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(-0.0d).array()).asNumber()).array()|java.nio.ByteBuffer.allocate(8).putDouble(-0.0d).array()",
+            "\"new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()).asNumber()\"|\"new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()).asNumber()\""
+        }
+    )
+    void simplifiesRoundTripsOfDoubleLiterals(final String java, final String expected) {
+        MatcherAssert.assertThat(
+            "the double literal was not rendered as expected",
+            new XSLDocument(
+                String.join(
+                    "", "<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" ",
+                    "xmlns:eo=\"https://www.eolang.org\" version=\"3.0\">",
+                    "<xsl:import href=\"/org/eolang/lowering/rendering.xsl\"/>",
+                    "<xsl:param name=\"java\"/>",
+                    "<xsl:template match=\"/\"><result>",
+                    "<xsl:value-of select=\"eo:round-trip($java)\"/>",
+                    "</result></xsl:template></xsl:stylesheet>"
+                )
+            ).with(new Hrefs()).with("java", java)
+                .transform(new XMLDocument("<input/>"))
+                .xpath("/result/text()").get(0),
+            Matchers.equalTo(expected)
         );
     }
 
