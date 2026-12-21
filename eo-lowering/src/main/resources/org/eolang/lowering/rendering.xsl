@@ -2234,8 +2234,8 @@
   </xsl:function>
   <!--
   Whether the copy a cut stands for is the entry itself, one level
-  deeper: it copies the very object the entry copies, as the atom spells
-  it, binds the same voids of it and no "ρ", and the atom keeps no
+  deeper: it copies the very object the entry copies, as "eo:alike"
+  tells, binds the same voids of it and no "ρ", and the atom keeps no
   record of a call, as "eo:kept" explains, which a level would have to
   keep of its own.
   -->
@@ -2244,11 +2244,42 @@
     <xsl:variable name="copy" select="eo:record($meta)"/>
     <xsl:variable name="entry" select="$eo:entry ! eo:record(.)"/>
     <xsl:try>
-      <xsl:sequence select="exists($entry[@of]) and exists($copy[@of]) and empty($copy/*[@attr = 'ρ']) and empty($eo:doc//*[@λ = $eo:operations[@fields]/@λ]) and deep-equal(sort(eo:binds($copy)/@attr ! string(.)), sort(eo:binds($entry)/@attr ! string(.))) and eo:dispatched(string($copy/@of), 'The copy a cut stands for') = eo:dispatched(string($entry/@of), 'The copy the entry is')"/>
+      <xsl:sequence select="exists($entry[@of]) and exists($copy[@of]) and empty($copy/*[@attr = 'ρ']) and empty($eo:doc//*[@λ = $eo:operations[@fields]/@λ]) and deep-equal(sort(eo:binds($copy)/@attr ! string(.)), sort(eo:binds($entry)/@attr ! string(.))) and eo:alike(string($copy/@of), string($entry/@of))"/>
       <xsl:catch errors="eo:taint">
         <xsl:sequence select="false()"/>
       </xsl:catch>
     </xsl:try>
+  </xsl:function>
+  <!--
+  Whether two paths the protocol writes name the same object: the atom
+  spells them the same way, or they take the same attributes off two
+  metas that name the same object. Two metas name the same object when
+  their records copy the same object with no λ and bind the same
+  attributes, in the same order, to the same arguments, since phino may
+  give one application two record names, while the atom builds each of
+  them on its own. Nothing else is proved the same.
+  -->
+  <xsl:function name="eo:alike" as="xs:boolean">
+    <xsl:param name="one" as="xs:string"/>
+    <xsl:param name="two" as="xs:string"/>
+    <xsl:variable name="left" select="tokenize($one, '\.')"/>
+    <xsl:variable name="right" select="tokenize($two, '\.')"/>
+    <xsl:variable name="first" select="if (count($left) = 1) then eo:record($one)[@of][empty(@λ)] else ()"/>
+    <xsl:variable name="second" select="if (count($right) = 1) then eo:record($two)[@of][empty(@λ)] else ()"/>
+    <xsl:choose>
+      <xsl:when test="$one = $two or eo:dispatched($one, 'The copy a cut stands for') = eo:dispatched($two, 'The copy the entry is')">
+        <xsl:sequence select="true()"/>
+      </xsl:when>
+      <xsl:when test="count($left) gt 1 and count($right) gt 1">
+        <xsl:sequence select="$left[last()] = $right[last()] and eo:alike(string-join($left[position() lt last()], '.'), string-join($right[position() lt last()], '.'))"/>
+      </xsl:when>
+      <xsl:when test="exists($first) and exists($second)">
+        <xsl:sequence select="deep-equal($first/* ! concat(name(), ' ', @attr), $second/* ! concat(name(), ' ', @attr)) and eo:alike(string($first/@of), string($second/@of)) and (every $index in 1 to count($first/*) satisfies $first/*[$index] ! (if (self::meta or self::ref) then eo:alike(normalize-space(.), normalize-space($second/*[$index])) else normalize-space(.) = normalize-space($second/*[$index])))"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="false()"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:function>
   <!--
   The whole Java file of an atom whose run comes back to the entry itself,
