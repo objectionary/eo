@@ -145,14 +145,14 @@ java: |
 
       @Override
       public Phi lambda() {
-          if (this.𝜎5()[0] == -1) {
-              if (this.𝜎6()[0] == -1) {
+          if (this.𝜎5()) {
+              if (this.𝜎6()) {
                   return new Data.ToPhi(this.𝜎7());
               } else {
                   return new Data.ToPhi(this.𝜎9());
               }
           } else {
-              if (this.𝜎6()[0] == -1) {
+              if (this.𝜎6()) {
                   return new Data.ToPhi(this.𝜎8());
               } else {
                   return new Data.ToPhi(this.𝜎10());
@@ -196,22 +196,28 @@ java: |
           return this.𝜎4 = new Dataized(this.take("ρ").take("v🌵q")).take();
       }
 
-      private byte[] 𝜎5;
+      private boolean 𝜎5;
+      private boolean 𝜎5Ready;
 
-      private byte[] 𝜎5() {
-          if (this.𝜎5 != null) {
+      private boolean 𝜎5() {
+          if (this.𝜎5Ready) {
               return this.𝜎5;
           }
-          return this.𝜎5 = new byte[] {(byte) (new BytesOf(this.𝜎1()).asNumber() > Double.longBitsToDouble(0x0000000000000000L) ? 0xFF : 0x00)};
+          this.𝜎5 = new BytesOf(this.𝜎1()).asNumber() > Double.longBitsToDouble(0x0000000000000000L);
+          this.𝜎5Ready = true;
+          return this.𝜎5;
       }
 
-      private byte[] 𝜎6;
+      private boolean 𝜎6;
+      private boolean 𝜎6Ready;
 
-      private byte[] 𝜎6() {
-          if (this.𝜎6 != null) {
+      private boolean 𝜎6() {
+          if (this.𝜎6Ready) {
               return this.𝜎6;
           }
-          return this.𝜎6 = new byte[] {(byte) (new BytesOf(this.𝜎3()).asNumber() > Double.longBitsToDouble(0x0000000000000000L) ? 0xFF : 0x00)};
+          this.𝜎6 = new BytesOf(this.𝜎3()).asNumber() > Double.longBitsToDouble(0x0000000000000000L);
+          this.𝜎6Ready = true;
+          return this.𝜎6;
       }
 
       private Double 𝜎7;

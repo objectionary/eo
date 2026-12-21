@@ -108,6 +108,17 @@ final class RenderingTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"false, 0, 1", "true, -1, -1"})
+    void keepsPredicatesLazy(final boolean value, final int expected, final int mixed)
+        throws Exception {
+        MatcherAssert.assertThat(
+            "the predicate was recomputed or returned the wrong bits",
+            new PredicateBranches(this.dir).check(value),
+            Matchers.equalTo(new int[]{expected, expected, expected, mixed, 1})
+        );
+    }
+
+    @ParameterizedTest
     @CsvSource({"-0.0, false, 2", "NaN, false, 2", "7.25, true, 3"})
     void keepsPrimitiveCachesLazy(final double value, final boolean retry, final long attempts)
         throws Exception {
@@ -510,7 +521,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "return this.𝜎3 = new byte[] {(byte) ((new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber()) ? 0xFF : 0x00)};"
+                "this.𝜎3 = (new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber());"
             )
         );
     }
@@ -541,7 +552,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "return this.𝜎3 = new byte[] {(byte) (!(new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber()) ? 0xFF : 0x00)};"
+                "this.𝜎3 = !(new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber());"
             )
         );
     }

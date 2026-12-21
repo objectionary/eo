@@ -175,13 +175,16 @@ java: |
               return this.𝜎2 = new Dataized(this.copy.take("v🌵depth")).take();
           }
 
-          private byte[] 𝜎3;
+          private boolean 𝜎3;
+          private boolean 𝜎3Ready;
 
-          private byte[] 𝜎3() {
-              if (this.𝜎3 != null) {
+          private boolean 𝜎3() {
+              if (this.𝜎3Ready) {
                   return this.𝜎3;
               }
-              return this.𝜎3 = new byte[] {(byte) (new BytesOf(this.𝜎2()).asNumber() > 15.0d ? 0xFF : 0x00)};
+              this.𝜎3 = new BytesOf(this.𝜎2()).asNumber() > 15.0d;
+              this.𝜎3Ready = true;
+              return this.𝜎3;
           }
 
           private Phi 𝜎6;
@@ -212,7 +215,7 @@ java: |
               if (this.𝜎8Ready) {
                   return this.𝜎8;
               }
-              if (this.𝜎3()[0] == -1) {
+              if (this.𝜎3()) {
                   this.𝜎8 = 1.0d;
                   this.𝜎8Ready = true;
                   return this.𝜎8;

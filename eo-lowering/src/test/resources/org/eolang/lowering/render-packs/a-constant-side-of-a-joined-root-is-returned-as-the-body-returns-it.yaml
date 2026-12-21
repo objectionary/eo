@@ -92,13 +92,16 @@ java: |
           return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵n")).take();
       }
 
-      private byte[] 𝜎2;
+      private boolean 𝜎2;
+      private boolean 𝜎2Ready;
 
-      private byte[] 𝜎2() {
-          if (this.𝜎2 != null) {
+      private boolean 𝜎2() {
+          if (this.𝜎2Ready) {
               return this.𝜎2;
           }
-          return this.𝜎2 = new byte[] {(byte) (java.util.Arrays.equals(this.𝜎1(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}) ? 0xFF : 0x00)};
+          this.𝜎2 = java.util.Arrays.equals(this.𝜎1(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00});
+          this.𝜎2Ready = true;
+          return this.𝜎2;
       }
 
       private Phi 𝜎3;
@@ -116,7 +119,7 @@ java: |
           if (this.𝜎5 != null) {
               return this.𝜎5;
           }
-          if (this.𝜎2()[0] == -1) {
+          if (this.𝜎2()) {
               return this.𝜎5 = new Data.ToPhi(1.0d);
           } else {
               return this.𝜎5 = this.𝜎3();

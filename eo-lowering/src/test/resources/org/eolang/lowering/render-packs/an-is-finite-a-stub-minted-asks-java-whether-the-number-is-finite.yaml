@@ -67,7 +67,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(this.𝜎2());
+          return new Data.ToPhi(new byte[] {(byte) (this.𝜎2() ? 0xFF : 0x00)});
       }
 
       private byte[] 𝜎1;
@@ -79,12 +79,15 @@ java: |
           return this.𝜎1 = new Dataized(this.take("ρ").take("ρ")).take();
       }
 
-      private byte[] 𝜎2;
+      private boolean 𝜎2;
+      private boolean 𝜎2Ready;
 
-      private byte[] 𝜎2() {
-          if (this.𝜎2 != null) {
+      private boolean 𝜎2() {
+          if (this.𝜎2Ready) {
               return this.𝜎2;
           }
-          return this.𝜎2 = new byte[] {(byte) (Double.isFinite(new BytesOf(this.𝜎1()).asNumber()) ? 0xFF : 0x00)};
+          this.𝜎2 = Double.isFinite(new BytesOf(this.𝜎1()).asNumber());
+          this.𝜎2Ready = true;
+          return this.𝜎2;
       }
   }

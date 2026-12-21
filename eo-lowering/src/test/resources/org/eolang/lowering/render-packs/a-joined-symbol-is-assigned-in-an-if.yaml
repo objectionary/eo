@@ -93,7 +93,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          return new Data.ToPhi(this.𝜎136()[0] == -1);
+          return new Data.ToPhi(this.𝜎136());
       }
 
       private byte[] 𝜎3;
@@ -105,25 +105,33 @@ java: |
           return this.𝜎3 = new Dataized(this.take("ρ").take("ρ")).take();
       }
 
-      private byte[] 𝜎133;
+      private boolean 𝜎133;
+      private boolean 𝜎133Ready;
 
-      private byte[] 𝜎133() {
-          if (this.𝜎133 != null) {
+      private boolean 𝜎133() {
+          if (this.𝜎133Ready) {
               return this.𝜎133;
           }
-          return this.𝜎133 = new byte[] {(byte) (java.util.Arrays.equals(this.𝜎3(), new byte[] {(byte) 0xFF}) ? 0xFF : 0x00)};
+          this.𝜎133 = java.util.Arrays.equals(this.𝜎3(), new byte[] {(byte) 0xFF});
+          this.𝜎133Ready = true;
+          return this.𝜎133;
       }
 
-      private byte[] 𝜎136;
+      private boolean 𝜎136;
+      private boolean 𝜎136Ready;
 
-      private byte[] 𝜎136() {
-          if (this.𝜎136 != null) {
+      private boolean 𝜎136() {
+          if (this.𝜎136Ready) {
               return this.𝜎136;
           }
-          if (this.𝜎133()[0] == -1) {
-              return this.𝜎136 = new byte[] {(byte) 0xFF};
+          if (this.𝜎133()) {
+              this.𝜎136 = true;
+              this.𝜎136Ready = true;
+              return this.𝜎136;
           } else {
-              return this.𝜎136 = new byte[] {(byte) 0x00};
+              this.𝜎136 = false;
+              this.𝜎136Ready = true;
+              return this.𝜎136;
           }
       }
   }

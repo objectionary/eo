@@ -154,9 +154,9 @@ java: |
       }
 
       static double number(final java.util.function.DoubleSupplier capture, final double 𝜎2) {
-          final byte[] 𝜎3 = new byte[] {(byte) (𝜎2 > 15.0d ? 0xFF : 0x00)};
+          final boolean 𝜎3 = 𝜎2 > 15.0d;
           final double 𝜎8;
-          if (𝜎3[0] == -1) {
+          if (𝜎3) {
               𝜎8 = 1.0d;
           } else {
               final double operand1 = capture.getAsDouble();

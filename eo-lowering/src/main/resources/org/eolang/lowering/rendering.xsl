@@ -1077,7 +1077,7 @@
     <xsl:param name="type" as="xs:string"/>
     <xsl:param name="name" as="xs:string"/>
     <xsl:param name="java" as="xs:string"/>
-    <xsl:sequence select="concat('&#10;    private ', if ($type = 'double') then 'Double' else $type, ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', '        return this.', $name, ' = ', $java, ';&#10;', '    }&#10;')"/>
+    <xsl:sequence select="concat('&#10;    private ', (map {'double': 'Double', 'boolean': 'Boolean'}($type), $type)[1], ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', '        return this.', $name, ' = ', $java, ';&#10;', '    }&#10;')"/>
   </xsl:function>
   <!--
   The Java of the double a record of an atom of "number" computes, as the
@@ -1837,7 +1837,7 @@
     <xsl:variable name="entry" select="if ($numeric) then replace($body, '^        return new Data\.ToPhi\(([^&#10;]+)\);&#10;$', '        return $1;&#10;') else $body"/>
     <xsl:variable name="locals" select="eo:locals($entry, $pieces, ())"/>
     <xsl:variable name="changed" select="$numeric and $locals('') != $entry"/>
-    <xsl:variable name="methods" select="string-join(for $piece in $pieces return $locals(map:keys($piece)), '')"/>
+    <xsl:variable name="methods" select="string-join(for $piece in $pieces return eo:primitive-cache($locals(map:keys($piece)), map:keys($piece), 'Boolean'), '')"/>
     <xsl:variable name="literal" select="if ($numeric) then eo:numeric-literal($locals(''), string-join(for $piece in $pieces return eo:primitive-cache($locals(map:keys($piece)), map:keys($piece)), ''), $pieces, $locals) else ''"/>
     <xsl:sequence select="if ($changed) then eo:java('        if (!this.computed) {&#10;            this.result = this.number();&#10;            this.computed = true;&#10;        }&#10;        return new Data.ToPhi(this.result);&#10;', '&#10;    private volatile boolean computed;&#10;    private double result;&#10;&#10;    private double number() {&#10;' || $locals('') || '    }&#10;' || $methods || $literal) else eo:java($body, $methods || $literal)"/>
   </xsl:function>
@@ -2270,7 +2270,7 @@
     <xsl:variable name="shared" select="($pieces ! map:keys(.))[not(. = $own)]"/>
     <xsl:variable name="class" select="eo:class()"/>
     <xsl:variable name="level" select="concat('&#10;    private final class Level {&#10;', $head, eo:leveling('    ' || $body, $shared, $class), '        }&#10;', string-join($pieces[map:keys(.) = $own] ! eo:leveling(eo:primitive-cache(.?*, map:keys(.)), $shared, $class), ''), '    }&#10;')"/>
-    <xsl:sequence select="eo:java($top, string-join($pieces[not(map:keys(.) = $own)] ! .?*, '') || $level)"/>
+    <xsl:sequence select="eo:java($top, string-join($pieces[not(map:keys(.) = $own)] ! eo:primitive-cache(.?*, map:keys(.), 'Boolean'), '') || $level)"/>
   </xsl:function>
   <!-- Methods that read the copy or values that vary between recursive levels. -->
   <xsl:function name="eo:owned" as="xs:string*">
@@ -2642,15 +2642,11 @@
     <xsl:sequence select="$op"/>
   </xsl:function>
   <!--
-  The Java type of a symbol. A symbol is data, and data in EO is bytes, so
-  a symbol is bytes, unless the atom knows it is a double: one an
-  operation computes as a double, as "eo:computing" tells, or a joined
-  symbol whose every side is such a double or a constant of eight bytes,
-  with at least one double among them. The eight bytes of a double are
-  exactly the bytes EO keeps for it, so the atom keeps the double, and
-  writes no bytes that the next operation would only read back. A copy is
-  an object, and so is a joined symbol with a copy in one of its
-  branches, since it holds the object of the branch taken.
+  A copy and any join containing one keep the selected object. Operations
+  keep their primitive results. A join keeps a boolean if all returning
+  arms are booleans or their exact FF- and 00- encodings. A double join
+  needs at least one computed double and accepts eight-byte constants.
+  Other symbols retain their bytes.
   -->
   <xsl:function name="eo:type" as="xs:string" cache="yes">
     <xsl:param name="symbol" as="xs:string"/>
@@ -2666,8 +2662,11 @@
       <xsl:when test="exists($joined) and exists($sides[not(eo:constant(.))]) and (every $side in $sides satisfies (if (eo:constant($side)) then matches(eo:bytes($side), '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$') else eo:type($side) = 'double'))">
         <xsl:sequence select="'double'"/>
       </xsl:when>
-      <xsl:when test="empty($joined) and eo:computing($symbol) = 'double'">
-        <xsl:sequence select="'double'"/>
+      <xsl:when test="exists($sides) and (every $side in $sides satisfies (if (eo:constant($side)) then upper-case(eo:bytes($side)) = ('FF-', '00-') else eo:type($side) = 'boolean'))">
+        <xsl:sequence select="'boolean'"/>
+      </xsl:when>
+      <xsl:when test="empty($joined) and eo:computing($symbol) = ('double', 'boolean')">
+        <xsl:sequence select="eo:computing($symbol)"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="'byte[]'"/>
@@ -2777,7 +2776,7 @@
       <xsl:when test="$from = $to">
         <xsl:sequence select="$java"/>
       </xsl:when>
-      <xsl:when test="$to = 'Phi' and $from = 'double'">
+      <xsl:when test="$to = 'Phi' and $from = ('double', 'boolean')">
         <xsl:sequence select="concat('new Data.ToPhi(', eo:cast($java, $from, 'byte[]'), ')')"/>
       </xsl:when>
       <xsl:when test="$to = 'Phi'">
@@ -2785,6 +2784,9 @@
       </xsl:when>
       <xsl:when test="$from = 'Phi'">
         <xsl:sequence select="concat('new Dataized(', $java, ').', map {'byte[]': 'take()', 'double': 'asNumber()', 'boolean': 'asBool()'}($to))"/>
+      </xsl:when>
+      <xsl:when test="$from = 'boolean' and $to = 'double'">
+        <xsl:sequence select="eo:cast(eo:cast($java, $from, 'byte[]'), 'byte[]', $to)"/>
       </xsl:when>
       <xsl:when test="$from = 'byte[]' and $to = 'double'">
         <xsl:sequence select="concat('new BytesOf(', $java, ').asNumber()')"/>
@@ -2880,7 +2882,7 @@
     <xsl:variable name="params" select="eo:params($symbol)"/>
     <xsl:choose>
       <xsl:when test="empty($params)">
-        <xsl:sequence select="concat('    private ', if ($type = 'double') then 'Double' else $type, ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', replace(string($body), '(^|&#10;)( +)return ', '$1$2return this.' || $name || ' = '), '    }&#10;')"/>
+        <xsl:sequence select="concat('    private ', (map {'double': 'Double', 'boolean': 'Boolean'}($type), $type)[1], ' ', $name, ';&#10;&#10;', '    private ', $type, ' ', $name, '() {&#10;', '        if (this.', $name, ' != null) {&#10;', '            return this.', $name, ';&#10;', '        }&#10;', replace(string($body), '(^|&#10;)( +)return ', '$1$2return this.' || $name || ' = '), '    }&#10;')"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="concat('    private ', $type, ' ', $name, '(', string-join($params ! ('final Phi ' || .), ', '), ') {&#10;', $body, '    }&#10;')"/>

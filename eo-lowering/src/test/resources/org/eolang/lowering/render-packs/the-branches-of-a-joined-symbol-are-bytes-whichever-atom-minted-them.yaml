@@ -105,13 +105,16 @@ java: |
           return this.𝜎2 = new Dataized(this.take("ρ").take("v🌵b")).take();
       }
 
-      private byte[] 𝜎3;
+      private boolean 𝜎3;
+      private boolean 𝜎3Ready;
 
-      private byte[] 𝜎3() {
-          if (this.𝜎3 != null) {
+      private boolean 𝜎3() {
+          if (this.𝜎3Ready) {
               return this.𝜎3;
           }
-          return this.𝜎3 = new byte[] {(byte) (new BytesOf(this.𝜎1()).asNumber() > Double.longBitsToDouble(0x0000000000000000L) ? 0xFF : 0x00)};
+          this.𝜎3 = new BytesOf(this.𝜎1()).asNumber() > Double.longBitsToDouble(0x0000000000000000L);
+          this.𝜎3Ready = true;
+          return this.𝜎3;
       }
 
       private Double 𝜎4;
@@ -138,7 +141,7 @@ java: |
           if (this.𝜎6 != null) {
               return this.𝜎6;
           }
-          if (this.𝜎3()[0] == -1) {
+          if (this.𝜎3()) {
               return this.𝜎6 = java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎4()).array();
           } else {
               return this.𝜎6 = this.𝜎5();
