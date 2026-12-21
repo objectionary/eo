@@ -21,8 +21,8 @@ import org.cactoos.text.Split;
 import org.cactoos.text.TextOf;
 
 /**
- * Generated equality of two numbers that are both proven to be doubles,
- * checked against the answers of "number.eq" in a table of cases.
+ * Generated comparison of two numbers that are both proven to be doubles,
+ * checked against the answers of EO in a table of cases.
  *
  * @since 0.78.0
  */
@@ -34,19 +34,26 @@ final class DoubleEquality {
     private final Path home;
 
     /**
+     * The λ that compares the two doubles.
+     */
+    private final String lambda;
+
+    /**
      * Ctor.
      *
      * @param directory Directory for the compiled equality
+     * @param atom The λ that compares the two doubles
      */
-    DoubleEquality(final Path directory) {
+    DoubleEquality(final Path directory, final String atom) {
         this.home = directory;
+        this.lambda = atom;
     }
 
     /**
      * The cases of a table where the generated method answers otherwise.
      *
      * <p>Every line of the table holds the hexadecimal bits of the left
-     * double, the bits of the right one, and what "number.eq" answers.</p>
+     * double, the bits of the right one, and what EO answers.</p>
      *
      * @param table Name of the table among the test resources
      * @return Lines the generated method disagrees with
@@ -103,7 +110,10 @@ final class DoubleEquality {
                             "<protocol><evaluate λ='L_number_floor'>",
                             "<minted symbol='𝜎1'>𝜎8</minted></evaluate>",
                             "<evaluate λ='L_number_floor'><minted symbol='𝜎2'>𝜎9</minted></evaluate>",
-                            "<evaluate λ='L_number_eq'><minted symbol='𝜎3'>𝜎1 𝜎2</minted></evaluate>",
+                            String.format(
+                                "<evaluate λ='%s'><minted symbol='𝜎3'>𝜎1 𝜎2</minted></evaluate>",
+                                this.lambda
+                            ),
                             "</protocol>"
                         )
                     )

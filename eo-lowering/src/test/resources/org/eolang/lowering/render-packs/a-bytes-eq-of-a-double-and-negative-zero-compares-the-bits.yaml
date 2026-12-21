@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A symbol the λ of "bytes.eq" minted over the bytes of a double and the
-# bytes of negative zero compares the bytes, not the numbers, so that it
-# tells positive zero from negative zero, as "bytes.eq" does. The EO here
-# only tells the inference that "floor" returns a number and the entry
-# returns bytes.
+# A symbol the λ of "bytes.eq" minted over a double and the bytes of
+# negative zero compares the raw bits of the two doubles, with no array
+# made, so that it tells positive zero from negative zero, as "bytes.eq"
+# does. The EO here only tells the inference that "floor" returns a number
+# and the entry returns bytes.
 locator: Φ.number.level
 number: 4
 eo:
@@ -60,4 +60,4 @@ protocol: |
   </protocol>
 file: org/eolang/EOnumber$EOlevel$EOφ.java
 fragment: |2
-          this.𝜎3 = java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎2()).array(), new byte[] {(byte) 0x80, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00});
+          this.𝜎3 = (Double.doubleToRawLongBits(this.𝜎2()) == 0x8000000000000000L);
