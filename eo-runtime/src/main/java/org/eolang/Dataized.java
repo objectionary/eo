@@ -124,7 +124,14 @@ public final class Dataized {
      * @return Data as number
      */
     public Double asNumber() {
-        return new BytesOf(this.take()).asNumber();
+        final byte[] data = this.take();
+        final Double res;
+        if (data.length == Double.BYTES) {
+            res = ByteBuffer.wrap(data).getDouble();
+        } else {
+            res = new BytesOf(data).asNumber();
+        }
+        return res;
     }
 
     /**
