@@ -4,6 +4,8 @@
  */
 package org.eolang;
 
+import java.nio.ByteBuffer;
+import java.util.Random;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
@@ -101,6 +103,35 @@ final class DataizedTest {
                 "forcing a ⊥ was expected to fail with ExFailure"
             ).getMessage(),
             Matchers.containsString("boom")
+        );
+    }
+
+    @Test
+    void readsTheExactBitsOfAnEightByteNumber() {
+        final long bits = new Random().nextLong();
+        MatcherAssert.assertThat(
+            "the eight bytes did not read back as the same binary64 bits",
+            Double.doubleToRawLongBits(
+                new Dataized(
+                    new Data.ToPhi(
+                        ByteBuffer.allocate(Double.BYTES).putLong(bits).array()
+                    )
+                ).asNumber()
+            ),
+            Matchers.equalTo(bits)
+        );
+    }
+
+    @Test
+    void refusesToReadANumberFromSevenBytes() {
+        MatcherAssert.assertThat(
+            "seven bytes did not fail with the width explained",
+            Assertions.assertThrows(
+                ExFailure.class,
+                () -> new Dataized(new Data.ToPhi(new byte[] {1, 2, 3, 4, 5, 6, 7})).asNumber(),
+                "seven bytes were read as a number"
+            ).getMessage(),
+            Matchers.equalTo("Can't convert 7 bytes to java.lang.Double, exactly 8 bytes expected")
         );
     }
 
