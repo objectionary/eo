@@ -35,7 +35,11 @@
 
   ninf.eq ninf ++> can-equal-negative-infinity-when-negative-infinity
 
+  -0.eq 0 ++> can-equal-negative-zero-to-positive-zero
+
   pinf.eq pinf ++> can-equal-positive-infinity-when-positive-infinity
+
+  0.eq -0 ++> can-equal-positive-zero-to-negative-zero
 
   eq. ++> can-equal-the-same-integer
     123.eq 123
@@ -71,6 +75,11 @@
         false
     true
 
+  not. ++> can-tell-a-nan-does-not-equal-a-nan-with-another-payload
+    eq.
+      number 7F-F8-00-00-00-00-00-01
+      number FF-F8-00-00-00-00-00-00
+
   eq. ++> can-tell-it-does-not-equal-a-different-integer
     not.
       123.eq 42
@@ -90,6 +99,9 @@
 
   not. ++> can-tell-it-does-not-equal-an-integer-when-positive-infinity
     pinf.eq 42
+
+  not. ++> can-tell-it-does-not-equal-bytes-of-another-width
+    42.eq 40-45
 
   eq. ++> can-tell-it-does-not-equal-nan-or-infinities-when-an-integer
     and.
@@ -157,3 +169,6 @@
         0.eq ninf
         false
     true
+
+  not. ++> can-tell-zero-does-not-equal-zero-bytes-of-another-width
+    0.eq 00-00-00-00

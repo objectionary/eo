@@ -118,6 +118,14 @@ final class RenderingTest {
         );
     }
 
+    @Test
+    void comparesProvenDoublesTheWayNumberEqDoes() throws Exception {
+        MatcherAssert.assertThat(
+            "some proven doubles were not compared the way number.eq compares them",
+            new DoubleEquality(this.dir).mismatches("proven-doubles.csv"), Matchers.empty()
+        );
+    }
+
     @ParameterizedTest
     @CsvSource({"-0.0, false, 2", "NaN, false, 2", "7.25, true, 3"})
     void keepsPrimitiveCachesLazy(final double value, final boolean retry, final long attempts)
