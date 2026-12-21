@@ -538,4 +538,40 @@
       </xsl:when>
     </xsl:choose>
   </xsl:function>
+  <!-- A numeric lambda exposes the primitive calculation through the EO adapter. -->
+  <xsl:function name="eo:localized" as="xs:string">
+    <xsl:param name="body" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
+    <xsl:variable name="numeric" select="matches($body, '^        return new Data\.ToPhi\([^&#10;]+\);&#10;$') and eo:numbered()"/>
+    <xsl:variable name="entry" select="if ($numeric) then replace($body, '^        return new Data\.ToPhi\(([^&#10;]+)\);&#10;$', '        return $1;&#10;') else $body"/>
+    <xsl:variable name="locals" select="eo:locals($entry, $pieces, ())"/>
+    <xsl:variable name="changed" select="$numeric and $locals('') != $entry"/>
+    <xsl:variable name="methods" select="string-join(for $piece in $pieces return eo:primitive-cache($locals(map:keys($piece)), map:keys($piece), 'Boolean'), '')"/>
+    <xsl:variable name="literal" select="if ($numeric) then eo:numeric-literal($locals(''), string-join(for $piece in $pieces return eo:primitive-cache($locals(map:keys($piece)), map:keys($piece)), ''), $pieces, $locals) else ''"/>
+    <xsl:sequence select="if ($changed) then eo:java('        if (!this.computed) {&#10;            this.result = this.number();&#10;            this.computed = true;&#10;        }&#10;        return new Data.ToPhi(this.result);&#10;', '&#10;    private volatile boolean computed;&#10;    private double result;&#10;&#10;    private double number() {&#10;' || $locals('') || '    }&#10;' || $methods || $literal) else eo:java($body, $methods || $literal)"/>
+  </xsl:function>
+  <!--
+  A direct numeric member whose only input is the receiver's data can
+  compute the same result without building the receiver or the result.
+  -->
+  <xsl:function name="eo:numeric-literal" as="xs:string?">
+    <xsl:param name="body" as="xs:string"/>
+    <xsl:param name="methods" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)*"/>
+    <xsl:param name="locals" as="map(xs:string, xs:string)"/>
+    <xsl:variable name="input" select="'new Dataized(this.take(&quot;ρ&quot;).take(&quot;ρ&quot;)).take()'"/>
+    <xsl:variable name="kernel" select="replace($methods, $input, 'java.nio.ByteBuffer.allocate(8).putDouble(this.input).array()', 'q')"/>
+    <xsl:variable name="operations" select="('L_number_plus', 'L_number_minus', 'L_number_times', 'L_number_div', 'L_number_abs', 'L_number_floor', 'L_number_neg', 'L_number_gt', 'L_number_lt', 'L_number_eq', 'L_number_is_nan', 'L_number_is_finite', 'L_bool_and', 'L_bool_or', 'L_dataized', 'L_bytes_as_bytes', 'L_bytes_eq')"/>
+    <xsl:variable name="pure" select="every $piece in $pieces satisfies (map:keys($piece) = map:keys($eo:voids) or exists(key('eo:joined', map:keys($piece), $eo:doc)) or eo:lambda(map:keys($piece)) = $operations or contains($piece?*, '.number(() -&gt; '))"/>
+    <xsl:if test="matches($locator, '^Φ\.number\.[^.]+$') and map:size($eo:voids) = 1 and deep-equal($eo:voids?*, ('ρ', 'number')) and $pure and contains($methods, $input) and not(matches($body || $kernel, 'new (Dataized|Ph\w+|Data\.ToPhi)|this\.take\(|Phi\.Φ|Phi\s'))">
+      <xsl:variable name="replacement" select="'java.nio.ByteBuffer.allocate(8).putDouble(this.input).array()'"/>
+      <xsl:variable name="encoded" select="map:merge(for $name in map:keys($locals)[. != ''] return map{$name: replace($locals($name), $input, $replacement, 'q')})"/>
+      <xsl:variable name="known" select="eo:literal-known($encoded, map{})"/>
+      <xsl:variable name="entry" select="eo:literal-code($body, $known)"/>
+      <xsl:variable name="rewritten" select="map:merge(for $name in map:keys($encoded) return map{$name: eo:literal-piece($name, $encoded($name), $known)})"/>
+      <xsl:variable name="used" select="eo:called(map:merge(for $name in map:keys($rewritten) return map{$name: eo:calls($rewritten($name))}), eo:calls($entry))"/>
+      <xsl:variable name="scheduled" select="if (some $piece in $pieces satisfies contains($piece?*, '        } else {')) then eo:literal-schedule($entry, $rewritten) else ()"/>
+      <xsl:sequence select="eo:raw-bits('&#10;    static Phi literal(final double value, final java.util.function.Supplier&lt;Phi&gt; origin) {&#10;        final Phi ordinary = new PhLazy(origin);&#10;        return new PhApplication(() -&gt; ordinary, () -&gt; {&#10;            try {&#10;                final double result = new Literal(value).number();&#10;                if (Double.isFinite(result)) {&#10;                    return java.nio.ByteBuffer.allocate(8).putDouble(result).array();&#10;                }&#10;            } catch (final ExFailure failure) {&#10;                return ordinary.delta();&#10;            }&#10;            return ordinary.delta();&#10;        });&#10;    }&#10;&#10;    private static final class Literal {&#10;        private final double input;&#10;&#10;        Literal(final double input) {&#10;            this.input = input;&#10;        }&#10;&#10;        double number() {&#10;' || replace(if (exists($scheduled)) then $scheduled?body else $entry, '^ +', '    $0', 'm') || '        }&#10;' || replace(string-join(for $piece in $pieces[map:keys(.) = (if (exists($scheduled)) then $scheduled?retained else $used)] return eo:primitive-cache($rewritten(map:keys($piece)), map:keys($piece)), ''), '^ +', '    $0', 'm') || '    }&#10;')"/>
+    </xsl:if>
+  </xsl:function>
 </xsl:stylesheet>
