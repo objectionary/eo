@@ -66,7 +66,7 @@
     <xsl:iterate select="$parts">
       <xsl:param name="state" select="map{'values': $values, 'lines': $lines}"/>
       <xsl:param name="java" as="xs:string*" select="()"/>
-      <xsl:on-completion select="map:put($state, 'expression', if (empty($parts)) then $expression else string-join($java, ''))"/>
+      <xsl:on-completion select="map:put($state, 'expression', if (empty($parts)) then eo:captured($expression, $state?values) else string-join($java, ''))"/>
       <xsl:variable name="read" select="if (self::*:match) then eo:local(string(.), $expressions, $parents, $state) else map:put($state, 'expression', string(.))"/>
       <xsl:next-iteration>
         <xsl:with-param name="state" select="$read"/>
@@ -89,9 +89,18 @@
       <xsl:otherwise>
         <xsl:variable name="region" select="if ($inline) then eo:arithmetic-body($name, $expressions, $parents, $state?values, $state?lines) else map:put($state, 'expression', $read)"/>
         <xsl:variable name="local" select="if ($inline) then $name else 'operand' || count($region?lines)"/>
-        <xsl:sequence select="map{'values': if ($inline) then map:put($region?values, $read, $local) else $region?values, 'lines': ($region?lines, '        final double ' || $local || ' = ' || $region?expression || ';&#10;'), 'expression': $local}"/>
+        <xsl:sequence select="map{'values': if ($read = 'this.' || $name || '()' and not(map:contains($region?values, $read))) then map:put($region?values, $read, $local) else $region?values, 'lines': ($region?lines, '        final double ' || $local || ' = ' || $region?expression || ';&#10;'), 'expression': $local}"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!--
+  A numeric helper takes its capture as a double when the region has
+  already read it, since every line of a region runs before the next.
+  -->
+  <xsl:function name="eo:captured" as="xs:string">
+    <xsl:param name="expression" as="xs:string"/>
+    <xsl:param name="values" as="map(xs:string, xs:string)"/>
+    <xsl:sequence select="string-join(analyze-string($expression, '\.number\(\(\) -&gt; (this\.[𝜎𝑛𝑒][0-9_]+\(\)), ')/* ! (if (self::*:match and map:contains($values, string(*:group[@nr = 1]))) then '.number(' || $values(string(*:group[@nr = 1])) || ', ' else string(.)), '')"/>
   </xsl:function>
   <!--
   A helper can keep a double or a boolean in a primitive
@@ -416,6 +425,7 @@
   The level depends on the enclosing atom through one numeric expression.
   Pass that expression as a primitive supplier, at the place where the
   level already reads it. A base case can finish without touching it.
+  A caller that has already read the expression passes its double.
   -->
   <xsl:function name="eo:closure" as="element()+">
     <xsl:param name="java" as="xs:string"/>
@@ -435,10 +445,12 @@
       <xsl:value-of select="replace($outer, 'new Level(' || $arguments || ').lambda()', 'number(() -&gt; this.' || $capture || '(), ' || $arguments || ')', 'q')"/>
       <xsl:choose>
         <xsl:when test="exists($scheduled)">
-          <xsl:value-of select="'    static double number(final ' || $supplier || ' capture, ' || $parameters || ') {&#10;' || $scheduled || '    }&#10;}&#10;'"/>
+          <xsl:value-of select="'    static double number(final ' || $supplier || ' capture, ' || $parameters || ') {&#10;' || $scheduled || '    }&#10;&#10;'"/>
+          <xsl:value-of select="'    static double number(final double capture, ' || $parameters || ') {&#10;' || replace($scheduled, 'capture.getAsDouble()', 'capture', 'q') || '    }&#10;}&#10;'"/>
         </xsl:when>
         <xsl:otherwise>
           <xsl:value-of select="'    static double number(final ' || $supplier || ' capture, ' || $parameters || ') {&#10;        return new Level(capture, ' || $passed || ').lambda();&#10;    }&#10;&#10;'"/>
+          <xsl:value-of select="'    static double number(final double capture, ' || $parameters || ') {&#10;        return number(() -&gt; capture, ' || $passed || ');&#10;    }&#10;&#10;'"/>
           <xsl:value-of select="'    private static final class Level {&#10;        private final ' || $supplier || ' capture;'"/>
           <xsl:value-of select="replace(replace($body, 'new Level(', 'new Level(this.capture, ', 'q'), eo:class() || '.this.' || $capture || '()', 'this.capture.getAsDouble()', 'q')"/>
         </xsl:otherwise>

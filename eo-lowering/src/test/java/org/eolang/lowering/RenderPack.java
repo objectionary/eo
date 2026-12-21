@@ -1,0 +1,185 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+ * SPDX-License-Identifier: MIT
+ */
+package org.eolang.lowering;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.cactoos.list.ListOf;
+import org.eolang.xax.Xtory;
+
+/**
+ * One YAML file with an example for {@link Rendering}.
+ *
+ * <p>The file has EO sources, one entry, its protocol and either the
+ * whole Java atom or an exact {@code fragment} of its source.
+ * The tables of {@code eo:infer} are what the engine writes
+ * for the sources, unless the keys {@code facts} and {@code answers}
+ * hold them, see {@link Tables}. So the sources hold what the engine
+ * needs to tell what the body gives, the atoms it calls and a caller
+ * that hands its voids their data, besides the object of the entry.
+ * When the file names no Java file, the entry must be a taint, and no
+ * atom may be written.</p>
+ *
+ * @since 0.64.0
+ */
+final class RenderPack {
+
+    /**
+     * The content of the YAML file.
+     */
+    private final Xtory story;
+
+    /**
+     * The temporary directory of the test.
+     */
+    private final Path temp;
+
+    /**
+     * Ctor.
+     *
+     * @param pack The content of the YAML file
+     * @param home The temporary directory of the test
+     */
+    RenderPack(final Xtory pack, final Path home) {
+        this.story = pack;
+        this.temp = home;
+    }
+
+    /**
+     * Every check of the YAML file that failed after the rendering.
+     *
+     * @return The checks that failed, or an empty list when all of them passed
+     * @throws IOException If a file cannot be read or written
+     */
+    Collection<String> unmet() throws IOException {
+        final Collection<String> failed = new ArrayList<>(0);
+        for (final Object key : this.story.map().keySet()) {
+            if (!Arrays.asList(
+                "locator", "number", "eo", "voids", "stubs", "facts", "answers",
+                "protocol", "file", "java", "fragment", "numeric"
+            ).contains(key)) {
+                failed.add(String.format("unknown key: %s", key));
+            }
+        }
+        final Path atoms = this.rendered();
+        final String listed = Files.readString(
+            this.temp.resolve("rendered.tsv"), StandardCharsets.UTF_8
+        );
+        String suffix = "";
+        if (this.story.map().containsKey("numeric")) {
+            suffix = "\tnumeric";
+        }
+        final String row = String.format(
+            "%s\t%s%s%n", this.story.map().get("number"), this.story.map().get("locator"),
+            suffix
+        );
+        if (this.story.map().containsKey("file")) {
+            failed.addAll(this.missing(atoms));
+            if (!listed.equals(row)) {
+                failed.add(String.format("rendered.tsv: %s, while %s", row, listed));
+            }
+        } else if (!RenderPack.files(atoms).isEmpty() || !listed.isEmpty()) {
+            failed.add(String.format("no file, while %s and %s", RenderPack.files(atoms), listed));
+        }
+        return failed;
+    }
+
+    private Collection<String> missing(final Path atoms) throws IOException {
+        final Collection<String> failed = new ArrayList<>(0);
+        final Path file = atoms.resolve(this.story.map().get("file").toString());
+        if (Files.exists(file)) {
+            final String java = Files.readString(file, StandardCharsets.UTF_8);
+            final boolean matches;
+            if (this.story.map().containsKey("fragment")) {
+                matches = java.contains(this.story.map().get("fragment").toString());
+            } else {
+                matches = java.equals(this.story.map().get("java"));
+            }
+            if (!matches) {
+                failed.add(String.format("java differs, the rendering wrote:%n%s", java));
+            }
+        } else {
+            failed.add(String.format("file: %s, only %s", file, RenderPack.files(atoms)));
+        }
+        return failed;
+    }
+
+    private Path rendered() throws IOException {
+        final String locator = this.story.map().get("locator").toString();
+        final Path home = Files.createDirectories(this.temp);
+        Files.write(
+            home.resolve("entries.tsv"),
+            String.format("%s\t%s%n", this.story.map().get("number"), locator)
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        for (final String table : new ListOf<>("voids", "stubs")) {
+            Files.write(
+                home.resolve(String.format("%s.tsv", table)),
+                this.demands(table).stream()
+                    .map(row -> String.format("%s%n", row))
+                    .collect(Collectors.joining())
+                    .getBytes(StandardCharsets.UTF_8)
+            );
+        }
+        final Path sources = Files.createDirectories(
+            this.temp.resolve("1-planting")
+        );
+        for (final Map.Entry<?, ?> source
+            : ((Map<?, ?>) this.story.map().get("eo")).entrySet()) {
+            Files.write(
+                sources.resolve(source.getKey().toString().replace(".eo", ".xmir")),
+                RenderPack.planted(
+                    source.getKey().toString(), source.getValue().toString()
+                ).getBytes(StandardCharsets.UTF_8)
+            );
+        }
+        final Path protocol = this.temp.resolve("5-protocols")
+            .resolve(new Locator(locator).protocol());
+        Files.createDirectories(protocol.getParent());
+        Files.write(
+            protocol,
+            this.story.map().get("protocol").toString().getBytes(StandardCharsets.UTF_8)
+        );
+        new Rendering(new Tables(this.temp, this.story.map()).value()).exec(this.temp);
+        return this.temp.resolve("6-atoms");
+    }
+
+    private static List<Path> files(final Path atoms) throws IOException {
+        final List<Path> files;
+        if (Files.exists(atoms)) {
+            try (Stream<Path> all = Files.walk(atoms)) {
+                files = all.filter(Files::isRegularFile)
+                    .map(atoms::relativize)
+                    .collect(Collectors.toList());
+            }
+        } else {
+            files = new ListOf<>();
+        }
+        return files;
+    }
+
+    private List<?> demands(final String key) {
+        return (List<?>) this.story.map().getOrDefault(key, new ListOf<>());
+    }
+
+    private static String planted(final String name, final String text) throws IOException {
+        final String xmir;
+        if (name.endsWith(".xmir")) {
+            xmir = text;
+        } else {
+            xmir = new FixtureSyntax(text).parsed().toString();
+        }
+        return xmir;
+    }
+}

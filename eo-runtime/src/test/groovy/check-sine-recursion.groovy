@@ -21,12 +21,21 @@ helpers.each { helper ->
     }
     assert !java.contains('.take("plus")')
 }
-String sine = new File(atoms, 'org/eolang/EOnumber$EOsine$EOφ.java').getText('UTF-8')
+List<String> sine = new File(atoms, 'org/eolang/EOnumber$EOsine$EOφ.java').readLines('UTF-8')
 List<String> captures = helpers.collect { File helper ->
-    String call = (helper.name - '.java') + '.number(() -> '
-    String line = sine.readLines().find { String statement ->
+    String call = (helper.name - '.java') + '.number('
+    int index = sine.findIndexOf { String statement ->
         statement.contains('final double ') && statement.contains(call)
     }
-    line?.substring(line.indexOf(call) + call.length())?.split(',')?.first()
+    if (index < 0) {
+        return null
+    }
+    String line = sine[index]
+    String capture = line.substring(line.indexOf(call) + call.length()).split(',').first()
+    String local = sine.take(index).reverse().find { String statement ->
+        statement.trim().startsWith("final double ${capture} = ")
+    }
+    local ? local.substring(local.indexOf(' = ') + 3) - ';' : capture - '() -> '
 }
 assert captures.every() && captures.toSet().size() == 1
+assert sine.any { String statement -> statement =~ /\.number\(operand[0-9]+, / }
