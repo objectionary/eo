@@ -72,8 +72,8 @@ fragment: |2
           }
 
           double number() {
-              final byte[] 𝜎2 = new byte[] {(byte) (this.input > 0.0d ? 0xFF : 0x00)};
-              final boolean 𝜎5Condition = 𝜎2[0] == -1;
+              final boolean 𝜎2 = this.input > 0.0d;
+              final boolean 𝜎5Condition = 𝜎2;
               final double 𝜎3 = this.input + 3.0d;
               final double 𝜎5;
               if (𝜎5Condition) {

@@ -156,13 +156,16 @@ java: |
           return this.𝜎136 = (double) this.𝜎8().length;
       }
 
-      private byte[] 𝜎137;
+      private boolean 𝜎137;
+      private boolean 𝜎137Ready;
 
-      private byte[] 𝜎137() {
-          if (this.𝜎137 != null) {
+      private boolean 𝜎137() {
+          if (this.𝜎137Ready) {
               return this.𝜎137;
           }
-          return this.𝜎137 = new byte[] {(byte) (java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎136()).array()) ? 0xFF : 0x00)};
+          this.𝜎137 = java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎136()).array());
+          this.𝜎137Ready = true;
+          return this.𝜎137;
       }
 
       private byte[] 𝜎138;
@@ -180,7 +183,7 @@ java: |
           if (this.𝜎140 != null) {
               return this.𝜎140;
           }
-          if (this.𝜎137()[0] == -1) {
+          if (this.𝜎137()) {
               return this.𝜎140 = this.𝜎138();
           } else {
               throw new ExFailure("The object Φ.bytes.xor came to ⊥ on the right side of 𝜎140");

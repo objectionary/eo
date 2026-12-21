@@ -97,13 +97,16 @@ java: |
           return this.𝜎1 = new Dataized(this.take("ρ").take("ρ")).take();
       }
 
-      private byte[] 𝜎4;
+      private boolean 𝜎4;
+      private boolean 𝜎4Ready;
 
-      private byte[] 𝜎4() {
-          if (this.𝜎4 != null) {
+      private boolean 𝜎4() {
+          if (this.𝜎4Ready) {
               return this.𝜎4;
           }
-          return this.𝜎4 = new byte[] {(byte) (new BytesOf(this.𝜎1()).asNumber() > 15.0d ? 0xFF : 0x00)};
+          this.𝜎4 = new BytesOf(this.𝜎1()).asNumber() > 15.0d;
+          this.𝜎4Ready = true;
+          return this.𝜎4;
       }
 
       private Phi 𝜎5;
@@ -112,6 +115,6 @@ java: |
           if (this.𝜎5 != null) {
               return this.𝜎5;
           }
-          return this.𝜎5 = new PhLazy(() -> this.𝜎4()[0] == -1 ? new Data.ToPhi(Double.longBitsToDouble(0x3FF0000000000000L)) : new Data.ToPhi(Double.longBitsToDouble(0x3FF0000000000000L)));
+          return this.𝜎5 = new PhLazy(() -> this.𝜎4() ? new Data.ToPhi(Double.longBitsToDouble(0x3FF0000000000000L)) : new Data.ToPhi(Double.longBitsToDouble(0x3FF0000000000000L)));
       }
   }

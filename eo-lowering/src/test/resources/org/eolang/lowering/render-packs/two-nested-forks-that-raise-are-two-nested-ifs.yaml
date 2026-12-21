@@ -155,8 +155,8 @@ java: |
 
       @Override
       public Phi lambda() {
-          if (this.𝜎137()[0] == -1) {
-              if (this.𝜎138()[0] == -1) {
+          if (this.𝜎137()) {
+              if (this.𝜎138()) {
                   return new Data.ToPhi(this.𝜎139());
               } else {
                   throw new ExFailure("%s", "bytes.xor requires eight bytes");
@@ -202,22 +202,28 @@ java: |
           return this.𝜎136 = (double) this.𝜎8().length;
       }
 
-      private byte[] 𝜎137;
+      private boolean 𝜎137;
+      private boolean 𝜎137Ready;
 
-      private byte[] 𝜎137() {
-          if (this.𝜎137 != null) {
+      private boolean 𝜎137() {
+          if (this.𝜎137Ready) {
               return this.𝜎137;
           }
-          return this.𝜎137 = new byte[] {(byte) (java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎136()).array()) ? 0xFF : 0x00)};
+          this.𝜎137 = java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎136()).array());
+          this.𝜎137Ready = true;
+          return this.𝜎137;
       }
 
-      private byte[] 𝜎138;
+      private boolean 𝜎138;
+      private boolean 𝜎138Ready;
 
-      private byte[] 𝜎138() {
-          if (this.𝜎138 != null) {
+      private boolean 𝜎138() {
+          if (this.𝜎138Ready) {
               return this.𝜎138;
           }
-          return this.𝜎138 = new byte[] {(byte) (java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), new byte[] {(byte) 0x40, (byte) 0x20, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}) ? 0xFF : 0x00)};
+          this.𝜎138 = java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), new byte[] {(byte) 0x40, (byte) 0x20, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00});
+          this.𝜎138Ready = true;
+          return this.𝜎138;
       }
 
       private byte[] 𝜎139;

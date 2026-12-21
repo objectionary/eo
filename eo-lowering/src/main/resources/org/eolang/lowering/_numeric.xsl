@@ -94,17 +94,23 @@
     </xsl:choose>
   </xsl:function>
   <!--
-  A helper created for one evaluation can keep its double in a primitive
+  A helper can keep a double or a boolean in a primitive
   field. Every successful return sets its own flag after computing the
   value, including the returns on different sides of a fork.
   -->
   <xsl:function name="eo:primitive-cache" as="xs:string">
     <xsl:param name="java" as="xs:string?"/>
     <xsl:param name="name" as="xs:string"/>
-    <xsl:variable name="field" select="'private Double ' || $name || ';'"/>
+    <xsl:sequence select="eo:primitive-cache($java, $name, if (contains($java, 'private Double ' || $name || ';')) then 'Double' else 'Boolean')"/>
+  </xsl:function>
+  <xsl:function name="eo:primitive-cache" as="xs:string">
+    <xsl:param name="java" as="xs:string?"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:param name="type" as="xs:string"/>
+    <xsl:variable name="field" select="'private ' || $type || ' ' || $name || ';'"/>
     <xsl:variable name="ready" select="$name || 'Ready'"/>
     <xsl:variable name="access" select="'this.' || $name"/>
-    <xsl:sequence select="if (contains($java, $field)) then replace(replace(replace($java, $field, 'private double ' || $name || ';&#10;    private boolean ' || $ready || ';', 'q'), $access || ' != null', 'this.' || $ready, 'q'), '^( +)return this\.' || $name || ' = (.+);$', '$1' || $access || ' = $2;&#10;$1this.' || $ready || ' = true;&#10;$1return ' || $access || ';', 'm') else string($java)"/>
+    <xsl:sequence select="if (contains($java, $field)) then replace(replace(replace($java, $field, 'private ' || lower-case($type) || ' ' || $name || ';&#10;    private boolean ' || $ready || ';', 'q'), $access || ' != null', 'this.' || $ready, 'q'), '^( +)return this\.' || $name || ' = (.+);$', '$1' || $access || ' = $2;&#10;$1this.' || $ready || ' = true;&#10;$1return ' || $access || ';', 'm') else string($java)"/>
   </xsl:function>
   <!-- ByteBuffer writes and reads exactly the same double bits. -->
   <xsl:function name="eo:round-trip" as="xs:string">
@@ -261,7 +267,7 @@
   </xsl:function>
   <!--
   Only expressions with strict operands can move their reads to locals.
-  The predicate array has constant arms, and a recursive call occupies
+  A comparison reads both operands, and a recursive call occupies
   the entire expression. All other Java stays in the original frame.
   -->
   <xsl:function name="eo:schedule-expression" as="map(*)?">
@@ -274,7 +280,7 @@
     <xsl:variable name="recursive" select="matches($expression, '^new Level\(.+\)\.lambda\(\)$')"/>
     <xsl:variable name="args" select="if ($recursive) then replace($expression, '^new Level\((.+)\)\.lambda\(\)$', '$1') else $expression"/>
     <xsl:variable name="plain" select="replace(replace(replace(if ($state?literal) then replace($args, 'this.input', '0', 'q') else $args, $read, '0'), 'Double\.longBitsToDouble\(0x[0-9A-F]+L\)|Math\.(abs|floor)', '0'), '[0-9]+(\.[0-9]+(e-?[0-9]+)?d)?', '0')"/>
-    <xsl:variable name="strict" select="matches($plain, '^[0\s()+*/-]+$') or ($recursive and matches($plain, '^[0\s()+*/,-]+$')) or matches($plain, '^new byte\[\] \{\(byte\) \([0\s()+*/-]+ [&lt;&gt;] [0\s()+*/-]+ \? 0xFF : 0x0+\)\}$') or matches($plain, '^0\[0\] == -0$') or ($state?literal and (matches($args, '^new BytesOf\(' || $eo:named-call || '\)\.asNumber\(\)$') or matches($args, '^java\.nio\.ByteBuffer\.allocate\(8\)\.putDouble\(' || $eo:named-call || '\)\.array\(\)$')))"/>
+    <xsl:variable name="strict" select="matches($plain, '^[0\s()+*/-]+$') or matches($plain, '^[0\s()+*/-]+ [&lt;&gt;] [0\s()+*/-]+$') or $args = ('true', 'false') or ($recursive and matches($plain, '^[0\s()+*/,-]+$')) or matches($plain, '^0\[0\] == -0$') or ($state?literal and (matches($args, '^new BytesOf\(' || $eo:named-call || '\)\.asNumber\(\)$') or matches($args, '^java\.nio\.ByteBuffer\.allocate\(8\)\.putDouble\(' || $eo:named-call || '\)\.array\(\)$')))"/>
     <xsl:if test="count($state?lines) lt 512 and $strict">
       <xsl:iterate select="analyze-string($args, $read)/*">
         <xsl:param name="region" select="$state"/>
@@ -328,7 +334,7 @@
       </xsl:when>
       <xsl:when test="map:contains($pieces, $name) and not($name = ($state?blocked, $state?busy, $state?retained))">
         <xsl:variable name="java" select="$pieces($name)"/>
-        <xsl:variable name="type" select="if (contains($java, 'private double ' || $name || '()')) then 'double' else if (contains($java, 'private byte[] ' || $name || '()')) then 'byte[]' else ''"/>
+        <xsl:variable name="type" select="(('double', 'boolean', 'byte[]')[contains($java, 'private ' || . || ' ' || $name || '()')], '')[1]"/>
         <xsl:variable name="prefix" select="'        if (this.' || $name || ' != null) {&#10;            return this.' || $name || ';&#10;        }&#10;'"/>
         <xsl:variable name="body" select="substring-after($java, $prefix)"/>
         <xsl:variable name="single" select="'^        return this\.' || $name || ' = ([^&#10;]+);&#10;    \}&#10;$'"/>
@@ -339,7 +345,7 @@
             <xsl:when test="$type != '' and matches($body, $single)">
               <xsl:sequence select="eo:schedule-expression(replace($body, $single, '$1'), $pieces, $voids, $capture, $region) ! map:put(., 'lines', (?lines, '        final ' || $type || ' ' || $name || ' = ' || ?expression || ';&#10;'))"/>
             </xsl:when>
-            <xsl:when test="($type = 'double' or ($state?literal and $type = 'byte[]')) and matches($body, $fork)">
+            <xsl:when test="($type = ('double', 'boolean') or ($state?literal and $type = 'byte[]')) and matches($body, $fork)">
               <xsl:sequence select="eo:schedule-fork($name, $type, replace($body, $fork, '$1'), replace($body, $fork, '$2'), replace($body, $fork, '$3'), $pieces, $voids, $capture, $region)"/>
             </xsl:when>
           </xsl:choose>
@@ -355,7 +361,7 @@
     <xsl:param name="name" as="xs:string"/>
     <xsl:param name="pieces" as="map(xs:string, xs:string)"/>
     <xsl:param name="state" as="map(*)"/>
-    <xsl:variable name="type" select="if (contains($pieces($name), 'private double ' || $name || '()')) then 'double' else if (contains($pieces($name), 'private byte[] ' || $name || '()')) then 'byte[]' else ''"/>
+    <xsl:variable name="type" select="(('double', 'boolean', 'byte[]')[contains($pieces($name), 'private ' || . || ' ' || $name || '()')], '')[1]"/>
     <xsl:if test="$type != ''">
       <xsl:variable name="local" select="'operand' || count($state?lines)"/>
       <xsl:sequence select="map:merge(($state, map{'lines': ($state?lines, '        final ' || $type || ' ' || $local || ' = this.' || $name || '();&#10;'), 'expression': $local}), map{'duplicates': 'use-last'})"/>
@@ -386,7 +392,7 @@
           <xsl:sequence select="eo:literal-fork($name, $type, $test, $yes, $no)"/>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:sequence select="map:merge(($test, map{'blocked': distinct-values(($yes?blocked, $no?blocked, ($yes?known, $no?known)[not(. = $test?known)])), 'lines': ($test?lines, '        final double ' || $name || ';&#10;', '        if (' || $test?expression || ') {&#10;', subsequence($yes?lines, $start + 1) ! ('    ' || .), '            ' || $name || ' = ' || $yes?expression || ';&#10;', '        } else {&#10;', subsequence($no?lines, $middle + 1) ! ('    ' || .), '            ' || $name || ' = ' || $no?expression || ';&#10;', '        }&#10;')}), map{'duplicates': 'use-last'})"/>
+          <xsl:sequence select="map:merge(($test, map{'blocked': distinct-values(($yes?blocked, $no?blocked, ($yes?known, $no?known)[not(. = $test?known)])), 'lines': ($test?lines, '        final ' || $type || ' ' || $name || ';&#10;', '        if (' || $test?expression || ') {&#10;', subsequence($yes?lines, $start + 1) ! ('    ' || .), '            ' || $name || ' = ' || $yes?expression || ';&#10;', '        } else {&#10;', subsequence($no?lines, $middle + 1) ! ('    ' || .), '            ' || $name || ' = ' || $no?expression || ';&#10;', '        }&#10;')}), map{'duplicates': 'use-last'})"/>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
@@ -401,7 +407,7 @@
     <xsl:variable name="right" select="subsequence($no?lines, count($test?lines) + 1)"/>
     <xsl:variable name="length" select="min((count($left) + 1, count($right) + 1, for $index in 1 to min((count($left), count($right))) return $index[$left[$index] != $right[$index]])) - 1"/>
     <xsl:variable name="common" select="subsequence($left, 1, $length)"/>
-    <xsl:variable name="known" select="($test?known, ($yes?known[. = $no?known])[some $line in $common satisfies some $type in ('double', 'byte[]') satisfies (starts-with($line, '        final ' || $type || ' ' || . || ' ') or starts-with($line, '        final ' || $type || ' ' || . || ';'))])"/>
+    <xsl:variable name="known" select="($test?known, ($yes?known[. = $no?known])[some $line in $common satisfies some $type in ('double', 'boolean', 'byte[]') satisfies (starts-with($line, '        final ' || $type || ' ' || . || ' ') or starts-with($line, '        final ' || $type || ' ' || . || ';'))])"/>
     <xsl:variable name="condition" select="$name || 'Condition'"/>
     <xsl:variable name="java" select="'        final ' || $type || ' ' || $name || ';&#10;        if (' || $condition || ') {&#10;' || string-join(subsequence($left, $length + 1) ! replace(., '^ +', '    $0', 'm'), '') || '            ' || $name || ' = ' || $yes?expression || ';&#10;        } else {&#10;' || string-join(subsequence($right, $length + 1) ! replace(., '^ +', '    $0', 'm'), '') || '            ' || $name || ' = ' || $no?expression || ';&#10;        }&#10;'"/>
     <xsl:sequence select="map:merge(($test, map{'known': distinct-values($known), 'shared': distinct-values(($yes?shared, $no?shared, $yes?known[. = $no?known][not(. = $known)])), 'blocked': distinct-values(($yes?blocked, $no?blocked, ($yes?known, $no?known)[not(. = $known)])), 'lines': ($test?lines, '        final boolean ' || $condition || ' = ' || $test?expression || ';&#10;', $common, $java)}), map{'duplicates': 'use-last'})"/>

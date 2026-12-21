@@ -114,7 +114,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          if (this.𝜎136()[0] == -1) {
+          if (this.𝜎136()) {
               return new Data.ToPhi(this.𝜎137());
           } else {
               throw new ExFailure("%s", "bytes.xor requires eight bytes");
@@ -148,13 +148,16 @@ java: |
           return this.𝜎135 = (double) this.𝜎7().length;
       }
 
-      private byte[] 𝜎136;
+      private boolean 𝜎136;
+      private boolean 𝜎136Ready;
 
-      private byte[] 𝜎136() {
-          if (this.𝜎136 != null) {
+      private boolean 𝜎136() {
+          if (this.𝜎136Ready) {
               return this.𝜎136;
           }
-          return this.𝜎136 = new byte[] {(byte) (java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), new byte[] {(byte) 0x40, (byte) 0x20, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00}) ? 0xFF : 0x00)};
+          this.𝜎136 = java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), new byte[] {(byte) 0x40, (byte) 0x20, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00});
+          this.𝜎136Ready = true;
+          return this.𝜎136;
       }
 
       private byte[] 𝜎137;

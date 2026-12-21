@@ -80,7 +80,7 @@ java: |
 
       @Override
       public Phi lambda() {
-          if (this.𝜎752()[0] == -1) {
+          if (this.𝜎752()) {
               return new Data.ToPhi(true);
           } else {
               return new Data.ToPhi(false);
@@ -96,12 +96,15 @@ java: |
           return this.𝜎10 = new Dataized(this.take("ρ").take("ρ")).take();
       }
 
-      private byte[] 𝜎752;
+      private boolean 𝜎752;
+      private boolean 𝜎752Ready;
 
-      private byte[] 𝜎752() {
-          if (this.𝜎752 != null) {
+      private boolean 𝜎752() {
+          if (this.𝜎752Ready) {
               return this.𝜎752;
           }
-          return this.𝜎752 = new byte[] {(byte) (java.util.Arrays.equals(this.𝜎10(), new byte[] {(byte) 0xFF}) ? 0xFF : 0x00)};
+          this.𝜎752 = java.util.Arrays.equals(this.𝜎10(), new byte[] {(byte) 0xFF});
+          this.𝜎752Ready = true;
+          return this.𝜎752;
       }
   }
