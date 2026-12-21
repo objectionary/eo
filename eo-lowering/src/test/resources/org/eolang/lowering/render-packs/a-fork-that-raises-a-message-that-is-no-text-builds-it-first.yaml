@@ -176,7 +176,7 @@ java: |
           if (this.𝜎137Ready) {
               return this.𝜎137;
           }
-          this.𝜎137 = java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎136()).array());
+          this.𝜎137 = (Double.doubleToRawLongBits(this.𝜎135()) == Double.doubleToRawLongBits(this.𝜎136()));
           this.𝜎137Ready = true;
           return this.𝜎137;
       }

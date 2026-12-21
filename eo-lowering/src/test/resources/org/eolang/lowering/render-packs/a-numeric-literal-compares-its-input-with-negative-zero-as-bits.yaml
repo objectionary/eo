@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A numeric literal that compares the bytes of its input with the bytes of
+# negative zero compares the raw bits of the two doubles, with no array
+# made, since the bytes of a double are its raw bits. So it still tells
+# negative zero from positive zero, and a NaN from a NaN of another
+# payload, as "bytes.eq" does. The EO here only tells the inference that
+# "same" returns a bool and "plus" returns a number.
+locator: Φ.number.unsigned
+number: 4
+eo:
+  number.eo: |
+    [@] > number
+      [] > same /Q.bool
+        ? > ^
+        ? > b /Q.number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [^] > unsigned
+        if. > @
+          ^.same -0.0
+          ^
+          ^.plus 3
+  app.eo: |
+    [] > app
+      5.unsigned > used
+voids:
+  - "𝜎1\t4\tρ\tnumber"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e4">
+      <evaluate λ="L_dataized" by="morph" at="Φ.a🌵1">
+        <minted symbol="𝜎6">𝜎1</minted>
+      </evaluate>
+      <evaluate λ="L_bytes_eq" by="morph" at="Φ.a🌵2">
+        <dataize at="ξ.v🌵b">
+          <dataized meta="𝛿·1·1" number="-0.0">80-00-00-00-00-00-00-00</dataized>
+        </dataize>
+        <minted symbol="𝜎2">𝜎6 80-00-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="dataize" at="Φ.a🌵2">
+        <dataize at="Φ.a🌵3">
+          <manufactured meta="𝛿·2·1">𝜎2</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <evaluate λ="L_number_plus" by="morph" at="Φ.a🌵4">
+          <dataize at="ξ.v🌵b">
+            <dataized meta="𝛿·3·1" number="3.0">40-08-00-00-00-00-00-00</dataized>
+          </dataize>
+          <minted symbol="𝜎3">𝜎6 40-08-00-00-00-00-00-00</minted>
+        </evaluate>
+        <joined symbol="𝜎5" on="𝛿1·2" left="𝜎6" right="𝜎3"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎5</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>4</firings>
+    <fps>4000</fps>
+  </protocol>
+file: org/eolang/EOnumber$EOunsigned$EOφ.java
+numeric: true
+fragment: |2
+          double number() {
+              final boolean 𝜎2 = (Double.doubleToRawLongBits(this.input) == 0x8000000000000000L);

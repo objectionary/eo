@@ -216,7 +216,7 @@ java: |
           if (this.𝜎137Ready) {
               return this.𝜎137;
           }
-          this.𝜎137 = java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎136()).array());
+          this.𝜎137 = (Double.doubleToRawLongBits(this.𝜎135()) == Double.doubleToRawLongBits(this.𝜎136()));
           this.𝜎137Ready = true;
           return this.𝜎137;
       }
@@ -228,7 +228,7 @@ java: |
           if (this.𝜎138Ready) {
               return this.𝜎138;
           }
-          this.𝜎138 = java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00});
+          this.𝜎138 = (Double.doubleToRawLongBits(this.𝜎135()) == 0x0000000000000000L);
           this.𝜎138Ready = true;
           return this.𝜎138;
       }

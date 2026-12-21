@@ -155,7 +155,7 @@ java: |
           if (this.𝜎136Ready) {
               return this.𝜎136;
           }
-          this.𝜎136 = java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(this.𝜎135()).array(), new byte[] {(byte) 0x40, (byte) 0x20, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00});
+          this.𝜎136 = (Double.doubleToRawLongBits(this.𝜎135()) == 0x4020000000000000L);
           this.𝜎136Ready = true;
           return this.𝜎136;
       }

@@ -116,7 +116,17 @@ final class RenderingTest {
     void comparesProvenDoublesTheWayNumberEqDoes() throws Exception {
         MatcherAssert.assertThat(
             "some proven doubles were not compared the way number.eq compares them",
-            new DoubleEquality(this.dir).mismatches("proven-doubles.csv"), Matchers.empty()
+            new DoubleEquality(this.dir, "L_number_eq").mismatches("proven-doubles.csv"),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void comparesTheBytesOfProvenDoublesBitByBit() throws Exception {
+        MatcherAssert.assertThat(
+            "some bytes of proven doubles were not compared bit by bit",
+            new DoubleEquality(this.dir, "L_bytes_eq").mismatches("double-bytes.csv"),
+            Matchers.empty()
         );
     }
 

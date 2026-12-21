@@ -140,6 +140,19 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
+  <!--
+  Bytes compared with bytes, where one side is a double turned into its
+  eight bytes and the other is such a double too, or eight constant bytes.
+  The bytes of a double are its raw bits, so the raw bits are compared
+  instead, with no array made. This still tells the two zeros apart and
+  a NaN from a NaN of another payload, since no bit is lost, unlike in
+  "==" of two doubles.
+  -->
+  <xsl:function name="eo:raw-bits" as="xs:string">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:variable name="side" select="'java\.nio\.ByteBuffer\.allocate\(8\)\.putDouble\((this\.input|this\.[𝜎𝑛𝑒][0-9_]+\(\))\)\.array\(\)|new byte\[\] \{(\(byte\) 0x[0-9A-F]{2}, ){7}\(byte\) 0x[0-9A-F]{2}\}'"/>
+    <xsl:sequence select="string-join(analyze-string($java, 'java\.util\.Arrays\.equals\((' || $side || '), (' || $side || ')\)')/* ! (if (self::*:match and contains(., '.putDouble(')) then '(' || string-join(.//*:group[@nr = (1, 4)] ! (if (starts-with(., 'new byte')) then '0x' || string-join(analyze-string(., '0x([0-9A-F]{2})')//*:group[@nr = 1], '') || 'L' else 'Double.doubleToRawLongBits(' || *:group[@nr = (2, 5)] || ')'), ' == ') || ')' else string(.)), '')"/>
+  </xsl:function>
   <!-- The successful returns of a cached byte method, including the arms of a join. -->
   <xsl:function name="eo:literal-returns" as="xs:string">
     <xsl:param name="name" as="xs:string"/>
