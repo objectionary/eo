@@ -80,6 +80,7 @@
   <xsl:include href="/org/eolang/lowering/_operations.xsl"/>
   <xsl:include href="/org/eolang/lowering/_literals.xsl"/>
   <xsl:include href="/org/eolang/lowering/_levels.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_roots.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
   <!-- The number of the entry, the one "entries.tsv" gives it. -->
   <xsl:param name="number" as="xs:string" select="''"/>

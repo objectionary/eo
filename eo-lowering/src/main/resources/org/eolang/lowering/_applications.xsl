@@ -6,11 +6,9 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo map xs" id="_applications" version="3.0">
   <!--
   Here we write the Java that builds the objects the protocol names: a
-  record applied to the arguments it binds, a path taken off an object of
-  the world or off a record, a fork of an atom, and a copy phino deferred
-  or put a symbol in the place of where it cut a loop. A record of an atom
-  of "number" may become a double the atom computes, with no copy of the
-  atom built at all.
+  record applied to the arguments it binds, a formation of the world it
+  copies, a path taken off an object of the world or off a record, and an
+  argument built only when the object that takes it reads it.
   -->
   <!--
   The Java that builds the object a record of the protocol names, so that
