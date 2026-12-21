@@ -159,7 +159,10 @@
     <xsl:param name="capture" as="xs:string?"/>
     <xsl:if test="map:size($pieces) le 128 and matches($body, $eo:numeric-return)">
       <xsl:variable name="state" select="eo:schedule-expression(replace($body, $eo:numeric-return, '$1'), $pieces, $voids, $capture, map{'known': (), 'blocked': (), 'busy': (), 'lines': ()})"/>
-      <xsl:sequence select="$state ! (string-join(?lines, '') || '        return ' || ?expression || ';&#10;')[string-length(.) le 32768]"/>
+      <xsl:if test="exists($state)">
+        <xsl:variable name="java" select="string-join($state?lines, '') || '        return ' || $state?expression || ';&#10;'"/>
+        <xsl:sequence select="$java[string-length(.) le 32768]"/>
+      </xsl:if>
     </xsl:if>
   </xsl:function>
   <!--
@@ -262,7 +265,7 @@
     <xsl:param name="state" as="map(*)"/>
     <xsl:variable name="test" select="eo:schedule-expression($condition, $pieces, $voids, $capture, $state)"/>
     <xsl:variable name="yes" select="$test ! eo:schedule-expression($left, $pieces, $voids, $capture, .)"/>
-    <xsl:variable name="no" select="$yes ! eo:schedule-expression($right, $pieces, $voids, $capture, map:put($test, 'lines', ?lines))"/>
+    <xsl:variable name="no" select="if (exists($yes)) then eo:schedule-expression($right, $pieces, $voids, $capture, map:put($test, 'lines', $yes?lines)) else ()"/>
     <xsl:if test="exists($no)">
       <xsl:variable name="start" select="count($test?lines)"/>
       <xsl:variable name="middle" select="count($yes?lines)"/>
