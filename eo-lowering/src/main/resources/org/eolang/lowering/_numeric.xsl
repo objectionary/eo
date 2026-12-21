@@ -149,6 +149,130 @@
     </xsl:choose>
   </xsl:function>
   <!--
+  Schedule the numeric level in one invocation, keeping branch scopes.
+  Bound the resulting method size to stay below the Java bytecode limit.
+  -->
+  <xsl:function name="eo:scheduled" as="xs:string?">
+    <xsl:param name="body" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)"/>
+    <xsl:param name="voids" as="xs:string*"/>
+    <xsl:param name="capture" as="xs:string?"/>
+    <xsl:if test="map:size($pieces) le 128 and matches($body, $eo:numeric-return)">
+      <xsl:variable name="state" select="eo:schedule-expression(replace($body, $eo:numeric-return, '$1'), $pieces, $voids, $capture, map{'known': (), 'blocked': (), 'busy': (), 'lines': ()})"/>
+      <xsl:if test="exists($state)">
+        <xsl:variable name="java" select="string-join($state?lines, '') || '        return ' || $state?expression || ';&#10;'"/>
+        <xsl:sequence select="$java[string-length(.) le 32768]"/>
+      </xsl:if>
+    </xsl:if>
+  </xsl:function>
+  <!--
+  Only expressions with strict operands can move their reads to locals.
+  The predicate array has constant arms, and a recursive call occupies
+  the entire expression. All other Java stays in the original frame.
+  -->
+  <xsl:function name="eo:schedule-expression" as="map(*)?">
+    <xsl:param name="expression" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)"/>
+    <xsl:param name="voids" as="xs:string*"/>
+    <xsl:param name="capture" as="xs:string?"/>
+    <xsl:param name="state" as="map(*)"/>
+    <xsl:variable name="read" select="'this\.([𝜎𝑛𝑒][0-9_]+)(\(\))?'"/>
+    <xsl:variable name="recursive" select="matches($expression, '^new Level\(.+\)\.lambda\(\)$')"/>
+    <xsl:variable name="args" select="if ($recursive) then replace($expression, '^new Level\((.+)\)\.lambda\(\)$', '$1') else $expression"/>
+    <xsl:variable name="plain" select="replace(replace(replace($args, $read, '0'), 'Double\.longBitsToDouble\(0x[0-9A-F]+L\)|Math\.(abs|floor)', '0'), '[0-9]+(\.[0-9]+(e-?[0-9]+)?d)?', '0')"/>
+    <xsl:if test="count($state?lines) lt 512 and (matches($plain, '^[0\s()+*/-]+$') or ($recursive and matches($plain, '^[0\s()+*/,-]+$')) or matches($plain, '^new byte\[\] \{\(byte\) \([0\s()+*/-]+ [&lt;&gt;] [0\s()+*/-]+ \? 0xFF : 0x0\)\}$') or matches($plain, '^0\[0\] == -0$'))">
+      <xsl:iterate select="analyze-string($args, $read)/*">
+        <xsl:param name="region" select="$state"/>
+        <xsl:param name="java" as="xs:string" select="''"/>
+        <xsl:on-completion select="map:put($region, 'expression', if ($recursive) then 'number(' || (if (exists($capture)) then 'capture, ' else '') || $java || ')' else $java)"/>
+        <xsl:variable name="name" select="string(*:group[@nr = 1])"/>
+        <xsl:variable name="next" as="map(*)?">
+          <xsl:choose>
+            <xsl:when test="not(self::*:match)">
+              <xsl:sequence select="map:put($region, 'expression', string(.))"/>
+            </xsl:when>
+            <xsl:when test="$name = $voids and string(.) = 'this.' || $name">
+              <xsl:sequence select="map:put($region, 'expression', $name)"/>
+            </xsl:when>
+            <xsl:when test="$name = $capture and string(.) = 'this.' || $name || '()'">
+              <xsl:variable name="local" select="'operand' || count($region?lines)"/>
+              <xsl:sequence select="map:merge(($region, map{'lines': ($region?lines, '        final double ' || $local || ' = capture.getAsDouble();&#10;'), 'expression': $local}), map{'duplicates': 'use-last'})"/>
+            </xsl:when>
+            <xsl:when test="string(.) = 'this.' || $name || '()'">
+              <xsl:sequence select="eo:schedule-slot($name, $pieces, $voids, $capture, $region) ! map:put(., 'expression', $name)"/>
+            </xsl:when>
+          </xsl:choose>
+        </xsl:variable>
+        <xsl:choose>
+          <xsl:when test="empty($next)">
+            <xsl:break select="()"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:next-iteration>
+              <xsl:with-param name="region" select="$next"/>
+              <xsl:with-param name="java" select="$java || $next?expression"/>
+            </xsl:next-iteration>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:iterate>
+    </xsl:if>
+  </xsl:function>
+  <!-- Read a cached slot at its first use, rejecting cycles and out-of-scope reads. -->
+  <xsl:function name="eo:schedule-slot" as="map(*)?">
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)"/>
+    <xsl:param name="voids" as="xs:string*"/>
+    <xsl:param name="capture" as="xs:string?"/>
+    <xsl:param name="state" as="map(*)"/>
+    <xsl:choose>
+      <xsl:when test="$name = $state?known">
+        <xsl:sequence select="$state"/>
+      </xsl:when>
+      <xsl:when test="map:contains($pieces, $name) and not($name = ($state?blocked, $state?busy))">
+        <xsl:variable name="java" select="$pieces($name)"/>
+        <xsl:variable name="type" select="if (contains($java, 'private double ' || $name || '()')) then 'double' else if (contains($java, 'private byte[] ' || $name || '()')) then 'byte[]' else ''"/>
+        <xsl:variable name="prefix" select="'        if (this.' || $name || ' != null) {&#10;            return this.' || $name || ';&#10;        }&#10;'"/>
+        <xsl:variable name="body" select="substring-after($java, $prefix)"/>
+        <xsl:variable name="single" select="'^        return this\.' || $name || ' = ([^&#10;]+);&#10;    \}&#10;$'"/>
+        <xsl:variable name="fork" select="'^        if \(([^&#10;]+)\) \{&#10;            return this\.' || $name || ' = ([^&#10;]+);&#10;        \} else \{&#10;            return this\.' || $name || ' = ([^&#10;]+);&#10;        \}&#10;    \}&#10;$'"/>
+        <xsl:variable name="region" select="map:put($state, 'busy', ($state?busy, $name))"/>
+        <xsl:variable name="result" as="map(*)?">
+          <xsl:choose>
+            <xsl:when test="$type != '' and matches($body, $single)">
+              <xsl:sequence select="eo:schedule-expression(replace($body, $single, '$1'), $pieces, $voids, $capture, $region) ! map:put(., 'lines', (?lines, '        final ' || $type || ' ' || $name || ' = ' || ?expression || ';&#10;'))"/>
+            </xsl:when>
+            <xsl:when test="$type = 'double' and matches($body, $fork)">
+              <xsl:sequence select="eo:schedule-fork($name, replace($body, $fork, '$1'), replace($body, $fork, '$2'), replace($body, $fork, '$3'), $pieces, $voids, $capture, $region)"/>
+            </xsl:when>
+          </xsl:choose>
+        </xsl:variable>
+        <xsl:sequence select="$result ! map:merge((., map{'known': (?known, $name), 'busy': $state?busy}), map{'duplicates': 'use-last'})"/>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
+  <!--
+  Values first read inside either arm cannot be read after the merge.
+  Keep the cache representation if later reads would need those values.
+  -->
+  <xsl:function name="eo:schedule-fork" as="map(*)?">
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:param name="condition" as="xs:string"/>
+    <xsl:param name="left" as="xs:string"/>
+    <xsl:param name="right" as="xs:string"/>
+    <xsl:param name="pieces" as="map(xs:string, xs:string)"/>
+    <xsl:param name="voids" as="xs:string*"/>
+    <xsl:param name="capture" as="xs:string?"/>
+    <xsl:param name="state" as="map(*)"/>
+    <xsl:variable name="test" select="eo:schedule-expression($condition, $pieces, $voids, $capture, $state)"/>
+    <xsl:variable name="yes" select="$test ! eo:schedule-expression($left, $pieces, $voids, $capture, .)"/>
+    <xsl:variable name="no" select="if (exists($yes)) then eo:schedule-expression($right, $pieces, $voids, $capture, map:put($test, 'lines', $yes?lines)) else ()"/>
+    <xsl:if test="exists($no)">
+      <xsl:variable name="start" select="count($test?lines)"/>
+      <xsl:variable name="middle" select="count($yes?lines)"/>
+      <xsl:sequence select="map:merge(($test, map{'blocked': distinct-values(($yes?blocked, $no?blocked, ($yes?known, $no?known)[not(. = $test?known)])), 'lines': ($test?lines, '        final double ' || $name || ';&#10;', '        if (' || $test?expression || ') {&#10;', subsequence($yes?lines, $start + 1) ! ('    ' || .), '            ' || $name || ' = ' || $yes?expression || ';&#10;', '        } else {&#10;', subsequence($no?lines, $middle + 1) ! ('    ' || .), '            ' || $name || ' = ' || $no?expression || ';&#10;', '        }&#10;')}), map{'duplicates': 'use-last'})"/>
+    </xsl:if>
+  </xsl:function>
+  <!--
   The level depends on the enclosing atom through one numeric expression.
   Pass that expression as a primitive supplier, at the place where the
   level already reads it. A base case can finish without touching it.
@@ -160,6 +284,7 @@
     <xsl:param name="voids" as="xs:string*"/>
     <xsl:param name="parameters" as="xs:string"/>
     <xsl:param name="arguments" as="xs:string"/>
+    <xsl:param name="scheduled" as="xs:string?"/>
     <xsl:variable name="supplier" select="'java.util.function.DoubleSupplier'"/>
     <xsl:variable name="outer" select="substring-before($java, '    private final class Level {')"/>
     <xsl:variable name="inner" select="substring-after($java, '    private final class Level {')"/>
@@ -168,9 +293,16 @@
     <xsl:variable name="body" select="replace($setup, '            this\.' || $voids[1] || ' = ', '            this.capture = capture;&#10;            this.' || $voids[1] || ' = ')"/>
     <java>
       <xsl:value-of select="replace($outer, 'new Level(' || $arguments || ').lambda()', 'number(() -&gt; this.' || $capture || '(), ' || $arguments || ')', 'q')"/>
-      <xsl:value-of select="'    static double number(final ' || $supplier || ' capture, ' || $parameters || ') {&#10;        return new Level(capture, ' || $passed || ').lambda();&#10;    }&#10;&#10;'"/>
-      <xsl:value-of select="'    private static final class Level {&#10;        private final ' || $supplier || ' capture;'"/>
-      <xsl:value-of select="replace(replace($body, 'new Level(', 'new Level(this.capture, ', 'q'), eo:class() || '.this.' || $capture || '()', 'this.capture.getAsDouble()', 'q')"/>
+      <xsl:choose>
+        <xsl:when test="exists($scheduled)">
+          <xsl:value-of select="'    static double number(final ' || $supplier || ' capture, ' || $parameters || ') {&#10;' || $scheduled || '    }&#10;}&#10;'"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="'    static double number(final ' || $supplier || ' capture, ' || $parameters || ') {&#10;        return new Level(capture, ' || $passed || ').lambda();&#10;    }&#10;&#10;'"/>
+          <xsl:value-of select="'    private static final class Level {&#10;        private final ' || $supplier || ' capture;'"/>
+          <xsl:value-of select="replace(replace($body, 'new Level(', 'new Level(this.capture, ', 'q'), eo:class() || '.this.' || $capture || '()', 'this.capture.getAsDouble()', 'q')"/>
+        </xsl:otherwise>
+      </xsl:choose>
     </java>
     <closure name="{tokenize($locator, '\.')[last()]}" class="{eo:class()}" signature="{$signature}" arguments="{string-join($voids ! $eo:voids(.)[1], ' ')}"/>
   </xsl:function>
