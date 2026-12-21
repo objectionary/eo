@@ -142,6 +142,16 @@
   flips its sign; and "and" and "or" read their second bool only when the
   first does not decide, as "bool.eo" reads "x". Only a NaN with a payload
   comes out with other bits than in EO, the way it does out of "plus".
+  An operation with "proven" spells its λ only for a symbol whose every
+  operand is proven to be of that type, as "eo:proven" tells, and leaves
+  any other symbol of the λ to the next line that spells it, or to the
+  stub. So "eq" of two doubles is the equality of Java, since "eq.eo"
+  follows IEEE 754 the way "==" does: a NaN, whatever its payload, equals
+  nothing, and the two zeros equal each other. Bytes of another width are
+  no double, and "eq.eo" tells they equal no number, while Java could not
+  read them as a double at all, so they keep the body of "eq.eo". This is
+  no equality of bytes, which tells the two zeros apart and finds a NaN
+  equal to its own bits, so "L_bytes_eq" stays "Arrays.equals".
   The λ of a stub that no line here spells is here too when the protocol of
   its own formation came down to one expression of these operations over
   the operands of the stub, as "eo:fold" tells: such a stub is computed by
@@ -154,6 +164,7 @@
     <op λ="L_number_times" type="double" args="double double">⟨1⟩ * ⟨2⟩</op>
     <op λ="L_number_div" type="double" args="double double">⟨1⟩ / ⟨2⟩</op>
     <op λ="L_number_gt" type="boolean" args="double double">⟨1⟩ &gt; ⟨2⟩</op>
+    <op λ="L_number_eq" type="boolean" args="double double" proven="double">⟨1⟩ == ⟨2⟩</op>
     <op λ="L_number_neg" type="double" args="double">⟨1⟩ * -1.0d</op>
     <op λ="L_number_abs" type="double" args="double">Math.abs(⟨1⟩)</op>
     <op λ="L_number_floor" type="double" args="double">Math.floor(⟨1⟩)</op>
@@ -322,7 +333,7 @@
   <xsl:function name="eo:fold" as="element()?">
     <xsl:variable name="lambda" select="(if (unparsed-text-available($stubs)) then unparsed-text-lines($stubs) else ())[tokenize(., '&#9;')[2] = $locator] ! tokenize(., '&#9;')[1]"/>
     <xsl:variable name="operands" select="$lambda ! subsequence($eo:stubs(.), 2)"/>
-    <xsl:variable name="root" select="if (count($lambda) = 1 and empty($eo:operations[@λ = $lambda]) and map:size($eo:nodes) = 0 and empty(eo:thrown($eo:run))) then eo:root($eo:run) else ()"/>
+    <xsl:variable name="root" select="if (count($lambda) = 1 and empty($eo:operations[@λ = $lambda][empty(@proven)]) and map:size($eo:nodes) = 0 and empty(eo:thrown($eo:run))) then eo:root($eo:run) else ()"/>
     <xsl:variable name="type" select="$root[not(eo:constant(.))] ! eo:folding-as(.)"/>
     <xsl:variable name="java" select="$type ! eo:spelled-out($root, ., $operands)"/>
     <xsl:if test="exists($java)">
@@ -353,8 +364,8 @@
         <xsl:variable name="index" select="index-of($operands ! substring-before(., ':'), $eo:voids($token)[1])"/>
         <xsl:sequence select="for $at in $index[count($index) = 1] return eo:recast(concat('⟨', $at, '⟩'), eo:held-as(substring-after($operands[$at], ':')), $want)"/>
       </xsl:when>
-      <xsl:when test="exists(key('eo:minted', $token, $eo:doc)) and empty(eo:recorded($token)) and exists($eo:operations[@λ = eo:lambda($token)]) and count(eo:operands($token)) = count(eo:wants($token))">
-        <xsl:variable name="op" select="$eo:operations[@λ = eo:lambda($token)][1]"/>
+      <xsl:when test="exists(key('eo:minted', $token, $eo:doc)) and empty(eo:recorded($token)) and exists(eo:op($token)) and count(eo:operands($token)) = count(eo:wants($token))">
+        <xsl:variable name="op" select="eo:op($token)"/>
         <xsl:if test="exists($op/@fallback) and eo:bound-fallback($token, string($op/@fallback)) != ''">
           <xsl:sequence select="eo:taint(concat('The symbol ', $token, ' of the entry ', $number, ' cannot fold the ', string($op/@fallback), ' its caller binds'))"/>
         </xsl:if>
@@ -2631,11 +2642,30 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
+  <!--
+  The first line of the table that spells the λ a minted symbol was
+  minted by for that symbol, or nothing when no line does.
+  -->
+  <xsl:function name="eo:op" as="element()?">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:sequence select="$eo:operations[@λ = eo:lambda($symbol)][empty(@proven) or eo:proven(eo:operands($symbol), string(@proven))][1]"/>
+  </xsl:function>
+  <!--
+  Whether every operand is proven to be of a type: a constant of eight
+  bytes, or a symbol the atom computes as a double, for a double. A void
+  and a symbol kept as bytes prove nothing, since the bytes of a number
+  may be of any width.
+  -->
+  <xsl:function name="eo:proven" as="xs:boolean">
+    <xsl:param name="operands" as="xs:string*"/>
+    <xsl:param name="type" as="xs:string"/>
+    <xsl:sequence select="exists($operands) and (every $operand in $operands satisfies (if (eo:constant($operand)) then eo:folding-as($operand) = $type else eo:type($operand) = $type))"/>
+  </xsl:function>
   <!-- The operation a minted symbol was minted by. -->
   <xsl:function name="eo:operation" as="element()">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:variable name="lambda" select="eo:lambda($symbol)"/>
-    <xsl:variable name="op" select="$eo:operations[@λ = $lambda]"/>
+    <xsl:variable name="op" select="eo:op($symbol)"/>
     <xsl:if test="empty($op)">
       <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' is minted by ', $lambda, ', which has no Java'))"/>
     </xsl:if>
@@ -2683,7 +2713,7 @@
   <xsl:function name="eo:computing" as="xs:string?">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:if test="exists(key('eo:minted', $symbol, $eo:doc)) and not(map:contains($eo:voids, $symbol)) and empty(eo:recorded($symbol))">
-      <xsl:sequence select="if (eo:handed($symbol)) then 'double' else string($eo:operations[@λ = eo:lambda($symbol)]/@type)[. != '']"/>
+      <xsl:sequence select="if (eo:handed($symbol)) then 'double' else string(eo:op($symbol)/@type)[. != '']"/>
     </xsl:if>
   </xsl:function>
   <!--
@@ -2694,7 +2724,7 @@
   <xsl:function name="eo:handed" as="xs:boolean">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:variable name="operands" select="eo:operands($symbol)"/>
-    <xsl:sequence select="normalize-space($eo:operations[@λ = eo:lambda($symbol)]) = '⟨1⟩' and count($operands) = 1 and not(eo:constant($operands[1])) and eo:type($operands[1]) = 'double'"/>
+    <xsl:sequence select="normalize-space(eo:op($symbol)) = '⟨1⟩' and count($operands) = 1 and not(eo:constant($operands[1])) and eo:type($operands[1]) = 'double'"/>
   </xsl:function>
   <!-- The Java of a token, as a value of the type its reader wants. -->
   <xsl:function name="eo:value" as="xs:string">
@@ -2861,7 +2891,7 @@
         <xsl:when test="exists(eo:callable-firing($symbol))">
           <xsl:sequence select="'        return ' || eo:callable-application(eo:callable-record($symbol), 'The application for ' || $symbol) || ';&#10;'"/>
         </xsl:when>
-        <xsl:when test="map:contains($eo:stubs, eo:lambda($symbol)) and empty($eo:operations[@λ = eo:lambda($symbol)])">
+        <xsl:when test="map:contains($eo:stubs, eo:lambda($symbol)) and empty(eo:op($symbol))">
           <xsl:sequence select="concat('        return new Dataized(', eo:stubbed($symbol), ').take();&#10;')"/>
         </xsl:when>
         <xsl:when test="exists(eo:recorded($symbol))">
