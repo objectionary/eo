@@ -2321,9 +2321,15 @@
           <xsl:variable name="effects" select="matches($locals('') || string-join($retained[map:keys(.) = $owned] ! .?*, ''), 'this\.take\(|new (Dataized|Ph)|throw ')"/>
           <xsl:variable name="operations" select="('L_number_plus', 'L_number_minus', 'L_number_times', 'L_number_div', 'L_number_abs', 'L_number_floor', 'L_number_neg', 'L_number_gt', 'L_number_lt', 'L_dataized', 'L_bytes_as_bytes')"/>
           <xsl:variable name="pure" select="every $slot in ($retained[map:keys(.) = $owned] ! map:keys(.)) satisfies ($slot = ($cuts, $voids) or exists(key('eo:joined', $slot, $eo:doc)[empty(@terminator)]) or exists(key('eo:minted', $slot, $eo:doc)[eo:lambda($slot) = $operations]))"/>
+          <xsl:variable name="scheduled" select="if ($pure and not($effects) and (empty($capture) or (count($voids) = 1 and exists($signature)))) then eo:scheduled($lambda, map:merge($live[map:keys(.) = $owned]), $voids, $capture) else ()"/>
           <xsl:choose>
+            <xsl:when test="exists($scheduled) and empty($capture)">
+              <java>
+                <xsl:value-of select="eo:java('        return new Data.ToPhi(number(' || $arguments || '));&#10;', '&#10;    private static double number(' || $parameters || ') {&#10;' || $scheduled || '    }&#10;')"/>
+              </java>
+            </xsl:when>
             <xsl:when test="count($voids) = 1 and exists($signature) and not($effects) and $pure">
-              <xsl:sequence select="eo:closure($java, $capture, $signature, $voids, $parameters, $arguments)"/>
+              <xsl:sequence select="eo:closure($java, $capture, $signature, $voids, $parameters, $arguments, $scheduled)"/>
             </xsl:when>
             <xsl:otherwise>
               <java>

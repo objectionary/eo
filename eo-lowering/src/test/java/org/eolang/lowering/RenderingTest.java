@@ -166,6 +166,55 @@ final class RenderingTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"16.0, 1.0, 0", "15.0, 8.0, 1", "14.0, 22.0, 2"})
+    void schedulesRecursiveLevelsAtTheirFirstReads(
+        final double depth, final double expected, final int reads
+    ) throws Exception {
+        final String body = this.scheduled("this.𝜎8()");
+        final Path output = Files.createTempDirectory(this.dir, "level-");
+        final Path source = output.resolve("Recursive.java");
+        Files.writeString(
+            source,
+            String.join(
+                System.lineSeparator(),
+                "public final class Recursive {",
+                "    static double number(java.util.function.DoubleSupplier capture, double 𝜎2) {",
+                body,
+                "    }",
+                "    public static double[] check(double depth) {",
+                "        var reads = new java.util.concurrent.atomic.AtomicInteger();",
+                "        double result = number(() -> {",
+                "            if (depth > 15.0d) { throw new IllegalStateException(); }",
+                "            reads.incrementAndGet();",
+                "            return 3.0d;",
+                "        }, depth);",
+                "        return new double[] { result, reads.get() };",
+                "    }",
+                "}"
+            ),
+            StandardCharsets.UTF_8
+        );
+        RenderingTest.compile(source);
+        try (URLClassLoader loader = new URLClassLoader(new URL[]{output.toUri().toURL()})) {
+            MatcherAssert.assertThat(
+                "a recursive level must compute each shared slot once and skip unused arms",
+                (double[]) loader.loadClass("Recursive")
+                    .getMethod("check", double.class).invoke(null, depth),
+                Matchers.equalTo(new double[]{expected, reads})
+            );
+        }
+    }
+
+    @Test
+    void keepsFramesWhoseBranchLocalsEscapeTheirScope() {
+        MatcherAssert.assertThat(
+            "a slot first read in one arm must not be scheduled again after the fork",
+            this.scheduled("this.𝜎8() + this.𝜎4()"),
+            Matchers.isEmptyString()
+        );
+    }
+
+    @ParameterizedTest
     @ValueSource(ints = {0, 1, 255, 256, 257, 1023, 1024, 1025, 4696, 10_000, 65_536})
     void preservesTheBytesOfACompiledLiteral(final int size) throws Exception {
         final byte[] expected = new byte[size];
@@ -627,6 +676,33 @@ final class RenderingTest {
             ).getMessage(),
             Matchers.containsString("answers.xml")
         );
+    }
+
+    private String scheduled(final String expression) {
+        return new XSLDocument(
+            String.join(
+                "",
+                "<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" ",
+                "xmlns:eo=\"https://www.eolang.org\" version=\"3.0\">",
+                "<xsl:import href=\"/org/eolang/lowering/rendering.xsl\"/>",
+                "<xsl:param name=\"expression\"/>",
+                "<xsl:template match=\"/\"><body>",
+                "<xsl:value-of select=\"eo:scheduled(concat('        return ', $expression, ';&#10;'), map{",
+                "'𝜎3': eo:cached('byte[]', '𝜎3', 'new byte[] {(byte) (this.𝜎2 &gt; 15.0d ? 0xFF : 0x00)}'),",
+                "'𝜎4': eo:cached('double', '𝜎4', 'this.𝜎9()'),",
+                "'𝜎6': eo:cached('double', '𝜎6', 'new Level((this.𝜎2 + 1.0d)).lambda()'),",
+                "'𝜎7': eo:cached('double', '𝜎7', 'this.𝜎4() + this.𝜎4() + this.𝜎6() + this.𝜎6()'),",
+                "'𝜎8': replace(eo:cached('double', '𝜎8', '1.0d'),",
+                "'        return this.𝜎8 = 1.0d;',",
+                "'        if (this.𝜎3()[0] == -1) {&#10;",
+                "            return this.𝜎8 = 1.0d;&#10;",
+                "        } else {&#10;",
+                "            return this.𝜎8 = this.𝜎7();&#10;        }', 'q')",
+                "}, '𝜎2', '𝜎9')\"/>",
+                "</body></xsl:template></xsl:stylesheet>"
+            )
+        ).with(new Hrefs()).with("expression", expression)
+            .transform(new XMLDocument("<input/>")).xpath("string(/body)").get(0);
     }
 
     private static void compile(final Path source) {

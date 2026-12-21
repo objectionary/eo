@@ -5,7 +5,7 @@
 # The entry is `factor`, and phino cut a loop at the "φ" of a copy of
 # `factor` with `depth.plus 1`, taken off a `sine` of the same number. So
 # the cut is the entry itself, one level deeper. The atom computes that
-# level in Java, as a "Level" of its own: the level only dataizes its
+# level in Java, using locals: the level only dataizes its
 # void `depth`, on every flow, and the reader of the cut only dataizes
 # it, so the level takes `depth` as a double and gives a double back,
 # with no copy of `factor` and no `number` built for it. `square`, which comes from the
@@ -154,71 +154,16 @@ java: |
       }
 
       static double number(final java.util.function.DoubleSupplier capture, final double 𝜎2) {
-          return new Level(capture, 𝜎2).lambda();
-      }
-
-      private static final class Level {
-          private final java.util.function.DoubleSupplier capture;
-          private final double 𝜎2;
-
-          Level(final java.util.function.DoubleSupplier capture, final double 𝜎2) {
-              this.capture = capture;
-              this.𝜎2 = 𝜎2;
+          final byte[] 𝜎3 = new byte[] {(byte) (𝜎2 > 15.0d ? 0xFF : 0x00)};
+          final double 𝜎8;
+          if (𝜎3[0] == -1) {
+              𝜎8 = 1.0d;
+          } else {
+              final double operand1 = capture.getAsDouble();
+              final double 𝜎6 = number(capture, (𝜎2 + 1.0d));
+              final double 𝜎7 = operand1 * 𝜎6;
+              𝜎8 = 𝜎7;
           }
-
-          double lambda() {
-              return this.𝜎8();
-          }
-
-          private byte[] 𝜎3;
-
-          private byte[] 𝜎3() {
-              if (this.𝜎3 != null) {
-                  return this.𝜎3;
-              }
-              return this.𝜎3 = new byte[] {(byte) (this.𝜎2 > 15.0d ? 0xFF : 0x00)};
-          }
-
-          private double 𝜎6;
-          private boolean 𝜎6Ready;
-
-          private double 𝜎6() {
-              if (this.𝜎6Ready) {
-                  return this.𝜎6;
-              }
-              this.𝜎6 = new Level(this.capture, (this.𝜎2 + 1.0d)).lambda();
-              this.𝜎6Ready = true;
-              return this.𝜎6;
-          }
-
-          private double 𝜎7;
-          private boolean 𝜎7Ready;
-
-          private double 𝜎7() {
-              if (this.𝜎7Ready) {
-                  return this.𝜎7;
-              }
-              this.𝜎7 = this.capture.getAsDouble() * this.𝜎6();
-              this.𝜎7Ready = true;
-              return this.𝜎7;
-          }
-
-          private double 𝜎8;
-          private boolean 𝜎8Ready;
-
-          private double 𝜎8() {
-              if (this.𝜎8Ready) {
-                  return this.𝜎8;
-              }
-              if (this.𝜎3()[0] == -1) {
-                  this.𝜎8 = 1.0d;
-                  this.𝜎8Ready = true;
-                  return this.𝜎8;
-              } else {
-                  this.𝜎8 = this.𝜎7();
-                  this.𝜎8Ready = true;
-                  return this.𝜎8;
-              }
-          }
+          return 𝜎8;
       }
   }
