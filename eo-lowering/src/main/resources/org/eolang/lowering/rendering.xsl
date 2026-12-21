@@ -74,17 +74,17 @@
   <xsl:import href="/org/eolang/lowering/_java-names.xsl"/>
   <xsl:include href="/org/eolang/lowering/_returns.xsl"/>
   <xsl:include href="/org/eolang/lowering/_numeric.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_scheduling.xsl"/>
   <xsl:include href="/org/eolang/lowering/_protocol.xsl"/>
   <xsl:include href="/org/eolang/lowering/_flows.xsl"/>
-  <xsl:include href="/org/eolang/lowering/_applications.xsl"/>
-  <xsl:include href="/org/eolang/lowering/_operations.xsl"/>
-  <xsl:include href="/org/eolang/lowering/_literals.xsl"/>
-  <xsl:include href="/org/eolang/lowering/_levels.xsl"/>
   <xsl:include href="/org/eolang/lowering/_roots.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_applications.xsl"/>
   <xsl:include href="/org/eolang/lowering/_doubles.xsl"/>
   <xsl:include href="/org/eolang/lowering/_forks.xsl"/>
   <xsl:include href="/org/eolang/lowering/_copies.xsl"/>
-  <xsl:include href="/org/eolang/lowering/_scheduling.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_operations.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_literals.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_levels.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
   <!-- The number of the entry, the one "entries.tsv" gives it. -->
   <xsl:param name="number" as="xs:string" select="''"/>

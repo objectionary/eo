@@ -8,6 +8,8 @@
   Here we schedule the reads of a numeric level: every value is read into
   a local at its first use, inside the branch that needs it, so that the
   level computes it once and never reads it where it is out of scope.
+  A stylesheet that includes this one also includes "_numeric.xsl", whose
+  variable "eo:numeric-return" finds the one return of a level.
   -->
   <!--
   Schedule the numeric level in one invocation, keeping branch scopes.
