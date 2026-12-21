@@ -205,6 +205,31 @@ final class RenderingTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"true, 12.0", "false, 6.0"})
+    void schedulesLiteralBranchesWithoutReadingUnusedOperands(
+        final boolean negative, final double expected
+    ) throws Exception {
+        MatcherAssert.assertThat(
+            "the literal did not keep the unused computation lazy",
+            new LiteralBranches(this.dir, "this.choose()").check(negative),
+            Matchers.equalTo(new double[]{expected, 1.0d})
+        );
+    }
+
+    @Test
+    void sharesTheFirstReadOfBothLiteralArms() {
+        MatcherAssert.assertThat(
+            "the common value was not scheduled exactly once before the fork",
+            String.join(
+                " ",
+                new LiteralBranches(this.dir, "this.negative").body().lines()
+                    .map(String::strip).toList()
+            ),
+            Matchers.containsString("𝜎3 = 𝜎4; } final double 𝜎8; if (")
+        );
+    }
+
     @Test
     void keepsFramesWhoseBranchLocalsEscapeTheirScope() {
         MatcherAssert.assertThat(
@@ -678,6 +703,19 @@ final class RenderingTest {
         );
     }
 
+    static void compile(final Path source) {
+        Assertions.assertNotNull(
+            ToolProvider.getSystemJavaCompiler(), "a JDK compiler is required"
+        );
+        Assertions.assertEquals(
+            0,
+            ToolProvider.getSystemJavaCompiler().run(
+                null, null, null, "--release", "17", "-encoding", "UTF-8", source.toString()
+            ),
+            source.toString()
+        );
+    }
+
     private String scheduled(final String expression) {
         return new XSLDocument(
             String.join(
@@ -703,19 +741,6 @@ final class RenderingTest {
             )
         ).with(new Hrefs()).with("expression", expression)
             .transform(new XMLDocument("<input/>")).xpath("string(/body)").get(0);
-    }
-
-    private static void compile(final Path source) {
-        Assertions.assertNotNull(
-            ToolProvider.getSystemJavaCompiler(), "a JDK compiler is required"
-        );
-        Assertions.assertEquals(
-            0,
-            ToolProvider.getSystemJavaCompiler().run(
-                null, null, null, "--release", "17", "-encoding", "UTF-8", source.toString()
-            ),
-            source.toString()
-        );
     }
 
     private static Path planted(final Path temp, final String name, final String program)
