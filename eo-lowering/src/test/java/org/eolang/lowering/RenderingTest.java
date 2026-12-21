@@ -83,19 +83,26 @@ final class RenderingTest {
     void simplifiesRoundTripsOfDoubleLiterals(final String java, final String expected) {
         MatcherAssert.assertThat(
             "the double literal was not rendered as expected",
-            new XSLDocument(
-                String.join(
-                    "", "<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" ",
-                    "xmlns:eo=\"https://www.eolang.org\" version=\"3.0\">",
-                    "<xsl:import href=\"/org/eolang/lowering/rendering.xsl\"/>",
-                    "<xsl:param name=\"java\"/>",
-                    "<xsl:template match=\"/\"><result>",
-                    "<xsl:value-of select=\"eo:round-trip($java)\"/>",
-                    "</result></xsl:template></xsl:stylesheet>"
-                )
-            ).with(new Hrefs()).with("java", java)
-                .transform(new XMLDocument("<input/>"))
-                .xpath("/result/text()").get(0),
+            new NumericRendering(java).roundtrip(),
+            Matchers.equalTo(expected)
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "return this.𝜎2 = new byte[] {(byte) 0x01};|new BytesOf(this.𝜎2()).asNumber()",
+            "return this.𝜎2 = \";\".getBytes();|new BytesOf(this.𝜎2()).asNumber()",
+            "return this.𝜎2 = this.unknown();|new BytesOf(this.𝜎2()).asNumber()",
+            "throw new ExFailure(\"failure\");|this.𝜎2()",
+            "return this.𝜎2 = this.𝜎1();|this.𝜎2()"
+        }
+    )
+    void forwardsOnlyJoinsOfKnownDoubles(final String arm, final String expected) {
+        MatcherAssert.assertThat(
+            "the result of a join lost a necessary conversion or kept an unnecessary one",
+            new NumericRendering(arm).join(),
             Matchers.equalTo(expected)
         );
     }
@@ -170,7 +177,7 @@ final class RenderingTest {
     void schedulesRecursiveLevelsAtTheirFirstReads(
         final double depth, final double expected, final int reads
     ) throws Exception {
-        final String body = this.scheduled("this.𝜎8()");
+        final String body = new NumericRendering("this.𝜎8()").scheduled();
         final Path output = Files.createTempDirectory(this.dir, "level-");
         final Path source = output.resolve("Recursive.java");
         Files.writeString(
@@ -234,7 +241,7 @@ final class RenderingTest {
     void keepsFramesWhoseBranchLocalsEscapeTheirScope() {
         MatcherAssert.assertThat(
             "a slot first read in one arm must not be scheduled again after the fork",
-            this.scheduled("this.𝜎8() + this.𝜎4()"),
+            new NumericRendering("this.𝜎8() + this.𝜎4()").scheduled(),
             Matchers.isEmptyString()
         );
     }
@@ -714,33 +721,6 @@ final class RenderingTest {
             ),
             source.toString()
         );
-    }
-
-    private String scheduled(final String expression) {
-        return new XSLDocument(
-            String.join(
-                "",
-                "<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" ",
-                "xmlns:eo=\"https://www.eolang.org\" version=\"3.0\">",
-                "<xsl:import href=\"/org/eolang/lowering/rendering.xsl\"/>",
-                "<xsl:param name=\"expression\"/>",
-                "<xsl:template match=\"/\"><body>",
-                "<xsl:value-of select=\"eo:scheduled(concat('        return ', $expression, ';&#10;'), map{",
-                "'𝜎3': eo:cached('byte[]', '𝜎3', 'new byte[] {(byte) (this.𝜎2 &gt; 15.0d ? 0xFF : 0x00)}'),",
-                "'𝜎4': eo:cached('double', '𝜎4', 'this.𝜎9()'),",
-                "'𝜎6': eo:cached('double', '𝜎6', 'new Level((this.𝜎2 + 1.0d)).lambda()'),",
-                "'𝜎7': eo:cached('double', '𝜎7', 'this.𝜎4() + this.𝜎4() + this.𝜎6() + this.𝜎6()'),",
-                "'𝜎8': replace(eo:cached('double', '𝜎8', '1.0d'),",
-                "'        return this.𝜎8 = 1.0d;',",
-                "'        if (this.𝜎3()[0] == -1) {&#10;",
-                "            return this.𝜎8 = 1.0d;&#10;",
-                "        } else {&#10;",
-                "            return this.𝜎8 = this.𝜎7();&#10;        }', 'q')",
-                "}, '𝜎2', '𝜎9')\"/>",
-                "</body></xsl:template></xsl:stylesheet>"
-            )
-        ).with(new Hrefs()).with("expression", expression)
-            .transform(new XMLDocument("<input/>")).xpath("string(/body)").get(0);
     }
 
     private static Path planted(final Path temp, final String name, final String program)

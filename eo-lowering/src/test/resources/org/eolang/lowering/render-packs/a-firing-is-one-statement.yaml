@@ -110,15 +110,6 @@ java: |
               return this.𝜎752();
           }
 
-          private byte[] 𝜎200;
-
-          private byte[] 𝜎200() {
-              if (this.𝜎200 != null) {
-                  return this.𝜎200;
-              }
-              return this.𝜎200 = java.nio.ByteBuffer.allocate(8).putDouble(this.input).array();
-          }
-
           private double 𝜎752;
           private boolean 𝜎752Ready;
 
@@ -126,7 +117,7 @@ java: |
               if (this.𝜎752Ready) {
                   return this.𝜎752;
               }
-              this.𝜎752 = new BytesOf(this.𝜎200()).asNumber() * -1.0d;
+              this.𝜎752 = this.input * -1.0d;
               this.𝜎752Ready = true;
               return this.𝜎752;
           }

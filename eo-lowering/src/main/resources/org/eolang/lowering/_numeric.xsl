@@ -125,6 +125,74 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
+  <!-- The successful returns of a cached byte method, including the arms of a join. -->
+  <xsl:function name="eo:literal-returns" as="xs:string">
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:sequence select="'^( +return this\.' || $name || ' = )([^&#10;]+);$'"/>
+  </xsl:function>
+  <!-- Only encodings, known identities and constants of exactly eight bytes can lose a read. -->
+  <xsl:function name="eo:literal-double" as="xs:string?">
+    <xsl:param name="expression" as="xs:string"/>
+    <xsl:param name="known" as="map(xs:string, xs:string)"/>
+    <xsl:variable name="encoding" select="'^java\.nio\.ByteBuffer\.allocate\(8\)\.putDouble\((.+)\)\.array\(\)$'"/>
+    <xsl:choose>
+      <xsl:when test="matches($expression, $encoding)">
+        <xsl:sequence select="replace($expression, $encoding, '$1')"/>
+      </xsl:when>
+      <xsl:when test="matches($expression, '^' || $eo:named-call || '$')">
+        <xsl:sequence select="$known(eo:calls($expression)[1])"/>
+      </xsl:when>
+      <xsl:when test="matches($expression, '^new byte\[\] \{(\(byte\) 0x[0-9A-F]{2}, ){7}\(byte\) 0x[0-9A-F]{2}\}$')">
+        <xsl:sequence select="'Double.longBitsToDouble(0x' || string-join(analyze-string($expression, '0x([0-9A-F]{2})')//*:group[@nr = 1], '') || 'L)'"/>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
+  <!-- Propagate the representation through every successful arm without evaluating any arm. -->
+  <xsl:function name="eo:literal-known" as="map(xs:string, xs:string)">
+    <xsl:param name="pieces" as="map(xs:string, xs:string)"/>
+    <xsl:param name="known" as="map(xs:string, xs:string)"/>
+    <xsl:variable name="fresh" as="map(xs:string, xs:string)" select="map:merge(for $name in map:keys($pieces)[not(map:contains($known, .))][contains($pieces(.), 'private byte[] ' || . || '()')] return eo:literal-representation($name, $pieces($name), $known))"/>
+    <xsl:sequence select="if (map:size($fresh) = 0) then $known else eo:literal-known($pieces, map:merge(($known, $fresh)))"/>
+  </xsl:function>
+  <xsl:function name="eo:literal-representation" as="map(xs:string, xs:string)?">
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="known" as="map(xs:string, xs:string)"/>
+    <xsl:variable name="returns" select="analyze-string($java, eo:literal-returns($name), 'm')//*:group[@nr = 2] ! string(.)"/>
+    <xsl:variable name="numbers" select="$returns ! eo:literal-double(., $known)"/>
+    <xsl:if test="exists($returns) and count($numbers) = count($returns)">
+      <xsl:sequence select="map{$name: if (count($returns) = 1 and $numbers = 'this.input' and $java = eo:cached('byte[]', $name, $returns[1])) then 'this.input' else 'this.' || $name || '()'}"/>
+    </xsl:if>
+  </xsl:function>
+  <!-- Re-encode a known double where the reader observes its bytes. -->
+  <xsl:function name="eo:literal-code" as="xs:string">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="known" as="map(xs:string, xs:string)"/>
+    <xsl:variable name="reads" select="'&quot;([^&quot;\\]|\\.)*&quot;|new BytesOf\(\(*' || $eo:named-call || '\)*\)\.asNumber\(\)|' || $eo:named-call"/>
+    <xsl:sequence select="string-join(for $part in analyze-string($java, $reads)/* return if ($part/self::*:match and not(starts-with($part, '&quot;'))) then eo:literal-read-code(string($part), $known) else string($part), '')"/>
+  </xsl:function>
+  <xsl:function name="eo:literal-read-code" as="xs:string">
+    <xsl:param name="read" as="xs:string"/>
+    <xsl:param name="known" as="map(xs:string, xs:string)"/>
+    <xsl:variable name="number" select="$known(eo:calls($read)[1])"/>
+    <xsl:sequence select="if (empty($number)) then $read else if (starts-with($read, 'new BytesOf(')) then $number else eo:cast($number, 'double', 'byte[]')"/>
+  </xsl:function>
+  <!-- Change the cache type and each successful return together, preserving throws. -->
+  <xsl:function name="eo:literal-piece" as="xs:string">
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="known" as="map(xs:string, xs:string)"/>
+    <xsl:variable name="code" select="eo:literal-code($java, $known)"/>
+    <xsl:choose>
+      <xsl:when test="map:contains($known, $name)">
+        <xsl:variable name="typed" select="replace(replace($code, 'private byte[] ' || $name || ';', 'private Double ' || $name || ';', 'q'), 'private byte[] ' || $name || '()', 'private double ' || $name || '()', 'q')"/>
+        <xsl:sequence select="string-join(analyze-string($typed, eo:literal-returns($name), 'm')/* ! (if (self::*:match) then *:group[@nr = 1] || eo:literal-double(string(*:group[@nr = 2]), map{}) || ';' else string(.)), '')"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="$code"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
   <!-- A structural key for pure arithmetic over the same numeric inputs. -->
   <xsl:function name="eo:signature" as="xs:string?" cache="yes">
     <xsl:param name="symbol" as="xs:string"/>
@@ -205,7 +273,7 @@
     <xsl:variable name="read" select="'this\.([𝜎𝑛𝑒][0-9_]+)(\(\))?'"/>
     <xsl:variable name="recursive" select="matches($expression, '^new Level\(.+\)\.lambda\(\)$')"/>
     <xsl:variable name="args" select="if ($recursive) then replace($expression, '^new Level\((.+)\)\.lambda\(\)$', '$1') else $expression"/>
-    <xsl:variable name="plain" select="replace(replace(replace($args, $read, '0'), 'Double\.longBitsToDouble\(0x[0-9A-F]+L\)|Math\.(abs|floor)', '0'), '[0-9]+(\.[0-9]+(e-?[0-9]+)?d)?', '0')"/>
+    <xsl:variable name="plain" select="replace(replace(replace(if ($state?literal) then replace($args, 'this.input', '0', 'q') else $args, $read, '0'), 'Double\.longBitsToDouble\(0x[0-9A-F]+L\)|Math\.(abs|floor)', '0'), '[0-9]+(\.[0-9]+(e-?[0-9]+)?d)?', '0')"/>
     <xsl:variable name="strict" select="matches($plain, '^[0\s()+*/-]+$') or ($recursive and matches($plain, '^[0\s()+*/,-]+$')) or matches($plain, '^new byte\[\] \{\(byte\) \([0\s()+*/-]+ [&lt;&gt;] [0\s()+*/-]+ \? 0xFF : 0x0+\)\}$') or matches($plain, '^0\[0\] == -0$') or ($state?literal and (matches($args, '^new BytesOf\(' || $eo:named-call || '\)\.asNumber\(\)$') or matches($args, '^java\.nio\.ByteBuffer\.allocate\(8\)\.putDouble\(' || $eo:named-call || '\)\.array\(\)$')))"/>
     <xsl:if test="count($state?lines) lt 512 and $strict">
       <xsl:iterate select="analyze-string($args, $read)/*">
