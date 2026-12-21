@@ -72,9 +72,9 @@ fragment: |2
           }
 
           double number() {
-              final byte[] 𝜎2 = new byte[] {(byte) (new BytesOf(this.𝜎1()).asNumber() > 0.0d ? 0xFF : 0x00)};
+              final byte[] 𝜎2 = new byte[] {(byte) (this.input > 0.0d ? 0xFF : 0x00)};
               final boolean 𝜎5Condition = 𝜎2[0] == -1;
-              final double 𝜎3 = new BytesOf(this.𝜎1()).asNumber() + 3.0d;
+              final double 𝜎3 = this.input + 3.0d;
               final double 𝜎5;
               if (𝜎5Condition) {
                   final double 𝜎4 = 𝜎3 * 2.0d;
@@ -83,15 +83,6 @@ fragment: |2
                   𝜎5 = 𝜎3;
               }
               return 𝜎5;
-          }
-
-          private byte[] 𝜎1;
-
-          private byte[] 𝜎1() {
-              if (this.𝜎1 != null) {
-                  return this.𝜎1;
-              }
-              return this.𝜎1 = java.nio.ByteBuffer.allocate(8).putDouble(this.input).array();
           }
       }
   }

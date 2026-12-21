@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -83,6 +84,43 @@ final class DataTest {
         Assertions.assertThrows(
             ExFailure.class, () -> new Data.ToPhi(1.1e15d).take("sine").delta(),
             "the lowered numeric dispatch lost its ordinary failure"
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({"sine, -0.0, -0.0", "sine, 0.0, 0.0", "neg, 0.0, -0.0", "neg, -0.0, 0.0"})
+    void preservesSignedZeroInLiteralDispatch(
+        final String name, final double value, final double expected
+    ) {
+        MatcherAssert.assertThat(
+            "the numeric literal dispatch changed the sign bit of zero",
+            new Data.ToPhi(value).take(name).delta(),
+            Matchers.equalTo(new BytesOf(expected).take())
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({"degrees, 1.7976931348623157e308", "sine, 1.1e15"})
+    void returnsOrdinaryDataWhenLiteralDispatchCannotCompute(
+        final String name, final double value
+    ) {
+        final double expected = 19.25d;
+        MatcherAssert.assertThat(
+            "the numeric literal did not fall back to the ordinary data",
+            new Dataized(
+                Phi.Φ.take("number").literal(value, name, () -> new Data.ToPhi(expected))
+            ).asNumber(),
+            Matchers.equalTo(expected)
+        );
+    }
+
+    @Test
+    void rejectsShortBytesOfAnOrdinaryNumber() {
+        Assertions.assertThrows(
+            ExFailure.class,
+            () -> new PhApplication(Phi.Φ.take("number"), 0, new Data.ToPhi(new byte[]{3, 7}))
+                .take("neg").delta(),
+            "an ordinary numeric dispatch read bytes of the wrong width"
         );
     }
 
