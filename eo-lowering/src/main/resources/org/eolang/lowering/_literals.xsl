@@ -133,7 +133,7 @@
         <xsl:sequence select="'String.join(&quot;&quot;, ' || string-join((0 to (count($octets) - 1) idiv $eo:chunk) ! ('&quot;' || string-join(subsequence($octets, . * $eo:chunk + 1, $eo:chunk) ! eo:java-char(.), '') || '&quot;'), ', ') || ').getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)'"/>
       </xsl:when>
       <xsl:when test="$want = 'byte[]'">
-        <xsl:sequence select="concat('new byte[] {', string-join($octets ! concat('(byte) 0x', upper-case(.)), ', '), '}')"/>
+        <xsl:sequence select="'new byte[] {' || string-join($octets ! ('(byte) 0x' || upper-case(.)), ', ') || '}'"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="eo:taint(concat('The constant ', $bytes, ' of the entry ', $number, ' is no ', $want))"/>

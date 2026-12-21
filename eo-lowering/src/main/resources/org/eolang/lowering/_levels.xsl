@@ -85,7 +85,7 @@
     <xsl:if test="eo:steady($voids) and eo:numbered() and (every $cut in $cuts satisfies eo:dataized($cut, $all)) and (every $line in tokenize($body, '&#10;')[matches(., '^ *return ')] satisfies matches($line, '^ *return new Data\.ToPhi\(.+\);$'))">
       <xsl:variable name="args" as="map(xs:string, xs:string)" select="map:merge($cuts ! map {.: eo:unboxed(eo:passing(., $voids), $voids, $cuts)})"/>
       <xsl:variable name="fresh" select="eo:pieces(string-join($args?*, ''), $pieces ! map:keys(.))"/>
-      <xsl:variable name="rewritten" as="map(xs:string, xs:string)*" select="($pieces, $fresh) ! map:for-each(., function($name, $java) { map {$name: if ($name = $cuts) then eo:cached('double', $name, concat('new Level(', $args($name), ').lambda()')) else if ($name = $voids) then concat('&#10;    private byte[] ', $name, '() {&#10;        return ', eo:cast('this.' || $name, 'double', 'byte[]'), ';&#10;    }&#10;') else eo:round-trip(eo:unboxed($java, $voids, $cuts))} })"/>
+      <xsl:variable name="rewritten" as="map(xs:string, xs:string)*" select="($pieces, $fresh) ! map:for-each(., function($name, $java) { map {$name: if ($name = $cuts) then eo:cached('double', $name, 'new Level(' || $args($name) || ').lambda()') else if ($name = $voids) then '&#10;    private byte[] ' || $name || '() {&#10;        return ' || eo:cast('this.' || $name, 'double', 'byte[]') || ';&#10;    }&#10;' else eo:round-trip(eo:unboxed($java, $voids, $cuts))} })"/>
       <xsl:variable name="lambda" select="replace(eo:unboxed($body, $voids, $cuts), '^( *)return new Data\.ToPhi\((.+)\);$', '$1return $2;', 'm')"/>
       <xsl:variable name="used" select="eo:called(map:merge($rewritten ! map {map:keys(.): eo:calls(.?*)}), eo:calls($lambda))"/>
       <xsl:variable name="live" select="$rewritten[map:keys(.) = $used]"/>
@@ -94,7 +94,7 @@
       <xsl:variable name="retained" select="for $piece in $live return $locals(map:keys($piece)) ! map{map:keys($piece): .}"/>
       <xsl:variable name="parameters" select="string-join($voids ! concat('final double ', .), ', ')"/>
       <xsl:variable name="arguments" select="string-join($voids ! concat('new Dataized(', eo:object(.), ').asNumber()'), ', ')"/>
-      <xsl:variable name="head" select="concat(string-join($voids ! concat('        private final double ', ., ';&#10;'), ''), '&#10;        Level(', $parameters, ') {&#10;', string-join($voids ! concat('            this.', ., ' = ', ., ';&#10;'), ''), '        }&#10;&#10;        double lambda() {&#10;')"/>
+      <xsl:variable name="head" select="string-join($voids ! ('        private final double ' || . || ';&#10;'), '') || '&#10;        Level(' || $parameters || ') {&#10;' || string-join($voids ! ('            this.' || . || ' = ' || . || ';&#10;'), '') || '        }&#10;&#10;        double lambda() {&#10;'"/>
       <xsl:variable name="top" select="concat('        return new Data.ToPhi(new Level(', $arguments, ').lambda());&#10;')"/>
       <xsl:variable name="java" select="eo:level($top, $head, $locals(''), $retained, $voids)[not(contains(., 'this.copy'))]"/>
       <xsl:if test="exists($java)">

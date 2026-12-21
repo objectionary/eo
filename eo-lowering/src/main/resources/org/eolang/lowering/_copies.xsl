@@ -115,7 +115,7 @@
         <xsl:sequence select="$left[last()] = $right[last()] and eo:alike(string-join($left[position() lt last()], '.'), string-join($right[position() lt last()], '.'))"/>
       </xsl:when>
       <xsl:when test="exists($first) and exists($second)">
-        <xsl:sequence select="deep-equal($first/* ! concat(name(), ' ', @attr), $second/* ! concat(name(), ' ', @attr)) and eo:alike(string($first/@of), string($second/@of)) and (every $index in 1 to count($first/*) satisfies $first/*[$index] ! (if (self::meta or self::ref) then eo:alike(normalize-space(.), normalize-space($second/*[$index])) else normalize-space(.) = normalize-space($second/*[$index])))"/>
+        <xsl:sequence select="deep-equal($first/* ! (name() || ' ' || @attr), $second/* ! (name() || ' ' || @attr)) and eo:alike(string($first/@of), string($second/@of)) and (every $index in 1 to count($first/*) satisfies $first/*[$index] ! (if (self::meta or self::ref) then eo:alike(normalize-space(.), normalize-space($second/*[$index])) else normalize-space(.) = normalize-space($second/*[$index])))"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="false()"/>
