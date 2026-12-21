@@ -210,55 +210,23 @@ final class RenderingTest {
     void schedulesLiteralBranchesWithoutReadingUnusedOperands(
         final boolean negative, final double expected
     ) throws Exception {
-        final String body = this.literal();
-        final Path output = Files.createTempDirectory(this.dir, "literal-");
-        final Path source = output.resolve("Branch.java");
-        Files.writeString(
-            source,
-            String.join(
-                System.lineSeparator(),
-                "public final class Branch {",
-                "    private int reads;",
-                "    private boolean chosen;",
-                "    private boolean choose() { this.chosen = true; return this.negative; }",
-                "    private double read() {",
-                "        if (!this.chosen) { throw new IllegalStateException(); }",
-                "        this.reads++;",
-                "        return 6.0d;",
-                "    }",
-                "    private double fail() { throw new IllegalStateException(); }",
-                "    private boolean negative;",
-                "    private double number() {",
-                body,
-                "    }",
-                "    public static double[] check(boolean negative) {",
-                "        Branch branch = new Branch();",
-                "        branch.negative = negative;",
-                "        return new double[] { branch.number(), branch.reads };",
-                "    }",
-                "}"
-            ),
-            StandardCharsets.UTF_8
+        MatcherAssert.assertThat(
+            "the literal did not keep the unused computation lazy",
+            new LiteralBranches(this.dir, "this.choose()").check(negative),
+            Matchers.equalTo(new double[]{expected, 1.0d})
         );
-        RenderingTest.compile(source);
-        try (URLClassLoader loader = new URLClassLoader(new URL[]{output.toUri().toURL()})) {
-            MatcherAssert.assertThat(
-                "the literal did not keep the unused computation lazy",
-                (double[]) loader.loadClass("Branch").getMethod("check", boolean.class)
-                    .invoke(null, negative),
-                Matchers.equalTo(new double[]{expected, 1.0d})
-            );
-        }
     }
 
     @Test
     void sharesTheFirstReadOfBothLiteralArms() {
         MatcherAssert.assertThat(
             "the common value was not scheduled exactly once before the fork",
-            this.literal(),
-            Matchers.containsString(
-                "𝜎3 = 𝜎4;\n        }\n        final double 𝜎8;\n        if ("
-            )
+            String.join(
+                " ",
+                new LiteralBranches(this.dir, "this.negative").body().lines()
+                    .map(String::strip).toList()
+            ),
+            Matchers.containsString("𝜎3 = 𝜎4; } final double 𝜎8; if (")
         );
     }
 
@@ -735,41 +703,17 @@ final class RenderingTest {
         );
     }
 
-    private String literal() {
-        return new XSLDocument(
-            String.join(
-                "",
-                "<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" ",
-                "xmlns:eo=\"https://www.eolang.org\" version=\"3.0\">",
-                "<xsl:import href=\"/org/eolang/lowering/rendering.xsl\"/>",
-                "<xsl:template match=\"/\"><body>",
-                "<xsl:value-of select=\"eo:literal-schedule('        return this.𝜎8();&#10;', map{",
-                "'𝜎4': eo:cached('double', '𝜎4', 'this.read()'),",
-                "'𝜎3': replace(eo:cached('double', '𝜎3', '1.0d'),",
-                "'        return this.𝜎3 = 1.0d;',",
-                "'        if (this.negative) {&#10;",
-                "            return this.𝜎3 = this.𝜎4();&#10;",
-                "        } else {&#10;",
-                "            return this.𝜎3 = this.𝜎4();&#10;        }', 'q'),",
-                "'𝜎5': eo:cached('double', '𝜎5', 'this.𝜎3() * 2.0d'),",
-                "'𝜎6': eo:cached('double', '𝜎6', 'this.fail()'),",
-                "'𝜎7': replace(eo:cached('double', '𝜎7', '1.0d'),",
-                "'        return this.𝜎7 = 1.0d;',",
-                "'        if (this.negative) {&#10;",
-                "            return this.𝜎7 = this.𝜎6();&#10;",
-                "        } else {&#10;",
-                "            return this.𝜎7 = this.𝜎3();&#10;        }', 'q'),",
-                "'𝜎8': replace(eo:cached('double', '𝜎8', '1.0d'),",
-                "'        return this.𝜎8 = 1.0d;',",
-                "'        if (this.choose()) {&#10;",
-                "            return this.𝜎8 = this.𝜎5();&#10;",
-                "        } else {&#10;",
-                "            return this.𝜎8 = this.𝜎3() + this.𝜎7() * 0.0d;&#10;        }', 'q')",
-                "})?body\"/>",
-                "</body></xsl:template></xsl:stylesheet>"
-            )
-        ).with(new Hrefs()).transform(new XMLDocument("<input/>"))
-            .xpath("string(/body)").get(0);
+    static void compile(final Path source) {
+        Assertions.assertNotNull(
+            ToolProvider.getSystemJavaCompiler(), "a JDK compiler is required"
+        );
+        Assertions.assertEquals(
+            0,
+            ToolProvider.getSystemJavaCompiler().run(
+                null, null, null, "--release", "17", "-encoding", "UTF-8", source.toString()
+            ),
+            source.toString()
+        );
     }
 
     private String scheduled(final String expression) {
@@ -797,19 +741,6 @@ final class RenderingTest {
             )
         ).with(new Hrefs()).with("expression", expression)
             .transform(new XMLDocument("<input/>")).xpath("string(/body)").get(0);
-    }
-
-    private static void compile(final Path source) {
-        Assertions.assertNotNull(
-            ToolProvider.getSystemJavaCompiler(), "a JDK compiler is required"
-        );
-        Assertions.assertEquals(
-            0,
-            ToolProvider.getSystemJavaCompiler().run(
-                null, null, null, "--release", "17", "-encoding", "UTF-8", source.toString()
-            ),
-            source.toString()
-        );
     }
 
     private static Path planted(final Path temp, final String name, final String program)

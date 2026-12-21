@@ -179,7 +179,7 @@
     <xsl:variable name="state" select="eo:schedule-expression($expression, $pieces, (), (), map{'literal': true(), 'retained': $retained, 'known': (), 'blocked': (), 'busy': (), 'lines': ()})"/>
     <xsl:if test="exists($state)">
       <xsl:variable name="body" select="string-join($state?lines, '') || '        return ' || $state?expression || ';&#10;'"/>
-      <xsl:variable name="calls" select="map:for-each($pieces, function($name, $java) {map{$name: eo:calls($java)}}) => map:merge()"/>
+      <xsl:variable name="calls" select="map:for-each($pieces, function($name, $java) {map{$name: eo:calls($java)}}) =&gt; map:merge()"/>
       <xsl:variable name="live" select="eo:called($calls, distinct-values(($retained, $state?shared, eo:calls($body))))"/>
       <xsl:choose>
         <xsl:when test="exists($live[not(. = $retained)])">
