@@ -84,6 +84,7 @@
   <xsl:include href="/org/eolang/lowering/_doubles.xsl"/>
   <xsl:include href="/org/eolang/lowering/_forks.xsl"/>
   <xsl:include href="/org/eolang/lowering/_copies.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_scheduling.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
   <!-- The number of the entry, the one "entries.tsv" gives it. -->
   <xsl:param name="number" as="xs:string" select="''"/>
