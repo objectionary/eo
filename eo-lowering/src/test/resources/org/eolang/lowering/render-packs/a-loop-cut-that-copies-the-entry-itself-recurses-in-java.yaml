@@ -166,4 +166,18 @@ java: |
           }
           return 𝜎8;
       }
+
+      static double number(final double capture, final double 𝜎2) {
+          final boolean 𝜎3 = 𝜎2 > 15.0d;
+          final double 𝜎8;
+          if (𝜎3) {
+              𝜎8 = 1.0d;
+          } else {
+              final double operand1 = capture;
+              final double 𝜎6 = number(capture, (𝜎2 + 1.0d));
+              final double 𝜎7 = operand1 * 𝜎6;
+              𝜎8 = 𝜎7;
+          }
+          return 𝜎8;
+      }
   }

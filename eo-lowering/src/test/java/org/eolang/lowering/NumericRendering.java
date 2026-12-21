@@ -83,6 +83,25 @@ final class NumericRendering {
         );
     }
 
+    /**
+     * Linearize a division whose operands call a numeric helper.
+     *
+     * @return Java statements of the region
+     */
+    String linear() {
+        return this.value(
+            String.join(
+                "",
+                "eo:locals('        return this.𝜎7();&#10;', map{",
+                "'𝜎1': eo:cached('double', '𝜎1', 'this.read()'),",
+                "'𝜎6': eo:cached('double', '𝜎6', 'Helper.number(() -&gt; this.𝜎1(), 4.0d)'),",
+                "'𝜎8': eo:cached('double', '𝜎8', 'Helper.number(() -&gt; this.𝜎1(), 4.0d)'),",
+                "'𝜎7': eo:cached('double', '𝜎7', $java)",
+                "}, ())('')"
+            )
+        );
+    }
+
     private String value(final String expression) {
         return new XSLDocument(
             String.join(
