@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -642,8 +643,11 @@ final class MjTranspileTest {
         );
     }
 
-    @Test
-    void invalidatesCacheWhenTrackLocationsChanges(@Mktmp final Path temp) throws Exception {
+    @ParameterizedTest
+    @CsvSource({"located, new PhSafe(", "xmir, * <o"})
+    void invalidatesCacheWhenFlagOfGeneratedJavaChanges(
+        final String flag, final String marker, @Mktmp final Path temp
+    ) throws Exception {
         final Path cache = temp.resolve("cache");
         final String src = MjTranspileTest.dispatching();
         new FakeMaven(temp.resolve("first"))
@@ -651,17 +655,20 @@ final class MjTranspileTest {
             .with("cache", cache.toFile())
             .execute(new PpTranspile());
         MatcherAssert.assertThat(
-            "the second run's generated Java must reflect its own trackLocations=true setting instead of reusing the first run's cached trackLocations=false output",
+            String.format(
+                "the second run's generated Java must reflect its own %s=true setting instead of reusing the first run's cached %1$s=false output",
+                flag
+            ),
             new TextOf(
                 new FakeMaven(temp.resolve("second"))
                     .withProgram(src)
                     .with("cache", cache.toFile())
-                    .with("located", true)
+                    .with(flag, true)
                     .execute(new PpTranspile())
                     .result()
                     .get(MjTranspileTest.compiled())
             ).asString(),
-            Matchers.containsString("new PhSafe(")
+            Matchers.containsString(marker)
         );
     }
 

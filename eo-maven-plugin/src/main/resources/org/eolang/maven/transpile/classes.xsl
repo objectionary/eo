@@ -7,6 +7,14 @@
   <xsl:import href="/org/eolang/parser/_funcs.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
   <!--
+  Whether the class carries the XMIR of its object, for "to-java" to print
+  as its Javadoc. Off unless "MjTranspile" is told otherwise through
+  "eo.transpile.xmir": only someone debugging the transpiler reads it, while
+  every build would pay for the serialization below and every ".java" file
+  would grow by the size of the XMIR (#10359).
+  -->
+  <xsl:param name="xmir" select="'false'"/>
+  <!--
   The XMIR of an object, indented, as the text that "to-java" turns into the
   Javadoc of the generated class. It is one function returning one string,
   rather than a template writing many small pieces of text, because the result
@@ -66,9 +74,11 @@
           <xsl:apply-templates select="node()"/>
         </xsl:otherwise>
       </xsl:choose>
-      <xmir>
-        <xsl:value-of select="eo:serialize(., '')"/>
-      </xmir>
+      <xsl:if test="$xmir='true'">
+        <xmir>
+          <xsl:value-of select="eo:serialize(., '')"/>
+        </xmir>
+      </xsl:if>
     </class>
   </xsl:template>
   <xsl:template match="node()|@*">

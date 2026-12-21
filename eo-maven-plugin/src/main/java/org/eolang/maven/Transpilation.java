@@ -40,17 +40,24 @@ import org.eolang.parser.TrFull;
 final class Transpilation {
 
     /**
+     * The XSL step that builds the classes and, when asked, puts the XMIR of
+     * every object into them; the only step before {@code purify.xsl} that
+     * takes a parameter.
+     */
+    static final String CLASSES = "/org/eolang/maven/transpile/classes.xsl";
+
+    /**
      * The XSL steps of the transpile train, in order, ending with
-     * {@code purify.xsl} and {@code to-java.xsl}, the two that take
-     * parameters. Kept as a single list so both the train in
-     * {@link #compiled(boolean, boolean, String, long, String, Path)} and the cache-key
+     * {@code purify.xsl} and {@code to-java.xsl}, which take
+     * parameters, as {@link #CLASSES} does. Kept as a single list so both the train in
+     * {@link #compiled(boolean, boolean, boolean, String, long, String, Path)} and the cache-key
      * fingerprint in {@link #version()} are derived from the same source.
      */
     static final String[] XSLS = {
         "/org/eolang/maven/transpile/recursion-to-cps.xsl",
         "/org/eolang/parser/parse/set-locators.xsl",
         "/org/eolang/maven/transpile/set-original-names.xsl",
-        "/org/eolang/maven/transpile/classes.xsl",
+        Transpilation.CLASSES,
         "/org/eolang/maven/transpile/tests.xsl",
         "/org/eolang/maven/transpile/anonymous-to-nested.xsl",
         "/org/eolang/maven/transpile/package.xsl",
@@ -69,7 +76,7 @@ final class Transpilation {
      * as editing a top-level stylesheet does, but leaves {@link #XSLS}
      * itself unchanged (see #6032). Not part of {@link #XSLS} itself
      * because that array is also used verbatim to build the actual XSL
-     * train in {@link #compiled(boolean, boolean, String, long, String, Path)}, where its
+     * train in {@link #compiled(boolean, boolean, boolean, String, long, String, Path)}, where its
      * last two elements are special-cased as {@code purify.xsl} and
      * {@code to-java.xsl}.
      */
@@ -183,7 +190,8 @@ final class Transpilation {
     /**
      * Cache-key version segment: a fingerprint of the bundled transpile
      * XSLs and the libraries they {@code xsl:import}, plus the {@code trackLocations}/
-     * {@code tracking}/{@code coverageTracking} flags. The plugin version
+     * {@code tracking}/{@code coverageTracking} flags, and whether the XMIR goes
+     * into the Javadoc. The plugin version
      * is not part of it: {@link Caching} already folds that into the key of
      * every cache it makes. Folding the XSL content in means
      * that a change in the transformation logic invalidates the global
@@ -196,7 +204,8 @@ final class Transpilation {
      * them also invalidates the cache, since all of them change what a build
      * of the same source produces: the first two, the base class, and the
      * limits change what {@code to-java.xsl} emits (see #6031, #5955, and
-     * #9074), and
+     * #9074), the XMIR flag decides whether every class opens with a Javadoc
+     * holding the XMIR of its object (see #10359), and
      * {@code tracking} decides whether the XMIRs of the train are written
      * at all, which a cache hit would otherwise skip (see #7628).
      * The tables belong to {@link #version(Collection)} instead.
@@ -205,13 +214,14 @@ final class Transpilation {
      */
     String version() {
         return String.format(
-            "%s-%b-%b-%b-%s-%d-%s",
+            "%s-%b-%b-%b-%b-%s-%d-%s",
             new Fingerprint(
                 Stream.concat(
                     Arrays.stream(Transpilation.XSLS), Arrays.stream(Transpilation.IMPORTS)
                 ).toArray(String[]::new)
             ).get(),
-            this.tracking.locations(), this.tracking.steps(), this.coverage, this.superclass,
+            this.tracking.locations(), this.tracking.steps(), this.tracking.xmir(),
+            this.coverage, this.superclass,
             this.deadline, this.memory
         );
     }
@@ -300,26 +310,36 @@ final class Transpilation {
 
     private Train<Shift> train() {
         final boolean track = this.tracking.locations();
+        final boolean xmir = this.tracking.xmir();
         final boolean instrument = this.coverage;
         final String base = this.superclass;
         final long seconds = this.deadline;
         final String size = this.memory;
         final Path tables = this.inference;
         return Transpilation.TRAINS.get().computeIfAbsent(
-            String.format("%b|%b|%s|%d|%s|%s", track, instrument, base, seconds, size, tables),
-            ignored -> Transpilation.compiled(track, instrument, base, seconds, size, tables)
+            String.format(
+                "%b|%b|%b|%s|%d|%s|%s", track, xmir, instrument, base, seconds, size, tables
+            ),
+            ignored -> Transpilation.compiled(track, xmir, instrument, base, seconds, size, tables)
         );
     }
 
     private static Train<Shift> compiled(
-        final boolean track, final boolean instrument, final String base,
+        final boolean track, final boolean xmir, final boolean instrument, final String base,
         final long seconds, final String size, final Path tables
     ) {
         final int last = Transpilation.XSLS.length - 1;
+        final int classes = Arrays.asList(Transpilation.XSLS).indexOf(Transpilation.CLASSES);
         return new TrFull(
             new TrJoined<>(
                 new TrClasspath<>(
-                    Arrays.copyOf(Transpilation.XSLS, last - 1)
+                    Arrays.copyOf(Transpilation.XSLS, classes)
+                ).back(),
+                new TrDefault<>(
+                    new StClasspath(Transpilation.CLASSES, String.format("xmir %b", xmir))
+                ),
+                new TrClasspath<>(
+                    Arrays.copyOfRange(Transpilation.XSLS, classes + 1, last - 1)
                 ).back(),
                 new TrDefault<>(
                     new StPure(Transpilation.XSLS[last - 1], tables),

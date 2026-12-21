@@ -115,6 +115,16 @@ public final class MjTranspile extends MjOptions {
     private boolean coverage;
 
     /**
+     * Whether every generated class opens with a Javadoc that holds the
+     * XMIR of its object. Off by default: only someone debugging the
+     * transpiler reads it, while every build pays for serializing it and
+     * every {@code .java} file grows by its size. Turn it on with
+     * {@code -Deo.transpile.xmir=true} to get those Javadocs back.
+     */
+    @Parameter(alias = "transpile.xmir", property = "eo.transpile.xmir")
+    private boolean xmir;
+
+    /**
      * The class that a generated class extends instead of {@code PhDefault},
      * set through {@code eo.transpile.superclass}. A tool that needs control over
      * the objects of a program can name its own subclass of
@@ -219,7 +229,7 @@ public final class MjTranspile extends MjOptions {
                         .map(Paths::get).toArray(Path[]::new)
                 ),
                 new Transpilation(
-                    new Tracking(this.tracking, this.located),
+                    new Tracking(this.tracking, this.located, this.xmir),
                     this.coverage,
                     this.base(),
                     this.seconds(),
