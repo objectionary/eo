@@ -245,6 +245,16 @@
     </xsl:choose>
   </xsl:function>
   <!--
+  The Java with every read of the capture as a double, when the capture
+  gives bytes, written as a plain call of its method, so that the level
+  takes the double the call gives right where it reads the capture.
+  -->
+  <xsl:function name="eo:unwrapped" as="xs:string">
+    <xsl:param name="java" as="xs:string"/>
+    <xsl:param name="capture" as="xs:string*"/>
+    <xsl:sequence select="if (count($capture) = 1 and eo:type($capture) = 'byte[]') then replace($java, eo:cast('this.' || $capture || '()', 'byte[]', 'double'), 'this.' || $capture || '()', 'q') else $java"/>
+  </xsl:function>
+  <!--
   Schedule the numeric level in one invocation, keeping branch scopes.
   Bound the resulting method size to stay below the Java bytecode limit.
   -->
@@ -455,7 +465,7 @@
     <xsl:variable name="setup" select="replace($inner, '        Level\(', '        Level(final ' || $supplier || ' capture, ')"/>
     <xsl:variable name="body" select="replace($setup, '            this\.' || $voids[1] || ' = ', '            this.capture = capture;&#10;            this.' || $voids[1] || ' = ')"/>
     <java>
-      <xsl:value-of select="replace($outer, 'new Level(' || $arguments || ').lambda()', 'number(() -&gt; this.' || $capture || '(), ' || $arguments || ')', 'q')"/>
+      <xsl:value-of select="replace($outer, 'new Level(' || $arguments || ').lambda()', 'number(() -&gt; ' || eo:cast('this.' || $capture || '()', eo:type($capture), 'double') || ', ' || $arguments || ')', 'q')"/>
       <xsl:choose>
         <xsl:when test="exists($scheduled)">
           <xsl:value-of select="'    static double number(final ' || $supplier || ' capture, ' || $parameters || ') {&#10;' || $scheduled || '    }&#10;&#10;'"/>
@@ -465,7 +475,7 @@
           <xsl:value-of select="'    static double number(final ' || $supplier || ' capture, ' || $parameters || ') {&#10;        return new Level(capture, ' || $passed || ').lambda();&#10;    }&#10;&#10;'"/>
           <xsl:value-of select="'    static double number(final double capture, ' || $parameters || ') {&#10;        return number(() -&gt; capture, ' || $passed || ');&#10;    }&#10;&#10;'"/>
           <xsl:value-of select="'    private static final class Level {&#10;        private final ' || $supplier || ' capture;'"/>
-          <xsl:value-of select="replace(replace($body, 'new Level(', 'new Level(this.capture, ', 'q'), eo:class() || '.this.' || $capture || '()', 'this.capture.getAsDouble()', 'q')"/>
+          <xsl:value-of select="replace(replace($body, 'new Level(', 'new Level(this.capture, ', 'q'), eo:cast(eo:class() || '.this.' || $capture || '()', eo:type($capture), 'double'), 'this.capture.getAsDouble()', 'q')"/>
         </xsl:otherwise>
       </xsl:choose>
     </java>
@@ -512,7 +522,7 @@
         <xsl:if test="exists($capture)">
           <xsl:variable name="args" select="for $arg in tokenize($closure/@arguments, ' ') return $binds[@attr = $arg] ! (if (self::meta) then eo:figure(normalize-space(.), 'The numeric helper ' || $meta, true()) else 'new Dataized(' || eo:bound(., 'The numeric helper ' || $meta) || ').asNumber()')"/>
           <xsl:if test="every $argument in $args satisfies not(contains($argument, 'new Dataized('))">
-            <xsl:sequence select="$closure/@class || '.number(() -&gt; ' || eo:call($capture) || ', ' || string-join($args, ', ') || ')'"/>
+            <xsl:sequence select="$closure/@class || '.number(() -&gt; ' || eo:cast(eo:call($capture), eo:type($capture), 'double') || ', ' || string-join($args, ', ') || ')'"/>
           </xsl:if>
         </xsl:if>
       </xsl:when>
