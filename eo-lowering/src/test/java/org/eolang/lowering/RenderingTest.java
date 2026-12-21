@@ -108,66 +108,14 @@ final class RenderingTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"false, 0", "true, -1"})
-    void keepsPredicatesLazy(final boolean value, final int expected) throws Exception {
-        final String methods = new XSLDocument(
-            String.join(
-                "",
-                "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' ",
-                "xmlns:eo='https://www.eolang.org' version='3.0'>",
-                "<xsl:import href='/org/eolang/lowering/rendering.xsl'/>",
-                "<xsl:template match='/'><methods>",
-                "<xsl:for-each select=\"('𝜎3', '𝜎4', '𝜎5')\">",
-                "<xsl:value-of select=\"eo:primitive-cache(eo:method(.), ., 'Boolean')\"/>",
-                "</xsl:for-each>",
-                "byte[] bytes() { return <xsl:value-of select=\"eo:value('𝜎4', 'byte[]')\"/>; }",
-                "</methods></xsl:template></xsl:stylesheet>"
-            )
-        ).with(new Hrefs()).transform(
-            new XMLDocument(
-                String.join(
-                    "",
-                    "<protocol><evaluate λ='L_bool_and'>",
-                    "<minted symbol='𝜎3'>𝜎1 𝜎2</minted></evaluate>",
-                    "<joined symbol='𝜎4' on='𝜎3' left='𝜎3' right='00-'/>",
-                    "<joined symbol='𝜎5' on='𝜎4' left='𝜎4' right='01-'/></protocol>"
-                )
-            )
-        ).xpath("/methods/text()").get(0);
-        final Path source = this.dir.resolve("Predicate.java");
-        Files.writeString(
-            source,
-            String.join(
-                System.lineSeparator(),
-                "public final class Predicate {",
-                "    private int reads;",
-                "    private boolean value;",
-                "    byte[] 𝜎1() { ++this.reads; return new byte[] {(byte) (this.value ? -1 : 0)}; }",
-                "    byte[] 𝜎2() {",
-                "        if (!this.value) { throw new IllegalStateException(); }",
-                "        return new byte[] {-1};",
-                "    }",
-                methods,
-                "    public static int[] check(boolean value) {",
-                "        Predicate test = new Predicate();",
-                "        test.value = value;",
-                "        boolean first = test.𝜎3();",
-                "        boolean second = test.𝜎4();",
-                "        return new int[] {first ? -1 : 0, second ? -1 : 0, test.bytes()[0], test.𝜎5()[0], test.reads};",
-                "    }",
-                "}"
-            ),
-            StandardCharsets.UTF_8
+    @CsvSource({"false, 0, 1", "true, -1, -1"})
+    void keepsPredicatesLazy(final boolean value, final int expected, final int mixed)
+        throws Exception {
+        MatcherAssert.assertThat(
+            "the predicate was recomputed or returned the wrong bits",
+            new PredicateBranches(this.dir).check(value),
+            Matchers.equalTo(new int[]{expected, expected, expected, mixed, 1})
         );
-        RenderingTest.compile(source);
-        try (URLClassLoader loader = new URLClassLoader(new URL[]{this.dir.toUri().toURL()})) {
-            MatcherAssert.assertThat(
-                "the predicate was recomputed or returned the wrong bits",
-                (int[]) loader.loadClass("Predicate").getMethod("check", boolean.class)
-                    .invoke(null, value),
-                Matchers.equalTo(new int[]{expected, expected, expected, value ? -1 : 1, 1})
-            );
-        }
     }
 
     @ParameterizedTest
