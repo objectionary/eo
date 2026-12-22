@@ -106,18 +106,18 @@ final class Dots {
     private static Optional<String> misfit(
         final Path source, final Xnav dispatch, final Set<String> fragile, final Set<String> solid
     ) {
-        final String receiver = dispatch.elements(Filter.withName("o")).findFirst()
+        final String target = dispatch.elements(Filter.withName("o")).findFirst()
             .flatMap(kid -> kid.attribute("loc").text()).orElse("");
         final boolean marked = dispatch.attribute("fragile").text().isPresent();
         final Optional<String> line;
-        if (!marked && fragile.contains(receiver)) {
+        if (!marked && fragile.contains(target)) {
             line = Optional.of(
                 Dots.line(
                     source, dispatch,
                     "may be T, so '.%s' must be '?.%s'"
                 )
             );
-        } else if (marked && solid.contains(receiver)) {
+        } else if (marked && solid.contains(target)) {
             line = Optional.of(
                 Dots.line(
                     source, dispatch,

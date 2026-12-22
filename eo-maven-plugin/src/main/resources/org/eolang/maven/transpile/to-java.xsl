@@ -414,7 +414,7 @@
   <xsl:template match="void">
     <xsl:param name="name"/>
     <xsl:choose>
-      <!-- A receiver is held by reference, so it survives a copy untouched -->
+      <!-- A parent is held by reference, so it survives a copy untouched -->
       <xsl:when test="$name=$eo:rho">
         <xsl:text>new AtRho()</xsl:text>
       </xsl:when>
@@ -786,7 +786,7 @@
   @pure is wrapped in PhSticky, so that the bytes it works out are remembered
   instead of being worked out on every read of it.
   A dispatch that takes no arguments, "x.neg" for example, arrives here with
-  nothing to bind, since the receiver is the only object under it and the
+  nothing to bind, since the target is the only object under it and the
   template above has already taken it. The wrapping is still owed: such a
   dispatch is read as often as any other and works its answer out every time.
   -->
