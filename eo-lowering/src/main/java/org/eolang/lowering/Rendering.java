@@ -78,7 +78,10 @@ import org.cactoos.text.TextOf;
  * keeps the order of the entries. Once all class names have been claimed,
  * a second pass links enclosing atoms to the primitive calculations of
  * their recursive children, where the protocol proves the call only
- * needs data and the child can reuse a value its caller computes.</p>
+ * needs data and the child can reuse a value its caller computes. The
+ * atom of the parent then offers that calculation as a static method, and
+ * the atom of the child is rendered once more, to call this method instead
+ * of holding the same arithmetic itself.</p>
  *
  * <p>An entry that phino did not run has no protocol, so it is skipped.
  * When the stylesheet finds that an entry is a taint, this class only
@@ -301,6 +304,7 @@ final class Rendering implements Proc<Path> {
         final Map<String, XSL> sheets, final Map<String, Collection<String>> closures
     ) throws IOException {
         final Map<String, Collection<String>> children = new HashMap<>(0);
+        final Map<String, Collection<String>> loans = new HashMap<>(0);
         for (final String row : rendered.keySet()) {
             final String location = row.stripTrailing().split("\t", -1)[1];
             if (!closures.get(location).isEmpty()) {
@@ -312,20 +316,52 @@ final class Rendering implements Proc<Path> {
         for (final Map.Entry<String, String> row : rendered.entrySet()) {
             final String location = row.getKey().stripTrailing().split("\t", -1)[1];
             if (children.containsKey(location)) {
-                final XML out = sheets.get(location).with(
-                    "closures", String.format(
-                        "<closures>%s</closures>", String.join("", children.get(location))
+                sheets.put(
+                    location, sheets.get(location).with(
+                        "closures", String.format(
+                            "<closures>%s</closures>", String.join("", children.get(location))
+                        )
                     )
-                ).transform(new XMLDocument(protocols.resolve(new Locator(location).protocol())));
-                if (!out.nodes("/rendered/atom").isEmpty()) {
-                    row.setValue(Rendering.marker(out));
-                    Files.writeString(
-                        atoms.resolve(out.xpath("/rendered/atom/@file").get(0)),
-                        out.xpath("/rendered/atom/text()").get(0), StandardCharsets.UTF_8
-                    );
-                }
+                );
+                loans.put(
+                    location, Rendering.relinked(atoms, protocols, row, sheets.get(location))
+                );
             }
         }
+        for (final Map.Entry<String, String> row : rendered.entrySet()) {
+            final String location = row.getKey().stripTrailing().split("\t", -1)[1];
+            final Collection<String> lent = loans.getOrDefault(
+                location.substring(0, location.lastIndexOf('.')), new ListOf<>()
+            );
+            if (!closures.get(location).isEmpty() && !lent.isEmpty()) {
+                Rendering.relinked(
+                    atoms, protocols, row, sheets.get(location).with(
+                        "loans", String.format("<loans>%s</loans>", String.join("", lent))
+                    )
+                );
+            }
+        }
+    }
+
+    private static Collection<String> relinked(
+        final Path atoms, final Path protocols, final Map.Entry<String, String> row,
+        final XSL sheet
+    ) throws IOException {
+        final XML out = sheet.transform(
+            new XMLDocument(
+                protocols.resolve(
+                    new Locator(row.getKey().stripTrailing().split("\t", -1)[1]).protocol()
+                )
+            )
+        );
+        if (!out.nodes("/rendered/atom").isEmpty()) {
+            row.setValue(Rendering.marker(out));
+            Files.writeString(
+                atoms.resolve(out.xpath("/rendered/atom/@file").get(0)),
+                out.xpath("/rendered/atom/text()").get(0), StandardCharsets.UTF_8
+            );
+        }
+        return new ListOf<>(new Mapped<>(XML::toString, out.nodes("/rendered/lent")));
     }
 
     private void summarize(

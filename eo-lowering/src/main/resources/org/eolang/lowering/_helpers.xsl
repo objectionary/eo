@@ -117,9 +117,10 @@
   the object itself. The lambda dataizes the input before anything else,
   so the method is used only when every path reads that input as a double.
   The input has a method that keeps its bytes, since the program runs the
-  lambda again for every attribute it takes off the atom.
+  lambda again for every attribute it takes off the atom. After the atom go
+  the methods it lends to the atoms of its children, as "eo:lent" finds.
   -->
-  <xsl:function name="eo:literate" as="element(java)?">
+  <xsl:function name="eo:literate" as="element()*">
     <xsl:param name="tree" as="document-node()"/>
     <xsl:variable name="void" select="map:keys($eo:voids)"/>
     <xsl:variable name="data" select="$tree/tree/main[count(*) = 1]/return/call[@java = 'new Data.ToPhi']/*[@type = ('double', 'byte[]')]"/>
@@ -131,11 +132,14 @@
           <xsl:with-param name="bare" select="true()" tunnel="yes"/>
         </xsl:apply-templates>
       </xsl:variable>
-      <xsl:variable name="placed" select="eo:placed(eo:strictly(eo:named($whole)), ())"/>
+      <xsl:variable name="level" select="eo:named($whole)"/>
+      <xsl:variable name="lent" select="eo:lent($level, $void)"/>
+      <xsl:variable name="placed" select="eo:placed(eo:strictly(eo:borrowing($level, $lent[@core = 'true']/@name ! string(.), $void)), ())"/>
       <xsl:if test="$placed/tree/main//local[@void] and empty($placed/tree/slot) and empty($placed//(self | take | call | lazy)) and eo:sure-double($tree/tree/main, $void, false())">
         <java numeric="true">
-          <xsl:value-of select="eo:java('        return new Data.ToPhi(number(' || eo:printed(eo:value($void, 'double')) || '));&#10;', eo:kernel('private static double', 'final double ' || $void, $placed/tree/main/*) || $eo:literal || eo:method(key('eo:slots', $void, $tree), '    '))"/>
+          <xsl:value-of select="eo:java('        return new Data.ToPhi(number(' || eo:printed(eo:value($void, 'double')) || '));&#10;', eo:kernel('private static double number', 'final double ' || $void, $placed/tree/main/*) || string-join($lent) || $eo:literal || eo:method(key('eo:slots', $void, $tree), '    '))"/>
         </java>
+        <xsl:sequence select="$lent[@signature]"/>
       </xsl:if>
     </xsl:if>
   </xsl:function>

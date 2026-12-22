@@ -126,7 +126,7 @@
   -->
   <xsl:function name="eo:arithmetic" as="xs:boolean">
     <xsl:param name="value" as="element()"/>
-    <xsl:sequence select="exists($value[self::const or self::local or self::read[@params = ''] or self::not or self::bits or self::pick or self::cast or self::helper or self::next[@type = 'double'] or self::pull or self::supplied or self::supplier or self::op[eo:spelling-row(.)/@total] or ancestor::cast[@from = 'Phi']])"/>
+    <xsl:sequence select="exists($value[self::const or self::local or self::read[@params = ''] or self::not or self::bits or self::pick or self::cast or self::helper or self::borrow or self::next[@type = 'double'] or self::pull or self::supplied or self::supplier or self::op[eo:spelling-row(.)/@total] or ancestor::cast[@from = 'Phi']])"/>
   </xsl:function>
   <!-- Whether a slot is computed in a local, wherever it is read. -->
   <xsl:function name="eo:local-of" as="xs:boolean" cache="yes">

@@ -121,13 +121,15 @@
     <xsl:param name="voids" as="xs:string*"/>
     <xsl:param name="args" as="element()*"/>
     <java>
-      <xsl:value-of select="eo:java('        return new Data.ToPhi(number' || eo:listed($args) || ');&#10;', eo:kernel(if (exists($placed/tree/main//(read | self))) then 'private double' else 'private static double', $voids ! ('final double ' || .), $placed/tree/main/*) || string-join($placed/tree/slot ! eo:method(., '    '), ''))"/>
+      <xsl:value-of select="eo:java('        return new Data.ToPhi(number' || eo:listed($args) || ');&#10;', eo:kernel(if (exists($placed/tree/main//(read | self))) then 'private double number' else 'private static double number', $voids ! ('final double ' || .), $placed/tree/main/*) || string-join($placed/tree/slot ! eo:method(., '    '), ''))"/>
     </java>
   </xsl:function>
   <!--
   The atom whose levels are calls of a static method that takes a capture.
   The method of the capture keeps what it computed, unless a run of the
-  atom asks for it only once, as "eo:asked-once" tells.
+  atom asks for it only once, as "eo:asked-once" tells. A capture the atom
+  of the parent lends, as "eo:indebted" finds, needs no method at all when
+  it is asked for once, since it is one call.
   -->
   <xsl:function name="eo:captured" as="element()+">
     <xsl:param name="level" as="document-node()"/>
@@ -142,13 +144,16 @@
     <xsl:if test="exists(($supplied, $given)/tree/slot)">
       <xsl:sequence select="eo:taint('The recursion of the entry ' || $number || ' reads ' || ($supplied, $given)/tree/slot[1]/@name[1] || ' of the atom from a static method')"/>
     </xsl:if>
+    <xsl:variable name="home" select="eo:placed(eo:indebted($level, $capture, $signature), $common)"/>
+    <xsl:variable name="once" select="$home/tree/slot[@name = $capture][eo:asked-once(., $supplied)]"/>
+    <xsl:variable name="direct" select="$once/return/borrow"/>
     <xsl:variable name="supplier" as="element()">
       <supplier type="double">
-        <xsl:sequence select="head($placed/tree/main//read ! (parent::cast[@from = 'byte[]'], .)[1])"/>
+        <xsl:sequence select="if (exists($direct)) then $direct else head($home/tree/main//read ! (parent::cast[@from = 'byte[]'], .)[1])"/>
       </supplier>
     </xsl:variable>
     <java>
-      <xsl:value-of select="eo:java('        return new Data.ToPhi(number' || eo:listed(($supplier, $args)) || ');&#10;', eo:kernel('static double', ('final java.util.function.DoubleSupplier capture', $voids ! ('final double ' || .)), $supplied/tree/main/*) || eo:kernel('static double', ('final double capture', $voids ! ('final double ' || .)), $given/tree/main/*) || string-join($placed/tree/slot ! eo:method(., '    ', not(@name = $capture and eo:asked-once(., $supplied))), ''))"/>
+      <xsl:value-of select="eo:java('        return new Data.ToPhi(number' || eo:listed(($supplier, $args)) || ');&#10;', eo:kernel('static double number', ('final java.util.function.DoubleSupplier capture', $voids ! ('final double ' || .)), $supplied/tree/main/*) || eo:kernel('static double number', ('final double capture', $voids ! ('final double ' || .)), $given/tree/main/*) || string-join($home/tree/slot[not(@name = $capture and exists($direct))] ! eo:method(., '    ', not(. is $once)), ''))"/>
     </java>
     <closure name="{tokenize($locator, '\.')[last()]}" class="{eo:class()}" signature="{$signature}" arguments="{string-join($voids ! $eo:voids(.)[1], ' ')}"/>
   </xsl:function>
@@ -223,10 +228,10 @@
   </xsl:template>
   <!-- A method of doubles that gives a double, starting with an empty line. -->
   <xsl:function name="eo:kernel" as="xs:string">
-    <xsl:param name="modifiers" as="xs:string"/>
+    <xsl:param name="signature" as="xs:string"/>
     <xsl:param name="params" as="xs:string*"/>
     <xsl:param name="statements" as="element()*"/>
-    <xsl:sequence select="'&#10;    ' || $modifiers || ' number(' || string-join($params, ', ') || ') {&#10;' || eo:stated($statements, '        ') || '    }&#10;'"/>
+    <xsl:sequence select="'&#10;    ' || $signature || '(' || string-join($params, ', ') || ') {&#10;' || eo:stated($statements, '        ') || '    }&#10;'"/>
   </xsl:function>
   <!--
   The tree of a level that holds its voids as doubles, named after their

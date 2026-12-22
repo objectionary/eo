@@ -30,8 +30,9 @@ import org.eolang.xax.Xtory;
  * that hands its voids their data, besides the object of the entry.
  * When the file names no Java file, the entry must be a taint, and no
  * atom may be written. The key {@code helpers} lists other entries that are
- * rendered in the same run, each with its own locator, number and
- * protocol, since an atom may call a method of the atom of its child.</p>
+ * rendered in the same run, each with its own locator, number, protocol
+ * and, when its atom is a numeric one, the key {@code numeric}, since the
+ * atoms of an object and of its child may call the methods of each other.</p>
  *
  * @since 0.64.0
  */
@@ -78,13 +79,11 @@ final class RenderPack {
         final String listed = Files.readString(
             this.temp.resolve("rendered.tsv"), StandardCharsets.UTF_8
         );
-        String suffix = "";
-        if (this.story.map().containsKey("numeric")) {
-            suffix = "\tnumeric";
-        }
         final String row = String.format(
-            "%s\t%s%s%n%s", this.story.map().get("number"), this.story.map().get("locator"),
-            suffix, this.helpers()
+            "%s%s", RenderPack.row(this.story.map()),
+            this.demands("helpers").stream()
+                .map(helper -> RenderPack.row((Map<?, ?>) helper))
+                .collect(Collectors.joining())
         );
         if (this.story.map().containsKey("file")) {
             failed.addAll(this.missing(atoms));
@@ -168,6 +167,14 @@ final class RenderPack {
             .map(helper -> (Map<?, ?>) helper)
             .map(row -> String.format("%s\t%s%n", row.get("number"), row.get("locator")))
             .collect(Collectors.joining());
+    }
+
+    private static String row(final Map<?, ?> entry) {
+        String suffix = "";
+        if (entry.containsKey("numeric")) {
+            suffix = "\tnumeric";
+        }
+        return String.format("%s\t%s%s%n", entry.get("number"), entry.get("locator"), suffix);
     }
 
     private static List<Path> files(final Path atoms) throws IOException {
