@@ -4,7 +4,7 @@
 # yamllint disable rule:line-length
 sheets: []
 asserts:
-  - /object/errors/error[contains(text(),'reversed-dispatch receiver cannot carry a binding')]
+  - /object/errors/error[contains(text(),'reversed dispatch missing target')]
 input: |
   [] > main
-    q.f (if. 1:x 2:y) > z
+    x. > [y] > bar

@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A bare "^" that reads a named receiver ("[^p x] > foo") is rejected, so
+# A bare "^" that reads a named parent ("[^p x] > foo") is rejected, so
 # the body must write the handle "p" instead. The second spelling climbs
-# through "inner" with "^.^" and reads the same named receiver.
+# through "inner" with "^.^" and reads the same named parent.
 sheets:
   - /org/eolang/parser/parse/resolve-local-names.xsl
 asserts:

@@ -285,12 +285,12 @@ R-3.3.7. Exactly one blank line must separate the comment block from the first m
 
 R-3.4.1. Each parameter becomes a void child of the formation.
 R-3.4.2. The standalone `@` parameter maps to `φ`. **Lexer note:** the §2.3 `NAME` token excludes `@`, so the `@` inside `[…]` is lexed as the `PHI` token, not as `NAME`. The void parameter list therefore accepts the token sequence `(NAME | PHI) (SPACE (NAME | PHI))*`, not just `NAME`.
-R-3.4.3. The standalone `^` (`RHO` token) parameter maps to `ρ` and declares the formation's **receiver** (R-3.4.11). It may stand in any position and may carry a readable name written right after it, `^name` (R-3.4.13), so the void parameter list accepts `(NAME | PHI | RHO | RHO NAME) (SPACE (NAME | PHI | RHO | RHO NAME))*`, with no space between the `RHO` and the `NAME` it carries.
+R-3.4.3. The standalone `^` (`RHO` token) parameter maps to `ρ` and declares the formation's **parent** (R-3.4.11). It may stand in any position and may carry a readable name written right after it, `^name` (R-3.4.13), so the void parameter list accepts `(NAME | PHI | RHO | RHO NAME) (SPACE (NAME | PHI | RHO | RHO NAME))*`, with no space between the `RHO` and the `NAME` it carries.
 R-3.4.4. No leading/trailing space inside `[ ]`.
 R-3.4.12. The formation head's `[` must be closed by a matching `]` on the same line; a missing `]` is its own error, distinct from R-3.4.4's leading/trailing-space check, which never runs without a `]` to bound the search.
 R-3.4.5. No double space between parameter names.
 R-3.4.6. The formation line may end with one of the optional name suffixes (§3.10).
-R-3.4.7. A void attribute may also be declared **vertically** as a `? > name` body line of the formation (the `?` is the `VOID` token of §2.3). It is equivalent to listing `name` among the bracket parameters: it emits the same void child (§9.4), in source order behind the head voids, so `[name] > foo` with body lines `? > bar` and `? > test` is identical in XMIR to `[name bar test] > foo`. The parser emits the voids of a formation ahead of everything else it holds — in particular ahead of an atom's `λ` marker (R-9.4), which is read off the head line but written out only once the last void has landed. The name may also be `^`, which declares the receiver and emits a void named `ρ` (R-3.4.11), in whatever position it is written. Inside an atom, whose bracket head R-3.4.10 keeps empty, the name may instead be `@`, the only spelling left for a φ void there; it maps to `φ` per R-3.4.2 / R-9.3, the same way `^` maps to `ρ`. `? > name`, `? > ^` and `? > @`, each optionally followed by one type annotation (§3.4.8), are the **only** shapes the `?` marker may take: the marker is not a value, so it may not appear as an argument (`foo ? bar`), a method receiver (`?.read`), or a reversed-dispatch argument (`foo. ? q`), and a bare `?` or any other trailing tokens are an error. The form requires a name suffix and is legal only as a direct child of a formation, which has no children of its own (a deeper-indent line under a void is rejected). The `>>` auto-name suffix (§3.10) is rejected on a void, bare or with a handle (`? >>`, `? >> name`), and so is a `!` const marker (`` a void attribute must be written as `? > name` ``): a caller fills a void by its name (R-9.2.5), and no caller could name a void whose name the compiler made. A type annotation, however, is permitted inside an atom (§3.4.8). Reverse printing canonicalises a void to the bracket form, since the two are indistinguishable in XMIR — except where the bracket form cannot carry what the void holds: a type annotation (R-3.4.8) or membership in an atom (R-3.4.10), each of which prints vertically.
+R-3.4.7. A void attribute may also be declared **vertically** as a `? > name` body line of the formation (the `?` is the `VOID` token of §2.3). It is equivalent to listing `name` among the bracket parameters: it emits the same void child (§9.4), in source order behind the head voids, so `[name] > foo` with body lines `? > bar` and `? > test` is identical in XMIR to `[name bar test] > foo`. The parser emits the voids of a formation ahead of everything else it holds — in particular ahead of an atom's `λ` marker (R-9.4), which is read off the head line but written out only once the last void has landed. The name may also be `^`, which declares the parent and emits a void named `ρ` (R-3.4.11), in whatever position it is written. Inside an atom, whose bracket head R-3.4.10 keeps empty, the name may instead be `@`, the only spelling left for a φ void there; it maps to `φ` per R-3.4.2 / R-9.3, the same way `^` maps to `ρ`. `? > name`, `? > ^` and `? > @`, each optionally followed by one type annotation (§3.4.8), are the **only** shapes the `?` marker may take: the marker is not a value, so it may not appear as an argument (`foo ? bar`), a method target (`?.read`), or a reversed-dispatch argument (`foo. ? q`), and a bare `?` or any other trailing tokens are an error. The form requires a name suffix and is legal only as a direct child of a formation, which has no children of its own (a deeper-indent line under a void is rejected). The `>>` auto-name suffix (§3.10) is rejected on a void, bare or with a handle (`? >>`, `? >> name`), and so is a `!` const marker (`` a void attribute must be written as `? > name` ``): a caller fills a void by its name (R-9.2.5), and no caller could name a void whose name the compiler made. A type annotation, however, is permitted inside an atom (§3.4.8). Reverse printing canonicalises a void to the bracket form, since the two are indistinguishable in XMIR — except where the bracket form cannot carry what the void holds: a type annotation (R-3.4.8) or membership in an atom (R-3.4.10), each of which prints vertically.
 R-3.4.8. **Type annotations on voids (atom-only).** Inside an **atom** (a formation whose head carries `/sig`), a void — always a vertical one, per R-3.4.10 — may carry **exactly one** type annotation. Both forms below are optional; an unannotated void is left untyped (its type is inferred), and an annotated void may be followed by an unannotated one. Outside an atom either form is an error (`a void type annotation is allowed only inside an atom`), and the two forms are mutually exclusive on one void (`a void attribute may carry at most one type annotation`).
 
 ```
@@ -327,9 +327,9 @@ R-3.4.9. Vertical voids must stay **on top**: every `? > name` line must precede
 ```
 
 is rejected, whereas `? > x` above `6 > six` is accepted. (Bracket-head voids are always above the body, so the rule constrains only the relative order of body lines.)
-R-3.4.11. **The receiver is a void named `^`.** A formation may declare the object it is dispatched off as an ordinary void named `^`, written either as a bracket parameter (`[^ x] > lt`) or as a body line (`? > ^`); both emit `<o name='ρ' base='∅'/>` (§9.4). As a body line the `^` is an ordinary name suffix (§3.10), so it admits the spacing every other name admits (`?  >   ^` binds the receiver), and `> ^` written on any line that is not a void attribute is an error (§9.9). Its position among the voids is free — `[x ^] > foo` and a `? > ^` written after another void are both legal — because a dispatch looks the receiver up by *name*, not by position. Being a void, it obeys R-3.4.9 like every other one: it may not stand below a bound attribute (`a void attribute must be declared above all other attributes`). Writing it first is good practice and a lint may one day say so, but the parser does not require it. Inside an atom the receiver takes a type annotation like any other void (R-3.4.8, `? > ^ /Q.bytes`), and outside one it takes none.
+R-3.4.11. **The parent is a void named `^`.** A formation may declare the object it is dispatched off as an ordinary void named `^`, written either as a bracket parameter (`[^ x] > lt`) or as a body line (`? > ^`); both emit `<o name='ρ' base='∅'/>` (§9.4). As a body line the `^` is an ordinary name suffix (§3.10), so it admits the spacing every other name admits (`?  >   ^` binds the parent), and `> ^` written on any line that is not a void attribute is an error (§9.9). Its position among the voids is free — `[x ^] > foo` and a `? > ^` written after another void are both legal — because a dispatch looks the parent up by *name*, not by position. Being a void, it obeys R-3.4.9 like every other one: it may not stand below a bound attribute (`a void attribute must be declared above all other attributes`). Writing it first is good practice and a lint may one day say so, but the parser does not require it. Inside an atom the parent takes a type annotation like any other void (R-3.4.8, `? > ^ /Q.bytes`), and outside one it takes none.
 
-R-3.4.13. **The receiver may carry a readable name.** A bracket parameter written as `^name` — the `^` with a `NAME` right after it, no space between — declares the same receiver void as `^` (R-3.4.11) and gives it a *file-local handle* `name` (R-3.10.12), so the body must write `name` wherever it would write `^` for this receiver, and a bare `^` that reads it is rejected (`The receiver of "foo" is named "name", write "name" instead of "^"`, with the method suffix carried over where one follows). Thus
+R-3.4.13. **The parent may carry a readable name.** A bracket parameter written as `^name` — the `^` with a `NAME` right after it, no space between — declares the same parent void as `^` (R-3.4.11) and gives it a *file-local handle* `name` (R-3.10.12), so the body must write `name` wherever it would write `^` for this parent, and a bare `^` that reads it is rejected (`The parent of "foo" is named "name", write "name" instead of "^"`, with the method suffix carried over where one follows). Thus
 
 ```
 [^s args] > printf
@@ -363,7 +363,7 @@ A line that begins with `.` is a *method-dispatch line*. The classifier produces
 R-3.5.1. Leading `.` consumes the dot. The position recorded for the dispatch (`@pos`) aligns with the `.` itself, not with the method name (§9.1.3).
 R-3.5.2. Name mapping inside the dispatch: `@` → `φ`, `^` → `ρ`. (Cross-references §9.3.)
 R-3.5.3. Horizontal arguments are accepted after the method name; they become args of the method.
-R-3.5.3a. **Fragile dispatch `?.`.** Anywhere the plain `.` dispatch operator is accepted, the fragile operator `?.` (`QDOT`, §2.3) is equally accepted: a horizontal chain link (`x?.read`, mixed `a.b?.c`), a `?.method` continuation line, and a reversed dispatch (`name?. …`). It parses identically to `.` and emits the same `<o>` — the only difference is an added `@fragile=''` marker on that link (§9.4). The operator is **syntax only** in this revision: the parser does not require `?.` for any receiver nor forbid `.`, because fragility is not known at parse time; enforcement (a fragile object must use `?.`) is a separate concern that reads the `@fragile` marker downstream. A `?` that is not immediately followed by `.` is the vertical-void marker (§3.4), not a dispatch.
+R-3.5.3a. **Fragile dispatch `?.`.** Anywhere the plain `.` dispatch operator is accepted, the fragile operator `?.` (`QDOT`, §2.3) is equally accepted: a horizontal chain link (`x?.read`, mixed `a.b?.c`), a `?.method` continuation line, and a reversed dispatch (`name?. …`). It parses identically to `.` and emits the same `<o>` — the only difference is an added `@fragile=''` marker on that link (§9.4). The operator is **syntax only** in this revision: the parser does not require `?.` for any target nor forbid `.`, because fragility is not known at parse time; enforcement (a fragile object must use `?.`) is a separate concern that reads the `@fragile` marker downstream. A `?` that is not immediately followed by `.` is the vertical-void marker (§3.4), not a dispatch.
 R-3.5.3b. **Fragile-dispatch enforcement (warning).** A first, purely syntactic slice of the enforcement that R-3.5.3a deferred: when a regular `.` dispatch is performed **directly** on a fragile `?.` dispatch that was not applied, a `warning`-severity `<error check='fragile-dispatch'>` is reported (no type inference — only the in-chain case decidable from the `@fragile` markers is checked). `x?.y.a` warns (write `x?.y?.a`); `x?.y?.a` is clean; `(x?.y 1 2).a` is clean because the dispatch is on the result of an application, not directly on `?.y`. Structurally the offending link is a method dispatch (`@method`, no `@fragile`) whose immediately-preceding sibling is a *childless* fragile link — an application carries arg children and so does not match. The check runs before `wrap-method-calls` (on the flat chain) and covers horizontal, vertical, and reversed dispatch uniformly; the broader "object known to be fragile" case needs type inference and is out of scope.
 R-3.5.3c. **Depth limit.** One chain holds 256 hops at the most. Otherwise: error `object nested deeper than 256 levels`, reported at the dot that goes too far. Every hop becomes one more level of the emitted tree, even though the source holds them all on one flat line, so the limit is the one R-5.2.7a puts on indentation, and it is there for the same reason.
 
@@ -444,14 +444,14 @@ The trailing-dot prefix-notation form.
 
 R-3.8.1. The identifier ends with a trailing `.` followed by space or end-of-line. **The identifier preceding the trailing dot must be a single `NAME`, `PHI` (`@`), `RHO` (`^`), or `XI` (`$`) token** — no dotted paths and no `ROOT`/literal-rooted prefixes. Chained heads (`Q.x.foo.`) are not valid as the lead of a reversed dispatch — a trailing dot after `Q.x.foo` does not produce a reversed-dispatch line and is reported as a lexical/parse error.
 R-3.8.2. **Horizontal form** — `name. arg1 arg2 …`:
-  - `arg1` is the **receiver** (the dispatch target of `.name`).
+  - `arg1` is the **dispatch target** of `.name`.
   - `arg2…` are method arguments of `.name`.
   - No vertical continuation under this line (closed for deeper-indent children).
-  - Inline bindings on args follow §6.6, with the receiver-exclusion clause (§6.6.3).
+  - Inline bindings on args follow §6.6, with the target-exclusion clause (§6.6.3).
 
 R-3.8.3. **Vertical form** — `name.` with no horizontal args:
   - The next non-blank line must be at exactly `indent + 2` and **must not begin with `.`**.
-  - That first deeper line is the receiver.
+  - That first deeper line is the target.
   - Subsequent same-indent siblings (at `indent + 2`) are method args of `.name`.
   - The line itself is closed for same-indent `.method` continuation until its child block ends.
 
@@ -463,13 +463,13 @@ Outer kinds produced:
 
 ```
 if. > @                               ← vertical bare-reversed, name @
-  cond                                ← receiver
+  cond                                ← target
   then                                ← method arg 1
   else                                ← method arg 2
 
-if. cond then else                    ← horizontal form, receiver=cond, args=then, else
+if. cond then else                    ← horizontal form, target=cond, args=then, else
 
-if. false 1:a 2:b > second            ← horizontal form, receiver=false (no binding per R-6.6.3),
+if. false 1:a 2:b > second            ← horizontal form, target=false (no binding per R-6.6.3),
                                       ← method args 1:a and 2:b (both bound)
 ```
 
@@ -480,7 +480,7 @@ Illegal:
 name. a b                             ← horizontal
   c                                   ← rejected: vertical continuation under horizontal reversed
 
-name. > @                             ← bare reversed waiting for receiver
+name. > @                             ← bare reversed waiting for target
   .other                              ← rejected: first deeper line starts with `.`
 ```
 
@@ -583,7 +583,7 @@ type-var  ::=  'A' | 'B' | 'C' | 'D' | 'E' | 'F'
 R-3.10.10. `sig` declares the atom's return type. A `NAME`/dotted form names a **concrete** forma (`/number`, `/bytes`, `/Q.org.eolang.number`). A tree names a concrete forma together with the types of its voids (`/Q.posix.status-return(Q.number,Q.string)`), under the rules of R-3.4.8. A `type-var` declares a **generic** return: a universally-quantified type variable scoped to the atom. Same letter ⇒ same type throughout that atom; distinct atoms are independent. The variable set is capped at `A`–`F` (six) for now; any other letter, or a multi-character uppercase-initial token, used where a variable is expected is rejected (`type variable must be one of A-F`). A return signature carries **no** trailing `?`: the optional marker is legal only on a void attribute (§3.4.8), so `/A?` and `/Q.a(Q.b)?` on a return are rejected (`optional marker ? is allowed only on a void attribute`). A bare `/Q` (root alone, no dot-name) is rejected, as are the other malformed sigs (bare `/`, trailing dot `/Q.`, sigs starting with `.`).
 R-3.10.11. Every `Q` root in a concrete `sig`, at its head and inside its brackets alike, is promoted to `Φ` in XMIR (the source→XMIR mapping table in §9.3 is the single source of truth for all Q→Φ / @→φ / ^→ρ promotions). A `type-var` is emitted **verbatim**: never `Φ`-promoted, never alias-expanded, never homed by `add-default-package` (§9.3).
 
-R-3.10.12. **File-local handles — `>> name`.** A `>>` auto-name suffix may carry an optional trailing `NAME`: a *file-local handle*. The object stays **anonymous** — it still receives its cactus `@name` (§9.2) and never enters the visible namespace — but `name` becomes a typeable alias for that cactus name, usable anywhere in the same `.eo` file (`resolve-local-names`, §9.2, rewrites references to the cactus name). So an anonymous helper can recurse by its handle or be reached from a sibling — unlike plain `> name`, which would expose `name` on the enclosing object's public surface. Accepted uniformly wherever bare `>>` is (bare formation, inline-phi formation, application, method continuation R-3.5, reversed dispatch R-3.8, compact tuple R-3.9, text block R-3.11.4, pipe R-3.14), but never on a vertical void (R-3.4.7), and a receiver bracket parameter carries one too, written `^name` (R-3.4.13), where the handle names the `ρ` void rather than a cactus one; `!` const stays allowed (`>>! name`), `/sig` stays forbidden (R-3.10.2). A handle declared twice within one enclosing formation is a compile-time error (`duplicate local name 'name'`), while two sibling formations may each declare a handle of the same name; a reference with no matching handle is left untouched for later scope resolution. See §9.2 for the emission and the `handle → cactus-name` rewrite.
+R-3.10.12. **File-local handles — `>> name`.** A `>>` auto-name suffix may carry an optional trailing `NAME`: a *file-local handle*. The object stays **anonymous** — it still receives its cactus `@name` (§9.2) and never enters the visible namespace — but `name` becomes a typeable alias for that cactus name, usable anywhere in the same `.eo` file (`resolve-local-names`, §9.2, rewrites references to the cactus name). So an anonymous helper can recurse by its handle or be reached from a sibling — unlike plain `> name`, which would expose `name` on the enclosing object's public surface. Accepted uniformly wherever bare `>>` is (bare formation, inline-phi formation, application, method continuation R-3.5, reversed dispatch R-3.8, compact tuple R-3.9, text block R-3.11.4, pipe R-3.14), but never on a vertical void (R-3.4.7), and a parent bracket parameter carries one too, written `^name` (R-3.4.13), where the handle names the `ρ` void rather than a cactus one; `!` const stays allowed (`>>! name`), `/sig` stays forbidden (R-3.10.2). A handle declared twice within one enclosing formation is a compile-time error (`duplicate local name 'name'`), while two sibling formations may each declare a handle of the same name; a reference with no matching handle is left untouched for later scope resolution. See §9.2 for the emission and the `handle → cactus-name` rewrite.
 
 A file-local handle (`>> name` or `^name`) that shares its name with a void or
 bound attribute of its declaring formation is a compile-time error
@@ -609,7 +609,7 @@ world
 
 R-3.12.1. After an object body in an argument position, `:label` may appear, setting the attribute the argument attaches to. Only a void can be filled this way, and since a void is hidden behind `v🌵` in canonical XMIR, so is the label (R-9.2.5).
 R-3.12.2. `:N` (digit) maps to `α0`, `α1`, … positional slot names.
-R-3.12.2a. `:^` is forbidden: dispatch fills the receiver the callee declares (R-3.4.11), so it cannot be filled by an argument binding. Use `y.lt x` to dispatch `lt` from `y` and bind `x` to its first non-receiver void.
+R-3.12.2a. `:^` is forbidden: dispatch fills the parent the callee declares (R-3.4.11), so it cannot be filled by an argument binding. Use `y.lt x` to dispatch `lt` from `y` and bind `x` to its first void other than the parent.
 R-3.12.3. Binding is forbidden inside formation context — plain children carry their name via the name suffix, not the binding (§6.2).
 R-3.12.4. Binding rules in same-indent groups (§6.6) apply.
 
@@ -798,7 +798,7 @@ R-3.17.4. **One, and last.** An expression has one alternative at most (`` an ex
 
 R-3.17.5. **A whole line, with no name.** The alternative line carries no name suffix (`` a `<T` alternative cannot carry a name ``), whether `> name`, `>>`, a test arrow or a named inline-phi; a bare `!` stays legal, as on any argument, since it names nothing. A same-indent `.method` after it is rejected (`` method continuation not allowed after a `<T` alternative ``), and so is a `<T` on a `.method` continuation line (`` a method continuation cannot be a `<T` alternative ``) or on a pipe line (`` a pipe cannot be a `<T` alternative ``): each would make something other than one whole line the alternative.
 
-R-3.17.6. **Not an argument.** The alternative takes no slot among the arguments of the expression it recovers. It carries no binding (`` a `<T` alternative cannot carry a binding ``), joins no argument group of R-6.6.2 and R-6.6.5, is neither counted by a compact tuple's `*N` nor put into its `Φ.tuple` (R-3.9.2), and cannot be the receiver of a reversed dispatch (`` a `<T` alternative cannot be the receiver of a reversed dispatch ``).
+R-3.17.6. **Not an argument.** The alternative takes no slot among the arguments of the expression it recovers. It carries no binding (`` a `<T` alternative cannot carry a binding ``), joins no argument group of R-6.6.2 and R-6.6.5, is neither counted by a compact tuple's `*N` nor put into its `Φ.tuple` (R-3.9.2), and cannot be the target of a reversed dispatch (`` a `<T` alternative cannot be the target of a reversed dispatch ``).
 
 R-3.17.7. **A name binds the whole recovered object.** The name suffix on the naming line of the expression recovered (§6.2) — `> name`, `>>`, `>> handle` and the `!` const marker — names the recovered object, not the raw expression, and so does a `:label` binding (§3.12) that fills a slot with the expression. So `scope >> value!` over `true <T` gives the handle `value` and the const marker to `Q.recovered scope true`, and `value` is `true` wherever it is read. An only-phi formation keeps its own name, since its φ is what is recovered.
 
@@ -854,7 +854,7 @@ Outer kind: **`vmethod`** (or `vapplication` if vapp args are attached after).
 
 ### 4.3 Reversed dispatch — vertical form
 
-See §3.8.3. The receiver and method args live as deeper-indent children. After the child block ends, the expression's outer kind remains **`bare-reversed`** but its openness transitions to `vertical-completed` (it may be wrapped by a same-indent `.method` per §6.1).
+See §3.8.3. The target and method args live as deeper-indent children. After the child block ends, the expression's outer kind remains **`bare-reversed`** but its openness transitions to `vertical-completed` (it may be wrapped by a same-indent `.method` per §6.1).
 
 ### 4.4 Compact tuple
 
@@ -929,7 +929,7 @@ Level {
   named?: bool                // true once a name suffix has been seen on the naming line
   start_line: int             // for error messages
   // kind-specific:
-  receiver_consumed?: bool    // for bare-reversed
+  target_consumed?: bool    // for bare-reversed
   compact_tuple_n: int        // for compact-tuple
   child_count: int            // for compact-tuple's count check
   // for cross-sibling validation:
@@ -981,12 +981,12 @@ R-5.2.4a. **PipeApplication same-indent line.** A `PipeApplication` line (§3.14
 **Step C — Deeper line.** If the top entry now has indent < `N`:
 
 R-5.2.5. If the line's kind is `MethodDispatch`: error `method continuation has no expression to attach to`.
-R-5.2.5a. If the line's kind is `PipeApplication`: error `a pipe must follow a named formation or another pipe` — a deeper-indent ("descending") pipe has no same-indent predecessor to apply to. A `.method` line at indent `N` requires a previous sibling expression at the same indent; a deeper-than-parent position has no such sibling. **This rule is the authoritative owner of the `.method`-as-deeper-line rejection**, including the bare-reversed-receiver edge case (a `.method` line as the first deeper child of a bare-reversed parent). R-5.2.9's "must not start with `.`" condition is enforced *via this rule*; R-5.2.9 itself only manages the `receiver_consumed?` flag.
+R-5.2.5a. If the line's kind is `PipeApplication`: error `a pipe must follow a named formation or another pipe` — a deeper-indent ("descending") pipe has no same-indent predecessor to apply to. A `.method` line at indent `N` requires a previous sibling expression at the same indent; a deeper-than-parent position has no such sibling. **This rule is the authoritative owner of the `.method`-as-deeper-line rejection**, including the bare-reversed-target edge case (a `.method` line as the first deeper child of a bare-reversed parent). R-5.2.9's "must not start with `.`" condition is enforced *via this rule*; R-5.2.9 itself only manages the `target_consumed?` flag.
 R-5.2.6. The previous top's openness must be `open`, unless the line is a `<T` alternative (R-3.17.3). If `vertical-completed` or `horizontal-completed`: error `unexpected deeper-indent line — previous expression is closed for children`. For an `identity-object`, report `the identity object takes no arguments` at the offending child's indent.
 R-5.2.7. `N` must equal `previous_top.indent + 2`. Otherwise: error `indent increased by more than one level`.
 R-5.2.7a. **Depth limit.** The stack must hold fewer than 256 entries, so that the pushed entry sits at level 256 at the deepest. Otherwise: error `object nested deeper than 256 levels`, and the block under the offending line is skipped as §7 prescribes. The limit guards the emitted tree, not the stack: the XSL chain behind the parser walks the tree recursively and dies on a few hundred levels with an overflow no caller can report, while the deepest object written in practice sits at level 41.
 R-5.2.8. Push a new entry. Its `parent_kind` is the previous top's `kind`.
-R-5.2.9. If `parent_kind = bare-reversed` and the previous top's `receiver_consumed?` is false: this deeper line is the receiver. (The line-starts-with-`.` rejection has already fired in R-5.2.5 if applicable; this rule only manages the `receiver_consumed?` flag.) Mark `receiver_consumed? = true` on the previous top.
+R-5.2.9. If `parent_kind = bare-reversed` and the previous top's `target_consumed?` is false: this deeper line is the target. (The line-starts-with-`.` rejection has already fired in R-5.2.5 if applicable; this rule only manages the `target_consumed?` flag.) Mark `target_consumed? = true` on the previous top.
 
 **Step D — Top-level line.** If the stack is empty (no entry at indent ≤ `N`):
 
@@ -999,7 +999,7 @@ R-5.2.11a. If the line's kind is `PipeApplication`: error `a pipe must follow a 
 When a level record is popped or replaced:
 
 R-5.3.1. **Naming check.** If `parent_kind = formation` or `parent_kind = top-level`, then `named?` must be true. Otherwise: error "object inside formation must have a name" at `start_line`.
-R-5.3.2. **Bare reversed completeness.** If `kind = bare-reversed` and `receiver_consumed? = false`: error "reversed dispatch missing receiver."
+R-5.3.2. **Bare reversed completeness.** If `kind = bare-reversed` and `target_consumed? = false`: error "reversed dispatch missing target."
 R-5.3.3. **Compact tuple count.** If `kind = compact-tuple` and `child_count < compact_tuple_n`: error "compact tuple requires at least N children, got `child_count`."
 R-5.3.4. **Atom body.** If the popped entry's `parent_is_atom?` is true, the popped entry's kind must be `bare-formation` **AND** its name-suffix form must be a test attribute (`+>` or `->`) (R-6.3.1). Otherwise: error `atom may contain only test attributes`. (`+>` is a name-suffix variant, not a property of the kind itself; this rule checks both fields.) Note: even when this check passes, the `+>` child must additionally satisfy the depth constraint of R-6.3.3 (verified separately by R-5.3.5); a `+>` child of a *nested* atom fails R-5.3.5 because tests are legal only at indent 2 of a top-level object.
 
@@ -1202,7 +1202,7 @@ Illegal:
 
 R-6.6.1. A binding `:name` (or `:N`) names the attribute slot the argument attaches to. Without a binding, args attach by positional index.
 R-6.6.2. **One binding kind per group.** Within a same-indent group of application arguments, the arguments are all unbound (`foo 1 2`), all bound by slot number (`foo 1:0 2:1`), or all bound by name (`foo 1:a 2:b`). A group that mixes bound and unbound arguments is rejected as not all-or-nothing, and a group that mixes slot numbers and names is rejected as well. Every binding label is one of the two bound kinds, since §3.12 rejects any other label and R-3.12.2a rejects `:^`. A vertical argument whose chain goes on in same-indent `.method` lines takes its binding from the last link (R-6.6.4).
-R-6.6.3. **Receiver exclusion.** The receiver of a reversed dispatch is the dispatch target, not an argument, and cannot carry a binding. The remaining args of the dispatch form a normal application-arg group governed by R-6.6.2 and R-6.6.5.
+R-6.6.3. **Target exclusion.** The first object of a reversed dispatch is the dispatch target, not an argument, and cannot carry a binding. The remaining args of the dispatch form a normal application-arg group governed by R-6.6.2 and R-6.6.5.
 R-6.6.4. Inline binding on a method dispatch is legal only when that method is the **last** in its chain.
 R-6.6.5. **No label twice.** Within a same-indent group of application arguments, each binding label appears at most once, whether it is a name (`foo 1:a 2:a`) or a slot number (`foo 1:0 2:1 3:0`). The error points at the second occurrence.
 R-6.6.6. **Star tuple elements have no bindings.** An element of a `*` tuple cannot carry `:name` or `:N`; its position is determined by its order. `stars-to-tuples` reports `star tuple elements cannot carry argument bindings` at the element's source line. A binding on the tuple itself when passed as an argument, or on an argument of an application inside an element, remains legal.
@@ -1212,7 +1212,7 @@ Examples:
 
 ```
 if. true x y                              ← legal: all unbound
-if. true x:a y:b                          ← legal: receiver unbound, args all bound
+if. true x:a y:b                          ← legal: target unbound, args all bound
 foo a:1 b:2                               ← legal: all bound by slot number
 foo a:x b:y                               ← legal: all bound by name
 foo a b                                   ← legal: all unbound
@@ -1222,7 +1222,7 @@ Illegal:
 
 ```
 foo a:1 b                                 ← rejected: mixed binding
-if. true:a x y                            ← rejected: receiver carries binding
+if. true:a x y                            ← rejected: target carries binding
 if. true x:a y                            ← rejected: args mixed
 foo a:0 b:y                               ← rejected: slot number beside a name
 foo a:x b:x                               ← rejected: label x bound twice
@@ -1260,7 +1260,7 @@ When line 3 fails, line 2's transitions (push, close `bar > a`'s slot, etc.) hav
 
 After the main loop completes:
 
-R-8.1. Pop all stack entries and run close-time checks (§5.3). **If any close-time check fails**, emit an `<error>` element per R-9.6 and continue popping the remaining entries — one failure does not abort the EOF sweep. This is where `reversed dispatch missing receiver` (R-5.3.2), `object inside formation must have a name` (R-5.3.1), `atom may contain only test attributes` (R-5.3.4), and `compact tuple requires at least N children` (R-5.3.3) typically surface for the outermost open expressions.
+R-8.1. Pop all stack entries and run close-time checks (§5.3). **If any close-time check fails**, emit an `<error>` element per R-9.6 and continue popping the remaining entries — one failure does not abort the EOF sweep. This is where `reversed dispatch missing target` (R-5.3.2), `object inside formation must have a name` (R-5.3.1), `atom may contain only test attributes` (R-5.3.4), and `compact tuple requires at least N children` (R-5.3.3) typically surface for the outermost open expressions.
 R-8.2. Report any unclosed text block.
 R-8.3. Flush a top comment block still pending in a comment-only file into `/object/comments` (§9.5).
 R-8.4. Report excessive trailing blank lines (>1).
@@ -1279,11 +1279,11 @@ R-9.0.1. **There is no separate wrapper element.** `<o>` is the only element kin
 
 R-9.0.2. **Head-with-args constructs** (`happlication`, `vapplication`, `bare-reversed`, `reversed-with-hargs`, `compact-tuple`) emit a single `<o>` whose `@base` is the head's reference (or, when the head is itself a method-dispatch chain, the `<o>` of the *last link* of that chain — see R-9.0.3 below). Arguments appear as direct children of that `<o>` in source order. The head is NOT an additional sibling under some outer wrapper — it IS the outer `<o>` (modulo the chain-head case).
 
-R-9.0.3. **Method-dispatch chains** (`hmethod` and `vmethod`/`vmethod-with-hargs`) are emitted **flat**: each chain link is a *separate* `<o>` carrying `@method=""` (empty value) and `@base='.<methodname>'`. The receiver of the chain emits as a preceding sibling under the same parent; the method links follow as siblings, in source order. The chain's outermost user-given name attaches to the **last** link's `<o>`. For **vmethod** chains specifically, R-6.2.3 also allows optional intermediate names: when an intermediate `.method` line carries its own `> name` suffix, that name attaches to the corresponding link's `<o>`. For **hmethod** (single-line) chains, intermediate names are not syntactically available — only the trailing link of the line can carry the line's name suffix. The flat-siblings form is the parser's output; the downstream XSL pass `wrap-method-calls.xsl` folds these flat siblings into a nested form for canonical XMIR. *That folding is outside the parser's contract* — this spec describes only the parser's flat output. R-9.4.1 reiterates that `@method` is the intermediate marker carrying this contract.
+R-9.0.3. **Method-dispatch chains** (`hmethod` and `vmethod`/`vmethod-with-hargs`) are emitted **flat**: each chain link is a *separate* `<o>` carrying `@method=""` (empty value) and `@base='.<methodname>'`. The target of the chain emits as a preceding sibling under the same parent; the method links follow as siblings, in source order. The chain's outermost user-given name attaches to the **last** link's `<o>`. For **vmethod** chains specifically, R-6.2.3 also allows optional intermediate names: when an intermediate `.method` line carries its own `> name` suffix, that name attaches to the corresponding link's `<o>`. For **hmethod** (single-line) chains, intermediate names are not syntactically available — only the trailing link of the line can carry the line's name suffix. The flat-siblings form is the parser's output; the downstream XSL pass `wrap-method-calls.xsl` folds these flat siblings into a nested form for canonical XMIR. *That folding is outside the parser's contract* — this spec describes only the parser's flat output. R-9.4.1 reiterates that `@method` is the intermediate marker carrying this contract.
 
 R-9.0.3.1. **Chained head with horizontal args.** When an `happlication` (or `vapplication`, etc.) has a method-dispatch chain as its head (e.g., `foo.bar 42 "x"`), the head's chain links expand per R-9.0.3 as flat siblings. The horizontal args of the happlication become **children of the chain's last link `<o>`**, in source order — *not* further flat siblings. This matches the `vmethod-with-hargs` emission shape (R-9.4.2), so the same logical construct (chain + hargs) has one canonical pre-fold form regardless of whether the chain is horizontal or vertical. The user-given name of the whole happlication attaches to the chain's last link `<o>`.
 
-R-9.0.3.2. **Top-level hmethod expression.** A top-level `hmethod` expression (e.g., `foo.bar > x` as the entire program — `foo` is the receiver, `.bar` is the method link) emits multiple top-level sibling `<o>`s under the program root, one per chain segment, per R-9.0.3. The source-level "one expression" maps to multiple flat XMIR elements until `wrap-method-calls.xsl` folds them. (A line *starting* with `.method` at top level is forbidden by R-5.2.10; this rule covers only chains whose lead segment is an identifier.)
+R-9.0.3.2. **Top-level hmethod expression.** A top-level `hmethod` expression (e.g., `foo.bar > x` as the entire program — `foo` is the target, `.bar` is the method link) emits multiple top-level sibling `<o>`s under the program root, one per chain segment, per R-9.0.3. The source-level "one expression" maps to multiple flat XMIR elements until `wrap-method-calls.xsl` folds them. (A line *starting* with `.method` at top level is forbidden by R-5.2.10; this rule covers only chains whose lead segment is an identifier.)
 
 **Naming-check note for top-level chains.** R-5.3.1 requires top-level objects (parent_kind = top-level) to be named. The naming check operates on the **level record** (one per source line, §5.1), not on every emitted `<o>`. A top-level hmethod line has *one* level record with `named?=true` if the line carries `> name` (or `>>`). The fact that emission produces multiple flat sibling `<o>`s — only the last of which carries the `@name` attribute — does not multiply the naming requirement. R-5.3.1 is satisfied by the single level record's `named?` flag.
 
@@ -1291,7 +1291,7 @@ Example (`bar > x` containing `baz.m > y`):
 
 ```xml
 <o name="x" base="bar" line="2" pos="2">
-  <o base="baz" line="3" pos="4"/>                     <- receiver, flat sibling
+  <o base="baz" line="3" pos="4"/>                     <- target, flat sibling
   <o name="y" base=".m" method="" line="3" pos="7"/>   <- method link, flat sibling, carries the name
 </o>
 ```
@@ -1330,7 +1330,7 @@ Emits:
 
 R-9.1.5. Every `<o>` in canonical parser output carries a `@loc` **graph locator** — the object's address in the global object graph, anchored at the program root `Φ`. Unlike `@line`/`@pos`, which move whenever the source is reformatted, the locator is stable across edits that preserve graph shape, so external tooling (type-inference sidecars, coverage, IDE indexes) can key on it by identity (#5742). It is produced by the `set-locators` canonical pass, the final step of the parse pipeline, which walks each object up to the root. It runs after `hide-voids` (R-9.2.5), so a hidden void and a named binding carry the `v🌵` name in their locators (`Φ.foo.v🌵x`), the same as the φ path to them.
 
-R-9.1.6. The locator is `Φ`, then the `+package` tail if present, then one dot-separated segment per graph level, chosen as: a named attribute contributes its `@name`, which for a hidden void is its `v🌵` name (R-9.2.5); the `@` decoratee contributes `φ`; the receiver of a reversed dispatch (parent `@base` starting with `.`, and no preceding sibling) contributes `ρ`; any other anonymous child contributes `αN`, where `N` is its argument index among its siblings. The grammar is the `locator` simple type of `XMIR.xsd` (`Φ(\.(ρ|φ|α[0-9]+|[a-z]\S*))*`). Name uniqueness within a scope guarantees locator uniqueness; only the positional `αN` segments shift under structural edits.
+R-9.1.6. The locator is `Φ`, then the `+package` tail if present, then one dot-separated segment per graph level, chosen as: a named attribute contributes its `@name`, which for a hidden void is its `v🌵` name (R-9.2.5); the `@` decoratee contributes `φ`; the dispatch target of a reversed dispatch (enclosing `@base` starting with `.`, and no preceding sibling) contributes `ρ`; any other anonymous child contributes `αN`, where `N` is its argument index among its siblings. The grammar is the `locator` simple type of `XMIR.xsd` (`Φ(\.(ρ|φ|α[0-9]+|[a-z]\S*))*`). Name uniqueness within a scope guarantees locator uniqueness; only the positional `αN` segments shift under structural edits.
 
 Example: for `[] > foo` with body `42 > @`, `foo` emits `@loc="Φ.foo"`, its `@` decoratee `@loc="Φ.foo.φ"`, and the number's argument `@loc="Φ.foo.φ.α0"`.
 
@@ -1348,7 +1348,7 @@ R-9.2.2. The cactus 🌵 is reserved — it is excluded from the `NAME` token (�
 
 Example: a `>>` suffix on a line indented 5 columns at `line=12` emits `@name="a🌵12-5"`.
 
-R-9.2.3. **File-local handles (R-3.10.12).** A `>> name` suffix emits the object with its cactus `@name` **and** a `@local="name"` marker; references stay as plain `<o base='name'>`. The first-pass `resolve-local-names` reshape (right after `wrap-applications`, before `build-fqns`) collects the per-file `@local → @name` table and rewrites every `@base` equal to a handle into the matching cactus `@name`; a handle declared twice is reported there as a `resolve-local-names` check error. A reference may also name the scope of the handle instead of leaving it to that search: `$.name` binds to the handle of the innermost formation, `^.name` (one more `^` per level) to a formation further out, and `bar.name` to the enclosing formation called `bar`, which is how a helper reaches its own handle through the object that declares it. The `@local` marker is **kept** on the declaring object so that the readable handle can be recovered from the otherwise-synthetic cactus name — in particular by the printer, which prints an object that survives to the output, such as a recursive helper or a pipe, back under its handle rather than a `vL_P` placeholder (#5563). Downstream compilation passes reference the reserved cactus name and ignore the marker. A receiver written `^name` (R-3.4.13) puts the same marker on its `ρ` void, which keeps the name `ρ`: the rewrite turns `name` into `ρ`, behind the `ρ` hops that reach the declaring formation from a nested one, and the printer turns the hop that leaves the declaring formation back into `name`.
+R-9.2.3. **File-local handles (R-3.10.12).** A `>> name` suffix emits the object with its cactus `@name` **and** a `@local="name"` marker; references stay as plain `<o base='name'>`. The first-pass `resolve-local-names` reshape (right after `wrap-applications`, before `build-fqns`) collects the per-file `@local → @name` table and rewrites every `@base` equal to a handle into the matching cactus `@name`; a handle declared twice is reported there as a `resolve-local-names` check error. A reference may also name the scope of the handle instead of leaving it to that search: `$.name` binds to the handle of the innermost formation, `^.name` (one more `^` per level) to a formation further out, and `bar.name` to the enclosing formation called `bar`, which is how a helper reaches its own handle through the object that declares it. The `@local` marker is **kept** on the declaring object so that the readable handle can be recovered from the otherwise-synthetic cactus name — in particular by the printer, which prints an object that survives to the output, such as a recursive helper or a pipe, back under its handle rather than a `vL_P` placeholder (#5563). Downstream compilation passes reference the reserved cactus name and ignore the marker. A parent written `^name` (R-3.4.13) puts the same marker on its `ρ` void, which keeps the name `ρ`: the rewrite turns `name` into `ρ`, behind the `ρ` hops that reach the declaring formation from a nested one, and the printer turns the hop that leaves the declaring formation back into `name`.
 
 R-9.2.4. **Scope resolution adds no hops.** The `build-fqns` reshape that follows resolves a bare `<o base='name'>` against the formation it sits in: a name that formation owns becomes `ξ.name`, a name the file's own package owns becomes `Φ.<package>.name`, and a name nothing in scope owns is left for `add-default-package` to home into `Φ`. A name owned by an *enclosing* formation is none of those — it is reported (`The "name" object is declared in an enclosing scope, write it as "^.name"`), because the `^.` hops that reach it are the author's to write. The one name this does not apply to is a cactus one, which no author writes: it is what a `>>` handle resolves to (R-9.2.3), and the handle is spelled bare wherever the file reads it, so the hops that reach it are still inserted here.
 
@@ -1357,14 +1357,14 @@ R-9.2.5. **Hidden voids (`v🌵`).** A void can be filled by name from outside i
 | What | Before | After |
 | --- | --- | --- |
 | A void of a formation | `<o name='x' base='∅'/>` | `<o name='v🌵x' base='∅'/>` |
-| An own read of that void | `@base='ξ.x'`, `'ξ.ρ.x'`, `'ξ.ρ.ρ.x.plus'`, or `'.x'` on a receiver made of `ξ` and `.ρ` hops | `@base='ξ.v🌵x'`, `'ξ.ρ.v🌵x'`, `'ξ.ρ.ρ.v🌵x.plus'`, or `'.v🌵x'` |
+| An own read of that void | `@base='ξ.x'`, `'ξ.ρ.x'`, `'ξ.ρ.ρ.x.plus'`, or `'.x'` on a target made of `ξ` and `.ρ` hops | `@base='ξ.v🌵x'`, `'ξ.ρ.v🌵x'`, `'ξ.ρ.ρ.v🌵x.plus'`, or `'.v🌵x'` |
 | A named binding | `@as='x'` | `@as='v🌵x'` |
 
-An own read is a path that starts at `ξ` and goes only through `ρ` hops, so `x`, `$.x`, `^.x` and `^.^.x` are all own reads, and so is `me.x` under a receiver written `^me` (R-3.4.13), since `resolve-local-names` has already turned `me` into a `ρ` hop (R-9.2.3). Each `ρ` hop climbs to the nearest enclosing formation, and the path's first name is renamed only when it is a void of the formation the path lands in; a path that climbs above the top of the file is left alone. Only that first name is renamed: in `ξ.v🌵x.plus` the `plus` is read from the value of `x`. A named binding only ever fills a void, so its label is renamed without looking up the void it fills, while a positional `αN` label stays as it is.
+An own read is a path that starts at `ξ` and goes only through `ρ` hops, so `x`, `$.x`, `^.x` and `^.^.x` are all own reads, and so is `me.x` under a parent written `^me` (R-3.4.13), since `resolve-local-names` has already turned `me` into a `ρ` hop (R-9.2.3). Each `ρ` hop climbs to the nearest enclosing formation, and the path's first name is renamed only when it is a void of the formation the path lands in; a path that climbs above the top of the file is left alone. Only that first name is renamed: in `ξ.v🌵x.plus` the `plus` is read from the value of `x`. A named binding only ever fills a void, so its label is renamed without looking up the void it fills, while a positional `αN` label stays as it is.
 
-An outside read (`bar.x`, `y.x`, `(foo 5).x`) is not renamed. It finds no attribute `x` and fails at run time the way a typo does, and since the cactus is excluded from `NAME` (R-9.2.2), no source can spell `bar.v🌵x` either. Two names are never renamed: the `φ` void (`[@] > number`), because reads go through it on purpose, and the `ρ` receiver (R-3.4.11), which a dispatch looks up by name. The prefix goes in front of the name because passes spot compiler-made names by their first two characters (`a🌵`, `p🌵`, `n🌵`), and a void `p` marked at its end would pass for a test.
+An outside read (`bar.x`, `y.x`, `(foo 5).x`) is not renamed. It finds no attribute `x` and fails at run time the way a typo does, and since the cactus is excluded from `NAME` (R-9.2.2), no source can spell `bar.v🌵x` either. Two names are never renamed: the `φ` void (`[@] > number`), because reads go through it on purpose, and the `ρ` parent (R-3.4.11), which a dispatch looks up by name. The prefix goes in front of the name because passes spot compiler-made names by their first two characters (`a🌵`, `p🌵`, `n🌵`), and a void `p` marked at its end would pass for a test.
 
-What the pass writes is final: nothing renames a name after the parser, so every name stays the last segment of its locator. A void can be read only in the file that declares it. A member of a package, like `range/naturals.eo` of `range`, is a file of its own, so it reads its object from outside, through getters: `range` declares the voids `origin` and `limit` and gives them out as `start` and `end`, and `naturals` reads them as `span.start` and `span.end`. When a member reads through its receiver, the read climbs above the top of the member's file, so the pass leaves it as written. The build later puts the members inside their object (the `merge` step) and renames nothing there, so a member that reads a void `x` of its object finds no attribute `x` and fails at run time, like any read from outside. The printer takes the prefix off again before anything else (R-9.2.6).
+What the pass writes is final: nothing renames a name after the parser, so every name stays the last segment of its locator. A void can be read only in the file that declares it. A member of a package, like `range/naturals.eo` of `range`, is a file of its own, so it reads its object from outside, through getters: `range` declares the voids `origin` and `limit` and gives them out as `start` and `end`, and `naturals` reads them as `span.start` and `span.end`. When a member reads through its parent, the read climbs above the top of the member's file, so the pass leaves it as written. The build later puts the members inside their object (the `merge` step) and renames nothing there, so a member that reads a void `x` of its object finds no attribute `x` and fails at run time, like any read from outside. The printer takes the prefix off again before anything else (R-9.2.6).
 
 R-9.2.6. **Printing hidden voids.** The printer's `show-voids` pass strips `v🌵` from void names, from own reads and from named bindings, so a parsed program prints back the way it was written. A formation that holds a filled hidden void, like the simplified `⟦ v🌵x ↦ 5, value ↦ ξ.v🌵x ⟧`, prints as a formation with the void `x` and the named fill `5:x`. Any other read of a `v🌵` name reads a void from outside, which EO cannot express, so the printer stops with an error that names the reference and its locator.
 
@@ -1373,7 +1373,7 @@ R-9.2.6. **Printing hidden voids.** The printer's `show-voids` pass strips `v�
 | Source token | XMIR character | Used as |
 | --- | --- | --- |
 | `@` (PHI) | `φ` | `@name='φ'` for the @-attribute |
-| `^` (RHO) | `ρ` | `@base='ρ'` for parent reference; `@name='ρ'` for the receiver void (R-3.4.11), with `@local='name'` when written `^name` (R-3.4.13); `:^` argument bindings are forbidden (R-3.12.2a) |
+| `^` (RHO) | `ρ` | `@base='ρ'` for parent reference; `@name='ρ'` for the parent void (R-3.4.11), with `@local='name'` when written `^name` (R-3.4.13); `:^` argument bindings are forbidden (R-3.12.2a) |
 | `Q` (ROOT) | `Φ` | `@base='Φ...'` for root-rooted FQNs |
 | `$` (XI) | `ξ` | `@base='ξ'` for self reference |
 | `T` (TERM) | `⊥` | `@base='⊥'` for the terminator term |
@@ -1381,7 +1381,7 @@ R-9.2.6. **Printing hidden voids.** The printer's `show-voids` pass strips `v�
 | `Q` root of every name in a type (R-3.4.8) | `Φ` | `@atom`, `@type`, `@args`: `/Q.a(Q.b)` emits `Φ.a(Φ.b)` |
 | generic type variable `A`–`F` | (verbatim) | `@atom`, `@type`, `@args` member — never `Φ`-promoted or alias-expanded (§3.10.11) |
 
-R-9.3.1. **Name suffix.** The table above also governs the `> name` suffix (§3.10): the name reaches `@name` verbatim, with `@` as the single exception — it reaches it as `φ`. So `42 > @` binds the decoratee of the formation it sits in, not an attribute spelled `@`. The `^` receiver has no suffix form at all, since only a void may declare it (R-3.4.11), and the `>>` cactus auto-name (§9.2), the `v🌵` prefix of a hidden void (R-9.2.5) and the `p🌵` and `n🌵` test prefixes (§9.4) are generated rather than mapped.
+R-9.3.1. **Name suffix.** The table above also governs the `> name` suffix (§3.10): the name reaches `@name` verbatim, with `@` as the single exception — it reaches it as `φ`. So `42 > @` binds the decoratee of the formation it sits in, not an attribute spelled `@`. The `^` parent has no suffix form at all, since only a void may declare it (R-3.4.11), and the `>>` cactus auto-name (§9.2), the `v🌵` prefix of a hidden void (R-9.2.5) and the `p🌵` and `n🌵` test prefixes (§9.4) are generated rather than mapped.
 
 ### 9.4 Per-construct attribute emission
 
@@ -1411,14 +1411,14 @@ For each outer kind, this table fixes the order of `<o>` children inside its emi
 | Outer kind | Children in this order |
 | --- | --- |
 | `head` | none (single self-contained `<o>` carrying `@base`). |
-| `hmethod` (single line, 0 hargs) | Emits a **sequence of sibling `<o>`s** under the enclosing parent: (1) the receiver of the chain as the first sibling; (2) one `<o base='.<methodname>' method=''>` per `.method` segment, in source order. Because the whole chain lives on **one source line**, only the last `.method` segment can carry a name suffix (the line's `> name`); intermediate segments on the same line have no syntactic place for their own name. (The intermediate-names provision of R-6.2.3 applies only to `vmethod` chains, where each `.method` is on its own line.) See R-9.0.3 for the convention. |
+| `hmethod` (single line, 0 hargs) | Emits a **sequence of sibling `<o>`s** under the enclosing parent: (1) the target of the chain as the first sibling; (2) one `<o base='.<methodname>' method=''>` per `.method` segment, in source order. Because the whole chain lives on **one source line**, only the last `.method` segment can carry a name suffix (the line's `> name`); intermediate segments on the same line have no syntactic place for their own name. (The intermediate-names provision of R-6.2.3 applies only to `vmethod` chains, where each `.method` is on its own line.) See R-9.0.3 for the convention. |
 | `happlication`, `vapplication` | The outer `<o>` carries `@base = head reference` (or, for chained heads, the last link's `<o>` is the outer one — R-9.0.3.1). Arguments emit as direct children of that `<o>` in source order. |
 | `bare-formation` | (1) void params from the `[...]` head, in source order; (2) all body children — plain, master, and `+>` / `->` test attributes — in source order as they appear in the body. The parser does **not** reorder children by category; the category distinction in §1.3 is about role and naming requirements, not emission order. |
 | `inline-phi-formation` | (1) void params from `> [params]` in source order; (2) the LHS expression as a single child with `@name='φ'`. When the LHS has no horizontal args this `φ` `<o>` stays open, and deeper-indent lines emit inside it as its vertical arguments (`@as='αN'`, per `vapplication`); at close time the φ `<o>` and the formation `<o>` are both closed. When the LHS has horizontal args the φ is closed at emit time and the line accepts no children (R-6.1.1). The formation's other attribute slots stay empty — its only bound attribute is `φ` — so an argument may not carry a name suffix (R-5.3.6). |
 | Atom (formation + `/sig`) | (1) void params in source order; (2) `<o name='λ' atom='<sig>'/>` marker; (3) test attributes (`+>` / `->`) in source order |
-| `bare-reversed` (vertical) | (1) the receiver's `<o>` first; (2) each method-arg `<o>` in source order |
-| `reversed-with-hargs` | same as `bare-reversed` — receiver first, args in source order |
-| `vmethod`, `vmethod-with-hargs` | Same shape as `hmethod` (R-9.0.3): the chain emits as **flat siblings** under the enclosing parent — the receiver first, then one `<o base='.<methodname>' method=''>` per `.method` continuation line in source order. The chain's outermost user-given name attaches to the last link. For `vmethod-with-hargs`, any horizontal args on the final `.method` line appear as children of that final link's `<o>`, in source order. Intermediate optional names (R-6.2.3) attach to their respective link `<o>`s. (Downstream `wrap-method-calls.xsl` folds the flat siblings into nested form — outside the parser's contract.) |
+| `bare-reversed` (vertical) | (1) the target's `<o>` first; (2) each method-arg `<o>` in source order |
+| `reversed-with-hargs` | same as `bare-reversed` — target first, args in source order |
+| `vmethod`, `vmethod-with-hargs` | Same shape as `hmethod` (R-9.0.3): the chain emits as **flat siblings** under the enclosing parent — the target first, then one `<o base='.<methodname>' method=''>` per `.method` continuation line in source order. The chain's outermost user-given name attaches to the last link. For `vmethod-with-hargs`, any horizontal args on the final `.method` line appear as children of that final link's `<o>`, in source order. Intermediate optional names (R-6.2.3) attach to their respective link `<o>`s. (Downstream `wrap-method-calls.xsl` folds the flat siblings into nested form — outside the parser's contract.) |
 | `compact-tuple` | The outer `<o>` carries `@base = head reference`. Children, in order: (1) the first `N` partitioned children as direct positional args in source order; (2) a synthesised `<o base='Φ.tuple' star=''>` as the **last** child, containing the remaining children in source order (R-3.9.2). |
 | `*` (STAR) as head of any kind (`head`, `happlication`, `vapplication`) | When `*` is the head token, the outer `<o>` carries `@base='Φ.tuple'` and `@star=''` regardless of which outer kind the line forms (head alone, happlication with hargs, vapplication with deeper-indent args). The arguments — whether horizontal (`* x y z`) or vertical (the line `*` followed by deeper children) — become direct children of that `<o>` in source order. This emission shape **overrides** the default head emission for `*`-headed lines; the kind classification (head / happlication / vapplication) governs cross-line behaviour but not the head's `@base`. |
 | `text-block` | none (the literal text is the `<o>`'s value) |
@@ -1518,15 +1518,15 @@ R-9.9.1. Every error condition in this spec has a single canonical text — **in
 | Control character inside a meta part (R-3.2.4) | `control character is not allowed in a meta` |
 | Atom containing non-test child | `atom may contain only test attributes` |
 | `+>` outside indent 2 of top level | `test attribute legal only as direct child of top-level object` |
-| Bare reversed dispatch missing receiver | `reversed dispatch missing receiver` |
-| Bare reversed dispatch receiver starts with `.` | `reversed dispatch receiver must not begin with dot` |
+| Bare reversed dispatch missing target | `reversed dispatch missing target` |
+| Bare reversed dispatch target starts with `.` | `reversed dispatch target must not begin with dot` |
 | Compact tuple `*N` with N > children | `compact tuple requires at least N children, got K` (N and K substituted) |
 | Bound and unbound args mixed in arg group (R-6.6.2) | `argument bindings must be all-or-nothing` |
 | Slot numbers and names mixed in arg group (R-6.6.2) | `argument bindings must not mix slot numbers and names` |
 | Binding label repeated in arg group (R-6.6.5) | `duplicate argument binding '<label>'` (label substituted) |
 | Binding on a star tuple element (R-6.6.6) | `star tuple elements cannot carry argument bindings` |
 | Binding on a plain child of a formation or top level (R-3.12.3) | `binding allowed only in argument position` |
-| Receiver carrying binding | `reversed-dispatch receiver cannot carry a binding` |
+| Target carrying binding | `reversed-dispatch target cannot carry a binding` |
 | Inline binding on non-last method in chain | `inline binding allowed only on the last method in a chain` |
 | Binding label (§3.12) that is neither a NAME-initial label nor a plain slot number | `binding label "<label>" must be a name or a slot number` (label substituted) |
 | Comment not on top of the file | `comment is allowed only on top of the file, before metas` |
@@ -1596,7 +1596,7 @@ R-9.9.1. Every error condition in this spec has a single canonical text — **in
 | `+alias` target with a segment that is not a `NAME` token (R-3.2.3) | `'+alias' target must be made of object names` |
 | `?` line whose suffix is not a name, such as an auto-name `>>` or a test arrow, or carries `!` (R-3.4.7) | `` a void attribute must be written as `? > name` `` |
 | `?` line whose parent is not a formation (R-3.4.7) | `a void attribute is legal only as a direct child of a formation` |
-| `> ^` written on a line that is not a `?` void attribute (R-3.4.11) | `only a void attribute can declare the receiver ^` |
+| `> ^` written on a line that is not a `?` void attribute (R-3.4.11) | `only a void attribute can declare the parent ^` |
 | `?` void attribute declared below a non-void attribute (R-3.4.9) | `a void attribute must be declared above all other attributes` |
 | Void type annotation `/` with no type after it (R-3.4.8) | `a void type annotation requires a type` |
 | Void type annotation whose type is not a dotted path of `NAME` tokens (R-3.4.8) | `type must be a dotted path of NAME tokens` |
@@ -1613,7 +1613,7 @@ R-9.9.1. Every error condition in this spec has a single canonical text — **in
 | Compact tuple marker that is not `*` (§3.9) | `` compact tuple marker must start with `*` `` |
 | Compact tuple count wider than a signed 32-bit value (§3.9) | `compact tuple count is too large` |
 | `.method` line whose body does not open with a dot (§3.5) | `method continuation must start with a dot` |
-| Reversed dispatch whose receiver is not followed by a dot (§3.8) | `reversed dispatch must end with a dot` |
+| Reversed dispatch whose target is not followed by a dot (§3.8) | `reversed dispatch must end with a dot` |
 | Pipe line whose `\|` is glued to the argument list or suffix that follows it (§3.14) | `` a pipe `\|` must be followed by a space before its arguments `` |
 | Test attribute on a pipe application (§3.14) | `a pipe application cannot declare a test attribute` |
 | Pipe whose predecessor is missing, unnamed, or not a formation or pipe (§3.14) | `a pipe must follow a named formation or another pipe` |
@@ -1641,7 +1641,7 @@ R-9.9.1. Every error condition in this spec has a single canonical text — **in
 | `<T` on a `.method` continuation line (R-3.17.5) | `` a method continuation cannot be a `<T` alternative `` |
 | `<T` on a pipe line (R-3.17.5) | `` a pipe cannot be a `<T` alternative `` |
 | Binding on a `<T` line (R-3.17.6) | `` a `<T` alternative cannot carry a binding `` |
-| `<T` line as the receiver of a reversed dispatch (R-3.17.6) | `` a `<T` alternative cannot be the receiver of a reversed dispatch `` |
+| `<T` line as the target of a reversed dispatch (R-3.17.6) | `` a `<T` alternative cannot be the target of a reversed dispatch `` |
 | Unicode escape naming a lone surrogate (§9.7) | `unicode escape \u<XXXX> is a lone surrogate, not a valid standalone codepoint` (codepoint substituted) |
 
 R-9.9.2. The position prefix `[L:P]` (with L = line, P = pos) is prepended to every error message before insertion into the `<error>` element body. Conventions: 1-indexed line, 0-indexed pos.
@@ -1660,7 +1660,7 @@ R-9.9.3. New error conditions added to the spec must extend this table with a ca
 | `hmethod` | 1 line | yes (if 0 hargs) | yes (after) | `x.y.z` chained dispatch with 0 hargs only |
 | `happlication` | 1 line | **no** | **no** | head + ≥1 horizontal args. Subsumes "hmethod with hargs" (the chained head doesn't change the outer kind). |
 | `bare-formation` | 1 line + body | yes (body) | yes (after) | `[params] [> name]` |
-| `bare-reversed` | 1 line + body | yes (receiver+args) | yes (after) | `name.` vertical form |
+| `bare-reversed` | 1 line + body | yes (target+args) | yes (after) | `name.` vertical form |
 | `reversed-with-hargs` | 1 line | **no** | **no** | `name. arg1 arg2…` |
 | `compact-tuple` | 1 line + body | yes (tuple+direct args) | yes (after) | `head *N` |
 | `inline-phi-formation` | 1 line (+ body if bare φ) | yes if φ has 0 hargs (φ's vertical args); **no** if φ has hargs | **no** | `expr > [params] > name`; a bare φ opens for a vertical-argument block (§4.5), and its arguments may not be named (R-5.3.6) |
@@ -1785,10 +1785,10 @@ Line-by-line classification highlights:
 | --- | --- | --- | --- |
 | `[args] > main` | Formation | bare-formation | top-level master |
 | `  [y] > leap` | Formation | bare-formation | master child of `main`, named `leap` (R-1.3) |
-| `    or. > @` | ReversedDispatch | bare-reversed | vertical form, named `@`; opens block awaiting receiver + args |
-| `      and.` | ReversedDispatch | bare-reversed | first deeper child = receiver of `or.`'s outer arg (R-5.2.8); itself opens nested receiver block |
-| `        eq. (mod. y 4) 0` | ReversedDispatch | reversed-with-hargs | **horizontal** form: receiver = `(mod. y 4)` (paren group), method arg = `0`. Line is horizontally-completed (R-6.1.1) |
-| `        not. (eq. (mod. y 100) 0)` | ReversedDispatch | reversed-with-hargs | horizontal form, single arg (the receiver) — `.not` is a unary method |
+| `    or. > @` | ReversedDispatch | bare-reversed | vertical form, named `@`; opens block awaiting target + args |
+| `      and.` | ReversedDispatch | bare-reversed | first deeper child = target of `or.`'s outer arg (R-5.2.8); itself opens nested target block |
+| `        eq. (mod. y 4) 0` | ReversedDispatch | reversed-with-hargs | **horizontal** form: target = `(mod. y 4)` (paren group), method arg = `0`. Line is horizontally-completed (R-6.1.1) |
+| `        not. (eq. (mod. y 100) 0)` | ReversedDispatch | reversed-with-hargs | horizontal form, single arg (the target) — `.not` is a unary method |
 | `      eq. (mod. y 400) 0` | ReversedDispatch | reversed-with-hargs | second arg of `or.`'s vertical block |
 | `  out. > @` | ReversedDispatch | bare-reversed | vertical form, named `@` |
 | `    format` | Application | head | bare head, becomes vapplication once children push |
@@ -1799,8 +1799,8 @@ Line-by-line classification highlights:
 Notable points:
 
 - **Horizontal reversed dispatch (`eq. (mod. y 4) 0`)** appears 4× in this snippet. R-3.8.2 and R-6.6.3 govern it.
-- **Receiver as paren group**: `(mod. y 4)` is the receiver of `.eq`. Per R-3.8.2, the first horizontal arg is always the receiver.
-- **`mod. y 4`**: receiver = `y` (just an identifier — receivers don't have to be paren groups), method arg = `4`. Same as `y.mod 4` in regular notation.
+- **Target as paren group**: `(mod. y 4)` is the target of `.eq`. Per R-3.8.2, the first horizontal arg is always the target.
+- **`mod. y 4`**: target = `y` (just an identifier — targets don't have to be paren groups), method arg = `4`. Same as `y.mod 4` in regular notation.
 - **`year!` on a vapp arg**: a vapplication's vertical args may each carry an independent name suffix. This is orthogonal to the binding rules of §6.6 (R-6.6.2 and R-6.6.5 govern `:label` bindings, not `> name` suffixes). The sole exception is an argument of an only-phi formation's φ, which may not be named (§4.5 / R-5.3.6), since that formation binds only `φ`.
 - **`:y` binding on `leap year:y`**: inside the paren group, `leap` is applied to `year` with binding `:y`. Single-arg application, so R-6.6.2 and R-6.6.5 hold trivially.
 

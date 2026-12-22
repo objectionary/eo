@@ -86,7 +86,7 @@ final class LnAlternative implements Line {
         if ((parent.kind() == Kind.BARE_REVERSED || parent.kind() == Kind.ONLY_PHI)
             && !parent.taken()) {
             throw this.error(
-                "a `<T` alternative cannot be the receiver of a reversed dispatch"
+                "a `<T` alternative cannot be the target of a reversed dispatch"
             );
         }
         if (parent.kind() != Kind.VOID) {

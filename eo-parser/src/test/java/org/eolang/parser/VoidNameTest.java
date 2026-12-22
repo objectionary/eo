@@ -36,7 +36,7 @@ final class VoidNameTest {
     @Test
     void promotesRhoTokenWithHandle() {
         MatcherAssert.assertThat(
-            "a `^name` parameter must be emitted as `ρ`, since it declares the receiver",
+            "a `^name` parameter must be emitted as `ρ`, since it declares the parent",
             new VoidName("^wf7").asString(),
             Matchers.equalTo("ρ")
         );

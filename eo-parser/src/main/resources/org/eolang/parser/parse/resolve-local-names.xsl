@@ -111,9 +111,9 @@
     <xsl:sequence select="exists(key('attributes', $pair, root($scope))) or exists(key('handles', $pair, root($scope)))"/>
   </xsl:function>
   <!--
-  The formation that the explicit receiver of a dispatch names: "ξ" (written
+  The formation that the explicit target of a dispatch names: "ξ" (written
   "$") is the innermost formation, "ρ" ("^") is its parent, and every further
-  ".ρ" segment climbs one level more. Such a receiver pins the scope instead
+  ".ρ" segment climbs one level more. Such a target pins the scope instead
   of leaving it to the search above, so "^.foo" reaches exactly one formation
   out and stops there, however many scopes further out also declare the name.
   A formation may equally be named by its own name: "bar.foo" written inside
@@ -122,7 +122,7 @@
   (#5960). The name is taken as the scope only when the nearest formation
   that declares it at all is the one carrying it, so a nearer attribute of
   the same name shadows the formation and pins nothing, as it does for a bare
-  reference above. A receiver handle ("[^me n] &gt; bar", R-3.4.11) is
+  reference above. A parent handle ("[^me n] &gt; bar", R-3.4.11) is
   another spelling of "^": "me.foo" reaches the parent of the formation whose
   "ρ" the handle names, and a chain of handles climbs one formation per
   handle, as "^.^" does (#9245). Such a handle is checked before the name
@@ -131,23 +131,23 @@
   the nearer of the two.
 
   A dispatch is still flat at this point in the train - "wrap-method-calls"
-  nests it later - so the receiver of a "@method" node is its preceding
+  nests it later - so the target of a "@method" node is its preceding
   sibling; a reversed dispatch ("plus. &gt; y") carries no "@method" and holds
-  its receiver as a child, so it never reaches here. The empty sequence for
-  every other receiver (an application, a global, a name of no enclosing
+  its target as a child, so it never reaches here. The empty sequence for
+  every other target (an application, a global, a name of no enclosing
   formation), which names no scope known at parse time.
   -->
   <xsl:function name="eo:scope" as="element()?">
     <xsl:param name="ref" as="element()"/>
-    <xsl:variable name="receiver" as="element()?" select="$ref/preceding-sibling::o[1]"/>
-    <xsl:variable name="owner" as="element()?" select="$ref/ancestor::o[not(@base)][@name=$receiver/@base or exists(key('attributes', concat($receiver/@base, '#', generate-id(.))))][1]"/>
-    <xsl:variable name="handled" as="element()?" select="if (empty($receiver/@base)) then () else eo:captor($receiver)[@name='ρ']"/>
-    <xsl:sequence select="if (empty($receiver/@base)) then () else if ($receiver/@base='ξ' and empty($receiver/@method)) then $ref/ancestor::o[not(@base)][1] else if ($receiver/@base='ρ' and empty($receiver/@method)) then $ref/ancestor::o[not(@base)][2] else if ($receiver/@base='.ρ' and exists($receiver/@method)) then eo:scope($receiver)/ancestor::o[not(@base)][1] else if (exists($handled)) then $handled/ancestor::o[not(@base)][2] else if (empty($receiver/@method) and $owner/@name=$receiver/@base) then $owner else ()"/>
+    <xsl:variable name="target" as="element()?" select="$ref/preceding-sibling::o[1]"/>
+    <xsl:variable name="owner" as="element()?" select="$ref/ancestor::o[not(@base)][@name=$target/@base or exists(key('attributes', concat($target/@base, '#', generate-id(.))))][1]"/>
+    <xsl:variable name="handled" as="element()?" select="if (empty($target/@base)) then () else eo:captor($target)[@name='ρ']"/>
+    <xsl:sequence select="if (empty($target/@base)) then () else if ($target/@base='ξ' and empty($target/@method)) then $ref/ancestor::o[not(@base)][1] else if ($target/@base='ρ' and empty($target/@method)) then $ref/ancestor::o[not(@base)][2] else if ($target/@base='.ρ' and exists($target/@method)) then eo:scope($target)/ancestor::o[not(@base)][1] else if (exists($handled)) then $handled/ancestor::o[not(@base)][2] else if (empty($target/@method) and $owner/@name=$target/@base) then $owner else ()"/>
   </xsl:function>
   <!--
   How many formations separate a bare, ancestor-search-captured reference
   from the formation that owns the handle capturing it - the same "rhos"
-  count "build-fqns.xsl" computes for every other name, so the receiver
+  count "build-fqns.xsl" computes for every other name, so the target
   built below matches what that stage would have built itself, and it never
   needs to walk scopes for a cactus name again (#7134).
   -->
@@ -157,13 +157,13 @@
     <xsl:sequence select="count($ref/ancestor::o[not(@base)]) - count($owner/ancestor-or-self::o[not(@base)])"/>
   </xsl:function>
   <!--
-  The receiver a captured bare reference dispatches through: "ξ" itself
+  The target a captured bare reference dispatches through: "ξ" itself
   when the handle lives in the reference's own formation, or that many
   ".ρ" hops out otherwise - the exact shape "build-fqns.xsl"'s "with-rho"
   builds from a "rhos" count, built here instead since this pass is the one
   that knows the count.
   -->
-  <xsl:function name="eo:receiver" as="element()">
+  <xsl:function name="eo:target" as="element()">
     <xsl:param name="hops" as="xs:integer"/>
     <xsl:param name="ref" as="element()"/>
     <xsl:choose>
@@ -177,7 +177,7 @@
         <o>
           <xsl:attribute name="base" select="'.ρ'"/>
           <xsl:apply-templates select="$ref/@line | $ref/@pos"/>
-          <xsl:sequence select="eo:receiver($hops - 1, $ref)"/>
+          <xsl:sequence select="eo:target($hops - 1, $ref)"/>
         </o>
       </xsl:otherwise>
     </xsl:choose>
@@ -189,13 +189,13 @@
   pass, and a pattern that calls it cannot share its answer with the
   template it selects, so every captured reference paid for it twice.
 
-  A reference captured through an explicit receiver ("^.foo" via
-  "eo:scope") keeps that receiver as the author wrote it, so only its
+  A reference captured through an explicit target ("^.foo" via
+  "eo:scope") keeps that target as the author wrote it, so only its
   trailing name is rewritten; so does one captured in its own declaring
   formation (zero hops), which "build-fqns.xsl" already resolves correctly
   on its own, the same way it does for a bare public-attribute name found
   in the current scope. Only a bare reference captured one or more
-  formations further out carries no receiver at all, so one is built here
+  formations further out carries no target at all, so one is built here
   from the hop count, with the handle's path arriving already resolved
   instead of left for "build-fqns.xsl" to re-derive through its cactus
   exception.
@@ -211,7 +211,7 @@
         <xsl:copy>
           <xsl:attribute name="base" select="concat('.', $holder/@name)"/>
           <xsl:apply-templates select="@* except @base"/>
-          <xsl:sequence select="eo:receiver($hops, .)"/>
+          <xsl:sequence select="eo:target($hops, .)"/>
           <xsl:apply-templates select="node()"/>
         </xsl:copy>
       </xsl:when>
@@ -260,7 +260,7 @@
             </xsl:for-each>
           </xsl:if>
         </xsl:for-each-group>
-        <!-- A bare "^" that reads a named receiver must spell the handle. -->
+        <!-- A bare "^" that reads a named parent must spell the handle. -->
         <xsl:for-each select="//o[(@base='ρ' and not(@method) and ancestor::o[not(@base)][1]/o[@name='ρ'][@local]) or (@base='.ρ' and @method and preceding-sibling::o[1][@base='ρ' and not(@method)] and ancestor::o[not(@base)][2]/o[@name='ρ'][@local])]">
           <xsl:variable name="deep" as="xs:boolean" select="@base='.ρ'"/>
           <xsl:variable name="formation" as="element()" select="ancestor::o[not(@base)][if ($deep) then 2 else 1][1]"/>
@@ -271,7 +271,7 @@
             <xsl:attribute name="check" select="'resolve-local-names'"/>
             <xsl:attribute name="line" select="if (@line) then @line else 0"/>
             <xsl:attribute name="severity" select="'error'"/>
-            <xsl:text>The receiver of "</xsl:text>
+            <xsl:text>The parent of "</xsl:text>
             <xsl:value-of select="$formation/@name"/>
             <xsl:text>" is named "</xsl:text>
             <xsl:value-of select="$named/@local"/>

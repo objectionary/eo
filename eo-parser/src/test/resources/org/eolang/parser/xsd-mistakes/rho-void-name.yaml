@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# #7500: a formation may declare its receiver as a void named "ρ" (R-3.4.11),
+# #7500: a formation may declare its parent as a void named "ρ" (R-3.4.11),
 # but the "attribute-name" pattern only listed "φ" and "λ" by name, so this
 # XMIR did not validate.
 errors: 0

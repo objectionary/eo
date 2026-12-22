@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A declared receiver "^me" is one ρ step, so "me.z" lands in the formation
+# A declared parent "^me" is one ρ step, so "me.z" lands in the formation
 # that holds the head declaring it and reads its void "z" (#9788). The
-# receiver void itself keeps the name "ρ".
+# parent void itself keeps the name "ρ".
 sheets:
   - /org/eolang/parser/parse/wrap-applications.xsl
   - /org/eolang/parser/parse/resolve-local-names.xsl

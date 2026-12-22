@@ -172,25 +172,25 @@ final class BindingsTest {
     }
 
     @Test
-    void acceptsReceiverWithoutBinding() {
+    void acceptsTargetWithoutBinding() {
         Assertions.assertDoesNotThrow(
-            () -> Bindings.checkReceiver(
+            () -> Bindings.checkTarget(
                 new Value(Value.Kind.IDENTIFIER, "cond", 4),
                 new Span("if. cond then else", 1)
             ),
-            "a bare receiver was rejected"
+            "a bare target was rejected"
         );
     }
 
     @Test
-    void rejectsReceiverWithBinding() {
+    void rejectsTargetWithBinding() {
         Assertions.assertThrows(
             ParseError.class,
-            () -> Bindings.checkReceiver(
+            () -> Bindings.checkTarget(
                 new Value(Value.Kind.IDENTIFIER, "cond", 4, "x"),
                 new Span("if. cond:x then else", 1)
             ),
-            "a receiver carrying a binding was accepted"
+            "a target carrying a binding was accepted"
         );
     }
 
@@ -208,7 +208,7 @@ final class BindingsTest {
     @Test
     void acceptsAnUpgradeAgainstTheBottomSentinel() {
         Assertions.assertDoesNotThrow(
-            () -> Bindings.checkReceiverUpgrade(
+            () -> Bindings.checkTargetUpgrade(
                 new Stack().below(), new Span(".plus 1 > x", 1)
             ),
             "a chain continuation with no parent below was rejected"

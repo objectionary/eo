@@ -136,7 +136,7 @@ final class Suffix {
 
     /**
      * The suffix form — one of {@code NONE}, {@code NAME},
-     * {@code RECEIVER}, {@code AUTO}, {@code TEST}, {@code THROWS}.
+     * {@code PARENT}, {@code AUTO}, {@code TEST}, {@code THROWS}.
      *
      * @return Form
      */
@@ -200,16 +200,16 @@ final class Suffix {
      * — formations, applications, method chains, reversed dispatches,
      * compact tuples, only-phi formations, text blocks. Returns
      * {@code null} for {@link Form#NONE}, and refuses
-     * {@link Form#RECEIVER}, which only {@link LnVoid} may name.</p>
+     * {@link Form#PARENT}, which only {@link LnVoid} may name.</p>
      *
      * @param line Source line (for {@link Form#AUTO} naming)
      * @param indent Source indent (for {@link Form#AUTO} naming)
      * @return The {@code @name} value, or {@code null}
      */
     String attribute(final int line, final int indent) {
-        if (this.form == Form.RECEIVER) {
+        if (this.form == Form.PARENT) {
             throw new ParseError(
-                line, indent, "only a void attribute can declare the receiver ^"
+                line, indent, "only a void attribute can declare the parent ^"
             );
         }
         final String name;
@@ -549,7 +549,7 @@ final class Suffix {
         Suffix.checkGlyphs(name, span.line(), home + begin);
         final Form kind;
         if ("^".equals(name)) {
-            kind = Form.RECEIVER;
+            kind = Form.PARENT;
         } else {
             Suffix.checkLowercaseStart(name, span, home, begin);
             kind = Form.NAME;
@@ -679,10 +679,10 @@ final class Suffix {
         NAME,
 
         /**
-         * The receiver ({@code > ^}) — a name only a void attribute may
+         * The parent ({@code > ^}) — a name only a void attribute may
          * bind (R-3.4.11).
          */
-        RECEIVER,
+        PARENT,
 
         /**
          * Auto-generated name ({@code >>}), optional handle (§3.10).

@@ -28,7 +28,7 @@ import java.util.List;
  * <ul>
  * <li>R-5.2.3(b) — same-indent {@code .method} after a horizontally
  * completed predecessor.</li>
- * <li>R-3.8.3 — {@code .method} as the receiver of a bare reversed
+ * <li>R-3.8.3 — {@code .method} as the target of a bare reversed
  * dispatch, which may not begin with a dot.</li>
  * <li>R-5.2.5 — {@code .method} as a deeper-indent line.</li>
  * <li>R-5.2.10 — {@code .method} at top level (empty stack).</li>
@@ -98,7 +98,7 @@ final class LnMethod implements Line {
         globals.seal(emit, this.span);
         if (!outer.isEmpty()) {
             final Level under = stack.below();
-            Bindings.checkReceiverUpgrade(under, this.span);
+            Bindings.checkTargetUpgrade(under, this.span);
             under.upgradeArgBinding(outer, this.span);
         }
         stack.seal();
@@ -143,7 +143,7 @@ final class LnMethod implements Line {
             && stack.top().indent() < this.span.indent()) {
             throw new ParseError(
                 this.span.line(), this.span.indent(),
-                "reversed dispatch receiver must not begin with dot"
+                "reversed dispatch target must not begin with dot"
             );
         }
         if (stack.empty() || stack.top().indent() < this.span.indent()) {
