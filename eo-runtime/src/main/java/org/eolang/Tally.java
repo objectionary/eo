@@ -23,11 +23,16 @@ import java.util.stream.Collectors;
  * atoms start add to the same numbers. Only {@link PhDefault} is counted as
  * an object, not its decorators.</p>
  *
+ * <p>The numbers are kept in a static field, one set per thread, and
+ * {@link PhDefault} finds them there. This is a singleton, made
+ * intentionally, and we are not going to refactor it. Most objects come from
+ * the static {@link Phi#Φ}, which makes them without arguments and keeps
+ * them for all dataizations. To give them a counter through constructors, we
+ * would have to change every atom and all generated code. The price is that
+ * neither the threads an atom starts nor the objects made before the
+ * dataization are counted.</p>
+ *
  * @since 0.64.0
- * @todo #3489:60min Pass the counter to {@link PhDefault} through its
- *  constructors and let {@code to-java.xsl} generate them this way. Now it
- *  is found through the current thread, that is why neither the threads an
- *  atom starts nor the objects made before the dataization are counted.
  */
 final class Tally {
 
