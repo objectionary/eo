@@ -291,7 +291,7 @@
   the record it copies. A symbol that nothing defines, or one that reads itself
   through the symbols it reads, leaves the atom nothing to compute it by.
   -->
-  <xsl:function name="eo:reached" as="xs:string*">
+  <xsl:function name="eo:reached" as="xs:string*" cache="yes">
     <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped | fed | opaque)/@symbol, map:keys($eo:voids)))"/>
     <xsl:variable name="seeds" as="xs:string*" select="distinct-values((map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
     <xsl:variable name="reached" select="map:keys(eo:closure(map:merge($seeds ! map:entry(string(.), true())), $seeds ! string(.), map:merge($all ! map:entry(string(.), true()))))"/>

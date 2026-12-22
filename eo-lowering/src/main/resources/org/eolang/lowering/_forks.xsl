@@ -3,7 +3,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 * SPDX-License-Identifier: MIT
 -->
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="_forks" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo map xs" id="_forks" version="3.0">
   <!--
   Here we write the Java of a fork of an atom, such as the one "if" of a
   bool makes: the side its condition takes, when the condition is a
@@ -50,7 +50,10 @@
   computes makes the fork an if that builds the side it takes, and the
   if runs only when a reader first asks the fork for anything, since EO
   works out no object before that, so the condition is computed then
-  and not where the fork is built.
+  and not where the fork is built. A void the flow reaches is read
+  through the method of the atom that computes it, so the method stays
+  the only reader to dataize it, and a void no flow reaches carries no
+  method, and the atom dataizes it off its "ρ" right in the condition.
   -->
   <xsl:function name="eo:forked" as="xs:string">
     <xsl:param name="sides" as="element()*"/>
@@ -61,7 +64,8 @@
       <xsl:sequence select="eo:taint(concat($prefix, ' forks on ', $on, ' in the fork ', $sides[1]/@meta, ', which is neither a bool nor a symbol'))"/>
     </xsl:if>
     <xsl:variable name="java" select="$taken ! eo:branched($sides, ., $prefix)"/>
-    <xsl:sequence select="if (count($java) = 1) then $java else concat('new PhLazy(() -&gt; ', eo:value($on, 'boolean'), ' ? ', $java[1], ' : ', $java[2], ')')"/>
+    <xsl:variable name="test" as="xs:string" select="if (map:contains($eo:voids, $on) and not($on = eo:reached())) then eo:cast(concat('new Dataized(', eo:object($on), ').take()'), 'byte[]', 'boolean') else eo:value($on, 'boolean')"/>
+    <xsl:sequence select="if (count($java) = 1) then $java else concat('new PhLazy(() -&gt; ', $test, ' ? ', $java[1], ' : ', $java[2], ')')"/>
   </xsl:function>
   <!-- The Java of the object a fork binds to one of its sides, left or right. -->
   <xsl:function name="eo:branched" as="xs:string">
