@@ -106,13 +106,13 @@ final class LoweringTest {
                 Files.readAllLines(home.resolve("patched.tsv")).contains("probe.xmir"),
                 Files.exists(atoms.resolve("EOholder$EOchild$EOφ.java")),
                 control.lines()
-                    .filter(line -> line.contains("final double ") && line.contains(" + "))
+                    .filter(line -> line.contains("2.0d + 3.0d"))
                     .count(),
                 control.lines()
-                    .filter(line -> line.contains("final double ") && line.contains(" * "))
+                    .filter(line -> line.contains("final double ") && line.contains(" * -1.0d"))
                     .count()
             ),
-            Matchers.is(new ListOf<>(false, false, true, 2L, 1L))
+            Matchers.is(new ListOf<>(false, false, true, 1L, 1L))
         );
     }
 
