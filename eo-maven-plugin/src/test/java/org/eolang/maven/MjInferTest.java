@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -243,6 +244,59 @@ final class MjInferTest {
             ),
             "app",
             "app.eo"
+        );
+    }
+
+    @Test
+    void restoresOutputsWithoutInferringAgain(@Mktmp final Path temp) throws IOException {
+        MjInferTest.tampered(temp);
+        MatcherAssert.assertThat(
+            "unchanged program was inferred again",
+            MjInferTest.facts(temp, "second", false, "[] > app"),
+            XhtmlMatchers.hasXPath("/cached")
+        );
+    }
+
+    @Test
+    void infersChangedProgramAgain(@Mktmp final Path temp) throws IOException {
+        MjInferTest.tampered(temp);
+        MatcherAssert.assertThat(
+            "changed program got old facts",
+            MjInferTest.facts(temp, "second", false, "[] > app", "  [] > t"),
+            XhtmlMatchers.hasXPath("/facts/objects/type[@id='Φ.app.t']")
+        );
+    }
+
+    @Test
+    void infersAgainWhenCacheIsBypassed(@Mktmp final Path temp) throws IOException {
+        MjInferTest.tampered(temp);
+        MatcherAssert.assertThat(
+            "bypassed cache was read",
+            MjInferTest.facts(temp, "second", true, "[] > app"),
+            XhtmlMatchers.hasXPath("/facts")
+        );
+    }
+
+    private static void tampered(final Path temp) throws IOException {
+        MjInferTest.facts(temp, "first", false, "[] > app");
+        try (Stream<Path> files = Files.walk(temp.resolve("cache").resolve("inferred"))) {
+            Files.writeString(
+                files.filter(file -> file.endsWith("facts.xml")).findFirst().get(),
+                "<cached/>"
+            );
+        }
+    }
+
+    private static XMLDocument facts(
+        final Path temp, final String home, final boolean bypass, final String... program
+    ) throws IOException {
+        final FakeMaven maven = new FakeMaven(temp.resolve(home))
+            .withProgram(program)
+            .with("cache", temp.resolve("cache").toFile())
+            .with("uncached", bypass);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        return new XMLDocument(
+            maven.targetPath().resolve(maven.dirName("inference")).resolve("facts.xml")
         );
     }
 }
