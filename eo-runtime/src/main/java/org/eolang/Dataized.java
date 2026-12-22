@@ -47,6 +47,9 @@ public final class Dataized {
      * example when it is a terminated computation (a terminator) — the failure propagates
      * as an {@link ExFailure} and is not caught here.</p>
      *
+     * <p>The {@code eo.statisticsFile} system property may name a file to
+     * append the numbers collected by {@link Tally} to.</p>
+     *
      * <p>Usage example:</p>
      *
      * <pre>{@code
@@ -58,7 +61,7 @@ public final class Dataized {
      * @return The data
      */
     public byte[] take() {
-        return this.phi.delta();
+        return new Tally(System.getProperty("eo.statisticsFile", "")).dataized(this.phi);
     }
 
     /**
