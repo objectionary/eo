@@ -50,10 +50,5 @@ protocol: |
   </protocol>
 file: org/eolang/EOsum$EOφ.java
 fragment: |2
-      private double number() {
-          final double operand0 = new BytesOf(this.𝜎1()).asNumber();
-          final double 𝜎2 = operand0 + 1.0d;
-          final double 𝜎3 = 𝜎2;
-          final double 𝜎4 = 𝜎3 * 𝜎3;
-          return 𝜎4;
-      }
+          final double 𝜎2 = new BytesOf(this.𝜎1()).asNumber() + 1.0d;
+          return new Data.ToPhi(𝜎2 * 𝜎2);

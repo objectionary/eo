@@ -64,25 +64,10 @@ protocol: |
 file: org/eolang/EOnumber$EOadjusted$EOφ.java
 numeric: true
 fragment: |2
-      private static final class Literal {
-          private final double input;
-
-          Literal(final double input) {
-              this.input = input;
+      private static double number(final double 𝜎1) {
+          final double 𝜎3 = 𝜎1 + 3.0d;
+          if (𝜎1 > 0.0d) {
+              return 𝜎3 * 2.0d;
           }
-
-          double number() {
-              final boolean 𝜎2 = this.input > 0.0d;
-              final boolean 𝜎5Condition = 𝜎2;
-              final double 𝜎3 = this.input + 3.0d;
-              final double 𝜎5;
-              if (𝜎5Condition) {
-                  final double 𝜎4 = 𝜎3 * 2.0d;
-                  𝜎5 = 𝜎4;
-              } else {
-                  𝜎5 = 𝜎3;
-              }
-              return 𝜎5;
-          }
+          return 𝜎3;
       }
-  }

@@ -5,7 +5,7 @@
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo map xs" id="_literals" version="3.0">
   <!--
-  Here we write data as Java: bytes as a literal of the type a reader
+  Here we write data as nodes: bytes as a constant of the type a reader
   wants, a value of one type read as another one, and the bytes of a
   message as a Java string, which must be text in UTF-8.
   -->
@@ -108,7 +108,7 @@
   sees at once that it is a double. It is the bits themselves when phino
   wrote no such number, or wrote one that is not finite.
   -->
-  <xsl:function name="eo:literal-of" as="xs:string">
+  <xsl:function name="eo:literal-of" as="element()">
     <xsl:param name="bytes" as="xs:string"/>
     <xsl:param name="want" as="xs:string"/>
     <xsl:variable name="octets" select="tokenize($bytes, '-')[. != '']"/>
@@ -117,23 +117,23 @@
         <xsl:sequence select="eo:taint(concat('The constant ', $bytes, ' of the entry ', $number, ' is not bytes'))"/>
       </xsl:when>
       <xsl:when test="$want = 'Phi'">
-        <xsl:sequence select="concat('new Data.ToPhi(', eo:literal-of($bytes, 'byte[]'), ')')"/>
+        <xsl:sequence select="eo:calling('new Data.ToPhi', eo:literal-of($bytes, 'byte[]'))"/>
       </xsl:when>
       <xsl:when test="$want = 'double' and count($octets) = 8">
         <xsl:variable name="number" select="string(key('eo:number', upper-case($bytes), $eo:doc)[1]/@number)"/>
-        <xsl:sequence select="if (matches($number, '^-?[0-9]+\.[0-9]+(e-?[0-9]+)?$')) then $number || 'd' else 'Double.longBitsToDouble(0x' || upper-case(string-join($octets, '')) || 'L)'"/>
+        <xsl:sequence select="eo:const($want, $bytes, if (matches($number, '^-?[0-9]+\.[0-9]+(e-?[0-9]+)?$')) then $number || 'd' else 'Double.longBitsToDouble(0x' || upper-case(string-join($octets, '')) || 'L)')"/>
       </xsl:when>
       <xsl:when test="$want = 'boolean' and upper-case($bytes) = ('FF-', '00-')">
-        <xsl:sequence select="if (upper-case($bytes) = 'FF-') then 'true' else 'false'"/>
+        <xsl:sequence select="eo:const($want, $bytes, if (upper-case($bytes) = 'FF-') then 'true' else 'false')"/>
       </xsl:when>
       <xsl:when test="$want = 'byte[]' and empty($octets)">
-        <xsl:sequence select="'new byte[0]'"/>
+        <xsl:sequence select="eo:const($want, $bytes, 'new byte[0]')"/>
       </xsl:when>
       <xsl:when test="$want = 'byte[]' and count($octets) gt $eo:inline">
-        <xsl:sequence select="'String.join(&quot;&quot;, ' || string-join((0 to (count($octets) - 1) idiv $eo:chunk) ! ('&quot;' || string-join(subsequence($octets, . * $eo:chunk + 1, $eo:chunk) ! eo:java-char(.), '') || '&quot;'), ', ') || ').getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)'"/>
+        <xsl:sequence select="eo:const($want, $bytes, 'String.join(&quot;&quot;, ' || string-join((0 to (count($octets) - 1) idiv $eo:chunk) ! ('&quot;' || string-join(subsequence($octets, . * $eo:chunk + 1, $eo:chunk) ! eo:java-char(.), '') || '&quot;'), ', ') || ').getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)')"/>
       </xsl:when>
       <xsl:when test="$want = 'byte[]'">
-        <xsl:sequence select="'new byte[] {' || string-join($octets ! ('(byte) 0x' || upper-case(.)), ', ') || '}'"/>
+        <xsl:sequence select="eo:const($want, $bytes, 'new byte[] {' || string-join($octets ! ('(byte) 0x' || upper-case(.)), ', ') || '}')"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="eo:taint(concat('The constant ', $bytes, ' of the entry ', $number, ' is no ', $want))"/>
@@ -141,44 +141,40 @@
     </xsl:choose>
   </xsl:function>
   <!--
-  The Java of a value of one type, read as a value of another one. A
+  The node of a value of one type, read as a value of another one. A
   double read as an object becomes the object of its eight bytes, not a
-  number, since a symbol stands for the bytes an object dataizes to.
+  number, since a symbol stands for the bytes an object dataizes to. A
+  constant is written as a constant of the other type, and a value read
+  back as the type it was turned out of is that value, since no bit is
+  lost on the way.
   -->
-  <xsl:function name="eo:cast" as="xs:string">
-    <xsl:param name="java" as="xs:string"/>
+  <xsl:function name="eo:cast" as="element()">
+    <xsl:param name="value" as="element()"/>
     <xsl:param name="from" as="xs:string"/>
     <xsl:param name="to" as="xs:string"/>
     <xsl:choose>
       <xsl:when test="$from = $to">
-        <xsl:sequence select="$java"/>
-      </xsl:when>
-      <xsl:when test="$to = 'Phi' and $from = ('double', 'boolean')">
-        <xsl:sequence select="concat('new Data.ToPhi(', eo:cast($java, $from, 'byte[]'), ')')"/>
+        <xsl:sequence select="$value"/>
       </xsl:when>
       <xsl:when test="$to = 'Phi'">
-        <xsl:sequence select="concat('new Data.ToPhi(', $java, ')')"/>
-      </xsl:when>
-      <xsl:when test="$from = 'Phi'">
-        <xsl:sequence select="concat('new Dataized(', $java, ').', map {'byte[]': 'take()', 'double': 'asNumber()', 'boolean': 'asBool()'}($to))"/>
+        <xsl:sequence select="eo:calling('new Data.ToPhi', eo:cast($value, $from, 'byte[]'))"/>
       </xsl:when>
       <xsl:when test="$from = 'boolean' and $to = 'double'">
-        <xsl:sequence select="eo:cast(eo:cast($java, $from, 'byte[]'), 'byte[]', $to)"/>
+        <xsl:sequence select="eo:cast(eo:cast($value, $from, 'byte[]'), 'byte[]', $to)"/>
       </xsl:when>
-      <xsl:when test="$from = 'byte[]' and $to = 'double'">
-        <xsl:sequence select="concat('new BytesOf(', $java, ').asNumber()')"/>
+      <xsl:when test="$value[self::cast][@from = $to][@to = $from][@from = ('double', 'boolean')]">
+        <xsl:sequence select="$value/*"/>
       </xsl:when>
-      <xsl:when test="$from = 'double' and $to = 'byte[]'">
-        <xsl:sequence select="concat('java.nio.ByteBuffer.allocate(8).putDouble(', $java, ').array()')"/>
+      <xsl:when test="$value[self::const][$to = 'byte[]' or ($to = 'double' and matches(@bytes, '^([0-9A-F]{2}-){7}[0-9A-F]{2}$')) or ($to = 'boolean' and @bytes = ('FF-', '00-'))]">
+        <xsl:sequence select="eo:literal-of($value/@bytes, $to)"/>
       </xsl:when>
-      <xsl:when test="$from = 'boolean' and $to = 'byte[]'">
-        <xsl:sequence select="concat('new byte[] {(byte) (', $java, ' ? 0xFF : 0x00)}')"/>
-      </xsl:when>
-      <xsl:when test="$from = 'byte[]' and $to = 'boolean'">
-        <xsl:sequence select="concat($java, '[0] == -1')"/>
+      <xsl:when test="$from = 'Phi' or ($from = 'byte[]' and $to = ('double', 'boolean')) or ($from = ('double', 'boolean') and $to = 'byte[]')">
+        <cast from="{$from}" to="{$to}" type="{$to}">
+          <xsl:sequence select="$value"/>
+        </cast>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat('The ', $from, ' ', $java, ' of the entry ', $number, ' is read as a ', $to))"/>
+        <xsl:sequence select="eo:taint(concat('The ', $from, ' ', eo:printed($value), ' of the entry ', $number, ' is read as a ', $to))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>

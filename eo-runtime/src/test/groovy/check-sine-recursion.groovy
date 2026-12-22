@@ -17,25 +17,19 @@ assert helpers.size() == 2
 helpers.each { helper ->
     String java = helper.getText('UTF-8')
     assert java.readLines().any { String line ->
-        line.contains('new Level(') && line.count(' + 1.0d') == 3
+        line.contains(' number(') && line.contains(' + 1.0d + 1.0d + 1.0d)')
     }
     assert !java.contains('.take("plus")')
 }
 List<String> sine = new File(atoms, 'org/eolang/EOnumber$EOsine$EOφ.java').readLines('UTF-8')
-List<String> captures = helpers.collect { File helper ->
+List<String> captures = helpers.collectMany { File helper ->
     String call = (helper.name - '.java') + '.number('
-    int index = sine.findIndexOf { String statement ->
-        statement.contains('final double ') && statement.contains(call)
+    List<String> calls = sine.findAll { String line -> line.contains(call) }
+    assert !calls.empty
+    calls.collect { String line ->
+        line.substring(line.indexOf(call) + call.length()).split(',').first()
     }
-    if (index < 0) {
-        return null
-    }
-    String line = sine[index]
-    String capture = line.substring(line.indexOf(call) + call.length()).split(',').first()
-    String local = sine.take(index).reverse().find { String statement ->
-        statement.trim().startsWith("final double ${capture} = ")
-    }
-    local ? local.substring(local.indexOf(' = ') + 3) - ';' : capture - '() -> '
 }
-assert captures.every() && captures.toSet().size() == 1
-assert sine.any { String statement -> statement =~ /\.number\(operand[0-9]+, / }
+assert captures.toSet().size() == 1
+assert sine.any { String line -> line.trim().startsWith("final double ${captures.first()} = ") }
+assert sine.count { String line -> line.contains(' double number(') } == 1

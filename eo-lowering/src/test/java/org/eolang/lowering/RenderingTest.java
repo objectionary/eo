@@ -32,7 +32,6 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Tests of the class {@link Rendering}.
@@ -64,21 +63,20 @@ final class RenderingTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "return this.𝜎2423 = (this.𝜎2422() + (new BytesOf(((java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()))).asNumber() * -1.0d));|return this.𝜎2423 = (this.𝜎2422() + (1.0d * -1.0d));",
-            "new BytesOf(((java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(((java.nio.ByteBuffer.allocate(8).putDouble(0.0d).array()))).asNumber()).array()))).asNumber()|0.0d",
-            "new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(-0.0d).array()).asNumber()|-0.0d",
-            "new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(Double.longBitsToDouble(0x8000000000000000L)).array()).asNumber()|Double.longBitsToDouble(0x8000000000000000L)",
-            "new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(2.5e-7d).array()).asNumber()|2.5e-7d",
-            "new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()).take()|new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()).take()",
-            "java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(-0.0d).array()).asNumber()).array()|java.nio.ByteBuffer.allocate(8).putDouble(-0.0d).array()",
-            "\"new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()).asNumber()\"|\"new BytesOf(java.nio.ByteBuffer.allocate(8).putDouble(1.0d).array()).asNumber()\""
+            "<const type='double' bytes='3F-F0-00-00-00-00-00-00'>1.0d</const>|Double.longBitsToDouble(0x3FF0000000000000L)",
+            "<const type='double' bytes='80-00-00-00-00-00-00-00'>-0.0d</const>|Double.longBitsToDouble(0x8000000000000000L)",
+            "<local name='angle' type='double'/>|angle"
         }
     )
-    void simplifiesRoundTripsOfDoubleLiterals(final String java, final String expected) {
+    void takesADoubleOutOfTheBytesItWasTurnedInto(final String value, final String expected) {
         MatcherAssert.assertThat(
-            "the double literal was not rendered as expected",
-            new NumericRendering(java).roundtrip(),
-            Matchers.equalTo(expected)
+            "a double turned into bytes and back was not that double itself",
+            new PlacedTree(
+                "<main type='Phi'><return><cast from='byte[]' to='double' type='double'>",
+                "<cast from='double' to='byte[]' type='byte[]'>", value,
+                "</cast></cast></return></main>"
+            ).body().strip(),
+            Matchers.equalTo(String.format("return %s;", expected))
         );
     }
 
@@ -86,18 +84,27 @@ final class RenderingTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "return this.𝜎2 = new byte[] {(byte) 0x01};|new BytesOf(this.𝜎2()).asNumber()",
-            "return this.𝜎2 = \";\".getBytes();|new BytesOf(this.𝜎2()).asNumber()",
-            "return this.𝜎2 = this.unknown();|new BytesOf(this.𝜎2()).asNumber()",
-            "throw new ExFailure(\"failure\");|this.𝜎2()",
-            "return this.𝜎2 = this.𝜎1();|this.𝜎2()"
+            "<return><const type='byte[]' bytes='01-'>new byte[] {(byte) 0x01}</const></return>|true",
+            "<return><raw type='byte[]'>this.unknown()</raw></return>|true",
+            "<return><const type='byte[]' bytes='3F-F0-00-00-00-00-00-00'>ones</const></return>|false",
+            "<throw><raw type='String'>message</raw></throw>|false",
+            "<return><read of='𝜎1' type='byte[]' params=''/></return>|false"
         }
     )
-    void forwardsOnlyJoinsOfKnownDoubles(final String arm, final String expected) {
+    void readsTheBytesOfAJoinAsANumberUnlessTheyAreADouble(final String arm, final boolean read) {
         MatcherAssert.assertThat(
-            "the result of a join lost a necessary conversion or kept an unnecessary one",
-            new NumericRendering(arm).join(),
-            Matchers.equalTo(expected)
+            "the join of a double and another value lost a conversion or kept a useless one",
+            new PlacedTree(
+                "<main type='Phi'><return><cast from='byte[]' to='double' type='double'>",
+                "<read of='𝜎2' type='byte[]' params=''/></cast></return></main>",
+                "<slot name='𝜎1' type='byte[]' params=''><return>",
+                "<cast from='double' to='byte[]' type='byte[]'><local name='input' type='double'/>",
+                "</cast></return></slot><slot name='𝜎2' type='byte[]' params=''><fork>",
+                "<test><local name='negative' type='boolean'/></test>",
+                "<left><return><read of='𝜎1' type='byte[]' params=''/></return></left>",
+                "<right>", arm, "</right></fork></slot>"
+            ).body().contains("new BytesOf("),
+            Matchers.equalTo(read)
         );
     }
 
@@ -141,12 +148,22 @@ final class RenderingTest {
                 "xmlns:eo=\"https://www.eolang.org\" version=\"3.0\">",
                 "<xsl:import href=\"/org/eolang/lowering/rendering.xsl\"/>",
                 "<xsl:template match=\"/\"><methods>",
-                "<xsl:value-of select=\"eo:primitive-cache(eo:cached('double', '𝜎7', 'this.read()'), '𝜎7')\"/>",
-                "<xsl:value-of select=\"eo:primitive-cache(eo:cached('double', '𝜎8', 'this.read()'), '𝜎8')\"/>",
-                "<xsl:value-of select=\"eo:primitive-cache(eo:cached('double', '𝜎9', 'this.fail()'), '𝜎9')\"/>",
+                "<xsl:for-each select=\"/tree/slot\"><xsl:value-of select=\"eo:method(., '    ')\"/></xsl:for-each>",
                 "</methods></xsl:template></xsl:stylesheet>"
             )
-        ).with(new Hrefs()).transform(new XMLDocument("<input/>")).xpath("/methods/text()").get(0);
+        ).with(new Hrefs()).transform(
+            new XMLDocument(
+                String.join(
+                    "",
+                    "<tree><slot name='𝜎7' type='double' params=''>",
+                    "<return><raw type='double'>this.read()</raw></return></slot>",
+                    "<slot name='𝜎8' type='double' params=''>",
+                    "<return><raw type='double'>this.read()</raw></return></slot>",
+                    "<slot name='𝜎9' type='double' params=''>",
+                    "<return><raw type='double'>this.fail()</raw></return></slot></tree>"
+                )
+            )
+        ).xpath("/methods/text()").get(0);
         final Path output = Files.createTempDirectory(this.dir, "cache-");
         final Path source = output.resolve("Cache.java");
         Files.writeString(
@@ -196,58 +213,62 @@ final class RenderingTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"16.0, 1.0, 0", "15.0, 8.0, 1", "14.0, 22.0, 2"})
-    void schedulesRecursiveLevelsAtTheirFirstReads(
+    @CsvSource({"16.0, 1.0, 0", "15.0, 8.0, 1", "14.0, 22.0, 1"})
+    void readsTheCaptureOnlyOnThePathsThatNeedIt(
         final double depth, final double expected, final int reads
     ) throws Exception {
-        final String body = new NumericRendering("this.𝜎8()").scheduled();
-        final Path output = Files.createTempDirectory(this.dir, "level-");
-        final Path source = output.resolve("Recursive.java");
-        Files.writeString(
-            source,
-            String.join(
-                System.lineSeparator(),
-                "public final class Recursive {",
-                "    static double number(java.util.function.DoubleSupplier capture, double 𝜎2) {",
-                body,
-                "    }",
-                "    public static double[] check(double depth) {",
-                "        var reads = new java.util.concurrent.atomic.AtomicInteger();",
-                "        double result = number(() -> {",
-                "            if (depth > 15.0d) { throw new IllegalStateException(); }",
-                "            reads.incrementAndGet();",
-                "            return 3.0d;",
-                "        }, depth);",
-                "        return new double[] { result, reads.get() };",
-                "    }",
-                "}"
-            ),
-            StandardCharsets.UTF_8
+        MatcherAssert.assertThat(
+            "a recursive level computed a wrong number, or read the capture when it did not need it",
+            new RecursiveLevel(
+                this.dir, "<read of='𝜎8' type='double' params=''/>"
+            ).check(depth),
+            Matchers.equalTo(new double[]{expected, reads})
         );
-        RenderingTest.compile(source);
-        try (URLClassLoader loader = new URLClassLoader(new URL[]{output.toUri().toURL()})) {
-            MatcherAssert.assertThat(
-                "a recursive level must compute each shared slot once and skip unused arms",
-                (double[]) loader.loadClass("Recursive")
-                    .getMethod("check", double.class).invoke(null, depth),
-                Matchers.equalTo(new double[]{expected, reads})
-            );
-        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"15.0, 17.0", "14.0, 43.0"})
+    void readsAgainAfterAForkWhatOneSideOfItReadAlone(final double depth, final double expected)
+        throws Exception {
+        MatcherAssert.assertThat(
+            "a local of one side of a fork was read out of its scope, or lost its value",
+            new RecursiveLevel(
+                this.dir,
+                String.join(
+                    "", "<op λ='L_number_plus' type='double'>",
+                    "<read of='𝜎8' type='double' params=''/>",
+                    "<read of='𝜎4' type='double' params=''/></op>"
+                )
+            ).check(depth),
+            Matchers.equalTo(new double[]{expected, 2.0d})
+        );
     }
 
     @ParameterizedTest
     @CsvSource(
         delimiter = '|',
         value = {
-            "this.𝜎1() / this.𝜎6()|final double 𝜎6 = Helper.number(operand0, 4.0d);",
-            "this.𝜎6() / this.𝜎1()|final double 𝜎6 = Helper.number(() -> this.𝜎1(), 4.0d);",
-            "this.𝜎1() / this.𝜎6() + this.𝜎8()|final double 𝜎8 = Helper.number(operand0, 4.0d);"
+            "𝜎1|𝜎6|𝜎1 / Helper.number(𝜎1, 4.0d)",
+            "𝜎6|𝜎1|Helper.number(() -> this.𝜎1(), 4.0d) / this.𝜎1()"
         }
     )
-    void passesTheCaptureAlreadyReadByTheRegion(final String java, final String expected) {
+    void passesTheCaptureAlreadyReadToTheHelper(
+        final String left, final String right, final String expected
+    ) {
         MatcherAssert.assertThat(
-            "the helper did not take the capture the region had already read, or took one it had not",
-            new NumericRendering(java).linear(),
+            "the helper did not take the capture already read, or took one that was not",
+            new PlacedTree(
+                "<main type='Phi'><return><op λ='L_number_div' type='double'>",
+                String.format("<read of='%s' type='double' params=''/>", left),
+                String.format("<read of='%s' type='double' params=''/>", right),
+                "</op></return></main><slot name='𝜎1' type='double' params=''><return>",
+                "<cast from='Phi' to='double' type='double'><raw type='Phi'>origin</raw></cast>",
+                "</return></slot><slot name='𝜎6' type='double' params=''><return>",
+                "<helper class='Helper' type='double'><supplier type='double'>",
+                "<read of='𝜎1' type='double' params=''/></supplier>",
+                "<const type='double' bytes='40-10-00-00-00-00-00-00'>4.0d</const>",
+                "</helper></return></slot>"
+            ).body(),
             Matchers.containsString(expected)
         );
     }
@@ -259,7 +280,9 @@ final class RenderingTest {
     ) throws Exception {
         MatcherAssert.assertThat(
             "the literal did not keep the unused computation lazy",
-            new LiteralBranches(this.dir, "this.choose()").check(negative),
+            new LiteralBranches(
+                this.dir, "<read of='𝜎2' type='boolean' params=''/>"
+            ).check(negative),
             Matchers.equalTo(new double[]{expected, 1.0d})
         );
     }
@@ -268,26 +291,16 @@ final class RenderingTest {
     void sharesTheFirstReadOfBothLiteralArms() {
         MatcherAssert.assertThat(
             "the common value was not scheduled exactly once before the fork",
-            String.join(
-                " ",
-                new LiteralBranches(this.dir, "this.negative").body().lines()
-                    .map(String::strip).toList()
-            ),
-            Matchers.containsString("𝜎3 = 𝜎4; } final double 𝜎8; if (")
-        );
-    }
-
-    @Test
-    void keepsFramesWhoseBranchLocalsEscapeTheirScope() {
-        MatcherAssert.assertThat(
-            "a slot first read in one arm must not be scheduled again after the fork",
-            new NumericRendering("this.𝜎8() + this.𝜎4()").scheduled(),
-            Matchers.isEmptyString()
+            new LiteralBranches(
+                this.dir, "<local name='this.negative' type='boolean'/>"
+            ).body().lines()
+                .map(String::strip).filter(line -> line.contains("capture")).toList(),
+            Matchers.contains("final double 𝜎4 = capture.getAsDouble();")
         );
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {0, 1, 255, 256, 257, 1023, 1024, 1025, 4696, 10_000, 65_536})
+    @CsvSource({"0", "1", "255", "256", "257", "1023", "1024", "1025", "4696", "10000", "65536"})
     void preservesTheBytesOfACompiledLiteral(final int size) throws Exception {
         final byte[] expected = new byte[size];
         for (int idx = 0; idx < size; ++idx) {
@@ -436,7 +449,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "return this.𝜎3 = (new BytesOf(this.𝜎1()).asNumber() + (new BytesOf(this.𝜎2()).asNumber() * -1.0d));"
+                "new BytesOf(this.𝜎1()).asNumber() + new BytesOf(this.𝜎2()).asNumber() * -1.0d"
             )
         );
     }
@@ -466,7 +479,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "return this.𝜎3 = (new BytesOf(this.𝜎1()).asNumber() + (new BytesOf(this.𝜎2()).asNumber() * -1.0d));"
+                "new BytesOf(this.𝜎1()).asNumber() + new BytesOf(this.𝜎2()).asNumber() * -1.0d"
             )
         );
     }
@@ -520,7 +533,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "return this.𝜎3 = ((java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎2()).asNumber()).array(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00})) ? new BytesOf(this.𝜎1()).asNumber() : new BytesOf(this.𝜎2()).asNumber());"
+                "Double.doubleToRawLongBits(new BytesOf(this.𝜎2()).asNumber()) == 0x0000000000000000L ? new BytesOf(this.𝜎1()).asNumber() : new BytesOf(this.𝜎2()).asNumber()"
             )
         );
     }
@@ -550,7 +563,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "this.𝜎3 = (new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber());"
+                "(new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber() ? 0xFF : 0x00)"
             )
         );
     }
@@ -581,7 +594,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "this.𝜎3 = !(new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber());"
+                "(!(new BytesOf(this.𝜎1()).asNumber() > new BytesOf(this.𝜎2()).asNumber()) ? 0xFF : 0x00)"
             )
         );
     }
@@ -613,7 +626,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "return this.𝜎3 = ((java.util.Arrays.equals(java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎2()).asNumber()).array(), new byte[] {(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00})) ? java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎1()).asNumber()).array() : new byte[] {(byte) 0xFF});"
+                "Double.doubleToRawLongBits(new BytesOf(this.𝜎2()).asNumber()) == 0x0000000000000000L ? java.nio.ByteBuffer.allocate(8).putDouble(new BytesOf(this.𝜎1()).asNumber()).array() : new byte[] {(byte) 0xFF};"
             )
         );
     }

@@ -5,7 +5,7 @@
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo map xs" id="_forks" version="3.0">
   <!--
-  Here we write the Java of a fork of an atom, such as the one "if" of a
+  Here we build the tree of a fork of an atom, such as the one "if" of a
   bool makes: the side its condition takes, when the condition is a
   constant, or an if that builds one side or the other.
   -->
@@ -44,7 +44,7 @@
     <xsl:sequence select="if ($pick[self::ref]) then $sides[@attr = normalize-space($pick)][last()][not(self::void)] else $pick[not(self::void)]"/>
   </xsl:function>
   <!--
-  The Java of a fork of an atom, given as "eo:sides" gives it: the side
+  The tree of a fork of an atom, given as "eo:sides" gives it: the side
   its condition takes. A constant condition takes one side, so the fork
   is that side, and the other one is never built. A condition the atom
   computes makes the fork an if that builds the side it takes, and the
@@ -55,7 +55,7 @@
   the only reader to dataize it, and a void no flow reaches carries no
   method, and the atom dataizes it off its "ρ" right in the condition.
   -->
-  <xsl:function name="eo:forked" as="xs:string">
+  <xsl:function name="eo:forked" as="element()">
     <xsl:param name="sides" as="element()*"/>
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:variable name="on" select="normalize-space($sides[@attr = 'on🌵'][last()])"/>
@@ -64,11 +64,10 @@
       <xsl:sequence select="eo:taint(concat($prefix, ' forks on ', $on, ' in the fork ', $sides[1]/@meta, ', which is neither a bool nor a symbol'))"/>
     </xsl:if>
     <xsl:variable name="java" select="$taken ! eo:branched($sides, ., $prefix)"/>
-    <xsl:variable name="test" as="xs:string" select="if (map:contains($eo:voids, $on) and not($on = eo:reached())) then eo:cast(concat('new Dataized(', eo:object($on), ').take()'), 'byte[]', 'boolean') else eo:value($on, 'boolean')"/>
-    <xsl:sequence select="if (count($java) = 1) then $java else concat('new PhLazy(() -&gt; ', $test, ' ? ', $java[1], ' : ', $java[2], ')')"/>
+    <xsl:sequence select="if (count($java) = 1) then $java else eo:lazily(eo:picking(if (map:contains($eo:voids, $on) and not($on = eo:reached())) then eo:cast(eo:cast(eo:object($on), 'Phi', 'byte[]'), 'byte[]', 'boolean') else eo:value($on, 'boolean'), $java[1], $java[2]))"/>
   </xsl:function>
-  <!-- The Java of the object a fork binds to one of its sides, left or right. -->
-  <xsl:function name="eo:branched" as="xs:string">
+  <!-- The tree of the object a fork binds to one of its sides, left or right. -->
+  <xsl:function name="eo:branched" as="element()">
     <xsl:param name="sides" as="element()*"/>
     <xsl:param name="side" as="xs:string"/>
     <xsl:param name="prefix" as="xs:string"/>

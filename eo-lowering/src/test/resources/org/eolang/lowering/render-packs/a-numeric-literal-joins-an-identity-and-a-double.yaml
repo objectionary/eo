@@ -57,15 +57,9 @@ protocol: |
 file: org/eolang/EOnumber$EOadjusted$EOφ.java
 numeric: true
 fragment: |2
-          double number() {
-              final boolean 𝜎2 = this.input > 0.0d;
-              final boolean 𝜎5Condition = 𝜎2;
-              final double 𝜎5;
-              if (𝜎5Condition) {
-                  𝜎5 = this.input;
-              } else {
-                  final double 𝜎3 = this.input + 3.0d;
-                  𝜎5 = 𝜎3;
-              }
-              return 𝜎5;
+      private static double number(final double 𝜎1) {
+          if (𝜎1 > 0.0d) {
+              return 𝜎1;
           }
+          return 𝜎1 + 3.0d;
+      }

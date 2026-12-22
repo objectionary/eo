@@ -48,10 +48,18 @@ final class PredicateBranches {
                 "xmlns:eo='https://www.eolang.org' version='3.0'>",
                 "<xsl:import href='/org/eolang/lowering/rendering.xsl'/>",
                 "<xsl:template match='/'><methods>",
-                "<xsl:for-each select=\"('𝜎3', '𝜎4', '𝜎5')\">",
-                "<xsl:value-of select=\"eo:primitive-cache(eo:method(.), ., 'Boolean')\"/>",
+                "<xsl:variable name='names' select=\"('𝜎3', '𝜎4', '𝜎5')\"/>",
+                "<xsl:variable name='main' as='element()'><main type='Phi'><return><call java='all'>",
+                "<xsl:sequence select='$names ! eo:call(.)'/></call></return></main></xsl:variable>",
+                "<xsl:variable name='sides' as='element()*'>",
+                "<slot name='𝜎1' type='byte[]' params=''><return><raw type='byte[]'/></return></slot>",
+                "<slot name='𝜎2' type='byte[]' params=''><return><raw type='byte[]'/></return></slot>",
+                "</xsl:variable>",
+                "<xsl:variable name='tree' select='eo:named(eo:planting(($main, $sides, $names ! eo:computing-slot(.))))'/>",
+                "<xsl:for-each select='eo:placed($tree, $names)/tree/slot[@name = $names]'>",
+                "<xsl:value-of select=\"eo:method(., '    ')\"/>",
                 "</xsl:for-each>",
-                "byte[] bytes() { return <xsl:value-of select=\"eo:value('𝜎4', 'byte[]')\"/>; }",
+                "byte[] bytes() { return <xsl:value-of select=\"eo:printed(eo:value('𝜎4', 'byte[]'))\"/>; }",
                 "</methods></xsl:template></xsl:stylesheet>"
             )
         ).with(new Hrefs()).transform(

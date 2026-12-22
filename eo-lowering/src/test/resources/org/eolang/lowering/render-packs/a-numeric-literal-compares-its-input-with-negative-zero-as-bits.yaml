@@ -63,5 +63,9 @@ protocol: |
 file: org/eolang/EOnumber$EOunsigned$EOφ.java
 numeric: true
 fragment: |2
-          double number() {
-              final boolean 𝜎2 = (Double.doubleToRawLongBits(this.input) == 0x8000000000000000L);
+      private static double number(final double 𝜎1) {
+          if (Double.doubleToRawLongBits(𝜎1) == 0x8000000000000000L) {
+              return 𝜎1;
+          }
+          return 𝜎1 + 3.0d;
+      }
