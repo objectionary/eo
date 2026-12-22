@@ -29,7 +29,7 @@
   The name of the holder binds the whole recovered object, so @name,
   @local, @const, @as and @float-up move to the wrapper, while the rest
   of the attributes stay on the value. The sheet runs right after
-  "wrap-method-calls", when every dispatch already holds its receiver,
+  "wrap-method-calls", when every dispatch already holds its target,
   so the value is the whole expression, chain included.
   -->
   <xsl:output encoding="UTF-8" method="xml"/>

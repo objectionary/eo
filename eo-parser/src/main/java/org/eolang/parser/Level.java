@@ -96,10 +96,10 @@ final class Level {
 
     /**
      * For {@link Kind#BARE_REVERSED}, and for {@link Kind#ONLY_PHI}
-     * whose φ is a bare reversed dispatch: whether the receiver child
+     * whose φ is a bare reversed dispatch: whether the target child
      * has been consumed yet. Every other {@link Kind#ONLY_PHI} starts
      * with this already true — {@link LnOnlyPhi} sets it right after
-     * construction — since it needs no receiver.
+     * construction — since it needs no target.
      */
     private boolean taken;
 
@@ -321,9 +321,9 @@ final class Level {
     }
 
     /**
-     * Whether the bare-reversed receiver child has been seen.
+     * Whether the bare-reversed target child has been seen.
      *
-     * @return Receiver-consumed flag
+     * @return Target-consumed flag
      */
     boolean taken() {
         return this.taken;
@@ -423,9 +423,9 @@ final class Level {
     }
 
     /**
-     * Mark the bare-reversed receiver as consumed.
+     * Mark the bare-reversed target as consumed.
      */
-    void consumeReceiver() {
+    void consumeTarget() {
         this.taken = true;
     }
 

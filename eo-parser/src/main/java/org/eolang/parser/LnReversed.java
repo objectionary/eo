@@ -12,21 +12,21 @@ import java.util.List;
  * <p>Form: {@code name. [args] [> name | >> | +> name]}. The trailing
  * dot transforms a NAME identifier into the prefix-notation form of
  * method dispatch: {@code if. cond then else} means "dispatch
- * {@code .if} on receiver {@code cond} with method args
+ * {@code .if} on target {@code cond} with method args
  * {@code then else}".</p>
  *
  * <p>Two flavours by argument count:</p>
  *
  * <ul>
  * <li><strong>Horizontal</strong> ({@code name. arg1 arg2}) —
- * {@code arg1} is the receiver, {@code arg2…} are method args. Outer
+ * {@code arg1} is the target, {@code arg2…} are method args. Outer
  * kind {@link Kind#REVERSED_HARGS},
  * {@link Openness#HCOMPLETED}. No deeper-indent children.</li>
  * <li><strong>Vertical</strong> ({@code name.} with no hargs) — the
- * next deeper-indent line is the receiver (R-5.2.9), subsequent
+ * next deeper-indent line is the target (R-5.2.9), subsequent
  * deeper-indent siblings are method args. Outer kind
  * {@link Kind#BARE_REVERSED}, {@link Openness#OPEN}. R-5.3.2 fires
- * at close time if no receiver appeared.</li>
+ * at close time if no target appeared.</li>
  * </ul>
  *
  * <p>Emission: opens {@code <o base='.<name>'>} at the current cursor
@@ -34,7 +34,7 @@ import java.util.List;
  * marks an {@code <o>} as a link continuing a dispatch chain, and a
  * reversed dispatch opens a chain instead of continuing one (§9.4).
  * A fragile {@code ?.} head gains {@code @fragile=''} alone. For
- * horizontal form, the receiver and method args are appended as
+ * horizontal form, the target and method args are appended as
  * children before the cursor closes. For vertical form,
  * deeper-indent lines (dispatched through {@link LnApplication} etc.)
  * attach as children automatically.</p>
@@ -74,7 +74,7 @@ final class LnReversed implements Line {
         final boolean fragile = tokens.consumeDispatch();
         final List<Value> args = tokens.readArgs();
         if (!args.isEmpty()) {
-            Bindings.checkReceiver(args.get(0), this.span);
+            Bindings.checkTarget(args.get(0), this.span);
             Bindings.checkAllOrNothing(
                 args.subList(1, args.size()), this.span
             );

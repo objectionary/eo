@@ -4,7 +4,7 @@
 # yamllint disable rule:line-length
 # A reference may name the scope of a handle by the name of the formation that
 # declares it - `foo.b` inside `foo` reaches the same object as `$.b` (#5960).
-# Before, only `$` and `^` receivers pinned the scope, so such a reference kept
+# Before, only `$` and `^` targets pinned the scope, so such a reference kept
 # dispatching on the readable handle name, which nothing owns once the handle
 # takes a cactus one; the decorated formation silently answered the lookup from
 # its decoratee and the reference dataized to ⊥.

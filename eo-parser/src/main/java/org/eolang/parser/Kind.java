@@ -59,7 +59,7 @@ enum Kind {
 
     /**
      * Reversed dispatch in vertical form: {@code name.} with deeper-indent
-     * receiver + args.
+     * target + args.
      */
     BARE_REVERSED,
 

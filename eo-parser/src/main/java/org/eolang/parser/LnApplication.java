@@ -26,7 +26,7 @@ import java.util.List;
  * </ul>
  *
  * <p>Emission follows §9.0.3: method-dispatch chains emit as
- * <em>flat siblings</em> under the enclosing parent — the receiver as
+ * <em>flat siblings</em> under the enclosing parent — the target as
  * the first sibling, each {@code .method} link as a separate
  * {@code <o base='.<name>' method=''>} sibling. The chain's
  * outermost user-given name attaches to the <em>last</em> link

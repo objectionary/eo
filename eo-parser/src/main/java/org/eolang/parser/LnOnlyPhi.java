@@ -174,7 +174,7 @@ final class LnOnlyPhi implements Line {
         final int stars = lhs.stars();
         final Level level = this.transition(stack, suffix, stars >= 0 || lhs.bare(), emit);
         if (stars >= 0 || !lhs.reversed()) {
-            level.consumeReceiver();
+            level.consumeTarget();
         }
         if (stars >= 0) {
             level.compact(stars);

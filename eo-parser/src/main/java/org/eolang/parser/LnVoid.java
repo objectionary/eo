@@ -32,7 +32,7 @@ package org.eolang.parser;
  * rejected outside an atom.</p>
  *
  * <p>The name may also be {@code ^}, which declares the formation's
- * receiver and emits a void named {@code ρ} (R-3.4.11). Its position
+ * parent and emits a void named {@code ρ} (R-3.4.11). Its position
  * among the voids is free — a dispatch looks it up by name, not by
  * position — so it obeys the same R-3.4.9 ordering as every other void:
  * it may not stand below an attribute the formation has already bound.
@@ -46,7 +46,7 @@ package org.eolang.parser;
  *
  * <p>{@code ? > name}, {@code ? > ^} and {@code ? > @} — each optionally
  * followed by one type annotation — are the only shapes the {@code ?}
- * marker may take, never an argument, a method receiver, or anywhere else
+ * marker may take, never an argument, a method target, or anywhere else
  * a value is expected. The {@code >>} auto-name is refused, with or without
  * a handle: a caller fills a void by its name, and no caller could name a
  * void the compiler named (R-3.4.7). The marker is therefore <em>not</em> a
@@ -108,7 +108,7 @@ final class LnVoid implements Line {
 
     private String name(final Suffix suffix) {
         final String result;
-        if (suffix.form() == Suffix.Form.RECEIVER) {
+        if (suffix.form() == Suffix.Form.PARENT) {
             result = new VoidName(suffix.named()).asString();
         } else {
             result = suffix.attribute(this.span.line(), this.span.indent());

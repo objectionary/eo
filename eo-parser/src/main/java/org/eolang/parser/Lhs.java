@@ -15,7 +15,7 @@ import java.util.List;
  * the shape has to settle before emitting it is a question about the text
  * alone: how many objects a compact-tuple {@code *N} marker asks for
  * (R-3.9.1), whether the head is a reversed dispatch, whether that
- * dispatch has a receiver at all, whether it is loaded with horizontal
+ * dispatch has a target at all, whether it is loaded with horizontal
  * arguments — the shape R-3.10.6 forbids as a φ — and whether the
  * expression is bare, a head with no chain and no horizontal arguments,
  * which is what leaves the φ {@link Openness#OPEN} for a deeper-indent
@@ -70,7 +70,7 @@ final class Lhs {
         return new Tokens(inner.body(), inner);
     }
 
-    boolean receiverless() {
+    boolean targetless() {
         return this.reversed() && this.rargs().isEmpty();
     }
 

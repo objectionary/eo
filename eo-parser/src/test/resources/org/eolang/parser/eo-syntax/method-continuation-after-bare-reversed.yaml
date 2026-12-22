@@ -3,11 +3,11 @@
 ---
 # yamllint disable rule:line-length
 # #6871: a reversed dispatch with nothing under it was not reported when a
-# same-indent `.method` continuation closed it, and the missing receiver was
+# same-indent `.method` continuation closed it, and the missing target was
 # emitted as an object with no base at all.
 sheets: []
 asserts:
-  - /object/errors/error[contains(text(),'reversed dispatch missing receiver')]
+  - /object/errors/error[contains(text(),'reversed dispatch missing target')]
 input: |
   [] > foo
     size.

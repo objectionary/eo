@@ -214,7 +214,7 @@ final class StackTest {
         stack.push(2, 2, Kind.HEAD, Openness.OPEN);
         stack.restore(snapshot);
         MatcherAssert.assertThat(
-            "restore must undo the receiver the failed child consumed"
+            "restore must undo the target the failed child consumed"
                 .concat(", not merely drop that child"),
             stack.top().taken(),
             Matchers.is(false)

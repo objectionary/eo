@@ -4,7 +4,7 @@
 # yamllint disable rule:line-length
 sheets: []
 asserts:
-  - /object/errors/error[contains(text(),'reversed dispatch missing receiver')]
+  - /object/errors/error[contains(text(),'reversed dispatch missing target')]
 input: |
   [] > main
     bar (if. > [x]) > z

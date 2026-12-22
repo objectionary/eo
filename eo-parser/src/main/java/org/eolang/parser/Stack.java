@@ -298,7 +298,7 @@ final class Stack {
         if (parent == Kind.BARE_REVERSED || parent == Kind.ONLY_PHI) {
             final Level host = this.levels.get(this.levels.size() - 2);
             if (!host.taken()) {
-                host.consumeReceiver();
+                host.consumeTarget();
             }
         }
         return fresh;
@@ -380,7 +380,7 @@ final class Stack {
      * {@code .method} continuation closes what stands above it and
      * takes its place. Everything the closer does on a pop happens
      * here too — the argument-binding check, the bare-reversed
-     * receiver check, the compact-tuple wrapper and count — and the
+     * target check, the compact-tuple wrapper and count — and the
      * entry is left with none of that state, since it is a plain
      * dispatch from now on.
      */

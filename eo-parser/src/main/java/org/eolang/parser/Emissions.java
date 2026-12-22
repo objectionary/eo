@@ -45,7 +45,7 @@ final class Emissions {
     /**
      * A valid void parameter name, other than the {@code @} and {@code ^}
      * special forms — §4.5. The same shape follows the {@code ^} of a
-     * receiver that carries a handle, {@code ^name} (R-3.4.13). Shared by
+     * parent that carries a handle, {@code ^name} (R-3.4.13). Shared by
      * every producer of a void parameter list ({@link LnFormation},
      * {@link LnOnlyPhi}, this class's own {@link #inlinePhi}), so a bracket
      * list is validated the same way regardless of which line shape it
@@ -85,7 +85,7 @@ final class Emissions {
             final boolean fragile = tokens.consumeDispatch();
             final List<Value> rargs = tokens.readArgs();
             if (!rargs.isEmpty()) {
-                Bindings.checkReceiver(rargs.get(0), span);
+                Bindings.checkTarget(rargs.get(0), span);
                 Bindings.checkAllOrNothing(rargs.subList(1, rargs.size()), span);
             }
             emit.object(name, ".".concat(Emissions.reversedHead(head)), line, head.pos());
@@ -475,9 +475,9 @@ final class Emissions {
                 "compact tuple marker is not allowed inside a parenthesised inline-phi"
             );
         }
-        if (slot.receiverless()) {
+        if (slot.targetless()) {
             throw new ParseError(
-                line, column, "reversed dispatch missing receiver"
+                line, column, "reversed dispatch missing target"
             );
         }
         if (slot.loaded()) {

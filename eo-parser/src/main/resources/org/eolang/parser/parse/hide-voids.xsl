@@ -9,7 +9,7 @@
   leaving it open to be filled by name (#9788). A void "x" is renamed to
   "v🌵x", and so is every own read of it: a path that starts at "ξ" and goes
   only through "ρ" hops, like "ξ.x", "ξ.ρ.x" or "ξ.ρ.ρ.x", or a dispatch of
-  "x" made on such a path. A declared receiver "^me" is already a "ρ" hop
+  "x" made on such a path. A declared parent "^me" is already a "ρ" hop
   here, since "resolve-local-names" turned "me" into one. Each path is
   followed to the formation it lands in, and its name is renamed only when
   it is a void of that formation. A named binding "5:x" only ever
@@ -21,8 +21,8 @@
   gets. Nobody can write "v🌵x" by hand, since the parser refuses the cactus
   in a name.
 
-  The "φ" void and the "ρ" receiver are never renamed: reads go through "φ"
-  on purpose, and the receiver is looked up by its name.
+  The "φ" void and the "ρ" parent are never renamed: reads go through "φ"
+  on purpose, and the parent is looked up by its name.
 
   The locators are set after this step, so they hold the hidden names: a
   locator is the φ path to an object, and in φ the void is called "v🌵x".

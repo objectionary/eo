@@ -36,7 +36,7 @@ final class LnReversedTest {
         new LnReversed(new Span("if. > x", 1))
             .into(stack, new Globals(), new Emit());
         MatcherAssert.assertThat(
-            "BARE_REVERSED must remain OPEN so the deeper receiver line can attach",
+            "BARE_REVERSED must remain OPEN so the deeper target line can attach",
             stack.top().openness(),
             Matchers.equalTo(Openness.OPEN)
         );

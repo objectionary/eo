@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-line: 3
+line: 4
 message: |-
-  a `<T` alternative cannot be the receiver of a reversed dispatch
+  [4:4] error: 'reversed-dispatch target cannot carry a binding'
 input: |
-  [] > foo
-    if. > @
-      x <T
-      1
-      2
+  foo > main
+    if.
+      cond
+      .baz:x
+      then
+      other

@@ -771,7 +771,7 @@ final class Eo implements Iterable<Directive> {
             && !level.taken()) {
             emit.error(
                 level.start(), level.indent(),
-                "reversed dispatch missing receiver"
+                "reversed dispatch missing target"
             );
         }
         if (level.kind() == Kind.COMPACT_TUPLE || level.star()) {
