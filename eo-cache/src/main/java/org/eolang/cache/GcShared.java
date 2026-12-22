@@ -129,20 +129,20 @@ public final class GcShared implements GlobalCache {
         }
     }
 
-    private static void replace(final Path from, final Path to) throws IOException {
-        if (Files.exists(to, LinkOption.NOFOLLOW_LINKS)) {
-            try (Stream<Path> old = Files.walk(to)) {
+    private static void replace(final Path source, final Path target) throws IOException {
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+            try (Stream<Path> old = Files.walk(target)) {
                 for (final Path path : old.sorted(Comparator.reverseOrder())
                     .collect(Collectors.toList())) {
                     Files.delete(path);
                 }
             }
         }
-        if (Files.exists(from)) {
-            Files.createDirectories(to.toAbsolutePath().getParent());
-            try (Stream<Path> fresh = Files.walk(from)) {
+        if (Files.exists(source)) {
+            Files.createDirectories(target.toAbsolutePath().getParent());
+            try (Stream<Path> fresh = Files.walk(source)) {
                 for (final Path path : fresh.collect(Collectors.toList())) {
-                    Files.copy(path, to.resolve(from.relativize(path)));
+                    Files.copy(path, target.resolve(source.relativize(path)));
                 }
             }
         }

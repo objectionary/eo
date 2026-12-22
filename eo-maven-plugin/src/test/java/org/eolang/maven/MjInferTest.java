@@ -227,26 +227,6 @@ final class MjInferTest {
         );
     }
 
-    private static FakeMaven lonely(final Path temp) throws IOException {
-        return new FakeMaven(temp).withProgram(
-            String.join(
-                System.lineSeparator(),
-                "[] > app",
-                "  [] > ant",
-                "    [] > run",
-                "  [] > bee",
-                "    [] > run",
-                "  [x] > keep",
-                "    x.run > @",
-                "  keep ant > a",
-                "  keep bee > b",
-                ""
-            ),
-            "app",
-            "app.eo"
-        );
-    }
-
     @Test
     void restoresOutputsWithoutInferringAgain(@Mktmp final Path temp) throws IOException {
         MjInferTest.tampered(temp);
@@ -274,6 +254,26 @@ final class MjInferTest {
             "bypassed cache was read",
             MjInferTest.facts(temp, "second", true, "[] > app"),
             XhtmlMatchers.hasXPath("/facts")
+        );
+    }
+
+    private static FakeMaven lonely(final Path temp) throws IOException {
+        return new FakeMaven(temp).withProgram(
+            String.join(
+                System.lineSeparator(),
+                "[] > app",
+                "  [] > ant",
+                "    [] > run",
+                "  [] > bee",
+                "    [] > run",
+                "  [x] > keep",
+                "    x.run > @",
+                "  keep ant > a",
+                "  keep bee > b",
+                ""
+            ),
+            "app",
+            "app.eo"
         );
     }
 
