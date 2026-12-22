@@ -126,7 +126,8 @@ java: |
           if (𝜎2 > 15.0d) {
               return 1.0d;
           }
-          return capture.getAsDouble() * number(capture, 𝜎2 + 1.0d);
+          final double 𝜎1 = capture.getAsDouble();
+          return 𝜎1 * number(𝜎1, 𝜎2 + 1.0d);
       }
 
       static double number(final double capture, final double 𝜎2) {

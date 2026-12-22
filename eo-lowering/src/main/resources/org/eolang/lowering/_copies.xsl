@@ -74,6 +74,19 @@
     <xsl:sequence select="$object[eo:again(.)]"/>
   </xsl:function>
   <!--
+  The metas of the copies a symbol is the data of, outermost first. phino
+  boxes the "φ" of a copy when it goes on to dataize the copy, so what the
+  dataization comes down to is the data of the copy. Only a symbol phino
+  computed inside that dataization counts, since any other one is there
+  before the copy is. The run itself dataizes the entry, which is no copy
+  the entry makes, so it does not count either.
+  -->
+  <xsl:function name="eo:dataized" as="xs:string*" cache="yes">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:variable name="computed" select="(key('eo:joined', $symbol, $eo:doc), key('eo:minted', $symbol, $eo:doc))"/>
+    <xsl:sequence select="distinct-values($computed/ancestor::dataize[not(. is $eo:run)][manufactured[last()][normalize-space(.) = $symbol]]/boxed[matches(., '^\s*[^.]+\.φ\s*$')] ! substring-before(normalize-space(.), '.φ'))"/>
+  </xsl:function>
+  <!--
   Whether the copy a cut stands for is the entry itself, one level
   deeper: it copies the very object the entry copies, as "eo:alike"
   tells, binds the same voids of it and no "ρ", and the atom keeps no

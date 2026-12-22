@@ -13,14 +13,18 @@
   The tree where a cut that applies a recursive child of the parent of the
   entry, as "eo:helped" finds it, is a call of the static method of that
   child, and gives a double. Only a cut every reader dataizes is changed.
+  A symbol that is the data of such an application, as "eo:dataized"
+  tells, is the same call, though phino entered the child and worked out a
+  few levels of it, so the atom holds none of those levels.
   -->
   <xsl:function name="eo:linked" as="document-node()">
     <xsl:param name="tree" as="document-node()"/>
     <xsl:variable name="names" select="$tree/tree/slot/@name ! string(.)"/>
     <xsl:variable name="linked" as="element(slot)*">
-      <xsl:for-each select="$names[exists($eo:closures)][exists(key('eo:deferred', ., $eo:doc)[1][self::looped][@by = 'dataize'][matches(string(@dispatch), '^(φ(\.φ)*)?$')])]">
+      <xsl:for-each select="$names[exists($eo:closures)]">
         <xsl:variable name="reads" select="key('eo:reading', ., $tree)"/>
-        <xsl:variable name="call" select="if (every $read in $reads satisfies exists($read[ancestor::slot]/parent::cast[@to = ('double', 'byte[]')])) then eo:helped(string(key('eo:deferred', ., $eo:doc)[1]/@object), $names) else ()"/>
+        <xsl:variable name="metas" select="(key('eo:deferred', ., $eo:doc)[1][self::looped][@by = 'dataize'][matches(string(@dispatch), '^(φ(\.φ)*)?$')]/@object ! string(.), eo:dataized(.))"/>
+        <xsl:variable name="call" select="if (every $read in $reads satisfies exists($read[ancestor::slot][@type = 'double' or parent::cast[@to = ('double', 'byte[]')]])) then ($metas ! eo:helped(., $names))[1] else ()"/>
         <xsl:if test="exists($call)">
           <slot name="{.}" type="double" params="">
             <return>

@@ -128,7 +128,8 @@ java: |
 
       static double number(final java.util.function.DoubleSupplier capture, final double 𝜎2) {
           if (𝜎2 > 0.0d) {
-              return capture.getAsDouble() * number(capture, 𝜎2 + Double.longBitsToDouble(0xBFF0000000000000L));
+              final double 𝜎1 = capture.getAsDouble();
+              return 𝜎1 * number(𝜎1, 𝜎2 + Double.longBitsToDouble(0xBFF0000000000000L));
           }
           return 1.0d;
       }

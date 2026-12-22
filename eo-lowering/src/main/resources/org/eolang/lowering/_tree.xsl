@@ -21,7 +21,8 @@
   ever has to read Java back to learn what the protocol said already.
   -->
   <xsl:key name="eo:slots" match="slot" use="@name"/>
-  <xsl:key name="eo:reading" match="read" use="@of"/>
+  <!-- The readers of a slot, and the next level is one, since it takes the double of the capture. -->
+  <xsl:key name="eo:reading" match="read | supplied" use="@of"/>
   <!-- The formation of the entry, which is the "ρ" of the atom. -->
   <xsl:variable name="eo:self" as="element(self)">
     <self type="Phi"/>
