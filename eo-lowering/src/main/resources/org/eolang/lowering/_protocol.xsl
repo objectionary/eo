@@ -24,6 +24,7 @@
   <xsl:key name="eo:binding" match="bound" use="@meta"/>
   <xsl:key name="eo:dataization" match="manufactured | dataized" use="@meta"/>
   <xsl:key name="eo:memoized" match="memoized" use="key('eo:recorded', @of)[1][self::formed][@of] ! eo:copy(.)"/>
+  <xsl:key name="eo:over" match="applied[@of = 'Φ.bytes'][count(symbol) = 1]" use="normalize-space(symbol)"/>
   <!--
   The decisions above an element of the protocol, from the outermost fork
   in: the condition of every fork whose side the element stands inside,
@@ -202,6 +203,22 @@
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="eo:spelling($meta)"/>
     <xsl:sequence select="($record[@of] ! key('eo:memoized', eo:copy(.), $eo:doc) ! eo:spelling(string(@as))[@of = 'Φ.bytes' and count(*) = 1 and (symbol | datum)[@attr = 'φ']], $record)[1]"/>
+  </xsl:function>
+  <!--
+  The record of the protocol that names the object one side of a joined
+  symbol came to: the formation of the world that the protocol writes
+  over the application of the bytes of that side, binding them to the
+  "φ" of the object, or nothing, when no such record is there and the
+  side stands for its bytes alone.
+  -->
+  <xsl:function name="eo:answer" as="element()?" cache="yes">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:variable name="found" as="element()*">
+      <xsl:for-each select="key('eo:over', $symbol, $eo:doc)">
+        <xsl:sequence select="following-sibling::formed[1][@of][matches(@of, '^Φ\.')][not(starts-with(@of, $locator))][meta[@attr = 'φ'][normalize-space(.) = current()/@meta]]"/>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:sequence select="$found[1]"/>
   </xsl:function>
   <!--
   The record of the protocol that spells out the object a meta names, as
