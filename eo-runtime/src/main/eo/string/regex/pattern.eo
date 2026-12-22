@@ -1,5 +1,5 @@
 # Object `pattern` is a regular expression compiled from its `body` and
-# `flags`, the object `string.regex.pattern`. Its receiver is the `regex`
+# `flags`, the object `string.regex.pattern`. Its parent is the `regex`
 # it belongs to. Both the parser of the body and the matcher of a text
 # live here, together with the helpers they share, such as `any`,
 # `member`, or `sequence`. The helpers that two or more others use are
@@ -2365,7 +2365,7 @@
         "/x/".regex.pattern "h.LLO".as-bytes "i".as-bytes
         "hello"
 
-  matches?. ++> can-compile-its-receiver-into-a-checked-pattern
+  matches?. ++> can-compile-its-parent-into-a-checked-pattern
     compiled.
       "/[0-9]+/".regex.pattern "x".as-bytes --
     "42"

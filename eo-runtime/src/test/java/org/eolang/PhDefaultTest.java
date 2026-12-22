@@ -153,7 +153,7 @@ final class PhDefaultTest {
     @Test
     void needsRhoWhenItIsDeclaredAsVoid() {
         MatcherAssert.assertThat(
-            String.format("Object with %s declared as void must await a receiver", Phi.RHO),
+            String.format("Object with %s declared as void must await a parent", Phi.RHO),
             new PhDefault(new Attrs(new Attr(Phi.RHO))).needsRho(),
             Matchers.is(true)
         );

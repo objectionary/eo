@@ -414,7 +414,7 @@ public class PhDefault implements Phi, Cloneable {
         final Phi object;
         if (Phi.RHO.equals(name)) {
             object = new PhTerminator(
-                String.format("the object %s declares no receiver", this.forma())
+                String.format("the object %s declares no parent", this.forma())
             );
         } else if (this instanceof Atom) {
             object = this.renamed(this.take(Phi.LAMBDA).take(name), name);

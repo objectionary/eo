@@ -5,7 +5,7 @@
 # `piece` is the text the specifier turns into, which is `arg`, the bytes of
 # the argument, converted and padded. `idx` is the index of the argument the
 # specifier picks, so that `walk` can find it before handing its bytes over.
-# Its receiver
+# Its parent
 # is the `printf` it works for, so it reads the bytes of the format and the
 # count of arguments through it.
 #
@@ -39,7 +39,7 @@
 # The `%d` and `%f` conversions refuse an argument whose bytes are not eight
 # wide, naming the argument and the conversion the way `%b` does. Without that
 # guard the bytes were read as a number anyway and whatever met them answered
-# for itself: `%d` came back naming the receiver of the comparison it fell
+# for itself: `%d` came back naming the parent of the comparison it fell
 # into (#9036), and `%f` called a text a non-finite number, naming what the
 # reading made of the argument instead of the argument (#9037). Eight bytes
 # is as far as the check reaches, since the bytes of a number are the bytes

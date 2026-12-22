@@ -39,9 +39,9 @@ public interface Data {
      * return applied;
      * }</p>
      *
-     * <p>It never needs a receiver: data becomes one of the root objects — a
+     * <p>It never needs a parent: data becomes one of the root objects — a
      * number, a string, a bytes, a tuple — and every one of them takes its
-     * receiver from the package that handed it out.</p>
+     * parent from the package that handed it out.</p>
      *
      * @since 0.1
      */
@@ -58,7 +58,7 @@ public interface Data {
         private final Phi object;
 
         /**
-         * Known numeric receiver, or NaN for other objects.
+         * Known numeric target, or NaN for other objects.
          */
         private final double value;
 

@@ -1,7 +1,7 @@
 # Signed 64-bit integer.
 # Here `as-bytes` must be a `bytes` object.
 #
-# The out-of-bounds message of `as-i32` names the receiver with `%s` over
+# The out-of-bounds message of `as-i32` names the parent with `%s` over
 # `as-decimal`, not with `%d`, because `%d` would take a `number` and the
 # `i64` to `number` conversion is lossy at the top of the 64-bit range: the
 # nearest double of `9223372036854775807` is `2^63`, which is one past the

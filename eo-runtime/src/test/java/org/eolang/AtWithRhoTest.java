@@ -138,11 +138,11 @@ final class AtWithRhoTest {
     }
 
     @Test
-    void leavesADeclaredReceiverUnwrapped() {
+    void leavesADeclaredParentUnwrapped() {
         final PhDefault host = new PhDefault();
         host.add("kid", new AtComposite(host, rho -> this.formation()));
         MatcherAssert.assertThat(
-            "a declared receiver must hand out the host itself, but it didnt",
+            "a declared parent must hand out the host itself, but it didnt",
             host.take("kid").take(Phi.RHO),
             Matchers.is(host)
         );
@@ -167,14 +167,14 @@ final class AtWithRhoTest {
     }
 
     @RepeatedTest(20)
-    void bindsOneReceiverOntoEveryConcurrentCopy() {
+    void bindsOneParentOntoEveryConcurrentCopy() {
         final Phi rho = new PhDefault();
         final Attribute attr = new AtWithRho(
             new AtOnce(new AtComposite(new PhDefault(), phi -> this.formation())),
             rho
         );
         MatcherAssert.assertThat(
-            "every concurrent copy must carry the very same receiver, but some carried another",
+            "every concurrent copy must carry the very same parent, but some carried another",
             new HashSet<>(
                 new Together<>(16, thread -> attr.get().take(Phi.RHO))
                     .withTimeout(1L, TimeUnit.MINUTES)

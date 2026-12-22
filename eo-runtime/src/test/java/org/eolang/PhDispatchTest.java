@@ -16,9 +16,9 @@ import org.junit.jupiter.api.Test;
 final class PhDispatchTest {
 
     @Test
-    void rendersReceiverAndMethodAsTerm() {
+    void rendersTargetAndMethodAsTerm() {
         MatcherAssert.assertThat(
-            "PhDispatch must render φ-term as receiver dot method, but it didnt",
+            "PhDispatch must render φ-term as target dot method, but it didnt",
             new PhDispatch(Phi.Φ, "foo").φTerm(),
             Matchers.equalTo("Φ.foo")
         );
