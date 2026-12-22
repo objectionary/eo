@@ -22,7 +22,7 @@
 # `expo` says that `b` is not a number itself, rather than letting the
 # first atom it reaches say it of its own attribute: the exponent of a
 # string is eight bytes short, and the comparison that met it blamed its
-# own receiver, which is an attribute the caller never wrote (#9283).
+# own parent, which is an attribute the caller never wrote (#9283).
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -251,7 +251,7 @@
     2.power 4
     16
 
-  eq?. ++> can-be-called-as-a-method-with-a-bound-receiver
+  eq?. ++> can-be-called-as-a-method-with-a-bound-parent
     3.power 2
     9
 

@@ -335,10 +335,10 @@
             </goals>
             <configuration>
               <!--
-              A package is named here once its members reach their receiver
+              A package is named here once its members reach their parent
               through '^' instead of through a first void, since the two only
               work together: with the void still there the merged member never
-              gets a receiver, and with '^' but no merge it has no rho to read.
+              gets a parent, and with '^' but no merge it has no rho to read.
               -->
               <keepBinaries>
                 <glob>org/eolang/package-info.class</glob>

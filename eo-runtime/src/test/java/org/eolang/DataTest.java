@@ -29,7 +29,7 @@ final class DataTest {
             Boolean.getBoolean("eo.lower.bypass"), "Numeric dispatch requires lowering"
         );
         MatcherAssert.assertThat(
-            "lowered dispatch must compute data without constructing the receiver",
+            "lowered dispatch must compute data without constructing the target",
             new Dataized(
                 new PhLazy(() -> Phi.Φ.take("number")).literal(
                     0.5d, "sine", () -> {
@@ -52,9 +52,9 @@ final class DataTest {
     }
 
     @Test
-    void dispatchesOnAnUnknownReceiver() {
+    void dispatchesOnAnUnknownTarget() {
         MatcherAssert.assertThat(
-            "an unknown receiver must use its own attribute",
+            "an unknown target must use its own attribute",
             new Dataized(
                 new PhDefault(
                     new Attrs(
@@ -136,7 +136,7 @@ final class DataTest {
     @Test
     void doesNotNeedRho() {
         MatcherAssert.assertThat(
-            "Data must arrive with its receiver in place, but it didnt",
+            "Data must arrive with its parent in place, but it didnt",
             new Data.ToPhi("hello").needsRho(),
             Matchers.is(false)
         );

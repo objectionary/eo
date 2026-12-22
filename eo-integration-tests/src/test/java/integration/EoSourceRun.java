@@ -23,8 +23,8 @@ import org.cactoos.Proc;
  *
  * <p>The sandbox compiles the {@code .eo} sources of the eo-runtime from
  * scratch, so it runs the merge the runtime's own build runs. A member that
- * reaches its receiver through {@code ^} has no rho until the merge gives it
- * one, and unmerged it is applied to the receiver through the first void it
+ * reaches its parent through {@code ^} has no rho until the merge gives it
+ * one, and unmerged it is applied to the parent through the first void it
  * does not have any more, which shifts every argument by one.</p>
  *
  * <p>A snippet that reads from the console is run in a JVM of its own, with

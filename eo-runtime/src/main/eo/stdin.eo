@@ -21,10 +21,10 @@
 # until the whole recursion bottomed out at the final `string`.
 #
 # That next probe is named through the root `stdin` and not through the
-# receiver, because an attribute answers with the very same object every
+# parent, because an attribute answers with the very same object every
 # time it is taken: a probe taken twice from one `stdin` is one probe,
 # holding the one lookahead byte it has already read and the one line it has
-# already assembled. Through the receiver the recursion would see that same
+# already assembled. Through the parent the recursion would see that same
 # line and that same `eof` at every level and never end, while the root
 # names a `stdin` of its own, whose probe reads the next byte of the stream
 # where the previous probe left off.

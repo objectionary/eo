@@ -1,5 +1,5 @@
 # Writes the ASCII `code` (0-127) as its single byte, the inverse of `as-ascii`.
-# The receiver must be an integer within the range `[0, 127]`; any other value
+# The parent must be an integer within the range `[0, 127]`; any other value
 # (negative, above 127, or fractional) terminates the computation instead of
 # being silently truncated to its least-significant byte.
 #
@@ -8,11 +8,11 @@
 # or the lead of a sequence, so a string holding one alone is one that
 # `length`, `slice` and `at` all terminate on.
 #
-# `arg` says that the receiver is not a number itself, rather than letting
+# `arg` says that the parent is not a number itself, rather than letting
 # the range comparison blame its own `b`, which is an attribute the caller
 # never wrote (#9283). The lower bound is read as `arg.lt 0` and not as
 # `0.gt arg` for the same reason: what `arg` says of itself reaches the
-# caller only while `arg` stands as a receiver, since an atom that is handed
+# caller only while `arg` stands as a target, since an atom that is handed
 # it as an argument answers for its own attribute instead.
 
 +architect yegor256@gmail.com
@@ -34,7 +34,7 @@
           0
         arg?.gt 127
       arg?.is-integer?.not
-    T "The receiver of as-char must be an integer within the range [0, 127]"
+    T "The parent of as-char must be an integer within the range [0, 127]"
     slice?.
       as-bytes?.
         arg?.plus 4503599627370496

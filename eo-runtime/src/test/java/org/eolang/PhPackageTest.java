@@ -86,7 +86,7 @@ final class PhPackageTest {
     @Test
     void doesNotNeedRho() {
         MatcherAssert.assertThat(
-            "The global object must never ask a dispatch for a receiver",
+            "The global object must never ask a dispatch for a parent",
             Phi.Φ.needsRho(),
             Matchers.is(false)
         );

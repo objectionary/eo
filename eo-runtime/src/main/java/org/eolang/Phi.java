@@ -52,10 +52,10 @@ public interface Phi extends Data, Term, NumericDispatch {
     Phi copy();
 
     /**
-     * Does this object still await a receiver?
+     * Does this object still await a parent?
      *
      * <p>True only when the object carries a rho attribute that nothing has
-     * filled yet. An object that declares no rho wants no receiver, and one
+     * filled yet. An object that declares no rho wants no parent, and one
      * whose rho is already bound must keep it, so both answer FALSE and a
      * dispatch leaves them alone.</p>
      *
