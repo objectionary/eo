@@ -131,7 +131,7 @@
   <xsl:key name="eo:read" match="reads/read" use="@id"/>
   <xsl:include href="/org/eolang/lowering/_returns.xsl"/>
   <xsl:include href="/org/eolang/lowering/_branching.xsl"/>
-  <xsl:include href="/org/eolang/lowering/_receivers.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_parents.xsl"/>
   <xsl:include href="/org/eolang/lowering/_plans.xsl"/>
   <!-- A source that holds a formation with a stub is copied again, with the stub in it. -->
   <xsl:mode name="eo:stubbing" on-no-match="shallow-copy"/>
@@ -181,7 +181,7 @@
   <!--
   The path the calculus walks to reach an object, one step per ancestor: the
   name an object is bound under, which for an argument is its "as" and for
-  the receiver of a dispatch is "ρ", behind the whole locator of the
+  the target of a dispatch is "ρ", behind the whole locator of the
   outermost object, package and all. The path and the locator differ only
   where an argument was renamed.
   -->
@@ -297,7 +297,7 @@
   <!--
   A symbol by itself has no voids to bind. Dispatch a local call on a
   symbol for the owner, so the protocol keeps the whole application.
-  For a receiver reached through two ρ attributes, read both from the
+  For a parent reached through two ρ attributes, read both from the
   real object before asking it for any member.
   -->
   <xsl:mode name="eo:project" on-no-match="shallow-copy"/>
@@ -316,12 +316,12 @@
   A direct reference to a formation with a void besides "ρ" returns
   that formation as it is. Dataizing it would use ⊥ for the argument
   its caller has yet to supply.
-  A call on a member of the receiver can have several targets even
-  within one copy. Leave that dispatch to the actual receiver instead
+  A call on a member of the parent can have several targets even
+  within one copy. Leave that dispatch to the actual parent instead
   of expanding every way of computing the member.
   A helper of a branching recursion can keep a single recursive call
   on its planted inputs. Separate the calls when there are several or
-  when the helper needs the receiver of its receiver. A nested argument
+  when the helper needs the parent of its parent. A nested argument
   with its own "ξ" stays intact under the name the patch will give it.
   -->
   <xsl:function name="eo:projected" as="xs:boolean">
@@ -400,9 +400,9 @@
             </xsl:when>
             <xsl:otherwise>
               <xsl:if test="$held != ''">
-                <receiver>
+                <parent>
                   <xsl:sequence select="($parent, $partial)"/>
-                </receiver>
+                </parent>
               </xsl:if>
               <xsl:sequence select="$args"/>
             </xsl:otherwise>
@@ -456,7 +456,7 @@
       </entries>
       <stubs>
         <xsl:for-each select="$eo:plan/entry[@λ != '']">
-          <xsl:value-of select="@λ || '&#9;' || @loc || '&#9;' || @path || string-join((receiver/plant ! ('&#9;ρ:' || @carrier), arg ! ('&#9;' || @name || ':' || plant/@carrier)), '') || '&#10;'"/>
+          <xsl:value-of select="@λ || '&#9;' || @loc || '&#9;' || @path || string-join((parent/plant ! ('&#9;ρ:' || @carrier), arg ! ('&#9;' || @name || ':' || plant/@carrier)), '') || '&#10;'"/>
         </xsl:for-each>
       </stubs>
       <table>
@@ -465,10 +465,10 @@
         </xsl:for-each>
         <xsl:for-each select="$eo:plan/entry[@λ != '']">
           <xsl:value-of select="concat('- λ: ', @λ, '&#10;')"/>
-          <xsl:if test="exists(receiver | arg)">
+          <xsl:if test="exists(parent | arg)">
             <xsl:value-of select="'  dataize:&#10;'"/>
-            <xsl:for-each select="receiver | arg">
-              <xsl:value-of select="concat('    𝛿', position(), ': $.', (if (self::receiver) then 'ρ' else string(@name)), '&#10;')"/>
+            <xsl:for-each select="parent | arg">
+              <xsl:value-of select="concat('    𝛿', position(), ': $.', (if (self::parent) then 'ρ' else string(@name)), '&#10;')"/>
             </xsl:for-each>
           </xsl:if>
           <xsl:value-of select="concat('  𝑛: ', eo:shape(@answer), '&#10;')"/>
@@ -510,14 +510,14 @@
         <o name="e{@n}">
           <o base=".body🌵" name="φ">
             <o base="{@base}">
-              <xsl:apply-templates select="receiver|arg" mode="eo:xmir"/>
+              <xsl:apply-templates select="parent|arg" mode="eo:xmir"/>
             </o>
           </o>
         </o>
       </xsl:when>
       <xsl:otherwise>
         <o base="{@base}" name="e{@n}">
-          <xsl:apply-templates select="receiver|arg" mode="eo:xmir"/>
+          <xsl:apply-templates select="parent|arg" mode="eo:xmir"/>
         </o>
       </xsl:otherwise>
     </xsl:choose>
@@ -549,8 +549,8 @@
       <xsl:apply-templates select="node()" mode="eo:stubbing"/>
     </xsl:copy>
   </xsl:template>
-  <!-- The receiver of a dispatch stands first and carries no name. -->
-  <xsl:template match="receiver" mode="eo:xmir">
+  <!-- The target of a dispatch stands first and carries no name. -->
+  <xsl:template match="parent" mode="eo:xmir">
     <xsl:apply-templates select="plant" mode="eo:xmir"/>
   </xsl:template>
   <!-- An argument is what was planted, under the name of the void it fills. -->
@@ -563,11 +563,11 @@
   <xsl:template match="plant[@carrier = ('formation', 'tuple')]" mode="eo:xmir">
     <xsl:param name="as" as="xs:string" select="''"/>
     <xsl:variable name="path" select="if (@loc) then eo:walk(eo:held(string(@loc), string(@input), exists(@partial))) else string(@base)"/>
-    <o base="{if (receiver) then '.' || tokenize($path, '\.')[last()] else $path}">
+    <o base="{if (parent) then '.' || tokenize($path, '\.')[last()] else $path}">
       <xsl:if test="$as != ''">
         <xsl:attribute name="as" select="$as"/>
       </xsl:if>
-      <xsl:apply-templates select="receiver|arg" mode="eo:xmir"/>
+      <xsl:apply-templates select="parent|arg" mode="eo:xmir"/>
     </o>
   </xsl:template>
   <xsl:template match="plant[@carrier = 'callable']" mode="eo:xmir">

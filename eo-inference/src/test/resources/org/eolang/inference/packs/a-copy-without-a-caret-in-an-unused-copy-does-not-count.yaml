@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # Inner and leaf have no caret. Only their copies inside outer 3 count;
-# those inside the unused outer as written must not count or gain a receiver.
+# those inside the unused outer as written must not count or gain a parent.
 sources:
   outer.eo: |
     [size] > outer

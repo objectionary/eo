@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # The copy the cut stands for takes `(^.plus 1).plus 1`, which phino
-# never dataized. The receiver of the outer `plus` is the inner sum, which
+# never dataized. The target of the outer `plus` is the inner sum, which
 # the atom computes in Java, so it is a number too, and the atom computes
 # the outer sum in Java as well, reading the inner one as a double. Both
 # sums are doubles, and the copy that binds the outer one gets a number of

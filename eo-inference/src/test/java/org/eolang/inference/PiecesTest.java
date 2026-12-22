@@ -39,7 +39,7 @@ final class PiecesTest {
     }
 
     @Test
-    void walksAChainOfReceiversLeftward() throws ParserConfigurationException {
+    void walksAChainOfTargetsLeftward() throws ParserConfigurationException {
         MatcherAssert.assertThat(
             "each link of the chain must get its own word, but they piled onto one",
             PiecesTest.drawn(
@@ -196,7 +196,7 @@ final class PiecesTest {
     }
 
     @Test
-    void readsTheCaretAsTheReceiverItStandsFor() throws ParserConfigurationException {
+    void readsTheCaretAsTheParentItStandsFor() throws ParserConfigurationException {
         MatcherAssert.assertThat(
             "a caret must be read as ρ when the object is chosen, but it wasnt",
             PiecesTest.drawn(

@@ -85,7 +85,7 @@ final class Written {
     }
 
     /**
-     * How many receivers deep it sits, which is how many times its locator
+     * How many parents deep it sits, which is how many times its locator
      * steps into a {@code ρ}.
      *
      * @return The steps

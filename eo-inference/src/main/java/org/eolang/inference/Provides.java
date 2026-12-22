@@ -141,7 +141,7 @@ import org.xembly.Directives;
  * <p>What goes into the {@code ρ} a formation does declare is written down,
  * which is a different claim and {@link Received}'s: an attribute of an
  * {@code oak} is reached by taking it off an {@code oak}, so the void holds
- * one. Only a formation that asked for a receiver is told what it gets, and
+ * one. Only a formation that asked for a parent is told what it gets, and
  * the row was already there for the asking. It goes in as the {@code rho}
  * of the void, the formation a declared {@code ^} sits in, rather than as
  * what it {@code holds}, since nobody wrote it down.</p>

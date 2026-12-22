@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# The body of grown is one firing of times over its receiver and the
+# The body of grown is one firing of times over its parent and the
 # literal positive infinity, which phino writes as "Infinity". That is no
 # Java literal, so the atom multiplies by the bits of the double instead.
 locator: Φ.number.grown

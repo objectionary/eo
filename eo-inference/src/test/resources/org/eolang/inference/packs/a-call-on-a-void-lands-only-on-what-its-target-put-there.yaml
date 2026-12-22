@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # The fork of a bool is a void read through its if, and the program fills it
-# twice: true puts its own picker there and false puts another. The receiver
+# twice: true puts its own picker there and false puts another. The target
 # of true.if says which of the two the call lands on, so its arguments go into
 # the voids of the picker of true and into no other, and the arguments of
 # false.if go into the voids of the picker of false alone. Relaying them into
