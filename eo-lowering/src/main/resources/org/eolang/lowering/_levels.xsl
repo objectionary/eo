@@ -88,7 +88,10 @@
   entry binds and every flow dataizes, as "eo:steady" tells, every cut
   that comes back to the entry is dataized by every reader, and every flow
   returns a number. The method takes the double of every void, as
-  "eo:figure" reads the argument the cut binds to it.
+  "eo:figure" reads the argument the cut binds to it. phino enters the
+  entry a few times before it cuts the loop, so a symbol that is the data
+  of the next level, as "eo:dataized" tells, is a call of the method too,
+  and the method holds one level and not every level phino entered.
   When all a level needs from the atom is one double, the method is static
   and takes it as a "capture", so that the atom of the parent, which often
   has that double already, may call the method too, as "eo:linked" does.
@@ -98,8 +101,9 @@
   <xsl:function name="eo:flat" as="element()*">
     <xsl:param name="tree" as="document-node()"/>
     <xsl:variable name="voids" select="eo:own()"/>
-    <xsl:variable name="cuts" select="$tree/tree/slot[.//next]/@name ! string(.)"/>
-    <xsl:if test="eo:steady($voids) and eo:numbered() and exists($cuts) and (every $read in key('eo:reading', $cuts, $tree) satisfies exists($read/parent::cast[@to = ('double', 'byte[]')])) and (every $return in $tree/tree/main//return satisfies exists($return/call[@java = 'new Data.ToPhi']/*[@type = ('double', 'byte[]')])) and empty($tree/tree/main/let)">
+    <xsl:variable name="looped" select="$tree/tree/slot[.//next]/@name ! string(.)"/>
+    <xsl:variable name="cuts" select="($looped, $tree/tree/slot[@type = 'double'][not(@name = $looped)][exists(eo:dataized(@name)[eo:again(.)])]/@name ! string(.))"/>
+    <xsl:if test="eo:steady($voids) and eo:numbered() and exists($looped) and (every $read in key('eo:reading', $looped, $tree) satisfies exists($read/parent::cast[@to = ('double', 'byte[]')])) and (every $return in $tree/tree/main//return satisfies exists($return/call[@java = 'new Data.ToPhi']/*[@type = ('double', 'byte[]')])) and empty($tree/tree/main/let)">
       <xsl:variable name="level" select="eo:named(eo:unboxed($tree, $voids, $cuts))"/>
       <xsl:variable name="common" select="eo:common($level)"/>
       <xsl:variable name="placed" select="eo:placed($level, $common)"/>
@@ -342,7 +346,7 @@
   <xsl:function name="eo:passing" as="element()*">
     <xsl:param name="cut" as="xs:string"/>
     <xsl:param name="voids" as="xs:string*"/>
-    <xsl:variable name="binds" select="eo:binds(eo:record(eo:repeated(key('eo:deferred', $cut, $eo:doc)[1])))"/>
+    <xsl:variable name="binds" select="eo:binds(eo:record((key('eo:deferred', $cut, $eo:doc)[1] ! eo:repeated(.), eo:dataized($cut)[eo:again(.)])[1]))"/>
     <xsl:variable name="prefix" select="concat('The looped symbol ', $cut, ' of the entry ', $number)"/>
     <xsl:sequence select="for $void in $voids return $binds[@attr = $eo:voids($void)[1]] ! (if (self::meta) then eo:figure(normalize-space(.), $prefix, true()) else eo:cast(eo:bound(., $prefix), 'Phi', 'double'))"/>
   </xsl:function>

@@ -29,7 +29,9 @@ import org.eolang.xax.Xtory;
  * needs to tell what the body gives, the atoms it calls and a caller
  * that hands its voids their data, besides the object of the entry.
  * When the file names no Java file, the entry must be a taint, and no
- * atom may be written.</p>
+ * atom may be written. The key {@code helpers} lists other entries that are
+ * rendered in the same run, each with its own locator, number and
+ * protocol, since an atom may call a method of the atom of its child.</p>
  *
  * @since 0.64.0
  */
@@ -67,7 +69,7 @@ final class RenderPack {
         for (final Object key : this.story.map().keySet()) {
             if (!Arrays.asList(
                 "locator", "number", "eo", "voids", "stubs", "facts", "answers",
-                "protocol", "file", "java", "fragment", "numeric"
+                "protocol", "file", "java", "fragment", "numeric", "helpers"
             ).contains(key)) {
                 failed.add(String.format("unknown key: %s", key));
             }
@@ -81,8 +83,8 @@ final class RenderPack {
             suffix = "\tnumeric";
         }
         final String row = String.format(
-            "%s\t%s%s%n", this.story.map().get("number"), this.story.map().get("locator"),
-            suffix
+            "%s\t%s%s%n%s", this.story.map().get("number"), this.story.map().get("locator"),
+            suffix, this.helpers()
         );
         if (this.story.map().containsKey("file")) {
             failed.addAll(this.missing(atoms));
@@ -120,7 +122,7 @@ final class RenderPack {
         final Path home = Files.createDirectories(this.temp);
         Files.write(
             home.resolve("entries.tsv"),
-            String.format("%s\t%s%n", this.story.map().get("number"), locator)
+            String.format("%s\t%s%n%s", this.story.map().get("number"), locator, this.helpers())
                 .getBytes(StandardCharsets.UTF_8)
         );
         for (final String table : new ListOf<>("voids", "stubs")) {
@@ -144,15 +146,28 @@ final class RenderPack {
                 ).getBytes(StandardCharsets.UTF_8)
             );
         }
-        final Path protocol = this.temp.resolve("5-protocols")
-            .resolve(new Locator(locator).protocol());
-        Files.createDirectories(protocol.getParent());
-        Files.write(
-            protocol,
-            this.story.map().get("protocol").toString().getBytes(StandardCharsets.UTF_8)
-        );
+        this.record(this.story.map());
+        for (final Object helper : this.demands("helpers")) {
+            this.record((Map<?, ?>) helper);
+        }
         new Rendering(new Tables(this.temp, this.story.map()).value()).exec(this.temp);
         return this.temp.resolve("6-atoms");
+    }
+
+    private void record(final Map<?, ?> entry) throws IOException {
+        final Path protocol = this.temp.resolve("5-protocols")
+            .resolve(new Locator(entry.get("locator").toString()).protocol());
+        Files.createDirectories(protocol.getParent());
+        Files.write(
+            protocol, entry.get("protocol").toString().getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    private String helpers() {
+        return this.demands("helpers").stream()
+            .map(helper -> (Map<?, ?>) helper)
+            .map(row -> String.format("%s\t%s%n", row.get("number"), row.get("locator")))
+            .collect(Collectors.joining());
     }
 
     private static List<Path> files(final Path atoms) throws IOException {
