@@ -15,4 +15,4 @@ asserts:
   - /object/class/java[contains(text(), 'this.add("ρ", new AtRho());')]
   - /object/class/java[contains(text(), 'this.add("v🌵x", new AtVoid("v🌵x"));')]
 input: |
-  x > [^ x] > receiver
+  x > [^ x] > child

@@ -69,7 +69,7 @@
   the arguments of another self-call, that reaches a self-call from inside
   an ".if" that may not belong to a "bool" (see "eo:choice"), since the
   rewrite would force the call before that "if" chooses, or whose
-  application from outside is the receiver of a dispatch while one of its
+  application from outside is the target of a dispatch while one of its
   attributes moves away.
   -->
   <xsl:import href="/org/eolang/maven/transpile/_recursion.xsl"/>

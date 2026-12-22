@@ -16,7 +16,7 @@
   other than the one through the loop). A call "ξ.ρ.F" is in a tail position
   when every step from the root of the "φ" expression down to it is one of
   two: a branch of an ".if" that may belong to a "bool" (its first or
-  second argument, never the receiver, see "eo:choice"), or the last
+  second argument, never the target, see "eo:choice"), or the last
   element of the tuple that a "seq" is applied to, which after
   "stars-to-tuples" is the second argument of the "Φ.tuple"
   standing as the first argument of the "Φ.seq", positional or named alike
@@ -24,7 +24,7 @@
   of the whole body is the value of the call whenever the call is forced,
   and continuing with the next copy in place of the current one is sound.
   The operands of ".or" and ".and" are not tail positions: "bytes.or" is
-  strict, and the receiver is not known here to be a "bool".
+  strict, and the target is not known here to be a "bool".
 
   Only nested formations are marked, since a top-level object is a class of
   its own that no decorator can wrap, and a call to it is spelled "Φ.name"
