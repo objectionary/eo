@@ -63,4 +63,4 @@ protocol: |
   </protocol>
 file: org/eolang/EOnumber$EOlevel$EOφ.java
 fragment: |2
-          return this.𝜎3 = new Dataized(new PhApplication(new Data.ToPhi(this.𝜎2()).take("eq"), new Bind("b", new Data.ToPhi(new byte[] {(byte) 0x3F, (byte) 0xF0})))).take();
+          return this.𝜎3 = new Dataized(new PhApplication(new Data.ToPhi(Math.floor(new BytesOf(this.𝜎1()).asNumber())).take("eq"), new Bind("b", new Data.ToPhi(new byte[] {(byte) 0x3F, (byte) 0xF0})))).take();

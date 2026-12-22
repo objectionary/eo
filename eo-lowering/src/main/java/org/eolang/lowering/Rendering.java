@@ -35,7 +35,7 @@ import org.cactoos.text.TextOf;
  * <p>This is where all the work of the module pays off. Without this
  * stage, the body of an object is a graph of many small objects, which EO
  * builds and computes while the program runs. After this stage, the same
- * body is a few lines of Java: one line for every symbol that phino made
+ * body is a few lines of Java, which compute the symbols that phino made
  * in the protocol. These lines are put into a Java class, which is an
  * atom. Later, {@link Patching} puts this atom into the EO object.</p>
  *
@@ -382,18 +382,7 @@ final class Rendering implements Proc<Path> {
     }
 
     private static Collection<String> folds(final XML out) {
-        return new ListOf<>(
-            new Mapped<>(
-                fold -> String.format(
-                    "%s\t%s\t%s\t%s%n",
-                    fold.xpath("@λ").get(0),
-                    fold.xpath("@type").get(0),
-                    fold.xpath("@args").get(0),
-                    fold.xpath("text()").get(0)
-                ),
-                out.nodes("/rendered/fold")
-            )
-        );
+        return new ListOf<>(new Mapped<>(XML::toString, out.nodes("/rendered/fold")));
     }
 
     private static Collection<String> lines(final Path table) {

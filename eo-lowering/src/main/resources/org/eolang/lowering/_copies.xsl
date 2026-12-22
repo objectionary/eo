@@ -5,7 +5,7 @@
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="_copies" version="3.0">
   <!--
-  Here we write the Java of a copy phino deferred or put a symbol in the
+  Here we build the tree of a copy phino deferred or put a symbol in the
   place of where it cut a loop, and tell when such a copy is the entry
   itself, one level deeper, which "_levels.xsl" then computes in Java.
   -->
@@ -26,7 +26,7 @@
     <xsl:sequence select="$copy/with/*[not(@attr = 'site🌵')]"/>
   </xsl:function>
   <!--
-  The Java of a copy, which phino deferred or put a symbol in the place of
+  The tree of a copy, which phino deferred or put a symbol in the place of
   where it cut a loop: the object phino names, or the formation a copy
   has no object for, applied to the arguments it binds, with the
   attributes phino took off the copy taken off it. An object of the world
@@ -52,12 +52,12 @@
   phino fed arguments to, which it writes as "fed", is the copy its record
   spells out: the object of the symbol it applied, applied to them.
   -->
-  <xsl:function name="eo:copied" as="xs:string">
+  <xsl:function name="eo:copied" as="element()">
     <xsl:param name="deferred" as="element()"/>
     <xsl:variable name="entered" select="eo:entered($deferred)"/>
     <xsl:variable name="again" select="eo:repeated($deferred)"/>
     <xsl:variable name="prefix" select="concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
-    <xsl:sequence select="if (exists($again)) then concat('new PhLazy(() -&gt; new Level(', eo:computed($again, $prefix), ').lambda())') else if (exists($entered)) then eo:computed($entered, $prefix) else eo:stopped($deferred)"/>
+    <xsl:sequence select="if (exists($again)) then eo:lazily(eo:next(eo:computed($again, $prefix))) else if (exists($entered)) then eo:computed($entered, $prefix) else eo:stopped($deferred)"/>
   </xsl:function>
   <!--
   The meta of the copy a cut stands for the data of, when that copy is
@@ -108,7 +108,7 @@
     <xsl:variable name="first" select="if (count($left) = 1) then eo:record($one)[@of][empty(@λ)] else ()"/>
     <xsl:variable name="second" select="if (count($right) = 1) then eo:record($two)[@of][empty(@λ)] else ()"/>
     <xsl:choose>
-      <xsl:when test="$one = $two or eo:dispatched($one, 'The copy a cut stands for') = eo:dispatched($two, 'The copy the entry is')">
+      <xsl:when test="$one = $two or deep-equal(eo:dispatched($one, 'The copy a cut stands for'), eo:dispatched($two, 'The copy the entry is'))">
         <xsl:sequence select="true()"/>
       </xsl:when>
       <xsl:when test="count($left) gt 1 and count($right) gt 1">
@@ -142,19 +142,18 @@
     <xsl:variable name="meta" select="replace($term, '\.φ$', '')"/>
     <xsl:if test="ends-with($term, '.φ') and not(contains($meta, '.')) and exists(eo:record($meta)[self::formed][@of][empty(@λ)]) and empty(eo:sides($meta))">
       <xsl:try>
-        <xsl:variable name="java" select="eo:computed($meta, 'The copy a cut stands for')"/>
-        <xsl:variable name="methods" select="eo:records($java, ())"/>
-        <xsl:sequence select="$meta[string-length(concat($java, $methods)) gt 0]"/>
+        <xsl:variable name="built" select="eo:computed($meta, 'The copy a cut stands for')"/>
+        <xsl:sequence select="$meta[count(($built, eo:records($built, ()))/descendant-or-self::*) gt 0]"/>
         <xsl:catch errors="eo:taint"/>
       </xsl:try>
     </xsl:if>
   </xsl:function>
   <!--
-  The Java of a copy phino deferred or cut, as "eo:copied" explains,
+  The tree of a copy phino deferred or cut, as "eo:copied" explains,
   when it stands for no copy "eo:entered" names. An "opaque" record
   names an attribute of a symbol, so the object itself does the lookup.
   -->
-  <xsl:function name="eo:stopped" as="xs:string">
+  <xsl:function name="eo:stopped" as="element()">
     <xsl:param name="deferred" as="element()"/>
     <xsl:if test="$deferred[self::looped][empty(@object)]">
       <xsl:sequence select="eo:taint(concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number, ' stands for a cut phino names no object of'))"/>
@@ -165,8 +164,8 @@
     <xsl:variable name="subject" select="concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
     <xsl:variable name="meta" select="tokenize($raw, '\.')[1] != 'Φ'"/>
     <xsl:variable name="sides" select="if ($meta) then eo:sides($raw) else ()"/>
-    <xsl:variable name="args" select="if (exists($sides)) then () else eo:arguments($deferred) ! ('new Bind(&quot;' || eo:literal(eo:unveiled(@attr)) || '&quot;, ' || eo:bound(., 'The argument ' || @attr || ' of the ' || name($deferred) || ' symbol ' || $deferred/@symbol || ' of the entry ' || $number) || ')')"/>
-    <xsl:variable name="object" as="xs:string">
+    <xsl:variable name="args" select="if (exists($sides)) then () else eo:arguments($deferred) ! eo:calling('new Bind', (eo:quoted(eo:unveiled(@attr)), eo:bound(., 'The argument ' || @attr || ' of the ' || name($deferred) || ' symbol ' || $deferred/@symbol || ' of the entry ' || $number)))"/>
+    <xsl:variable name="object" as="element()">
       <xsl:choose>
         <xsl:when test="exists($sides)">
           <xsl:sequence select="eo:forked(($sides, eo:arguments($deferred)), $subject)"/>
@@ -184,11 +183,11 @@
           <xsl:sequence select="eo:taint(concat($subject, ' copies ', $of, ', which the atom replaces'))"/>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:sequence select="string-join(('this.take(&quot;ρ&quot;)', $names ! eo:take(eo:spelled(.))), '.')"/>
+          <xsl:sequence select="fold-left($names ! eo:spelled(.), $eo:self, eo:take#2)"/>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
-    <xsl:variable name="applied" select="if (exists($sides) or ($meta and empty($args))) then $object else concat('new PhApplication(', string-join(($object, $args), ', '), ')')"/>
-    <xsl:sequence select="string-join(($applied, tokenize(replace(string($deferred/@dispatch), '(^|\.)φ(\.φ)*$', ''), '\.')[. != ''] ! eo:take(eo:spelled(.))), '.')"/>
+    <xsl:variable name="applied" select="if (exists($sides) or ($meta and empty($args))) then $object else eo:calling('new PhApplication', ($object, $args))"/>
+    <xsl:sequence select="fold-left(tokenize(replace(string($deferred/@dispatch), '(^|\.)φ(\.φ)*$', ''), '\.')[. != ''] ! eo:spelled(.), $applied, eo:take#2)"/>
   </xsl:function>
 </xsl:stylesheet>

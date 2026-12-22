@@ -27,7 +27,9 @@ eo:
         2A- > [x]
 voids: []
 file: org/eolang/EOprobe_data$EOφ.java
-fragment: "return this.𝜎1409 = ((long) 𝜎1409$2 + (long) 𝜎1409$3 <= 𝜎1409$1.length ? new Slice(𝜎1409$1, 𝜎1409$2, 𝜎1409$3).delta() : new byte[] {(byte) 0x2A});"
+fragment: >-
+  return this.𝜎1409 = (long) 2.0d + (long) 9.0d <= 𝜎1409$1.length ?
+  new Slice(𝜎1409$1, 2.0d, 9.0d).delta() : new byte[] {(byte) 0x2A};
 protocol: |
   <protocol>
     <dataize at="Φ.l🌵.e206">

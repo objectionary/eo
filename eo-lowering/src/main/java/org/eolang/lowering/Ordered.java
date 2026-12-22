@@ -26,8 +26,8 @@ import java.util.regex.Pattern;
  *
  * <p>The entries of the objects with stubs come first, and every one of
  * them comes after the entries of the stubs its protocol fires. The
- * rendering of an entry may hand the next entries the Java of its stub, and
- * an entry that fires that stub computes it by that Java, with no object
+ * rendering of an entry may hand the next entries the tree of its stub, and
+ * an entry that fires that stub computes it by that tree, with no object
  * built. So {@code Φ.number.floor}, whose protocol fires the stub of
  * {@code Φ.number.minus}, comes after {@code Φ.number.minus}, even though
  * the planting put it first. Stubs that fire one another all come, the one

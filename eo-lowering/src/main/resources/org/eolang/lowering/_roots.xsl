@@ -5,8 +5,8 @@
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo map xs" id="_roots" version="3.0">
   <!--
-  Here we find what every flow of the run came to, its root, and write
-  the Java that returns it: a symbol, a void, a copy, or bytes, inside the
+  Here we find what every flow of the run came to, its root, and build
+  the tree that returns it: a symbol, a void, a copy, or bytes, inside the
   object the protocol names around it, or, when it names none, as the
   tables of "eo:infer" say the body returns. A root the atom cannot
   return as the same object stops the rendering here, as a taint.
@@ -141,8 +141,8 @@
     <xsl:variable name="verifies" select="count($sides) = 2 and count($sides[@base = $links][empty(o)]) = 1 and exists($sides[@base = 'Φ.l🌵.throw'])"/>
     <xsl:sequence select="exists($body[@base = $links][empty(o)]) or ($branch and $verifies)"/>
   </xsl:function>
-  <xsl:function name="eo:decorated" as="xs:string">
-    <xsl:param name="data" as="xs:string"/>
+  <xsl:function name="eo:decorated" as="element()">
+    <xsl:param name="data" as="element()"/>
     <xsl:if test="$eo:wrapper/*/@attr != 'φ'">
       <xsl:variable name="reached" select="eo:reached()"/>
       <xsl:for-each select="($reached ! eo:recorded(.))[1]">
@@ -152,29 +152,28 @@
         <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on a loop phino cut at ', @of, ' for ', @symbol))"/>
       </xsl:for-each>
     </xsl:if>
-    <xsl:variable name="binding" select="eo:literal(eo:unveiled($eo:wrapper/*/@attr))"/>
-    <xsl:sequence select="concat('new PhApplication(', eo:global($eo:around), ', &quot;', $binding, '&quot;, ', $data, ')')"/>
+    <xsl:sequence select="eo:calling('new PhApplication', (eo:global($eo:around), eo:quoted(eo:unveiled($eo:wrapper/*/@attr)), $data))"/>
   </xsl:function>
   <!-- The objects "Data.ToPhi" makes of a Java value, each with the type of that value. -->
   <xsl:variable name="eo:carriers" as="map(xs:string, xs:string)" select="map {'Φ.number': 'double', 'Φ.bytes': 'byte[]'}"/>
   <!--
-  The Java of the root of a flow as the object the atom returns: inside the
+  The tree of the root of a flow as the object the atom returns: inside the
   object the protocol names around it, or, when the protocol names none, a
   void and a copy as they are, and data wrapped into the carrier the tables
   of "eo:infer" give the body, since bytes alone do not say what they
   are.
   -->
-  <xsl:function name="eo:returned" as="xs:string">
+  <xsl:function name="eo:returned" as="element()">
     <xsl:param name="root" as="xs:string"/>
     <xsl:choose>
       <xsl:when test="empty($eo:around) and (map:contains($eo:voids, $root) or eo:type($root) = 'Phi')">
         <xsl:sequence select="eo:argument($root)"/>
       </xsl:when>
       <xsl:when test="empty($eo:around)">
-        <xsl:sequence select="concat('new Data.ToPhi(', eo:value($root, eo:carrier($root)), ')')"/>
+        <xsl:sequence select="eo:calling('new Data.ToPhi', eo:value($root, eo:carrier($root)))"/>
       </xsl:when>
       <xsl:when test="map:contains($eo:carriers, $eo:around) and not(map:contains($eo:voids, $root)) and not(eo:type($root) = 'Phi')">
-        <xsl:sequence select="concat('new Data.ToPhi(', eo:value($root, $eo:carriers($eo:around)), ')')"/>
+        <xsl:sequence select="eo:calling('new Data.ToPhi', eo:value($root, $eo:carriers($eo:around)))"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="eo:decorated(eo:argument($root))"/>
@@ -182,19 +181,19 @@
     </xsl:choose>
   </xsl:function>
   <!--
-  The Java of the bytes a flow came down to as the object the atom returns:
+  The tree of the bytes a flow came down to as the object the atom returns:
   inside the object the protocol names around them, or, when the protocol
   names none, wrapped into the carrier the tables of "eo:infer" give
   the body.
   -->
-  <xsl:function name="eo:constant-returned" as="xs:string">
+  <xsl:function name="eo:constant-returned" as="element()">
     <xsl:param name="bytes" as="xs:string"/>
     <xsl:choose>
       <xsl:when test="empty($eo:around)">
-        <xsl:sequence select="concat('new Data.ToPhi(', eo:literal-of($bytes, eo:carrier($bytes)), ')')"/>
+        <xsl:sequence select="eo:calling('new Data.ToPhi', eo:literal-of($bytes, eo:carrier($bytes)))"/>
       </xsl:when>
       <xsl:when test="map:contains($eo:carriers, $eo:around)">
-        <xsl:sequence select="concat('new Data.ToPhi(', eo:literal-of($bytes, $eo:carriers($eo:around)), ')')"/>
+        <xsl:sequence select="eo:calling('new Data.ToPhi', eo:literal-of($bytes, $eo:carriers($eo:around)))"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="eo:decorated(eo:literal-of($bytes, 'Phi'))"/>

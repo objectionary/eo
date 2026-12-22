@@ -100,7 +100,13 @@ final class DoubleEquality {
                         "xmlns:eo='https://www.eolang.org' version='3.0'>",
                         "<xsl:import href='/org/eolang/lowering/rendering.xsl'/>",
                         "<xsl:template match='/'><method>",
-                        "<xsl:value-of select=\"eo:method('𝜎3')\"/>",
+                        "<xsl:variable name='main' as='element()'><main type='Phi'><return>",
+                        "<xsl:sequence select=\"eo:call('𝜎3')\"/></return></main></xsl:variable>",
+                        "<xsl:variable name='sides' as='element()*'>",
+                        "<slot name='𝜎1' type='double' params=''><return><raw type='double'/></return></slot>",
+                        "<slot name='𝜎2' type='double' params=''><return><raw type='double'/></return></slot>",
+                        "</xsl:variable><xsl:variable name='tree' select=\"eo:named(eo:planting(($main, $sides, eo:computing-slot('𝜎3'))))\"/>",
+                        "<xsl:value-of select=\"eo:method(eo:placed($tree, '𝜎3')/tree/slot[@name = '𝜎3'], '    ')\"/>",
                         "</method></xsl:template></xsl:stylesheet>"
                     )
                 ).with(new Hrefs()).transform(

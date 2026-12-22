@@ -180,7 +180,7 @@
     </xsl:choose>
   </xsl:function>
   <!--
-  The message a flow throws, as the Java of a string, or nothing when the
+  The message a flow throws, as the tree of a string, or nothing when the
   flow does not throw. The flow throws when phino stopped at the λ of
   "throw" right where it dataized the root, and then the protocol names
   the copy of "throw" it stopped at, and the record that applied "throw"
@@ -191,7 +191,7 @@
   terminator of eo-runtime dataizes its own reason. An entry whose
   protocol does not say what the message is stays a taint.
   -->
-  <xsl:function name="eo:thrown" as="xs:string?">
+  <xsl:function name="eo:thrown" as="element()?">
     <xsl:param name="leaf" as="element()"/>
     <xsl:variable name="stop" select="eo:stop($leaf)"/>
     <xsl:if test="exists($stop)">
@@ -199,11 +199,11 @@
     </xsl:if>
   </xsl:function>
   <!--
-  The message a copy of "throw" carries, as the Java of a string, where the
+  The message a copy of "throw" carries, as the tree of a string, where the
   copy is named by the meta of the record that applied "throw" to it. The
   prefix opens the reason of the taint, when there is one.
   -->
-  <xsl:function name="eo:raising" as="xs:string">
+  <xsl:function name="eo:raising" as="element()">
     <xsl:param name="copy" as="xs:string"/>
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:variable name="message" select="normalize-space(($eo:doc//(applied | formed)[@meta = $copy]/*[@attr = 'x'])[1])"/>
@@ -213,10 +213,10 @@
         <xsl:sequence select="eo:taint(concat($prefix, 'phino stopped at L_throw for ', $copy, ', while no record of its protocol gives the message'))"/>
       </xsl:when>
       <xsl:when test="exists($bytes) and not(eo:text($bytes) = -1)">
-        <xsl:sequence select="concat('&quot;', eo:message($bytes), '&quot;')"/>
+        <xsl:sequence select="eo:raw('&quot;' || eo:message($bytes) || '&quot;')"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="concat('new Dataized(', eo:computed($message, $prefix || 'its message'), ').asString()')"/>
+        <xsl:sequence select="eo:cast(eo:computed($message, $prefix || 'its message'), 'Phi', 'String')"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>

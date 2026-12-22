@@ -63,5 +63,5 @@ protocol: |
     <fps>2000</fps>
   </protocol>
 file: org/eolang/EOnumber$EOlevel$EOφ.java
-fragment: |2
-          this.𝜎3 = this.𝜎2() == 1.0d;
+fragment: >-
+  Math.floor(new BytesOf(this.𝜎1()).asNumber()) == 1.0d

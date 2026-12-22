@@ -6,11 +6,11 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="_doubles" version="3.0">
   <!--
   Here we tell when a record of an atom of "number" is a double the atom
-  can compute itself, with no copy of the atom built at all, and write the
-  Java of that double.
+  can compute itself, with no copy of the atom built at all, and build
+  the tree of that double.
   -->
   <!--
-  The Java of the double a record of an atom of "number" computes, as the
+  The tree of the double a record of an atom of "number" computes, as the
   operation of its λ over two doubles, with no copy of the atom built, or
   nothing when the record is no such copy, as "eo:folding" tells. The atom
   reads the object the record takes the atom off as its "ρ", and the one
@@ -23,15 +23,15 @@
   the copy as a number, as "eo:proven-double" tells, and keeps the
   application the copy binds wherever it proves nothing.
   -->
-  <xsl:function name="eo:folded" as="xs:string?">
+  <xsl:function name="eo:folded" as="element()?">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:param name="inline" as="xs:boolean"/>
     <xsl:variable name="op" select="eo:folding($meta)"/>
     <xsl:if test="exists($op)">
       <xsl:variable name="record" select="eo:record($meta)"/>
       <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
-      <xsl:variable name="operands" select="(eo:figure(substring-before($record/@of, '.'), $prefix, $inline), eo:binds($record) ! (if (self::meta) then eo:figure(normalize-space(.), $prefix, $inline) else concat('new Dataized(', eo:bound(., $prefix), ').asNumber()')))"/>
-      <xsl:sequence select="replace(replace(string($op), '⟨1⟩', $operands[1], 'q'), '⟨2⟩', $operands[2], 'q')"/>
+      <xsl:variable name="operands" select="(eo:figure(substring-before($record/@of, '.'), $prefix, $inline), eo:binds($record) ! (if (self::meta) then eo:figure(normalize-space(.), $prefix, $inline) else eo:cast(eo:bound(., $prefix), 'Phi', 'double')))"/>
+      <xsl:sequence select="eo:operating($op, $operands)"/>
     </xsl:if>
   </xsl:function>
   <!--
@@ -95,7 +95,7 @@
     <xsl:sequence select="exists($type) and count($is) = 1 and $is = 'Φ.number' and (exists($type/@returns) or empty(key('eo:row', concat($type/@id, '.φ'), $eo:answers)/(* | set/*)/self::unknown)) and (every $bind in eo:binds($record) satisfies exists($type/attr[@name = $bind/@attr][@void = 'true'])) and empty($type/attr[not(@name = ('ρ', 'φ'))][@name = key('eo:type', 'Φ.number', $eo:facts)[1]/attr/@name])"/>
   </xsl:function>
   <!--
-  The Java of the double a meta comes to, as the atom of a number reads
+  The tree of the double a meta comes to, as the atom of a number reads
   its operand: the literal of the bytes of a constant number, as
   "eo:datum" finds them, the method of a record the atom
   computes as a double, as "eo:folded" explains, the double of the object
@@ -103,7 +103,7 @@
   object, as "eo:binds" explains, or else the object of the meta,
   dataized and read as a double.
   -->
-  <xsl:function name="eo:figure" as="xs:string">
+  <xsl:function name="eo:figure" as="element()">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:param name="inline" as="xs:boolean"/>
@@ -114,16 +114,16 @@
         <xsl:sequence select="eo:literal-of($datum, 'double')"/>
       </xsl:when>
       <xsl:when test="$inline and exists(eo:folding($meta)) and not(eo:proven-double(string($record/@meta)))">
-        <xsl:sequence select="concat('(', eo:folded($meta, true()), ')')"/>
+        <xsl:sequence select="eo:folded($meta, true())"/>
       </xsl:when>
       <xsl:when test="exists(eo:folding($meta))">
-        <xsl:sequence select="concat('this.', eo:slot(string($record/@meta)), '()')"/>
+        <xsl:sequence select="eo:stored(string($record/@meta)) ! eo:cast(., @type, 'double')"/>
       </xsl:when>
       <xsl:when test="exists($record) and eo:path($meta) = '' and empty(eo:sides($meta)) and not(eo:entry(string($record/@meta))) and empty(eo:binds($record)) and matches(string($record/@of), '^[^.Φ]+$')">
         <xsl:sequence select="eo:figure(string($record/@of), $prefix, $inline)"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="concat('new Dataized(', eo:computed($meta, $prefix), ').asNumber()')"/>
+        <xsl:sequence select="eo:cast(eo:computed($meta, $prefix), 'Phi', 'double')"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>

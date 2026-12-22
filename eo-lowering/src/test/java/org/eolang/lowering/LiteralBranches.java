@@ -4,8 +4,6 @@
  */
 package org.eolang.lowering;
 
-import com.jcabi.xml.XMLDocument;
-import com.jcabi.xml.XSLDocument;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
@@ -25,7 +23,7 @@ final class LiteralBranches {
     private final Path home;
 
     /**
-     * Condition of the outer fork.
+     * Condition of the outer fork, as XML of the tree.
      */
     private final String condition;
 
@@ -33,7 +31,7 @@ final class LiteralBranches {
      * Ctor.
      *
      * @param directory Directory for the compiled literal
-     * @param predicate Java condition of the outer fork
+     * @param predicate Condition of the outer fork, as XML of the tree
      */
     LiteralBranches(final Path directory, final String predicate) {
         this.home = directory;
@@ -57,15 +55,18 @@ final class LiteralBranches {
                 "public final class Branch {",
                 "    private int reads;",
                 "    private boolean chosen;",
-                "    private boolean choose() { this.chosen = true; return this.negative; }",
+                "    private boolean 𝜎2() { this.chosen = true; return this.negative; }",
                 "    private double read() {",
                 "        if (!this.chosen) { throw new IllegalStateException(); }",
                 "        this.reads++;",
                 "        return 6.0d;",
                 "    }",
-                "    private double fail() { throw new IllegalStateException(); }",
+                "    private static final class Broken {",
+                "        static double number() { throw new IllegalStateException(); }",
+                "    }",
                 "    private boolean negative;",
                 "    private double number() {",
+                "        final java.util.function.DoubleSupplier capture = this::read;",
                 this.body(),
                 "    }",
                 "    public static double[] check(boolean negative) {",
@@ -90,39 +91,27 @@ final class LiteralBranches {
      * @return Java statements of the numeric literal
      */
     String body() {
-        return new XSLDocument(
-            String.join(
-                "",
-                "<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" ",
-                "xmlns:eo=\"https://www.eolang.org\" version=\"3.0\">",
-                "<xsl:import href=\"/org/eolang/lowering/rendering.xsl\"/>",
-                "<xsl:template match=\"/\"><body>",
-                "<xsl:value-of select=\"eo:literal-schedule('        return this.𝜎8();&#10;', map{",
-                "'𝜎4': eo:cached('double', '𝜎4', 'this.read()'),",
-                "'𝜎3': replace(eo:cached('double', '𝜎3', '1.0d'),",
-                "'        return this.𝜎3 = 1.0d;',",
-                "'        if (this.negative) {&#10;",
-                "            return this.𝜎3 = this.𝜎4();&#10;",
-                "        } else {&#10;",
-                "            return this.𝜎3 = this.𝜎4();&#10;        }', 'q'),",
-                "'𝜎5': eo:cached('double', '𝜎5', 'this.𝜎3() * 2.0d'),",
-                "'𝜎6': eo:cached('double', '𝜎6', 'this.fail()'),",
-                "'𝜎7': replace(eo:cached('double', '𝜎7', '1.0d'),",
-                "'        return this.𝜎7 = 1.0d;',",
-                "'        if (this.negative) {&#10;",
-                "            return this.𝜎7 = this.𝜎6();&#10;",
-                "        } else {&#10;",
-                "            return this.𝜎7 = this.𝜎3();&#10;        }', 'q'),",
-                "'𝜎8': replace(eo:cached('double', '𝜎8', '1.0d'),",
-                "'        return this.𝜎8 = 1.0d;',",
-                "'        if (", this.condition, ") {&#10;",
-                "            return this.𝜎8 = this.𝜎5();&#10;",
-                "        } else {&#10;",
-                "            return this.𝜎8 = this.𝜎3() + this.𝜎7() * 0.0d;&#10;        }', 'q')",
-                "})?body\"/>",
-                "</body></xsl:template></xsl:stylesheet>"
-            )
-        ).with(new Hrefs()).transform(new XMLDocument("<input/>"))
-            .xpath("string(/body)").get(0);
+        final String third = "<read of='𝜎3' type='double' params=''/>";
+        final String fourth = "<return><read of='𝜎4' type='double' params=''/></return>";
+        final String negative = "<fork><test><local name='this.negative' type='boolean'/></test>";
+        return new PlacedTree(
+            "<main type='Phi'><fork><test>",
+            this.condition, "</test><left><return><op λ='L_number_times' type='double'>", third,
+            "<const type='double' bytes='40-00-00-00-00-00-00-00'>2.0d</const></op></return></left>",
+            "<right><return><op λ='L_number_plus' type='double'>", third,
+            "<op λ='L_number_times' type='double'><read of='𝜎7' type='double' params=''/>",
+            "<const type='double' bytes='00-00-00-00-00-00-00-00'>0.0d</const></op></op>",
+            "</return></right></fork></main>",
+            "<slot name='𝜎2' type='boolean' params=''><return>",
+            "<raw type='boolean'>this.𝜎2()</raw></return></slot>",
+            "<slot name='𝜎4' type='double' params=''><return><pull type='double'/></return></slot>",
+            "<slot name='𝜎6' type='double' params=''><return>",
+            "<helper class='Broken' type='double'/></return></slot>",
+            "<slot name='𝜎3' type='double' params=''>", negative,
+            "<left>", fourth, "</left><right>", fourth, "</right></fork></slot>",
+            "<slot name='𝜎7' type='double' params=''>", negative,
+            "<left><return><read of='𝜎6' type='double' params=''/></return></left>",
+            "<right><return>", third, "</return></right></fork></slot>"
+        ).body();
     }
 }
