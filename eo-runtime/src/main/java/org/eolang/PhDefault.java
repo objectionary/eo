@@ -109,7 +109,7 @@ public class PhDefault implements Phi, Cloneable {
      * Default ctor.
      */
     public PhDefault() {
-        this("", null, PhDefault.NONE);
+        this("", null, PhDefault.NONE, PhDefault.born());
     }
 
     /**
@@ -118,7 +118,7 @@ public class PhDefault implements Phi, Cloneable {
      * @param forma The forma of the object
      */
     public PhDefault(final String forma) {
-        this(forma, null, PhDefault.NONE);
+        this(forma, null, PhDefault.NONE, PhDefault.born());
     }
 
     /**
@@ -127,7 +127,7 @@ public class PhDefault implements Phi, Cloneable {
      * @param attributes Initial attributes to register
      */
     public PhDefault(final Map<String, Attribute> attributes) {
-        this("", null, attributes);
+        this("", null, attributes, PhDefault.born());
     }
 
     /**
@@ -136,7 +136,7 @@ public class PhDefault implements Phi, Cloneable {
      * @param dta Object data
      */
     public PhDefault(final byte[] dta) {
-        this("", dta, PhDefault.NONE);
+        this("", dta, PhDefault.NONE, PhDefault.born());
     }
 
     /**
@@ -146,7 +146,7 @@ public class PhDefault implements Phi, Cloneable {
      * @param attributes Initial attributes to register
      */
     public PhDefault(final byte[] dta, final Map<String, Attribute> attributes) {
-        this("", dta, attributes);
+        this("", dta, attributes, PhDefault.born());
     }
 
     /**
@@ -155,15 +155,17 @@ public class PhDefault implements Phi, Cloneable {
      * @param forma      The forma of the object, taken from XMIR
      * @param dta        Object data
      * @param attributes Initial attributes to register
+     * @param guard      The lock of the object, made by {@link #born()}
      */
     private PhDefault(
-        final String forma, final byte[] dta, final Map<String, Attribute> attributes
+        final String forma, final byte[] dta, final Map<String, Attribute> attributes,
+        final ReentrantLock guard
     ) {
         this.fqn = forma;
         this.data = new Snapshot(dta);
         this.initial = attributes;
         this.order = new ArrayList<>(0);
-        this.lock = new ReentrantLock();
+        this.lock = guard;
     }
 
     @Override
@@ -180,7 +182,7 @@ public class PhDefault implements Phi, Cloneable {
     public final Phi copy() {
         try {
             final PhDefault copy = (PhDefault) this.clone();
-            copy.lock = new ReentrantLock();
+            copy.lock = PhDefault.born();
             final CopiedAttrs fresh = new CopiedAttrs(this.loaded(), copy);
             fresh.freeze();
             copy.attrs = fresh;
@@ -223,6 +225,7 @@ public class PhDefault implements Phi, Cloneable {
 
     @Override
     public Phi take(final String name) {
+        Tally.count("dispatches");
         if (Thread.currentThread().isInterrupted()) {
             throw new ExInterrupted(
                 String.format(
@@ -241,8 +244,10 @@ public class PhDefault implements Phi, Cloneable {
             if (attr != null) {
                 resolved = attr.get();
             } else if (name.equals(Phi.LAMBDA) && this instanceof Atom) {
+                final String forma = this.forma();
+                Tally.count(forma);
                 resolved = new AtomTyped(
-                    this, PhDefault.ATOMS.declared(this.forma())
+                    this, PhDefault.ATOMS.declared(forma)
                 ).lambda();
             } else {
                 resolved = this.absent(name);
@@ -626,6 +631,11 @@ public class PhDefault implements Phi, Cloneable {
             }
         }
         return new AtomTypes(table);
+    }
+
+    private static ReentrantLock born() {
+        Tally.count("objects");
+        return new ReentrantLock();
     }
 
     private static String padding() {
