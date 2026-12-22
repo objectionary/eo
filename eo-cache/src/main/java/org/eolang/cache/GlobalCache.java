@@ -4,11 +4,15 @@
  */
 package org.eolang.cache;
 
+import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.function.Supplier;
 import org.cactoos.BiFunc;
 import org.cactoos.Func;
+import org.cactoos.Scalar;
 import org.cactoos.io.InputOf;
+import org.cactoos.scalar.IoChecked;
 
 /**
  * The cache shared by every build on this machine.
@@ -60,6 +64,17 @@ public interface GlobalCache {
     GlobalCache with(String segment);
 
     /**
+     * Make a set of files and directories, or put back those made before.
+     *
+     * @param hash Hash segment of the cache path
+     * @param outputs Where each one goes, by its name inside the cache
+     * @param made How to make all of them
+     * @throws IOException If they can't be made, kept or put back
+     */
+    void together(Supplier<String> hash, Map<String, Path> outputs, Scalar<?> made)
+        throws IOException;
+
+    /**
      * The cache that remembers nothing.
      *
      * <p>Every file is produced and written to its target, and the cache
@@ -99,6 +114,13 @@ public interface GlobalCache {
         @Override
         public GlobalCache with(final String segment) {
             return this;
+        }
+
+        @Override
+        public void together(
+            final Supplier<String> hash, final Map<String, Path> outputs, final Scalar<?> made
+        ) throws IOException {
+            new IoChecked<>(made).value();
         }
     }
 }
