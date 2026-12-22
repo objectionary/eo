@@ -137,7 +137,8 @@ java: |
           if (𝜎2 > 15.0d) {
               return 1.0d;
           }
-          return capture.getAsDouble() * number(capture, 𝜎2 + 1.0d);
+          final double 𝜎5 = capture.getAsDouble();
+          return 𝜎5 * number(𝜎5, 𝜎2 + 1.0d);
       }
 
       static double number(final double capture, final double 𝜎2) {
@@ -156,15 +157,7 @@ java: |
           return this.𝜎1 = new Dataized(this.take("ρ").take("ρ").take("ρ")).take();
       }
 
-      private double 𝜎5;
-      private boolean 𝜎5Ready;
-
       private double 𝜎5() {
-          if (this.𝜎5Ready) {
-              return this.𝜎5;
-          }
-          this.𝜎5 = new BytesOf(this.𝜎1()).asNumber() * 1.0d;
-          this.𝜎5Ready = true;
-          return this.𝜎5;
+          return new BytesOf(this.𝜎1()).asNumber() * 1.0d;
       }
   }

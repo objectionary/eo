@@ -6,6 +6,8 @@
 # before it cut the loop at the copy with one more `plus 1`. What the copy it
 # entered comes down to is the joined symbol 𝜎15, so the method holds one
 # level of the recursion and calls itself there, instead of holding both.
+# The level reads `s.times 1` once and hands the double it got to the next
+# level, so the product needs no field to keep it.
 locator: Φ.number.sine.factor
 number: 2
 eo:
@@ -26,7 +28,7 @@ eo:
           if. > @
             depth.gt 15
             1
-            (s.times 1).plus ((s.times 1).times (s.factor (depth.plus 1)))
+            1.plus ((s.times 1).times (s.factor (depth.plus 1)))
   app.eo: |
     [] > app
       5.sine > used
@@ -65,23 +67,23 @@ protocol: |
         <symbolized symbol="𝜎4" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
         <evaluate λ="L_number_plus" by="dataize" at="𝑛·2·1">
           <dataize at="𝑛·3·1">
-            <evaluate λ="L_number_times" by="dataize" at="𝑛·3·1">
-              <dataize at="𝑛·4·1">
-                <manufactured meta="𝛿·4·1">𝜎1</manufactured>
-              </dataize>
-              <bound meta="𝛿1·4">𝛿·4·1</bound>
-              <dataize at="𝑛·4·2">
-                <dataized meta="𝛿·4·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
-              </dataize>
-              <bound meta="𝛿2·4">𝛿·4·2</bound>
-              <minted symbol="𝜎5">𝜎1 3F-F0-00-00-00-00-00-00</minted>
-            </evaluate>
-            <manufactured meta="𝛿·3·1">𝜎5</manufactured>
+            <dataized meta="𝛿·3·1" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
           </dataize>
           <bound meta="𝛿1·3">𝛿·3·1</bound>
           <dataize at="𝑛·3·2">
             <evaluate λ="L_number_times" by="dataize" at="𝑛·3·2">
               <dataize at="𝑛·5·1">
+                <evaluate λ="L_number_times" by="dataize" at="𝑛·5·1">
+                  <dataize at="𝑛·4·1">
+                    <manufactured meta="𝛿·4·1">𝜎1</manufactured>
+                  </dataize>
+                  <bound meta="𝛿1·4">𝛿·4·1</bound>
+                  <dataize at="𝑛·4·2">
+                    <dataized meta="𝛿·4·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                  </dataize>
+                  <bound meta="𝛿2·4">𝛿·4·2</bound>
+                  <minted symbol="𝜎5">𝜎1 3F-F0-00-00-00-00-00-00</minted>
+                </evaluate>
                 <manufactured meta="𝛿·5·1">𝜎5</manufactured>
               </dataize>
               <bound meta="𝛿1·5">𝛿·5·1</bound>
@@ -125,7 +127,7 @@ protocol: |
                   <symbolized symbol="𝜎12" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
                   <evaluate λ="L_number_plus" by="dataize" at="𝑛·7·1">
                     <dataize at="𝑛·8·1">
-                      <manufactured meta="𝛿·8·1">𝜎5</manufactured>
+                      <dataized meta="𝛿·8·1" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
                     </dataize>
                     <bound meta="𝛿1·8">𝛿·8·1</bound>
                     <dataize at="𝑛·8·2">
@@ -148,7 +150,7 @@ protocol: |
                       <manufactured meta="𝛿·8·2">𝜎13</manufactured>
                     </dataize>
                     <bound meta="𝛿2·8">𝛿·8·2</bound>
-                    <minted symbol="𝜎14">𝜎5 𝜎13</minted>
+                    <minted symbol="𝜎14">3F-F0-00-00-00-00-00-00 𝜎13</minted>
                   </evaluate>
                   <joined symbol="𝜎15" on="𝛿1·7" left="𝜎12" right="𝜎14"/>
                 </evaluate>
@@ -160,7 +162,7 @@ protocol: |
             <manufactured meta="𝛿·3·2">𝜎7</manufactured>
           </dataize>
           <bound meta="𝛿2·3">𝛿·3·2</bound>
-          <minted symbol="𝜎8">𝜎5 𝜎7</minted>
+          <minted symbol="𝜎8">3F-F0-00-00-00-00-00-00 𝜎7</minted>
         </evaluate>
         <joined symbol="𝜎9" on="𝛿1·2" left="𝜎4" right="𝜎8"/>
       </evaluate>
@@ -177,12 +179,25 @@ fragment: |2
               return 1.0d;
           }
           final double 𝜎5 = capture.getAsDouble();
-          return 𝜎5 + 𝜎5 * number(𝜎5, 𝜎2 + 1.0d);
+          return 1.0d + 𝜎5 * number(𝜎5, 𝜎2 + 1.0d);
       }
 
       static double number(final double capture, final double 𝜎2) {
           if (𝜎2 > 15.0d) {
               return 1.0d;
           }
-          return capture + capture * number(capture, 𝜎2 + 1.0d);
+          return 1.0d + capture * number(capture, 𝜎2 + 1.0d);
+      }
+
+      private byte[] 𝜎1;
+
+      private byte[] 𝜎1() {
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("ρ").take("ρ")).take();
+      }
+
+      private double 𝜎5() {
+          return new BytesOf(this.𝜎1()).asNumber() * 1.0d;
       }

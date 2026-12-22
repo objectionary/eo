@@ -21,6 +21,7 @@ helpers.each { helper ->
     }
     assert !java.contains(' + 1.0d + 1.0d')
     assert java.count(' > 15.0d') == 2
+    assert !java.contains('Ready')
     assert !java.contains('.take("plus")')
 }
 List<String> sine = new File(atoms, 'org/eolang/EOnumber$EOsine$EOφ.java').readLines('UTF-8')
