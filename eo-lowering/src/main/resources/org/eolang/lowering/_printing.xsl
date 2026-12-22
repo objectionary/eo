@@ -86,6 +86,9 @@
   <xsl:template match="helper" mode="eo:java">
     <xsl:sequence select="@class || '.number' || eo:listed(*)"/>
   </xsl:template>
+  <xsl:template match="borrow" mode="eo:java">
+    <xsl:sequence select="@method || eo:listed(*)"/>
+  </xsl:template>
   <xsl:template match="pull" mode="eo:java">
     <xsl:sequence select="'capture.getAsDouble()'"/>
   </xsl:template>

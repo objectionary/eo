@@ -23,6 +23,7 @@ helpers.each { helper ->
     assert java.count(' > 15.0d') == 2
     assert !java.contains('Ready')
     assert !java.contains('.take("plus")')
+    assert !java.contains('Math.floor')
 }
 List<String> sine = new File(atoms, 'org/eolang/EOnumber$EOsine$EOφ.java').readLines('UTF-8')
 List<String> captures = helpers.collectMany { File helper ->
@@ -37,3 +38,4 @@ assert sine.every { String line -> !line.contains(' > 15.0d') }
 assert captures.toSet().size() == 1
 assert sine.any { String line -> line.trim().startsWith("final double ${captures.first()} = ") }
 assert sine.count { String line -> line.contains(' double number(') } == 1
+assert sine.count { String line -> line.contains(' * 1.34217729e8d') } == 1
