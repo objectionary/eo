@@ -120,7 +120,11 @@
       <xsl:value-of select="eo:java('        return new Data.ToPhi(number' || eo:listed($args) || ');&#10;', eo:kernel(if (exists($placed/tree/main//(read | self))) then 'private double' else 'private static double', $voids ! ('final double ' || .), $placed/tree/main/*) || string-join($placed/tree/slot ! eo:method(., '    '), ''))"/>
     </java>
   </xsl:function>
-  <!-- The atom whose levels are calls of a static method that takes a capture. -->
+  <!--
+  The atom whose levels are calls of a static method that takes a capture.
+  The method of the capture keeps what it computed, unless a run of the
+  atom asks for it only once, as "eo:asked-once" tells.
+  -->
   <xsl:function name="eo:captured" as="element()+">
     <xsl:param name="level" as="document-node()"/>
     <xsl:param name="placed" as="document-node()"/>
@@ -140,9 +144,21 @@
       </supplier>
     </xsl:variable>
     <java>
-      <xsl:value-of select="eo:java('        return new Data.ToPhi(number' || eo:listed(($supplier, $args)) || ');&#10;', eo:kernel('static double', ('final java.util.function.DoubleSupplier capture', $voids ! ('final double ' || .)), $supplied/tree/main/*) || eo:kernel('static double', ('final double capture', $voids ! ('final double ' || .)), $given/tree/main/*) || string-join($placed/tree/slot ! eo:method(., '    '), ''))"/>
+      <xsl:value-of select="eo:java('        return new Data.ToPhi(number' || eo:listed(($supplier, $args)) || ');&#10;', eo:kernel('static double', ('final java.util.function.DoubleSupplier capture', $voids ! ('final double ' || .)), $supplied/tree/main/*) || eo:kernel('static double', ('final double capture', $voids ! ('final double ' || .)), $given/tree/main/*) || string-join($placed/tree/slot ! eo:method(., '    ', not(@name = $capture and eo:asked-once(., $supplied))), ''))"/>
     </java>
     <closure name="{tokenize($locator, '\.')[last()]}" class="{eo:class()}" signature="{$signature}" arguments="{string-join($voids ! $eo:voids(.)[1], ' ')}"/>
+  </xsl:function>
+  <!--
+  Whether a run of the atom asks for the capture only once and pays only
+  for arithmetic when it does. That holds when no other slot reads the
+  capture, when it dataizes nothing itself, and when a level asks the
+  supplier in one place and never hands the supplier to the next level,
+  which would ask it again.
+  -->
+  <xsl:function name="eo:asked-once" as="xs:boolean">
+    <xsl:param name="capture" as="element(slot)"/>
+    <xsl:param name="supplied" as="document-node()"/>
+    <xsl:sequence select="empty(key('eo:reading', $capture/@name, root($capture))/ancestor::slot) and not($capture/@name = eo:costly(root($capture))) and count($supplied/tree/main//pull) = 1 and empty($supplied/tree/main//next/local[@name = 'capture'])"/>
   </xsl:function>
   <!-- The tree of a level that reads its capture off a parameter, a supplier or a double. -->
   <xsl:function name="eo:capturing" as="document-node()">

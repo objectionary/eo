@@ -263,14 +263,21 @@
   field of the same name, so that every later reader gets it without
   computing it again, the way "AtOnce" keeps an attribute of an object of
   the program. A method that takes a record keeps nothing, since every
-  record it is given makes its own.
+  record it is given makes its own, and so does a method that is told to
+  keep nothing, since it is called only once.
   -->
   <xsl:function name="eo:method" as="xs:string">
     <xsl:param name="slot" as="element(slot)"/>
     <xsl:param name="indent" as="xs:string"/>
+    <xsl:sequence select="eo:method($slot, $indent, true())"/>
+  </xsl:function>
+  <xsl:function name="eo:method" as="xs:string">
+    <xsl:param name="slot" as="element(slot)"/>
+    <xsl:param name="indent" as="xs:string"/>
+    <xsl:param name="keeping" as="xs:boolean"/>
     <xsl:variable name="name" select="string($slot/@name)"/>
     <xsl:variable name="primitive" select="$slot/@type = ('double', 'boolean')"/>
-    <xsl:variable name="kept" select="$slot/@params = ''"/>
+    <xsl:variable name="kept" select="$keeping and $slot/@params = ''"/>
     <xsl:variable name="body" as="item()*">
       <xsl:apply-templates select="$slot/*" mode="eo:statement">
         <xsl:with-param name="indent" select="$indent || '    '" tunnel="yes"/>
