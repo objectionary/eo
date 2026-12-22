@@ -1,0 +1,174 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry is `factor`, and phino cut a loop at the "φ" of a copy of
+# `factor` with `depth.plus 1`. The level reads the number `s` times one
+# twice, so it asks the supplier of that product once, keeps the double in
+# a local, and hands the double, and not the supplier, to the next level.
+# The product is computed once in a run of the atom then, and its method
+# needs no field to keep it. The bytes of `s` keep their field, since they
+# come from an object.
+locator: Φ.number.sine.factor
+number: 2
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b
+      [^num] > sine
+        factor 1 > @
+        [^s depth] > factor
+          if. > @
+            depth.gt 15
+            1
+            (s.times 1).plus ((s.times 1).times (s.factor (depth.plus 1)))
+  app.eo: |
+    [] > app
+      5.sine > used
+voids:
+  - "𝜎1\t2\tρ.ρ\tnumber"
+  - "𝜎2\t2\tv🌵depth\tnumber"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e2">
+      <morph at="Φ.l🌵.e2">
+        <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎1</symbol></applied>
+        <applied meta="𝑛·0·1" by="morph" at="Φ.l🌵.e2" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></applied>
+        <applied meta="𝑒·0·2" of="Φ.bytes"><symbol attr="φ">𝜎2</symbol></applied>
+        <applied meta="𝑒·0·3" of="Φ.number"><meta attr="φ">𝑒·0·2</meta></applied>
+        <applied meta="𝑛·0·2" by="morph" at="Φ.l🌵.e2" of="𝑛·0·1.sine.factor"><meta attr="v🌵depth">𝑒·0·3</meta></applied>
+        <formed meta="𝑛·0·3" of="𝑛·0·1.sine.factor"><meta attr="v🌵depth">𝑒·0·3</meta></formed>
+        <morphed meta="𝑛·0·4">𝑛·0·3</morphed>
+      </morph>
+      <boxed meta="𝑛·0·5">𝑛·0·4.φ</boxed>
+      <evaluate λ="L_number_gt" by="morph" at="𝑛·0·5">
+        <dataize at="𝑛·1·1">
+          <manufactured meta="𝛿·1·1">𝜎2</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <dataize at="𝑛·1·2">
+          <dataized meta="𝛿·1·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·1·2</bound>
+        <minted symbol="𝜎3">𝜎2 40-2E-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="dataize" at="𝑛·0·5">
+        <dataize at="𝑛·2·1">
+          <manufactured meta="𝛿·2·1">𝜎3</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <symbolized symbol="𝜎4" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+        <evaluate λ="L_number_plus" by="dataize" at="𝑛·2·1">
+          <dataize at="𝑛·3·1">
+            <evaluate λ="L_number_times" by="dataize" at="𝑛·3·1">
+              <dataize at="𝑛·4·1">
+                <manufactured meta="𝛿·4·1">𝜎1</manufactured>
+              </dataize>
+              <bound meta="𝛿1·4">𝛿·4·1</bound>
+              <dataize at="𝑛·4·2">
+                <dataized meta="𝛿·4·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+              </dataize>
+              <bound meta="𝛿2·4">𝛿·4·2</bound>
+              <minted symbol="𝜎5">𝜎1 3F-F0-00-00-00-00-00-00</minted>
+            </evaluate>
+            <manufactured meta="𝛿·3·1">𝜎5</manufactured>
+          </dataize>
+          <bound meta="𝛿1·3">𝛿·3·1</bound>
+          <dataize at="𝑛·3·2">
+            <evaluate λ="L_number_times" by="dataize" at="𝑛·3·2">
+              <dataize at="𝑛·5·1">
+                <manufactured meta="𝛿·5·1">𝜎5</manufactured>
+              </dataize>
+              <bound meta="𝛿1·5">𝛿·5·1</bound>
+              <dataize at="𝑛·5·2">
+                <applied meta="𝑒·5·1" of="Φ.bytes"><datum attr="φ">3F-F0-00-00-00-00-00-00</datum></applied>
+                <applied meta="𝑒·5·2" of="Φ.number"><meta attr="φ">𝑒·5·1</meta></applied>
+                <applied meta="𝑒·5·3" of="𝑒·0·3.plus"><meta attr="v🌵b">𝑒·5·2</meta></applied>
+                <applied meta="𝑒·5·4" of="Φ.bytes"><symbol attr="φ">𝜎1</symbol></applied>
+                <applied meta="𝑛·5·3" of="Φ.number"><meta attr="φ">𝑒·5·4</meta></applied>
+                <applied meta="𝑛·5·4" by="dataize" at="𝑛·5·2" of="𝑛·5·3.sine.factor"><meta attr="v🌵depth">𝑒·5·3</meta></applied>
+                <formed meta="𝑛·5·5" of="𝑛·5·3.sine.factor"><meta attr="v🌵depth">𝑒·5·3</meta></formed>
+                <morphed meta="𝑛·5·6">𝑛·5·5</morphed>
+                <boxed meta="𝑛·5·7">𝑛·5·6.φ</boxed>
+                <looped symbol="𝜎6" by="dataize" match="plausible" at="𝑛·5·7" of="𝑛·0·5" object="𝑛·5·6"/>
+                <manufactured meta="𝛿·5·2">𝜎6</manufactured>
+              </dataize>
+              <bound meta="𝛿2·5">𝛿·5·2</bound>
+              <minted symbol="𝜎7">𝜎5 𝜎6</minted>
+            </evaluate>
+            <manufactured meta="𝛿·3·2">𝜎7</manufactured>
+          </dataize>
+          <bound meta="𝛿2·3">𝛿·3·2</bound>
+          <minted symbol="𝜎8">𝜎5 𝜎7</minted>
+        </evaluate>
+        <joined symbol="𝜎9" on="𝛿1·2" left="𝜎4" right="𝜎8"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎9</manufactured>
+    </dataize>
+    <msec>10</msec>
+    <firings>5</firings>
+    <fps>400</fps>
+  </protocol>
+file: org/eolang/EOnumber$EOsine$EOfactor$EOφ.java
+java: |
+  /*
+   * This file was generated by eo-lowering, from the protocol of the entry
+   * 2, which is {@code Φ.number.sine.factor}.
+   * What a few readers share is computed once: arithmetic in a local
+   * variable, and anything that asks an EO object for its data in a
+   * private method, which runs only when the first of them calls it.
+   */
+  package org.eolang;
+
+  import org.eolang.*;
+
+  /**
+   * The atom that took the place of the body of {@code Φ.number.sine.factor}.
+   */
+  @XmirObject(oname = "number.sine.factor.φ")
+  public final class EOnumber$EOsine$EOfactor$EOφ extends PhDefault implements Atom {
+      public EOnumber$EOsine$EOfactor$EOφ() {
+          super(new Attrs(new Attr(Phi.RHO, new AtRho())));
+      }
+
+      @Override
+      public Phi lambda() {
+          return new Data.ToPhi(number(() -> this.𝜎5(), new Dataized(this.take("ρ").take("v🌵depth")).asNumber()));
+      }
+
+      static double number(final java.util.function.DoubleSupplier capture, final double 𝜎2) {
+          if (𝜎2 > 15.0d) {
+              return 1.0d;
+          }
+          final double 𝜎5 = capture.getAsDouble();
+          return 𝜎5 + 𝜎5 * number(𝜎5, 𝜎2 + 1.0d);
+      }
+
+      static double number(final double capture, final double 𝜎2) {
+          if (𝜎2 > 15.0d) {
+              return 1.0d;
+          }
+          return capture + capture * number(capture, 𝜎2 + 1.0d);
+      }
+
+      private byte[] 𝜎1;
+
+      private byte[] 𝜎1() {
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("ρ").take("ρ")).take();
+      }
+
+      private double 𝜎5() {
+          return new BytesOf(this.𝜎1()).asNumber() * 1.0d;
+      }
+  }
