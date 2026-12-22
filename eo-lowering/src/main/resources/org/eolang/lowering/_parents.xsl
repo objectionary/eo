@@ -3,7 +3,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 * SPDX-License-Identifier: MIT
 -->
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="_receivers" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="_parents" version="3.0">
   <!--
   The inputs a parent does not need for this entry. Its original shape
   is retained so calls on it still find their definitions. Every excluded
@@ -28,8 +28,8 @@
     <xsl:for-each select="$voids">
       <xsl:variable name="type" select="eo:holds(string(../@loc), string(@name))"/>
       <xsl:if test="not(eo:plantable($type, string(@name)))">
-        <xsl:variable name="receiver" select="if (@name = 'ρ') then eo:held($type, 'ρ') else ()"/>
-        <xsl:sequence select="if (exists($receiver)) then eo:unknown(eo:voids($receiver)) else ."/>
+        <xsl:variable name="parent" select="if (@name = 'ρ') then eo:held($type, 'ρ') else ()"/>
+        <xsl:sequence select="if (exists($parent)) then eo:unknown(eo:voids($parent)) else ."/>
       </xsl:if>
     </xsl:for-each>
   </xsl:function>

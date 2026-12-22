@@ -30,7 +30,7 @@ import org.xembly.Directives;
  *
  * <pre> &lt;read id="Φ.app.inc.φ.ρ" name="next" of="Φ.app.inc.φ.ρ.ρ"/&gt;</pre>
  *
- * <p>A read is a question, not an attribute: nothing here says the receiver
+ * <p>A read is a question, not an attribute: nothing here says the target
  * has {@code next}, only that somebody asks it for one. The {@code .foo}
  * wrapped around this fragment adds another row, asking the dispatch for
  * {@code foo} in turn — the chain is walked simply by every step of it being
@@ -43,15 +43,15 @@ import org.xembly.Directives;
  * not duplicates: thousands of rows read {@code bytes} off a bare
  * {@code Φ}, and each one is the only fact about its own place.</p>
  *
- * <p>The receiver is the child that is not an argument: {@code x.plus 5}
+ * <p>The target is the child that is not an argument: {@code x.plus 5}
  * takes {@code plus} from {@code x}, never from the {@code 5}. The parser
- * marks every argument with {@code as="αN"}, so the receiver is the one child
+ * marks every argument with {@code as="αN"}, so the target is the one child
  * without an {@code @as}, and it is always there: a name written by itself
- * gets a bare {@code ξ} as its receiver, a name the whole program knows gets
+ * gets a bare {@code ξ} as its target, a name the whole program knows gets
  * a bare {@code Φ}, and every other name gets the read it is written after.
- * Nothing here works out what the receiver is or whether it has the name.
+ * Nothing here works out what the target is or whether it has the name.
  * {@link Places} answers a read in every copy by reading the name off each
- * object the receiver can be, and {@link Reads} looks for it among the
+ * object the target can be, and {@link Reads} looks for it among the
  * attributes {@link Provides} wrote down.</p>
  *
  * <p>This is the one place that reads the dispatches off the XMIR, and the
@@ -86,7 +86,7 @@ final class Needs implements Section {
             .map(kid -> new Noted(kid).says("loc")).orElseThrow(
                 () -> new IllegalStateException(
                     String.format(
-                        "The dispatch at %s has no receiver",
+                        "The dispatch at %s has no target",
                         new Noted(dispatch).says("loc")
                     )
                 )

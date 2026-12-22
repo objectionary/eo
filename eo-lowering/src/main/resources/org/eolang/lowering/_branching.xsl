@@ -7,7 +7,7 @@
   <!--
   A body delegates to a local helper, directly or inside the carrier it
   returns. When that helper calls itself on several branches, the entry
-  can leave the calls on the receiver and lower each body separately.
+  can leave the calls on the parent and lower each body separately.
   -->
   <xsl:function name="eo:branching" as="xs:boolean" cache="yes">
     <xsl:param name="form" as="element(o)"/>
@@ -15,7 +15,7 @@
     <xsl:variable name="calls" select="($body, $body/o[@as = 'φ'])[o[@as]]/@base"/>
     <xsl:sequence select="some $helper in $form/o[concat('ξ.', @name) = $calls] satisfies exists(eo:recursions($helper)[2])"/>
   </xsl:function>
-  <!-- A call in a nested formation has a different receiver. -->
+  <!-- A call in a nested formation has a different parent. -->
   <xsl:function name="eo:recursions" as="element(o)*">
     <xsl:param name="form" as="element(o)"/>
     <xsl:sequence select="$form/o[@name = 'φ']/descendant-or-self::o[o[@as]][@base = concat('ξ.ρ.', $form/@name)][ancestor::o[not(@base)][1] is $form]"/>

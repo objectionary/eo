@@ -313,7 +313,7 @@
     </xsl:choose>
   </xsl:function>
   <!--
-  A direct application of a compiled child on this entry's receiver, or
+  A direct application of a compiled child on this entry's parent, or
   a numeric operation that dataizes such an application as its operand.
   A capture is reused only when its full arithmetic and input paths
   agree with a computation already available in the caller.
@@ -339,8 +339,8 @@
       <xsl:when test="exists($operation) and $binds[self::meta]">
         <xsl:variable name="right" select="eo:primitive(normalize-space($binds), $names)"/>
         <xsl:if test="exists($right)">
-          <xsl:variable name="receiver" select="substring-before($record/@of, '.')"/>
-          <xsl:variable name="payload" select="eo:number-payload($receiver)"/>
+          <xsl:variable name="target" select="substring-before($record/@of, '.')"/>
+          <xsl:variable name="payload" select="eo:number-payload($target)"/>
           <xsl:if test="exists($payload) and eo:type($payload) = 'double'">
             <xsl:sequence select="replace(replace(string($operation), '⟨1⟩', eo:call($payload), 'q'), '⟨2⟩', '(' || $right || ')', 'q')"/>
           </xsl:if>
@@ -361,8 +361,8 @@
     <xsl:sequence select="if ($changed) then eo:java('        if (!this.computed) {&#10;            this.result = this.number();&#10;            this.computed = true;&#10;        }&#10;        return new Data.ToPhi(this.result);&#10;', '&#10;    private volatile boolean computed;&#10;    private double result;&#10;&#10;    private double number() {&#10;' || $locals('') || '    }&#10;' || $methods || $literal) else eo:java($body, $methods || $literal)"/>
   </xsl:function>
   <!--
-  A direct numeric member whose only input is the receiver's data can
-  compute the same result without building the receiver or the result.
+  A direct numeric member whose only input is the parent's data can
+  compute the same result without building the parent or the result.
   -->
   <xsl:function name="eo:numeric-literal" as="xs:string?">
     <xsl:param name="body" as="xs:string"/>

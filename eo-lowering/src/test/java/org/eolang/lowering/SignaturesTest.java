@@ -199,9 +199,9 @@ final class SignaturesTest {
     }
 
     @Test
-    void readsTheReceiverOffTheFormationItIsWrittenIn() {
+    void readsTheParentOffTheFormationItIsWrittenIn() {
         MatcherAssert.assertThat(
-            "a declared receiver must hold the formation it is written in, but it doesnt",
+            "a declared parent must hold the formation it is written in, but it doesnt",
             new Signatures(
                 () -> new XMLDocument(
                     "<facts><objects><type id='Φ.gk.dd'><attr name='ρ' rho='Φ.gk' void='true'/></type></objects></facts>"

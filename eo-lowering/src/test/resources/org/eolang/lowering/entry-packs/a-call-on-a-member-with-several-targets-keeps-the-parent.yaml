@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 ---
-# Which "run" the call needs depends on the receiver at runtime.
+# Which "run" the call needs depends on the parent at runtime.
 eo:
   app.eo: |
     [] > app

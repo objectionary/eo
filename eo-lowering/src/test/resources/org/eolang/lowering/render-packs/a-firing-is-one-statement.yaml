@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# The body of neg is one firing of times over its receiver and the literal
+# The body of neg is one firing of times over its parent and the literal
 # minus one, so the atom reads the void as its bytes, multiplies them as a
 # double by minus one in one statement, and returns the product as a
 # number.

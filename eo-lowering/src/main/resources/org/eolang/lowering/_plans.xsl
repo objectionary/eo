@@ -107,18 +107,18 @@
       </xsl:if>
     </xsl:if>
   </xsl:function>
-  <!-- The type of a read, or of the receiver when the expression applies a method. -->
+  <!-- The type of a read, or of the target when the expression applies a method. -->
   <xsl:function name="eo:member" as="element(member)?">
     <xsl:param name="use" as="element(o)"/>
     <xsl:variable name="read" select="key('eo:read', $use/@loc, $eo:facts)[1]"/>
     <xsl:variable name="path" select="substring-after($use/@base, 'ξ.')"/>
-    <xsl:variable name="receiver" select="if ($use/o) then replace($path, '\.[^.]+$', '') else $path"/>
-    <xsl:variable name="parts" select="tokenize($receiver, '\.')"/>
+    <xsl:variable name="target" select="if ($use/o) then replace($path, '\.[^.]+$', '') else $path"/>
+    <xsl:variable name="parts" select="tokenize($target, '\.')"/>
     <xsl:variable name="at" select="if ($use/o) then $read/@of else $read/@id"/>
     <xsl:variable name="type" select="eo:exact(string($at))"/>
     <xsl:variable name="row" select="key('eo:row', $at, $eo:answers)"/>
     <xsl:if test="count($parts) gt 1 and empty($parts[. = ('ρ', 'φ', 'λ')]) and key('eo:read', $at, $eo:facts)/@name = $parts[last()] and eo:carrier(string($type)) = ('number', 'string', 'bytes', 'bool') and empty($row/(terminator | set/terminator))">
-      <member path="{$receiver}" type="{$type}"/>
+      <member path="{$target}" type="{$type}"/>
     </xsl:if>
   </xsl:function>
   <xsl:function name="eo:structure" as="element(plant)">
@@ -214,16 +214,16 @@
     <xsl:choose>
       <xsl:when test="exists($formation) and ($partial or eo:plantable($holds, $path) or exists($unused))">
         <xsl:variable name="voids" as="element(o)*" select="eo:voids($formation)"/>
-        <xsl:variable name="receiver" as="element()?" select="$voids[@name = 'ρ'] ! eo:plant(eo:holds($holds, 'ρ'), $path || '.ρ', $unused, ($seen, $formation), $body)"/>
-        <xsl:if test="empty($voids[@name = 'ρ']) or exists($receiver)">
+        <xsl:variable name="rho" as="element()?" select="$voids[@name = 'ρ'] ! eo:plant(eo:holds($holds, 'ρ'), $path || '.ρ', $unused, ($seen, $formation), $body)"/>
+        <xsl:if test="empty($voids[@name = 'ρ']) or exists($rho)">
           <plant carrier="formation" loc="{$holds}" input="{$path}">
             <xsl:if test="$partial">
               <xsl:attribute name="partial"/>
             </xsl:if>
-            <xsl:if test="exists($receiver)">
-              <receiver>
-                <xsl:sequence select="$receiver"/>
-              </receiver>
+            <xsl:if test="exists($rho)">
+              <parent>
+                <xsl:sequence select="$rho"/>
+              </parent>
             </xsl:if>
             <xsl:for-each select="$voids[not(@name = 'ρ')]">
               <xsl:variable name="parent" select="tokenize($path, '\.')[last()] = 'ρ'"/>
