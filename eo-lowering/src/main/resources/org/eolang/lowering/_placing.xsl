@@ -72,10 +72,13 @@
   The tree where a local that is read only once stands right where it is
   read, and has no name. It is computed at the same moment there, so
   nothing changes but the number of names. A value that is large already
-  keeps its name, so that no line of the Java grows without an end.
+  keeps its name, so that no line of the Java grows without an end. A sum
+  may turn into a difference, as "eo:differing" tells, only once its
+  operand stands inside it, so this is looked for every time.
   -->
   <xsl:function name="eo:nested" as="document-node()">
-    <xsl:param name="tree" as="document-node()"/>
+    <xsl:param name="sums" as="document-node()"/>
+    <xsl:variable name="tree" select="eo:differing($sums)"/>
     <xsl:variable name="single" select="$tree/tree/slot[return][eo:local-of(.)][count(key('eo:reading', @name, $tree)) = 1][empty(key('eo:reading', @name, $tree)/ancestor::supplier)][count(.//*) le $eo:large]"/>
     <xsl:variable name="inner" select="$single[not(.//read/@of = $single/@name)]"/>
     <xsl:choose>
@@ -126,7 +129,7 @@
   -->
   <xsl:function name="eo:arithmetic" as="xs:boolean">
     <xsl:param name="value" as="element()"/>
-    <xsl:sequence select="exists($value[self::const or self::local or self::read[@params = ''] or self::not or self::bits or self::pick or self::cast or self::helper or self::borrow or self::next[@type = 'double'] or self::pull or self::supplied or self::supplier or self::op[eo:spelling-row(.)/@total] or ancestor::cast[@from = 'Phi']])"/>
+    <xsl:sequence select="exists($value[self::const or self::local or self::read[@params = ''] or self::not or self::bits or self::minus or self::less or self::pick or self::cast or self::helper or self::borrow or self::next[@type = 'double'] or self::pull or self::supplied or self::supplier or self::op[eo:spelling-row(.)/@total] or ancestor::cast[@from = 'Phi']])"/>
   </xsl:function>
   <!-- Whether a slot is computed in a local, wherever it is read. -->
   <xsl:function name="eo:local-of" as="xs:boolean" cache="yes">

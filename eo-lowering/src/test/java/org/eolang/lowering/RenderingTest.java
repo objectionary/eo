@@ -84,6 +84,74 @@ final class RenderingTest {
     @CsvSource(
         delimiter = '|',
         value = {
+            "L_number_neg|''|a - b",
+            "L_number_times|<const type='double' bytes='BF-F0-00-00-00-00-00-00'>-1.0d</const>|a - b",
+            "L_number_times|<const type='double' bytes='C0-00-00-00-00-00-00-00'>-2.0d</const>|a + b * -2.0d"
+        }
+    )
+    void subtractsOnlyWhatIsAddedTimesMinusOne(
+        final String lambda, final String factor, final String expected
+    ) {
+        MatcherAssert.assertThat(
+            "a sum with an opposite number was not a difference, or another sum became one",
+            new PlacedTree(
+                "<main type='double'><return><op λ='L_number_plus' type='double'>",
+                "<local name='a' type='double'/><read of='𝜎7' type='double' params=''/>",
+                "</op></return></main><slot name='𝜎7' type='double' params=''><return>",
+                String.format("<op λ='%s' type='double'>", lambda),
+                "<local name='b' type='double'/>", factor,
+                "</op></return></slot>"
+            ).body().strip(),
+            Matchers.equalTo(String.format("return %s;", expected))
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "00-00-00-00-00-00-00-00|0.0d|a < b * c",
+            "40-08-00-00-00-00-00-00|3.0d|3.0d > a - b * c"
+        }
+    )
+    void comparesTwoNumbersInsteadOfZeroWithTheirDifference(
+        final String bytes, final String zero, final String expected
+    ) {
+        MatcherAssert.assertThat(
+            "zero compared with a difference was not a comparison, or another number became one",
+            new PlacedTree(
+                "<main type='boolean'><return><op λ='L_number_gt' type='boolean'>",
+                String.format("<const type='double' bytes='%s'>%s</const>", bytes, zero),
+                "<read of='𝜎9' type='double' params=''/></op></return></main>",
+                "<slot name='𝜎9' type='double' params=''><return>",
+                "<op λ='L_number_plus' type='double'><local name='a' type='double'/>",
+                "<op λ='L_number_neg' type='double'><op λ='L_number_times' type='double'>",
+                "<local name='b' type='double'/><local name='c' type='double'/>",
+                "</op></op></op></return></slot>"
+            ).body().strip(),
+            Matchers.equalTo(String.format("return %s;", expected))
+        );
+    }
+
+    @Test
+    void keepsParenthesesAroundASubtractedDifference() {
+        MatcherAssert.assertThat(
+            "a difference taken away from a number lost its parentheses",
+            new PlacedTree(
+                "<main type='double'><return><op λ='L_number_plus' type='double'>",
+                "<local name='x' type='double'/><op λ='L_number_neg' type='double'>",
+                "<op λ='L_number_plus' type='double'><local name='y' type='double'/>",
+                "<op λ='L_number_neg' type='double'><local name='z' type='double'/></op>",
+                "</op></op></op></return></main>"
+            ).body().strip(),
+            Matchers.equalTo("return x - (y - z);")
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
             "<return><const type='byte[]' bytes='01-'>new byte[] {(byte) 0x01}</const></return>|true",
             "<return><raw type='byte[]'>this.unknown()</raw></return>|true",
             "<return><const type='byte[]' bytes='3F-F0-00-00-00-00-00-00'>ones</const></return>|false",
@@ -449,7 +517,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "new BytesOf(this.𝜎1()).asNumber() + new BytesOf(this.𝜎2()).asNumber() * -1.0d"
+                "new BytesOf(this.𝜎1()).asNumber() - new BytesOf(this.𝜎2()).asNumber()"
             )
         );
     }
@@ -479,7 +547,7 @@ final class RenderingTest {
                 StandardCharsets.UTF_8
             ),
             Matchers.containsString(
-                "new BytesOf(this.𝜎1()).asNumber() + new BytesOf(this.𝜎2()).asNumber() * -1.0d"
+                "new BytesOf(this.𝜎1()).asNumber() - new BytesOf(this.𝜎2()).asNumber()"
             )
         );
     }

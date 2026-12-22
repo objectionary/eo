@@ -26,6 +26,12 @@
       <xsl:when test="$value/self::bits or $value/self::not[bits] or $value/self::cast[@from = 'byte[]' and @to = 'boolean']">
         <xsl:sequence select="9"/>
       </xsl:when>
+      <xsl:when test="$value/self::minus">
+        <xsl:sequence select="12"/>
+      </xsl:when>
+      <xsl:when test="$value/self::less">
+        <xsl:sequence select="10"/>
+      </xsl:when>
       <xsl:when test="$value/self::not or $value/self::const[starts-with(., '-')]">
         <xsl:sequence select="14"/>
       </xsl:when>
@@ -103,6 +109,12 @@
   </xsl:template>
   <xsl:template match="not[bits]" mode="eo:java">
     <xsl:sequence select="eo:compared(bits, ' != ')"/>
+  </xsl:template>
+  <xsl:template match="minus" mode="eo:java">
+    <xsl:sequence select="eo:printed(*[1], 12) || ' - ' || eo:printed(*[2], 13)"/>
+  </xsl:template>
+  <xsl:template match="less" mode="eo:java">
+    <xsl:sequence select="eo:printed(*[1], 11) || ' &lt; ' || eo:printed(*[2], 11)"/>
   </xsl:template>
   <xsl:template match="pick" mode="eo:java">
     <xsl:sequence select="eo:printed(*[1], 4) || ' ? ' || eo:printed(*[2], 3) || ' : ' || eo:printed(*[3], 3)"/>
