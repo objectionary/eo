@@ -67,14 +67,17 @@
     <xsl:sequence select="if (empty($fresh)) then $marked else eo:spread($tree, ($marked, $fresh), $next)"/>
   </xsl:function>
   <!--
-  The slots all levels share, which the atom has to compute once for all
-  of them, and so not in a local of a level. Only arithmetic over
-  constants may be written into a level, since it costs nothing there.
+  The slots all levels share and a level reads right away, which the atom
+  has to compute once for all of them, and so not in a local of a level. A
+  shared slot that only another shared slot reads may be a local there, and
+  arithmetic over constants may be written into a level, since it costs
+  nothing.
   -->
   <xsl:function name="eo:common" as="xs:string*">
     <xsl:param name="tree" as="document-node()"/>
     <xsl:variable name="own" select="eo:owned($tree)"/>
-    <xsl:sequence select="eo:homed($tree, ())/tree/slot[not(@name = $own)][not(@kind = 'pure')]/@name ! string(.)"/>
+    <xsl:variable name="marked" select="eo:planting(($tree/tree/main, $tree/tree/slot ! eo:marked(., ())))"/>
+    <xsl:sequence select="$marked/tree/slot[not(@name = $own)][exists(key('eo:reading', @name, $marked)/(ancestor::main | ancestor::slot[@name = $own]))][not(eo:pure(.))]/@name ! string(.)"/>
   </xsl:function>
   <!--
   The atom of such an entry, where every level is a call of one method
