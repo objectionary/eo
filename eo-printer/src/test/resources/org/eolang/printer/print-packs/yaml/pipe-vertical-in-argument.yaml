@@ -6,7 +6,7 @@
 # is an abstract formation and which is applied (`rec-split * 0 0`) from the
 # argument slot of another application (the third argument of `if.`), the shape
 # `eo-runtime/src/main/eo/string/split.eo` takes once its recursive helper is
-# written as a `>>` handle (#5678). As with the sibling (#5840) and receiver
+# written as a `>>` handle (#5678). As with the sibling (#5840) and target
 # (#5844) cases, "inline-cactoos" relocates the single-use formation directly
 # above the reference and turns the reference into a `| args` pipe continuation
 # that applies it, so the three arguments (`* 0 0`) are preserved. Here the

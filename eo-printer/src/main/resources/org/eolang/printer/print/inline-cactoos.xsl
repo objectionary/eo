@@ -30,7 +30,7 @@
   <!--
   Every reference to a cactus name, by the name it resolves to and by the
   head segment of that name, which is the same thing for a bare reference
-  ("ξ.ρ.a🌵4-2") and the receiver for a method dispatch
+  ("ξ.ρ.a🌵4-2") and the target for a method dispatch
   ("ξ.ρ.a🌵4-2.seg"). The functions below used to answer "which references
   name this binding?" with a "$target/..//o[...]" subtree scan, reached from
   template patterns Saxon evaluates against every "o" node, which made a
@@ -183,7 +183,7 @@
           <!--
           The same applied reference standing in a positional argument slot
           (`@as` is `αN`) of an application, rather than in a body-binding
-          sibling slot (#5840) or a dispatch receiver (#5844). The relocation
+          sibling slot (#5840) or a dispatch target (#5844). The relocation
           branch below would emit the formation copy and the `| args` pipe as
           two children in place of this reference, but an argument list has no
           room for the relocated predecessor a pipe binds: the copy would become
@@ -195,7 +195,7 @@
           keeps the binding and "merge-monikers" rewrites its cactus base to the
           handle (`eo:kept-local-ref`), the kept-handle path of #5876 and #5944.
           Restricted to a single-use formation reached through a positional
-          argument: the sibling and receiver relocations still fire for #5840
+          argument: the sibling and target relocations still fire for #5840
           and #5844, whose references carry no positional `@as`.
           -->
           <xsl:when test="eo:arg-applied($target, $name) and (o or @name) and starts-with(@as, $eo:alpha)">
@@ -221,7 +221,7 @@
           "merge-monikers" rewrites the reference back to the handle
           (`eo:kept-local-ref`), shedding the `ρ` climb (#5893/#5917). Gated on
           the reference's nearest formation ancestor not being the handle's
-          owner, so the sibling (#5840) and receiver (#5844) relocations below,
+          owner, so the sibling (#5840) and target (#5844) relocations below,
           whose references share the handle's own scope, still fire.
           -->
           <xsl:when test="eo:abstract($target) and (o or @name) and not(eo:multi-referenced($target, $name)) and not(ancestor::o[eo:abstract(.)][1] is $target/..)">
@@ -236,14 +236,14 @@
           exactly as #5834 did. Two shapes reach here: another binding sits
           between the formation and this use (`67 &gt; t` in #5840, the
           formation still a preceding sibling), or the use is a dispatch
-          receiver buried as the `ρ` of a `.method` node (`(bar 55).a` in
+          target buried as the `ρ` of a `.method` node (`(bar 55).a` in
           #5844), which shares no sibling slot with the formation at all. A `|`
           pipe binds the immediately-preceding sibling, so in both we relocate
           the single-use formation to sit directly above this reference — emit
           a fresh copy of it here (its children inlined as usual) and then the
-          pipe continuation. For the receiver case the copy and the pipe land
+          pipe continuation. For the target case the copy and the pipe land
           inside the dispatch block, so `to-eo-tree` renders them as the
-          reversed dispatch's receiver (`[t] &gt;&gt; bar` then `| 55`). The
+          reversed dispatch's target (`[t] &gt;&gt; bar` then `| 55`). The
           formation's original binding is dropped by the drop template below (it
           is not `eo:piped`, having a non-reference following sibling, or no
           following sibling at all), so the relocation moves it rather than
@@ -411,9 +411,9 @@
   that stays behind (see `eo:tethered`, #10182), and keep
   a binding that a surviving method dispatch still reaches through its name.
   Such a dispatch reference (`ξ.<name>.<seg>`) is not
-  inlined above — its receiver is buried in a dotted base — so dropping the
+  inlined above — its target is buried in a dotted base — so dropping the
   binding would strand the reference on a synthetic "vL_P" placeholder. Keeping
-  it lets "merge-monikers" host the binding as the receiver of a reversed
+  it lets "merge-monikers" host the binding as the target of a reversed
   dispatch instead (#5782). An unreferenced binding is kept because inlining
   never moved its value anywhere: dropping it deletes the declaration from the
   printed source, so a private helper formation or const cache that nothing
@@ -523,7 +523,7 @@
   <!--
   Whether a reference in the auto-named binding's owner reaches it through a
   method dispatch `ξ.<name>.<seg>` — its base carries the binding's name
-  followed by a further segment. Such a reference is not inlined (its receiver
+  followed by a further segment. Such a reference is not inlined (its target
   is not a bare cactus name), so the binding is kept for "merge-monikers"
   rather than dropped (#5782). The binding's own subtree is excluded so a
   helper that merely dispatches on itself is not mistaken for an external use.
@@ -652,7 +652,7 @@
   reference that stands in a positional argument slot of an application — a
   reference resolving to `$name`, carrying its own argument children or a
   result-binding `@name`, whose own positional `@as` is `αN`. Unlike the sibling
-  (#5840) and receiver (#5844) relocations, an argument list has no spare slot
+  (#5840) and target (#5844) relocations, an argument list has no spare slot
   for the formation copy a `| args` pipe binds: relocating there would turn the
   copy into a stray extra argument and leave the pipe carrying the reference's
   `@as`, which `to-eo-tree` spells as the unparsable `|:N` (#5983). The
@@ -684,7 +684,7 @@
   (#5893/#5917). A multi-referenced formation is excluded — it is already kept
   whole by the outer guard above — and references inside the formation itself
   are not counted. The nearest formation ancestor of the reference is compared
-  against the handle's owner (`$target/..`): the sibling (#5840) and receiver
+  against the handle's owner (`$target/..`): the sibling (#5840) and target
   (#5844) relocations, whose references share the handle's own scope, are
   deliberately not matched here.
   -->

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 ---
-# An anonymous const receiver produced by dataized-to-const must not be
+# An anonymous const target produced by dataized-to-const must not be
 # printed as a raw reversed dispatch with horizontal arguments.  The legal
 # verbose spelling keeps the only-phi test and gives the reversed dispatch its
 # own `> @` scope, where the auto-named const and bytes argument are legal.

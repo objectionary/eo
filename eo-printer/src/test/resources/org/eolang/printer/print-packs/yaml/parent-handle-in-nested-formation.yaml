@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# The receiver is supplied by dispatch; R-3.12.2a forbids the old :^ binding.
-# Keep the positional argument when printing the call vertically.
+# A nested formation reaches the parent handle of the formation around
+# it through "^.s", the way it reaches any handle declared further out
+# (#8227).
 penalties:
   INDENT: 3
   BRACKET: 7
@@ -12,9 +13,10 @@ penalties:
   STEP: 2
   SPACE: 7
 origin: |
-  [] > user
-    y.lt x:0 > @
+  [^s] > foo
+    [] > bar
+      s.baz > @
 
 printed: |
-  y.lt > [] > user
-    x
+  [^s] > foo
+    ^.s.baz > [] > bar

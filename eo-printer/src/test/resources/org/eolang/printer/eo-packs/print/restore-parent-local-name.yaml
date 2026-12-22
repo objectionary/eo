@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A receiver written as "^s" (R-3.4.11) is the void "ρ" carrying the
+# A parent written as "^s" (R-3.4.11) is the void "ρ" carrying the
 # file-local handle "s". Restoring it keeps the void named "ρ", so the head
-# still declares the receiver, and rewrites only the "ρ" hop that leaves the
+# still declares the parent, and rewrites only the "ρ" hop that leaves the
 # formation declaring it, so "ξ.ρ.ρ.bar" reads "ξ.s.ρ.bar" there and
 # "ξ.ρ.ρ.baz" reads "ξ.ρ.s.baz" one formation further in (#8227).
 sheets:

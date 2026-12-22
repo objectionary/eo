@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# The origin dispatches off a compound receiver in suffix form, which would
+# The origin dispatches off a compound target in suffix form, which would
 # open the line with a group. With the default LEADING factor of 4 (issue
-# #5880) that line-leading `(` is charged four times as much, so the receiver
+# #5880) that line-leading `(` is charged four times as much, so the target
 # is broken out onto its own indented lines instead of standing at the head of
 # the line.
 penalties:

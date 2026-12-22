@@ -57,10 +57,10 @@ final class XmirTest {
                         "<o name='inner'><o base='Φ.number' name='a🌵rec' local='rec'>42</o>",
                         "<o base='ξ.a🌵rec' name='result'/>",
                         "<o base='ξ.a🌵rec.a🌵kept' name='mixed'/></o>",
-                        "<o name='receiver'><o base='Φ.number' name='a🌵kept' local='kept' pipe=''>42</o>",
+                        "<o name='target'><o base='Φ.number' name='a🌵kept' local='kept' pipe=''>42</o>",
                         "<o base='ξ.a🌵kept.a🌵kept' name='own-repeat'/></o>",
-                        "<o base='ξ.receiver.a🌵kept' name='single'/>",
-                        "<o base='ξ.receiver.a🌵kept.a🌵kept' name='repeat'/></o></object>"
+                        "<o base='ξ.target.a🌵kept' name='single'/>",
+                        "<o base='ξ.target.a🌵kept.a🌵kept' name='repeat'/></o></object>"
                     )
                 )
             ),
@@ -69,9 +69,9 @@ final class XmirTest {
                 "/object/o/o[@name='outer-repeat' and @base='ξ.rec.a🌵rec']",
                 "/object/o[@name='app']/o[@name='inner']/o[@name='result' and @base='ξ.a🌵rec']",
                 "/object/o/o[@name='inner']/o[@name='mixed' and @base='ξ.a🌵rec.kept']",
-                "/object/o/o[@name='receiver']/o[@name='own-repeat' and @base='ξ.kept.kept']",
-                "/object/o/o[@name='single' and @base='ξ.receiver.kept']",
-                "/object/o/o[@name='repeat' and @base='ξ.receiver.kept.kept']"
+                "/object/o/o[@name='target']/o[@name='own-repeat' and @base='ξ.kept.kept']",
+                "/object/o/o[@name='single' and @base='ξ.target.kept']",
+                "/object/o/o[@name='repeat' and @base='ξ.target.kept.kept']"
             )
         );
     }
@@ -101,9 +101,9 @@ final class XmirTest {
     }
 
     @Test
-    void doesNotInlineAReceiverInsteadOfACactusCandidate() {
+    void doesNotInlineATargetInsteadOfACactusCandidate() {
         MatcherAssert.assertThat(
-            "the receiver segment is not a cactus declaration",
+            "the target segment is not a cactus declaration",
             new Xsline(
                 new StClasspath("/org/eolang/printer/print/inline-cactoos.xsl")
             ).pass(
@@ -111,9 +111,9 @@ final class XmirTest {
                     String.join(
                         "",
                         "<object><o name='app'><o base='Φ.number' name='a🌵same'>42</o>",
-                        "<o name='inner'><o base='Φ.string' name='receiver'>R</o>",
+                        "<o name='inner'><o base='Φ.string' name='target'>R</o>",
                         "<o base='Φ.number' name='a🌵same'>43</o>",
-                        "<o base='ξ.receiver.a🌵same' name='result'/></o></o></object>"
+                        "<o base='ξ.target.a🌵same' name='result'/></o></o></object>"
                     )
                 )
             ),
@@ -214,10 +214,10 @@ final class XmirTest {
     }
 
     @Test
-    void parsesPrintedDataizedReceiverWithoutErrors() throws IOException {
+    void parsesPrintedDataizedTargetWithoutErrors() throws IOException {
         MatcherAssert.assertThat(
-            "a dataized const receiver must still parse after printing",
-            new EoSyntax(new InputOf(this.printedReceiver())).parsed(),
+            "a dataized const target must still parse after printing",
+            new EoSyntax(new InputOf(this.printedTarget())).parsed(),
             Matchers.not(XhtmlMatchers.hasXPath("//errors/error"))
         );
     }
@@ -226,7 +226,7 @@ final class XmirTest {
     void keepsOneConstAndOnePayload() throws IOException {
         final XML xml = new Xsline(
             new StClasspath("/org/eolang/printer/print/dataized-to-const.xsl")
-        ).pass(new EoSyntax(new InputOf(this.printedReceiver())).parsed());
+        ).pass(new EoSyntax(new InputOf(this.printedTarget())).parsed());
         MatcherAssert.assertThat(
             "the round trip must keep one const and one payload",
             List.of(
@@ -240,10 +240,10 @@ final class XmirTest {
     }
 
     @Test
-    void reprintsDataizedReceiverUnchanged() throws IOException {
-        final String printed = this.printedReceiver();
+    void reprintsDataizedTargetUnchanged() throws IOException {
+        final String printed = this.printedTarget();
         MatcherAssert.assertThat(
-            "printing the reparsed receiver again must reproduce the first print",
+            "printing the reparsed target again must reproduce the first print",
             new Xmir(new EoSyntax(new InputOf(printed)).parsed()).toEO(),
             Matchers.equalTo(printed)
         );
@@ -624,7 +624,7 @@ final class XmirTest {
         return weights;
     }
 
-    private String printedReceiver() throws IOException {
+    private String printedTarget() throws IOException {
         return new Xmir(
             new EoSyntax(
                 new InputOf(

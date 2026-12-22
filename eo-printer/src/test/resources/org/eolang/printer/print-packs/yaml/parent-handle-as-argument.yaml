@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A nested formation reaches the receiver handle of the formation around
-# it through "^.s", the way it reaches any handle declared further out
+# The parent handle passed as an argument prints as the handle itself
 # (#8227).
 penalties:
   INDENT: 3
@@ -13,10 +12,11 @@ penalties:
   STEP: 2
   SPACE: 7
 origin: |
-  [^s] > foo
-    [] > bar
-      s.baz > @
+  [^s x] > foo
+    s.plus x > y
+    y.times s > @
 
 printed: |
-  [^s] > foo
-    ^.s.baz > [] > bar
+  [^s x] > foo
+    y.times s > @
+    s.plus x > y

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A formation that decorates its own receiver, `[^] (^ > @)`, is not an
+# A formation that decorates its own parent, `[^] (^ > @)`, is not an
 # identity object (#6834): it hands its owner back, while the `I` glyph
 # spells `[x] (x > @)` and waits for an argument nobody passes, so the
 # printer keeps the formation, in its inline-phi shape, instead of

@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # A reference that climbs out of three nested formations takes the handle of
-# each formation that names its receiver and a bare "^" for the one that
+# each formation that names its parent and a bare "^" for the one that
 # does not, so "^.t.s" leaves "c" through "^", "b" through "t", and "a"
 # through "s" (#9245).
 penalties:

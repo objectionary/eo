@@ -7,8 +7,8 @@
 # reversed marker: "eo:translate-path" mapped rho and phi but not xi, so the
 # marker printed as the raw internal "xi" glyph instead and the result did
 # not reparse. Unlike "@" and "^", "$" is not a real attribute a chain can
-# dispatch through, so it also keeps its prefix ("$. receiver") shape rather
-# than folding into a "receiver.$" suffix the grammar does not accept (#7449).
+# dispatch through, so it also keeps its prefix ("$. target") shape rather
+# than folding into a "target.$" suffix the grammar does not accept (#7449).
 penalties:
   INDENT: 3
   BRACKET: 7

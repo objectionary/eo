@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# #10281: a reversed fragile dispatch whose receiver names a handle with `>>`
+# #10281: a reversed fragile dispatch whose target names a handle with `>>`
 # lost its `?` on printing, so "message?." came back as "message.".
 penalties:
   INDENT: 2

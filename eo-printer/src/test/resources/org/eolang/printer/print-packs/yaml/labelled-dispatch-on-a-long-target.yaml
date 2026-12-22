@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A method on a receiver too long for one line has no suffix shape to put
+# A method on a target too long for one line has no suffix shape to put
 # its inline binding after, and gluing the binding onto the reversed head
 # writes `plus.:z`, which the parser refuses (#9173). The dispatch goes back
-# to the shape the source wrote: the receiver on its own lines, and a
+# to the shape the source wrote: the target on its own lines, and a
 # `.plus:z` continuation under the same head.
 penalties:
   INDENT: 3

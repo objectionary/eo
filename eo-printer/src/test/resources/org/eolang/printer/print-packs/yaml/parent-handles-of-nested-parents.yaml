@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# Two nested formations, each with a receiver handle: a reference to the
-# inner receiver prints as "t", and one to the outer receiver as "t.s",
+# Two nested formations, each with a parent handle: a reference to the
+# inner parent prints as "t", and one to the outer parent as "t.s",
 # climbing through the handle of every formation it leaves rather than
 # through a bare "^" (#8227, #9245).
 penalties:

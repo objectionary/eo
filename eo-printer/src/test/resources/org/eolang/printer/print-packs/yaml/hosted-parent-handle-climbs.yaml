@@ -3,8 +3,8 @@
 ---
 # A handle made of nothing but a bare "^" travels into a deeper scope when it
 # is folded into its only reference, so it must climb one more formation to
-# keep reading the receiver of "foo". Printed without the hop, "^" inside
-# "bar" is "foo" itself instead of its receiver (#9106).
+# keep reading the parent of "foo". Printed without the hop, "^" inside
+# "bar" is "foo" itself instead of its parent (#9106).
 penalties:
   INDENT: 3
   BRACKET: 7

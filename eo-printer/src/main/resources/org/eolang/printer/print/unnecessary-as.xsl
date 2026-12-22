@@ -66,11 +66,11 @@
   </xsl:template>
   <!--
   A reversed dispatch (`.method`, base starting with a dot) whose leading
-  children are the receiver and whose trailing children are the positional
-  arguments carrying `@as`. Normally the receiver is a single child, but a
-  `>>` handle applied as this receiver relocates into two leading children —
+  children are the target and whose trailing children are the positional
+  arguments carrying `@as`. Normally the target is a single child, but a
+  `>>` handle applied as this target relocates into two leading children —
   the formation predecessor and its `| args` pipe continuation (#5844) — so
-  the count of leading receiver children is whatever is left once the `@as`
+  the count of leading target children is whatever is left once the `@as`
   arguments are removed. Emit those leading children untouched, then, if the
   arguments form the canonical `α0, α1, …` run, strip their now-redundant
   `@as`.
