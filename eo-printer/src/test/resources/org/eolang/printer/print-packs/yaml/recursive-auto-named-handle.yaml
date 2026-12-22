@@ -12,10 +12,10 @@
 # surviving cactus name to a synthetic "vL_P" on the reference, leaving it
 # dangling. Now "merge-monikers" also hosts an abstract formation, and hosts a
 # single-segment dispatch onto a named reference (keeping the "&gt; @"), so the
-# formation is inlined back as the anonymous receiver of the reversed dispatch
+# formation is inlined back as the anonymous target of the reversed dispatch
 # "q. &gt; @" — no dangling reference — with its "$"-application decoratee in
 # the canonical compact form ("$ &gt; [n]"), re-parsing to the same graph. The
-# merge spends the cactus name, so the receiver carries none: the nameless
+# merge spends the cactus name, so the target carries none: the nameless
 # "&gt;&gt;" it used to print names an object nothing refers to, which
 # "redundant-attachment" refuses (#8655).
 penalties:

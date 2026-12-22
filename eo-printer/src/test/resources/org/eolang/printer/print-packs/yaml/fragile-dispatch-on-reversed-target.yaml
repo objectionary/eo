@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# #7217: a reversed dispatch whose receiver cannot fold into a dotted @base
+# #7217: a reversed dispatch whose target cannot fold into a dotted @base
 # (a data literal here) keeps @base="?.eq" with @fragile set. Node.suffixed()
 # stripped one trailing character assuming it was a plain dot, so the marker
 # stayed glued to the method name instead of moving in front of it: "5.eq? 3"

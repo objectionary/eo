@@ -3,9 +3,9 @@
 ---
 # yamllint disable rule:line-length
 # A single-use file-local handle ("[t] >> bar", R-3.10.12) whose abstract
-# formation is applied by a reference sitting as a method-dispatch receiver
+# formation is applied by a reference sitting as a method-dispatch target
 # (the "bar 55" head of "(bar 55).a 88"). "inline-cactoos" will relocate the
-# formation into the receiver slot and turn the reference into a "| 55" pipe
+# formation into the target slot and turn the reference into a "| 55" pipe
 # (#5844); for the relocated predecessor to print its readable ">> bar" handle,
 # "restore-local-names" must keep the "@local" marker instead of dropping it as
 # it does for a plain inlined-away handle. Unlike a void or recursive handle,
@@ -31,7 +31,7 @@ asserts:
   # The applied formation keeps its "@local" marker, and its cactus "@name" is
   # left obfuscated (not promoted to the handle).
   - /object/o[@name='foo']/o[@local='bar' and contains(@name, '🌵') and not(@base)]
-  # Its applied reference (the dispatch receiver) is NOT rewritten to the
+  # Its applied reference (the dispatch target) is NOT rewritten to the
   # handle — it stays cactus-based and still carries its own argument.
   - /object/o[@name='foo']/o[@base='.a']/o[contains(@base, '🌵') and o]
   # No reference was rewritten to a readable "bar" base.

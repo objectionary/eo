@@ -7,7 +7,7 @@
 # "inline-cactoos-applied-handle", except that the applied reference
 # (`bar 1 2`) sits in a positional argument slot (`@as` is `α0`) of another
 # application (`x.plus (bar 1 2)`) rather than in a body-binding sibling slot
-# (#5840) or a dispatch receiver (#5844). The #5840/#5844 relocation used to
+# (#5840) or a dispatch target (#5844). The #5840/#5844 relocation used to
 # fire here too: it moved a copy of the formation to sit directly above the
 # reference and turned the reference into a `| args` pipe. But an argument list
 # has no spare slot for that predecessor — the copy became a stray second

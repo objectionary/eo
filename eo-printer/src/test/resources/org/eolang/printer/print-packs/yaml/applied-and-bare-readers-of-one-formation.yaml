@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 ---
-# A formation handle read first with an argument, as a dispatch receiver,
+# A formation handle read first with an argument, as a dispatch target,
 # and then bare. The applied reader hosts the formation as a `| 1` pipe, so
 # the bare reader must read it by its handle, not get a second copy under
 # the same name, which the parser refuses as a duplicate local name.

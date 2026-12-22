@@ -4,7 +4,7 @@
 # yamllint disable rule:line-length
 # Two chained const file-local handles: `len` dispatches on `data`, and `data` is
 # reached through that dispatch alone. "merge-monikers" hosts `data` into `len`'s
-# value as the receiver of a reversed `size.` dispatch (#5782), and the node it
+# value as the target of a reversed `size.` dispatch (#5782), and the node it
 # rebuilds there must carry `len`'s own readable "@local" handle beside its
 # "@name" and "@const" — the same reason the marker itself is carried (#5900).
 # Without it `len` printed as an anonymous `size. >>!` while the reference in

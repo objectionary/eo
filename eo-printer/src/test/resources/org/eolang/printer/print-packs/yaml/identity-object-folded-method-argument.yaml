@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # An identity object written the long way folds into the `I` glyph (#6834)
-# even when it is the receiver of a method, and the glyph takes no
+# even when it is the target of a method, and the glyph takes no
 # horizontal arguments (R-3.16.1), so the argument stays on its own line
 # (#9169).
 penalties:

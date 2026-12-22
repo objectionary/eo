@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # The recursive-handle fold (#5848) when the handle is APPLIED and then
-# dispatched as the receiver of a method: "(bar 7).neg". The applied handle
+# dispatched as the target of a method: "(bar 7).neg". The applied handle
 # folds into a moniker at its use site, its argument becoming a "| 7" pipe that
 # binds the inlined formation (the recursive mirror of "inline-cactoos", #5844).
 # The handle keeps its ">> bar" name so the recursive "bar k" reads by name.

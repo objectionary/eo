@@ -4,7 +4,7 @@
 # A constant made of nothing but a bare "^", read only inside a deeper scope.
 # Folded into that reference, "^!" would be dataized again in every copy of
 # "bar" (#9122), so the constant stays standing in "foo" and keeps reading its
-# receiver there, without the extra hop a fold needed (#9106).
+# parent there, without the extra hop a fold needed (#9106).
 penalties:
   INDENT: 3
   BRACKET: 7

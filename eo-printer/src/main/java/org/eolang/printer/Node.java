@@ -65,13 +65,13 @@ final class Node {
 
     /**
      * Whether this object is a reversed dispatch ({@code method.});
-     * a receiver-only one cannot be inlined as an argument.
+     * a target-only one cannot be inlined as an argument.
      */
     private final boolean reversed;
 
     /**
      * Whether this object is a data literal (number, string, bytes),
-     * so it may sit as a receiver in the suffix form of a reversed
+     * so it may sit as a target in the suffix form of a reversed
      * dispatch ({@code 5.plus} instead of {@code plus. 5}).
      */
     private final boolean data;
@@ -127,15 +127,15 @@ final class Node {
      * Print this node as a (possibly multi-line) block at the given
      * indentation, picking the rendering with the lowest penalty.
      *
-     * <p>When the node is a reversed dispatch whose receiver has a one-line
+     * <p>When the node is a reversed dispatch whose target has a one-line
      * inline form ({@code plus. 5 3}, {@code div. (a.plus b) c},
      * {@code ^. read. (input.read 4096)}), its equivalent suffix shape
      * ({@code 5.plus 3}, {@code (a.plus b).div c},
      * {@code (input.read 4096).read.^}) is laid out too and the lower-penalty
      * one is kept — the same penalty comparison that already decides inline
-     * versus vertical. A lone-data or plain-chain receiver glues bare and its
+     * versus vertical. A lone-data or plain-chain target glues bare and its
      * suffix can only tie or win, so a tie (both fit the width) resolves to
-     * the suffix, the shorter form; a compound receiver pays a {@code BRACKET}
+     * the suffix, the shorter form; a compound target pays a {@code BRACKET}
      * for its parentheses, so its suffix is kept only when the saved
      * indentation and repeated base characters outweigh that one bracket
      * (#5650).</p>
@@ -145,18 +145,18 @@ final class Node {
      * a reversed dispatch ends with the dot, and a binding glued onto it
      * ({@code print.:hey}) is text the grammar does not accept, so the
      * printer would write a file the next build cannot read (#7709). The
-     * suffix shape puts the receiver in front of the dot and leaves the
+     * suffix shape puts the target in front of the dot and leaves the
      * binding after a name, where it parses.</p>
      *
-     * <p>A receiver too long to sit in front of that dot leaves no suffix
+     * <p>A target too long to sit in front of that dot leaves no suffix
      * shape at all, and the binding used to be glued onto the reversed head
      * after all (#9173). The dispatch is then written the way the source
-     * wrote it: the receiver on its own lines, and a {@code .method:hey}
+     * wrote it: the target on its own lines, and a {@code .method:hey}
      * continuation under the same head, which dispatches on the lines above
-     * it. Only a receiver-only dispatch is spelled that way, since the
+     * it. Only a target-only dispatch is spelled that way, since the
      * grammar takes no arguments under a continuation line.</p>
      *
-     * <p>A reversed dispatch whose receiver is a const has no inline shape at
+     * <p>A reversed dispatch whose target is a const has no inline shape at
      * all. The suffix shape would have to glue the {@code !} in front of the
      * dot, which {@link #braced()} turns down, and the reversed one-liner
      * ({@code eq. 5! 40-14-...}) is no body an only-phi formation takes
@@ -221,7 +221,7 @@ final class Node {
     /**
      * Whether this node is a nameless method-dispatch continuation
      * ({@code .y}, {@code ?.y}), which dispatches on the lines above it
-     * instead of carrying a receiver of its own.
+     * instead of carrying a target of its own.
      *
      * @return True when this node continues the sibling above it
      */
@@ -248,11 +248,11 @@ final class Node {
      * with the {@code !} of an anonymous inline const appended last.
      *
      * <p>The brackets are decided on the argument's effective
-     * (suffix-resolved) shape, not its raw one. A data-receiver dispatch
+     * (suffix-resolved) shape, not its raw one. A data-target dispatch
      * such as {@code 01-.as-bool} is stored as a reversed head over a data
-     * child, so its raw node has a child (the receiver) yet it takes no
+     * child, so its raw node has a child (the target) yet it takes no
      * arguments and is a single token — {@link #suffixed()} folds the
-     * receiver back into the base, leaving no children, so it is spelled
+     * target back into the base, leaving no children, so it is spelled
      * bare. Wrapping it as {@code (01-.as-bool)} would produce EO that
      * fails to parse with "redundant parentheses around a single token"
      * (#5591).</p>
@@ -279,7 +279,7 @@ final class Node {
     /**
      * Spell this node inline, as it would appear as an argument (without
      * its own name suffix), or empty if it can't be inlined safely. A
-     * data-receiver dispatch is spelled in its suffix shape ({@code
+     * data-target dispatch is spelled in its suffix shape ({@code
      * 5.plus 3}), never the reversed one.
      *
      * <p>Any suffix in the tail ({@code > name}, {@code >>}, {@code !}) has no
@@ -288,7 +288,7 @@ final class Node {
      * here and appends it where it belongs (#5902).</p>
      *
      * <p>A raw reversed dispatch that carries a const has no inline spelling
-     * either. Its receiver may fold into the base through {@link #suffixed()},
+     * either. Its target may fold into the base through {@link #suffixed()},
      * which is attempted by {@link #flat()} first; if that fold is unavailable,
      * the const-bearing dispatch must stay vertical so that the only-phi
      * spelling remains parseable and stable across a round trip (#9446).</p>
@@ -386,7 +386,7 @@ final class Node {
      * {@code *N} marker.
      *
      * <p>A formation lays its children out as bindings and a reversed
-     * dispatch keeps its receiver first, so neither is a plain
+     * dispatch keeps its target first, so neither is a plain
      * application and neither qualifies (a reversed compact-tuple head
      * such as {@code joined. *1} is not yet parseable). A bare tuple
      * head ({@code base == "*"}) is a tuple literal, not an object
@@ -403,7 +403,7 @@ final class Node {
      * {@code *} is absorbed by the parser only after a plain leading
      * application ({@code seq *}, {@code map *}); after a method dispatch
      * it reads as a complete application with an empty tuple and rejects
-     * the indented elements. A data-receiver dispatch is stored reversed
+     * the indented elements. A data-target dispatch is stored reversed
      * and so already fails the {@code !reversed} guard, but
      * {@link #suffixed()} rebuilds it as a non-reversed, single-child
      * node whose base is exactly such a dispatch — barring a dotted base

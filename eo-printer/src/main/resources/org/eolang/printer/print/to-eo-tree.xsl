@@ -85,20 +85,20 @@
   <!--
   The name of the sibling a nameless method-dispatch continuation
   (§3.5) dispatches on, or "" when "$o" is not that shape: its parent
-  is not a formation (an application's own receiver and positional
+  is not a formation (an application's own target and positional
   arguments are nameless too, but they are not this construct), it has
   a name of its own, or its base is not rooted at a self-reference
   ("ξ.<name>...").
-  Such a continuation carries no receiver child - the base is already
-  qualified with the receiver's name by an earlier shift - and is
+  Such a continuation carries no target child - the base is already
+  qualified with the target's name by an earlier shift - and is
   legal without a name only because the parser reconstructs that
-  receiver from source position, not from an explicit head (#7452).
-  The base may name more than one hop past the receiver, since one such
+  target from source position, not from an explicit head (#7452).
+  The base may name more than one hop past the target, since one such
   line per hop collapses into a single object: "?.y" and "?.q" below a
-  "42 > z" are one "ξ.z.y.q" (#7478). Only the receiver is answered
+  "42 > z" are one "ξ.z.y.q" (#7478). Only the target is answered
   here; "eo:continuation-hops" spells the hops that follow it.
   -->
-  <xsl:function name="eo:continuation-receiver" as="xs:string">
+  <xsl:function name="eo:continuation-target" as="xs:string">
     <xsl:param name="o" as="element()"/>
     <xsl:variable name="segments" select="tokenize(string($o/@base), '\.')"/>
     <xsl:sequence select="if (eo:abstract($o/..) and not($o/@name) and count($segments) &gt; 2 and $segments[1] = $eo:xi) then $segments[2] else ''"/>
@@ -106,7 +106,7 @@
   <!--
   The hops a nameless method-dispatch continuation makes past the
   sibling it dispatches on: the segments of its base after the "ξ" and
-  the receiver's own name. Every hop was a line of its own in the
+  the target's own name. Every hop was a line of its own in the
   source and has to become one again, since the grammar takes only one
   hop per line ("unexpected content after name suffix" otherwise).
   -->
@@ -165,8 +165,8 @@
   head: a "/type" or "/{type …}" annotation, which a bracket param cannot
   express (#5614); and every void of an atom, whose head must stay empty
   (R-3.4.10) so a typed void may be followed by an untyped one without the
-  two swapping places (#6082). The handle of a receiver is not one of
-  them: "^s" is a bracket param, and the only spelling the receiver's
+  two swapping places (#6082). The handle of a parent is not one of
+  them: "^s" is a bracket param, and the only spelling the parent's
   handle has (R-3.4.13, #8227).
   -->
   <xsl:function name="eo:vertical-void" as="xs:boolean">
@@ -207,7 +207,7 @@
   children: a third one is an argument applied to the formation, and the
   glyph leaves nowhere to put it, so such an object must keep the long
   layout. And the φ base rooted at "ξ": an unrooted name denotes some
-  other object entirely, not the void beside it. A receiver void is no
+  other object entirely, not the void beside it. A parent void is no
   identity either: "[^] (^ > @)" hands its owner back, while "I" spells
   "[x] (x > @)", a formation waiting for an argument nobody passes.
   -->
@@ -332,14 +332,14 @@
       cases above (an earlier shift may have floated it ahead of the
       sibling it dispatches on), so it cannot simply collapse to a
       constant key: it sorts on that sibling's own name instead, one
-      character past it (eo:continuation-receiver, #7452), which places
+      character past it (eo:continuation-target, #7452), which places
       it immediately below the sibling it depends on regardless of
       where the shift left it.
       -->
       <xsl:variable name="sortable" select="eo:abstract(.) and empty(o[@pipe])"/>
       <xsl:apply-templates select="o[not(eo:void(.)) or eo:vertical-void(.)]" mode="tree">
         <xsl:sort data-type="number" select="if (not($sortable)) then 0 else if (eo:void(.)) then 1 else if (@name = $eo:phi) then 2 else if (starts-with(@name, $eo:positive)) then 4 else if (starts-with(@name, $eo:negative)) then 5 else 3"/>
-        <xsl:sort select="if (not($sortable) or eo:void(.) or @name = $eo:phi) then '' else if (eo:continuation-receiver(.) != '') then concat(eo:continuation-receiver(.), '~') else eo:unmarked(string((@local, @name)[1]))"/>
+        <xsl:sort select="if (not($sortable) or eo:void(.) or @name = $eo:phi) then '' else if (eo:continuation-target(.) != '') then concat(eo:continuation-target(.), '~') else eo:unmarked(string((@local, @name)[1]))"/>
       </xsl:apply-templates>
     </line>
   </xsl:template>
@@ -356,7 +356,7 @@
   reads back as this very object, while one marked earlier would not
   parse at all.
   -->
-  <xsl:template match="o[eo:continuation-receiver(.) != '' and count(eo:continuation-hops(.)) &gt; 1]" mode="tree" priority="3">
+  <xsl:template match="o[eo:continuation-target(.) != '' and count(eo:continuation-hops(.)) &gt; 1]" mode="tree" priority="3">
     <xsl:variable name="fragile" select="exists(@fragile)"/>
     <xsl:for-each select="eo:continuation-hops(.)">
       <line abstract="no" test="no" reversed="no" data="no" tail="">
@@ -468,12 +468,12 @@
   </xsl:template>
   <!-- METHOD-DISPATCH CONTINUATION (§3.5) -->
   <!--
-  Writing the receiver back into the head of a nameless continuation
-  (see "eo:continuation-receiver" above) turns it into an ordinary
+  Writing the target back into the head of a nameless continuation
+  (see "eo:continuation-target" above) turns it into an ordinary
   application, which reparsing then rejects as unnamed (#7452); print
   only the trailing continuation, the same way the source wrote it.
   -->
-  <xsl:template match="o[eo:continuation-receiver(.) != '']" mode="head" priority="2">
+  <xsl:template match="o[eo:continuation-target(.) != '']" mode="head" priority="2">
     <xsl:value-of select="concat(if (@fragile) then '?' else '', '.', eo:printable(tokenize(@base, '\.')[last()]))"/>
   </xsl:template>
   <!-- BASED -->

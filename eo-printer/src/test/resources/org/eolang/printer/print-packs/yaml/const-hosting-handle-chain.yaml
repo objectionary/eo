@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# Three const file-local handles chained through their receivers: `third`
+# Three const file-local handles chained through their targets: `third`
 # dispatches on `second`, which dispatches on `first`. Every link is a host site
 # for the next, so folding `third` onto `φ` has to carry the whole chain along,
-# each handle nested in the receiver of the one above it (#5918). Before the fix
+# each handle nested in the target of the one above it (#5918). Before the fix
 # the chain was rebuilt attribute by attribute at the new site, so both inner
 # bindings were dropped as merged and vanished from the printed source.
 penalties:

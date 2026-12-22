@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# #10281: a fragile dispatch whose receiver is a handle, named with `>>`
+# #10281: a fragile dispatch whose target is a handle, named with `>>`
 # somewhere else in the same formation, lost its `?` on printing, so
 # "h?.size" came back as "h.size".
 penalties:

@@ -55,7 +55,7 @@
   <xsl:key name="moniker-ref" match="o[eo:resolved-ref(.) != '']" use="concat(generate-id(ancestor::o[eo:abstract(.)][1]), ' ', eo:resolved-ref(.))"/>
   <!--
   Every applied reference (`eo:applied-refs`) — a bare `ξ.<name>` carrying
-  arguments and no name of its own — indexed by owning formation and receiver
+  arguments and no name of its own — indexed by owning formation and target
   name, the applied twin of `moniker-ref` above.
   -->
   <xsl:key name="applied-ref" match="o[exists(@base) and starts-with(@base, $eo:xi-dot) and exists(o) and (not(exists(@name)) or eo:anonymous-pipe(.))]" use="concat(generate-id(ancestor::o[eo:abstract(.)][1]), ' ', substring-after(@base, $eo:xi-dot))"/>
@@ -83,8 +83,8 @@
   the empty string for anything that is not hostable. Two shapes host a
   binding: a bare reference `ξ.<name>` (no trailing path, no arguments) and a
   trailing dispatch chain `ξ.<name>.<seg1>.<seg2>…`, a reversed dispatch
-  spelled forward whose receiver `<name>` can be inlined exactly as the bare
-  case is, only as the innermost reversed dispatch's receiver rather than a
+  spelled forward whose target `<name>` can be inlined exactly as the bare
+  case is, only as the innermost reversed dispatch's target rather than a
   plain one (#5782, #5970). Both resolve to `<name>`. A non-`ξ` base
   disqualifies it, as does a named node for the bare case only — a bare inline
   would clobber the reference's `@name`, but a dispatch keeps it (#5794).
@@ -96,10 +96,10 @@
   </xsl:function>
   <!--
   The trailing dispatch chain of a hostable dispatch reference
-  `ξ.<name>.<seg1>.<seg2>…` — every segment after the receiver name `<name>`,
+  `ξ.<name>.<seg1>.<seg2>…` — every segment after the target name `<name>`,
   joined by dots — or the empty string for a bare reference or a non-`ξ` base.
   A single trailing segment (#5782) folds to one reversed dispatch over the
-  inlined receiver; a multi-segment chain (#5970) folds to one reversed dispatch
+  inlined target; a multi-segment chain (#5970) folds to one reversed dispatch
   per segment nested inside each other, since `<name>.seg1.seg2` and
   `seg2. (seg1. <name>)` denote the same graph. Unlike a bare reference, a
   dispatch may carry arguments and may be a named node (#5794).
@@ -119,7 +119,7 @@
   already been promoted to that same handle by "restore-local-names" (which
   sets "@name = @local" and rewrites the self-references only for a recursive
   formation, R-3.10.12 / #5681). Its cactus name is gone, yet when it is used
-  as a method-dispatch receiver it must still host onto that dispatch as a
+  as a method-dispatch target it must still host onto that dispatch as a
   reversed-dispatch moniker (#5848) — the recursive mirror of the non-recursive
   dispatch fold, where the anonymous formation is inlined (#5782). A void
   ("@base=∅"), a const handle (cactus "@name" ≠ readable "@local") and a plain
@@ -272,7 +272,7 @@
   <!--
   The references that host the binding `$attr` as an applied moniker. An applied
   reference is a bare "ξ.&lt;name&gt;" formation handle carrying argument children
-  — "handle args", a dispatch receiver ("(handle args).read") or a list element
+  — "handle args", a dispatch target ("(handle args).read") or a list element
   ("directory.eo"'s "r (walk ...)" in "seq *"). Since neither a bare inline (drops
   the arguments, #5834) nor a reversed dispatch can host it, the handle is inlined
   in place and its arguments become a "| args" pipe continuation (#5848), the
@@ -291,13 +291,13 @@
     <xsl:sequence select="if (empty($attr)) then () else key('applied-ref', concat(generate-id($owner), ' ', $attr/@name), root($attr))[not(ancestor::o[. is $attr])]"/>
   </xsl:function>
   <!--
-  The single-segment receiver a pipe names after `ξ.`, or the empty string
+  The single-segment target a pipe names after `ξ.`, or the empty string
   when `$node` is missing or its base is not `ξ.&lt;name&gt;`.
   `eo:pipe-chain-terminal`, `eo:pipe-chain-from-binding` and
   `eo:pipe-chain-from-ref` all ask for this name before they call `key(...)`,
   so the admission test lives here and the three cannot drift apart (#9298).
   -->
-  <xsl:function name="eo:pipe-receiver-name" as="xs:string">
+  <xsl:function name="eo:pipe-target-name" as="xs:string">
     <xsl:param name="node" as="element()?"/>
     <xsl:variable name="name" select="substring-after($node/@base, $eo:xi-dot)"/>
     <xsl:sequence select="if (exists($node) and starts-with($node/@base, $eo:xi-dot) and $name != '' and not(contains($name, '.'))) then $name else ''"/>
@@ -312,7 +312,7 @@
       <xsl:otherwise>
         <xsl:variable name="refs" select="eo:applied-refs($binding)"/>
         <xsl:variable name="ref" select="$refs[1]"/>
-        <xsl:variable name="name" select="eo:pipe-receiver-name($ref)"/>
+        <xsl:variable name="name" select="eo:pipe-target-name($ref)"/>
         <xsl:sequence select="if (count($refs) != 1 or exists(eo:moniker-refs($binding)) or empty($ref) or not($ref/ancestor::o[eo:abstract(.)][1] is $binding/..)) then false() else if (not(exists($ref/@name))) then exists($ref/o) and $name != '' else eo:pipe-chain-terminal($ref, ($seen, $binding))"/>
       </xsl:otherwise>
     </xsl:choose>
@@ -324,7 +324,7 @@
       <xsl:when test="empty($binding) or not(eo:anonymous-pipe($binding)) or (some $node in $seen satisfies $binding is $node)"/>
       <xsl:otherwise>
         <xsl:variable name="owner" select="$binding/.."/>
-        <xsl:variable name="name" select="eo:pipe-receiver-name($binding)"/>
+        <xsl:variable name="name" select="eo:pipe-target-name($binding)"/>
         <xsl:variable name="predecessor" as="element()?">
           <xsl:sequence select="if ($name != '') then (let $lookup := concat(generate-id($owner), ' ', $name) return (key('moniker-binding', $lookup, root($binding)), key('anonymous-pipe-binding', $lookup, root($binding))))[1] else ()"/>
         </xsl:variable>
@@ -343,7 +343,7 @@
   </xsl:function>
   <xsl:function name="eo:pipe-chain-from-ref" as="element()*">
     <xsl:param name="ref" as="element()"/>
-    <xsl:variable name="name" select="eo:pipe-receiver-name($ref)"/>
+    <xsl:variable name="name" select="eo:pipe-target-name($ref)"/>
     <xsl:variable name="owner" select="$ref/ancestor::o[eo:abstract(.)][1]"/>
     <xsl:variable name="binding" as="element()?">
       <xsl:sequence select="if ($name != '' and not(exists($ref/@name)) and exists($ref/o)) then key('anonymous-pipe-binding', concat(generate-id($owner), ' ', $name), root($ref))[1] else ()"/>
@@ -351,14 +351,14 @@
     <xsl:sequence select="eo:pipe-chain-from-binding($binding, ())"/>
   </xsl:function>
   <!--
-  Whether the applied reference `$ref` sits in a dispatch-receiver slot: the
-  first child (the "ρ" receiver) of a reversed dispatch ("@base" starting with a
+  Whether the applied reference `$ref` sits in a dispatch-target slot: the
+  first child (the dispatch target) of a reversed dispatch ("@base" starting with a
   dot), as in "(handle args).read" (#5844/#5848). "unnecessary-as" strips the
-  pipe's "@as" cleanly for a reversed dispatch, so a receiver never risks the
+  pipe's "@as" cleanly for a reversed dispatch, so a target never risks the
   "|:0" an argument-slot fold does (#5983) and folds whatever shape the formation
   prints as; any other position folds only when the formation is a block.
   -->
-  <xsl:function name="eo:receiver-ref" as="xs:boolean">
+  <xsl:function name="eo:target-ref" as="xs:boolean">
     <xsl:param name="ref" as="element()"/>
     <xsl:sequence select="exists($ref/parent::o[starts-with(@base, '.')]) and empty($ref/preceding-sibling::o)"/>
   </xsl:function>
@@ -367,7 +367,7 @@
   abstract formation (only a formation inlines as a "&gt;&gt; name" moniker over its
   "| args" pipe; a based handle reapplied further has no such spelling and stays
   standing, #5952) reached by such a reference (`eo:applied-refs`), whose first
-  reference is a dispatch receiver (`eo:receiver-ref`, always safe) or which
+  reference is a dispatch target (`eo:target-ref`, always safe) or which
   prints as a block (`eo:block-handle`, so an argument-slot pipe avoids "|:0",
   #5983). Recursion plays no part: #5848 folded recursive handles only because
   those were the sole ones "inline-cactoos" left standing to reach here; a plain
@@ -385,7 +385,7 @@
   <xsl:function name="eo:applied-hosted" as="xs:boolean">
     <xsl:param name="attr" as="element()"/>
     <xsl:variable name="refs" select="eo:applied-refs($attr)"/>
-    <xsl:sequence select="exists($refs) and eo:abstract($attr) and empty($refs[1]/@const) and (if (eo:anonymous-pipe($refs[1])) then eo:pipe-chain-terminal($refs[1], ()) and exists(eo:pipe-chain-from-binding($refs[1], ())) else eo:receiver-ref($refs[1]) or eo:block-handle($attr) or (empty($attr/@local) and empty($refs[1]/@as)))"/>
+    <xsl:sequence select="exists($refs) and eo:abstract($attr) and empty($refs[1]/@const) and (if (eo:anonymous-pipe($refs[1])) then eo:pipe-chain-terminal($refs[1], ()) and exists(eo:pipe-chain-from-binding($refs[1], ())) else eo:target-ref($refs[1]) or eo:block-handle($attr) or (empty($attr/@local) and empty($refs[1]/@as)))"/>
   </xsl:function>
   <xsl:function name="eo:applied-handle" as="element()*">
     <xsl:param name="ref" as="element()"/>
@@ -422,8 +422,8 @@
   than a synthetic "vL_P" name (#5828). The reference is matched by carrying the
   binding's cactus "@name" as one of its base segments — a bare `ξ.<name>`, a
   single-segment dispatch `ξ.<name>.<seg>`, or a multi-segment chain
-  `ξ.<name>.<seg>.<seg>` whose receiver position the moniker fold cannot host
-  (#5890) — so a stranded receiver reference reads back by name instead of a
+  `ξ.<name>.<seg>.<seg>` whose target position the moniker fold cannot host
+  (#5890) — so a stranded target reference reads back by name instead of a
   synthetic id, the const mirror of `eo:kept-local-ref`. The reference need not
   live in the binding's own scope: one written inside a nested formation climbs
   to the handle through `ρ` and is stranded just the same (#5893), so the binding
@@ -521,7 +521,7 @@
   The formation helper that the based handle "$handle" applies, when that
   handle is about to land on a method dispatch with its name spent (see
   `eo:spent-name`), or the empty sequence. The parser hoists a handle written
-  inside another handle's receiver (`scan t &gt;&gt; found` under
+  inside another handle's target (`scan t &gt;&gt; found` under
   `found.eq -1`, itself inside `not. &gt;&gt; has-port`) out to its own binding,
   so the helper (`[x] &gt;&gt; scan`) and the handle stand apart, and the only
   reference to the helper is the handle's own "@base". Such a handle carries a
@@ -533,7 +533,7 @@
   a bare handle, or followed by a "| args" pipe for an applied one. A handle
   that keeps its readable name never gets here: "inline-cactoos" pipes it
   right under the helper instead (see `eo:pipe-helper` there). The
-  landing site is always a dispatch receiver, where a pipe never risks the
+  landing site is always a dispatch target, where a pipe never risks the
   "|:N" of an argument slot (#5983). Only a helper that nothing else reads
   qualifies, or it would be printed twice (#9166).
   -->
@@ -584,7 +584,7 @@
   a const one such as `c.gte 2 > a!` keeps its `!` (#5900) — that marker is what
   makes the object dataized once and cached, so losing it would silently turn a
   cached object into one recomputed at every use — and a handle hosting another
-  handle in its own receiver (`data.size >> len!` over `b >> data!`) keeps its
+  handle in its own target (`data.size >> len!` over `b >> data!`) keeps its
   readable name instead of printing as an anonymous `size. >>!` that its own
   references no longer resolve to (#5914). It keeps `@fragile` too, so
   `h?.size` prints as `size?.` over the handle and not as a plain `size.`
@@ -609,7 +609,7 @@
         </o>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:variable name="receiver" as="node()*">
+        <xsl:variable name="target" as="node()*">
           <xsl:apply-templates select="$binding" mode="merged"/>
         </xsl:variable>
         <xsl:variable name="args" as="node()*">
@@ -617,7 +617,7 @@
         </xsl:variable>
         <xsl:call-template name="eo:wrap-dispatch">
           <xsl:with-param name="segs" select="tokenize($seg, '\.')"/>
-          <xsl:with-param name="receiver" select="$receiver"/>
+          <xsl:with-param name="target" select="$target"/>
           <xsl:with-param name="args" select="$args"/>
           <xsl:with-param name="attrs" select="@as|@name|@local|@const|@fragile"/>
         </xsl:call-template>
@@ -630,12 +630,12 @@
   the reference's own `$args` and `$attrs` (`@as`, `@name`, `@local`, `@const`,
   `@fragile`),
   each further level wraps the one below, and the innermost `<seg1>.` holds the
-  inlined `$receiver`. A single segment (#5782) degenerates to one level; a
+  inlined `$target`. A single segment (#5782) degenerates to one level; a
   multi-segment chain (#5970) nests one reversed dispatch per segment.
   -->
   <xsl:template name="eo:wrap-dispatch">
     <xsl:param name="segs" as="xs:string*"/>
-    <xsl:param name="receiver" as="node()*"/>
+    <xsl:param name="target" as="node()*"/>
     <xsl:param name="args" as="node()*" select="()"/>
     <xsl:param name="attrs" as="attribute()*" select="()"/>
     <o>
@@ -645,11 +645,11 @@
         <xsl:when test="count($segs) gt 1">
           <xsl:call-template name="eo:wrap-dispatch">
             <xsl:with-param name="segs" select="$segs[position() lt last()]"/>
-            <xsl:with-param name="receiver" select="$receiver"/>
+            <xsl:with-param name="target" select="$target"/>
           </xsl:call-template>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:copy-of select="$receiver"/>
+          <xsl:copy-of select="$target"/>
         </xsl:otherwise>
       </xsl:choose>
       <xsl:copy-of select="$args"/>
@@ -659,11 +659,11 @@
   The binding as it lands at the reference it was merged onto: itself, with its
   own references merged in turn and its positional `@as` left behind (the
   reference above supplies the slot). A binding is often a host site itself: the
-  parser hoists a handle written inside another handle's receiver out to its own
+  parser hoists a handle written inside another handle's target out to its own
   binding (`text &gt;&gt; bts!` under `size. &gt;&gt; len!`) and leaves only a
   reference behind, so `len`'s own `@base` is what `bts` folds onto. Rebuilding
   such a binding attribute by attribute would leave that fold undone at the new
-  site while `bts` is dropped as merged, printing a receiver that binds to
+  site while `bts` is dropped as merged, printing a target that binds to
   nothing (#5918); instead the reversed dispatch is built here exactly as above,
   and recursively, so a whole chain of handles travels to the use site nested
   inside one another. The chain travelled so far comes along in `$seen`, since
@@ -676,7 +676,7 @@
     <xsl:variable name="binding" select="eo:hosted-binding(.)[every $node in $seen satisfies not(. is $node)]"/>
     <xsl:choose>
       <xsl:when test="exists($binding)">
-        <xsl:variable name="receiver" as="node()*">
+        <xsl:variable name="target" as="node()*">
           <xsl:apply-templates select="$binding" mode="merged">
             <xsl:with-param name="seen" select="($seen, .)"/>
           </xsl:apply-templates>
@@ -686,7 +686,7 @@
         </xsl:variable>
         <xsl:call-template name="eo:wrap-dispatch">
           <xsl:with-param name="segs" select="tokenize(eo:dispatch-seg(.), '\.')"/>
-          <xsl:with-param name="receiver" select="$receiver"/>
+          <xsl:with-param name="target" select="$target"/>
           <xsl:with-param name="args" select="$args"/>
           <xsl:with-param name="attrs" select="@*[name() != 'as' and name() != 'base']"/>
         </xsl:call-template>
@@ -737,7 +737,7 @@
   Host an applied formation handle (see `eo:applied-handle`): emit the inlined
   handle formation in place of the reference, then a "@pipe" node carrying the
   reference's arguments and pointing its base back at the formation's name.
-  "to-eo-tree" renders the formation as the "&gt;&gt; name" receiver and the
+  "to-eo-tree" renders the formation as the "&gt;&gt; name" target and the
   pipe node as "| args" because its base equals the preceding sibling's name —
   so an applied formation handle folds to the handle moniker plus a pipe
   continuation carrying the arguments (#5848 for the recursive twin, #6008 for

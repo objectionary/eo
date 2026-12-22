@@ -40,13 +40,13 @@ import java.util.Optional;
  * only when it beats the plain vertical rendering. A formation decoratee
  * (its bindings are vertical, not arguments) has no hybrid form, so it
  * yields empty and keeps the verbose layout. A reversed dispatch does get
- * the hybrid whether it carries just its receiver ({@code not.}) or also
+ * the hybrid whether it carries just its target ({@code not.}) or also
  * arguments ({@code if.} with its branches): unlike {@link Node#flat()},
- * which rejects a receiver-only reversed dispatch because it has no
+ * which rejects a target-only reversed dispatch because it has no
  * horizontal one-line spelling, the hybrid keeps the dispatch on the head
- * line and lays the receiver out beneath — a shape {@code LnOnlyPhi}
+ * line and lays the target out beneath — a shape {@code LnOnlyPhi}
  * accepts, its {@code bare()} leaving the φ {@code Openness.OPEN} so the
- * deeper line attaches as the receiver, with no minimum argument count on
+ * deeper line attaches as the target, with no minimum argument count on
  * close (issue #5954).</p>
  *
  * <p>The hybrid is withheld when any line in the decoratee's whole
