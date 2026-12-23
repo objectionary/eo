@@ -37,11 +37,10 @@
   The λ of a stub is here too when Java computes the bits its formation
   computes in EO, so that its symbol is computed with no object built and
   no attribute dispatched, as it would be when the atom dataized the stub.
-  So "neg" is the number times minus one, as "neg.eo" has it, and not the
-  number negated, since EO keeps the bits of a NaN it negates, while Java
-  flips its sign; and "and" and "or" read their second bool only when the
-  first does not decide, as "bool.eo" reads "x". Only a NaN with a payload
-  comes out with other bits than in EO, the way it does out of "plus".
+  So "neg" is the number times minus one, as "neg.eo" has it, which
+  "_signs.xsl" spells as a negation later; and "and" and "or" read their second bool only when the
+  first does not decide, as "bool.eo" reads "x". Only a NaN may come out
+  with other bits than in EO, the way it does out of "plus".
   An operation with "proven" spells its λ only for a symbol whose every
   operand is proven to be of that type, as "eo:proven" tells, and leaves
   any other symbol of the λ to the next line that spells it, or to the

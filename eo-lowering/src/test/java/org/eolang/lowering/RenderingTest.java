@@ -133,6 +133,28 @@ final class RenderingTest {
         );
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "<local name='x' type='double'/>|-x",
+            "<const type='double' bytes='C0-08-00-00-00-00-00-00'>-3.0d</const>|-(-3.0d)",
+            "<op λ='L_number_neg' type='double'><local name='y' type='double'/></op>|-(-y)",
+            "<op λ='L_number_div' type='double'><local name='x' type='double'/><local name='y' type='double'/></op>|-(x / y)"
+        }
+    )
+    void negatesWhatIsMultipliedByMinusOne(final String value, final String expected) {
+        MatcherAssert.assertThat(
+            "a number times minus one was not that number negated",
+            new PlacedTree(
+                "<main type='double'><return><op λ='L_number_times' type='double'>", value,
+                "<const type='double' bytes='BF-F0-00-00-00-00-00-00'>-1.0d</const>",
+                "</op></return></main>"
+            ).body().strip(),
+            Matchers.equalTo(String.format("return %s;", expected))
+        );
+    }
+
     @Test
     void keepsParenthesesAroundASubtractedDifference() {
         MatcherAssert.assertThat(

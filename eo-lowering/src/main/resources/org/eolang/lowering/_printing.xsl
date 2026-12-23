@@ -32,7 +32,7 @@
       <xsl:when test="$value/self::less">
         <xsl:sequence select="10"/>
       </xsl:when>
-      <xsl:when test="$value/self::not or $value/self::const[starts-with(., '-')]">
+      <xsl:when test="$value/self::not or $value/self::negative or $value/self::const[starts-with(., '-')]">
         <xsl:sequence select="14"/>
       </xsl:when>
       <xsl:otherwise>
@@ -112,6 +112,9 @@
   </xsl:template>
   <xsl:template match="minus" mode="eo:java">
     <xsl:sequence select="eo:printed(*[1], 12) || ' - ' || eo:printed(*[2], 13)"/>
+  </xsl:template>
+  <xsl:template match="negative" mode="eo:java">
+    <xsl:sequence select="'-' || eo:printed(*, 15)"/>
   </xsl:template>
   <xsl:template match="less" mode="eo:java">
     <xsl:sequence select="eo:printed(*[1], 11) || ' &lt; ' || eo:printed(*[2], 11)"/>

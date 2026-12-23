@@ -70,7 +70,7 @@
   that calls itself, "_lending.xsl" lets that method take what the atom of
   the parent computes already, "_placing.xsl" decides which slot is a local variable,
   which is a private method, and which stands right where it is read,
-  "_differences.xsl" spells a sum with a product of minus one as a difference, and
+  "_signs.xsl" spells what is multiplied by minus one as a difference or a negation, and
   "_printing.xsl" writes the Java, once. Nobody reads that Java back.
   A taint is raised as an error and caught once, at the top, since there is
   no half of an atom worth writing.
@@ -91,7 +91,7 @@
   <xsl:include href="/org/eolang/lowering/_literals.xsl"/>
   <xsl:include href="/org/eolang/lowering/_tree.xsl"/>
   <xsl:include href="/org/eolang/lowering/_names.xsl"/>
-  <xsl:include href="/org/eolang/lowering/_differences.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_signs.xsl"/>
   <xsl:include href="/org/eolang/lowering/_placing.xsl"/>
   <xsl:include href="/org/eolang/lowering/_levels.xsl"/>
   <xsl:include href="/org/eolang/lowering/_helpers.xsl"/>
