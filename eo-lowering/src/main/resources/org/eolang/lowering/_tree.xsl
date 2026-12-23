@@ -152,7 +152,10 @@
   is a taint. A side of a joined symbol the atom returns, as
   "eo:returning" finds it, that is data and not an object is wrapped into
   the carrier the tables of "eo:infer" give the body, the way a data root
-  is, since bytes alone do not say what they are.
+  is, since bytes alone do not say what they are. When the join is an
+  object and the protocol names the object that side came to, as
+  "eo:answer" finds it, the side returns that object, since bytes would
+  lose the kind the evaluation of the side built.
   -->
   <xsl:function name="eo:side" as="element()">
     <xsl:param name="joined" as="element()"/>
@@ -163,7 +166,8 @@
     <xsl:choose>
       <xsl:when test="not($symbol = $joined/@terminator)">
         <return>
-          <xsl:sequence select="if ($joined/@symbol = eo:returning() and eo:type($symbol) != 'Phi') then eo:calling('new Data.ToPhi', eo:value($symbol, eo:carrier($symbol))) else eo:value($symbol, $type)"/>
+          <xsl:variable name="answer" select="if ($type = 'Phi') then eo:answer($symbol) else ()"/>
+          <xsl:sequence select="if ($joined/@symbol = eo:returning() and eo:type($symbol) != 'Phi') then (if (exists($answer)) then eo:application(string($answer/@meta)) else eo:calling('new Data.ToPhi', eo:value($symbol, eo:carrier($symbol)))) else eo:value($symbol, $type)"/>
         </return>
       </xsl:when>
       <xsl:when test="exists($looped)">
