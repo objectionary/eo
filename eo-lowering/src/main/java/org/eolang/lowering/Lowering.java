@@ -117,6 +117,11 @@ public final class Lowering {
     private final boolean minutes;
 
     /**
+     * Whether every atom is rendered in the terse layout.
+     */
+    private final boolean terse;
+
+    /**
      * Ctor.
      *
      * @param srcs The XMIR files of the build
@@ -132,7 +137,6 @@ public final class Lowering {
      *  formation again
      * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
-     * @checkstyle ParameterNumberCheck (10 lines)
      */
     public Lowering(
         final Collection<Path> srcs, final Path tbls, final Path dir, final String exe,
@@ -140,7 +144,8 @@ public final class Lowering {
         final int ceiling, final int again, final Duration span, final boolean mins
     ) {
         this(
-            srcs, tbls, dir, new Phino(exe, pin), store, range, ceiling, again, span, mins
+            srcs, tbls, dir, new Phino(exe, pin), store, range, ceiling, again, span, mins,
+            false
         );
     }
 
@@ -162,16 +167,18 @@ public final class Lowering {
      *  formation again
      * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
+     * @param terse Whether every atom is rendered in the terse layout
      * @checkstyle ParameterNumberCheck (10 lines)
      */
     public Lowering(
         final Collection<Path> srcs, final Path tbls, final Path dir, final String exe,
         final String pin, final String memory, final GlobalCache store, final Scope range,
-        final int ceiling, final int again, final Duration span, final boolean mins
+        final int ceiling, final int again, final Duration span, final boolean mins,
+        final boolean terse
     ) {
         this(
             srcs, tbls, dir, new Phino(exe, pin, memory), store, range, ceiling, again,
-            span, mins
+            span, mins, terse
         );
     }
 
@@ -190,11 +197,12 @@ public final class Lowering {
      *  formation again
      * @param span The time budget per entry
      * @param mins Whether every entry gets its minutes too
+     * @param terse Whether every atom is rendered in the terse layout
      */
     Lowering(
         final Collection<Path> srcs, final Path tbls, final Path dir, final Phino exe,
         final GlobalCache store, final Scope range, final int ceiling,
-        final int again, final Duration span, final boolean mins
+        final int again, final Duration span, final boolean mins, final boolean terse
     ) {
         this.sources = srcs;
         this.tables = tbls;
@@ -206,6 +214,7 @@ public final class Lowering {
         this.loops = again;
         this.budget = span;
         this.minutes = mins;
+        this.terse = terse;
     }
 
     /**
@@ -278,7 +287,7 @@ public final class Lowering {
                     this.phino, this.cache, this.scope, this.steps, this.loops, this.budget,
                     this.minutes
                 ),
-                new Rendering(this.tables),
+                new Rendering(this.tables, this.terse),
                 new Patching(this.sources, this.tables)
             )
         ).exec(this.home);

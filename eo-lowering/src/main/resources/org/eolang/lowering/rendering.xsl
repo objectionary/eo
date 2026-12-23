@@ -128,6 +128,12 @@
   <!-- Whether the atom of another entry calls the static method "eo:offered" gives this one. -->
   <xsl:param name="asked" as="xs:string" select="''"/>
   <!--
+  Whether the Java of the atom is laid out tersely: no comments, no empty
+  lines, and two spaces of indentation, for atoms that are read or
+  measured by size.
+  -->
+  <xsl:param name="terse" as="xs:boolean" select="false()"/>
+  <!--
   The directory with the tables of "eo:infer", as a URI, which holds
   "facts.xml" and "answers.xml". The tables are opened only when the root
   of a flow is data, since the tables of eo-runtime are large and nothing
