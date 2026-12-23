@@ -39,8 +39,8 @@
   the entry a few times before it cuts the loop, so without this the tree
   computes all these levels in one. The cut may stand for something inside
   the last of these levels, such as an operand of it, and not for that
-  level itself, so the levels are found here, and not by the cut. A symbol whose level the atom cannot
-  build is computed the way the protocol says.
+  level itself, so the levels are found here, and not by the cut. A symbol
+  whose level the atom cannot build is computed the way the protocol says.
   -->
   <xsl:function name="eo:shallow" as="document-node()">
     <xsl:param name="tree" as="document-node()"/>
