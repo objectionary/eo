@@ -135,6 +135,13 @@ import org.cactoos.text.TextOf;
  *  {@code if} when the branches return different objects. Inference
  *  names the possible results of the whole body. Once phino names the
  *  object each root reduced to, read it from that branch of the protocol.
+ * @todo #10393:90min Link a recursive child to the nearest enclosing entry
+ *  that has an atom, and not only to its direct parent. The helper "poly"
+ *  of "number.arc-sine" is inside "series", which has no atom, so the atom
+ *  of "number.arc-sine" still holds a few levels of "poly" inline, instead
+ *  of calling its static method. The capture of "poly" is made of the
+ *  argument of "series", so its signature has to be compared with that
+ *  argument put in the place of the void.
  */
 final class Rendering implements Proc<Path> {
 

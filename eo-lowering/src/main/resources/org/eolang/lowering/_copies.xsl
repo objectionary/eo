@@ -57,21 +57,30 @@
     <xsl:variable name="entered" select="eo:entered($deferred)"/>
     <xsl:variable name="again" select="eo:repeated($deferred)"/>
     <xsl:variable name="prefix" select="concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
-    <xsl:sequence select="if (exists($again)) then eo:lazily(eo:next(eo:computed($again, $prefix))) else if (exists($entered)) then eo:computed($entered, $prefix) else eo:stopped($deferred)"/>
+    <xsl:variable name="object" select="if (exists($entered)) then eo:computed($entered, $prefix) else if (exists($again/@meta)) then eo:computed(string($deferred/@object), $prefix) else eo:stopped($deferred)"/>
+    <xsl:sequence select="if (exists($again)) then eo:lazily(eo:next($object)) else $object"/>
   </xsl:function>
   <!--
-  The meta of the copy a cut stands for the data of, when that copy is
+  The record of the copy a cut stands for the data of, when that copy is
   the entry itself, one level deeper, as "eo:again" tells, or nothing.
   The copy is the one "eo:entered" finds, or, when it finds none, the
   object phino names for a cut it made right where it dataized that
   object, as it does in the frame of an operand, with nothing but "φ"
   taken after it, so that the data of the cut is the data of the copy.
+  phino may name that object by a path, such as an attribute taken off
+  another copy, and list the arguments beside it. No record of the
+  protocol spells out such a copy, so one is made here of the two.
   -->
-  <xsl:function name="eo:repeated" as="xs:string?" cache="yes">
+  <xsl:function name="eo:repeated" as="element()?" cache="yes">
     <xsl:param name="copy" as="element()"/>
     <xsl:variable name="entered" select="eo:entered($copy)"/>
-    <xsl:variable name="object" select="if (exists($entered)) then $entered else $copy[self::looped][@by = 'dataize'][matches(string(@dispatch), '^(φ(\.φ)*)?$')]/@object[not(contains(., '.'))] ! string(.)"/>
-    <xsl:sequence select="$object[eo:again(.)]"/>
+    <xsl:variable name="cut" select="$copy[self::looped][@by = 'dataize'][matches(string(@dispatch), '^(φ(\.φ)*)?$')][@object]"/>
+    <xsl:variable name="path" as="element()">
+      <applied of="{$cut/@object}">
+        <xsl:sequence select="$cut/with/*"/>
+      </applied>
+    </xsl:variable>
+    <xsl:sequence select="(if (exists($entered)) then eo:record($entered) else if (contains($cut/@object, '.')) then $path else $cut ! eo:record(string(@object)))[eo:again(.)]"/>
   </xsl:function>
   <!--
   The metas of the copies a symbol is the data of, outermost first. phino
@@ -94,8 +103,7 @@
   keep of its own.
   -->
   <xsl:function name="eo:again" as="xs:boolean">
-    <xsl:param name="meta" as="xs:string"/>
-    <xsl:variable name="copy" select="eo:record($meta)"/>
+    <xsl:param name="copy" as="element()?"/>
     <xsl:variable name="entry" select="$eo:entry ! eo:record(.)"/>
     <xsl:try>
       <xsl:sequence select="exists($entry[@of]) and exists($copy[@of]) and empty($copy/*[@attr = 'ρ']) and empty($eo:doc//*[@λ = $eo:operations[@fields]/@λ]) and deep-equal(sort(eo:binds($copy)/@attr ! string(.)), sort(eo:binds($entry)/@attr ! string(.))) and eo:alike(string($copy/@of), string($entry/@of))"/>
