@@ -15,6 +15,8 @@ import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.stream.Stream;
 import org.apache.maven.plugin.testing.stubs.MavenProjectStub;
 import org.cactoos.list.ListOf;
 import org.hamcrest.MatcherAssert;
@@ -226,6 +228,38 @@ final class MjLowerTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
+    void handsTheTerseLayoutToTheAtomsItRenders(@Mktmp final Path temp) throws IOException {
+        MjLowerTest.inferred(temp)
+            .with("bypass", false)
+            .with("terse", true)
+            .with("binary", MjLowerTest.binary(temp, 0, MjLowerTest.rooted()))
+            .execute(MjLower.class);
+        final Collection<Path> made = new ArrayList<>(0);
+        try (Stream<Path> all = Files.walk(MjLowerTest.atoms(temp))) {
+            all.filter(path -> path.toString().endsWith(".java")).forEach(made::add);
+        }
+        final Collection<String> wide = new ArrayList<>(0);
+        for (final Path atom : made) {
+            if (Files.readString(atom, StandardCharsets.UTF_8).contains("/*")) {
+                wide.add(String.format("%s carries comments", atom));
+            }
+            if (Files.readAllLines(atom, StandardCharsets.UTF_8).stream()
+                .anyMatch(line -> line.startsWith("        "))) {
+                wide.add(String.format("%s carries a line indented by eight spaces", atom));
+            }
+        }
+        if (made.isEmpty()) {
+            wide.add("no atom was rendered at all");
+        }
+        MatcherAssert.assertThat(
+            "atoms of a terse run must carry neither comments nor wide lines, but some do",
+            wide,
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
     void morphsNoEntryTheFilterOfTheIncludedDoesntMatch(@Mktmp final Path temp)
         throws IOException {
         MjLowerTest.inferred(temp)
@@ -375,6 +409,13 @@ final class MjLowerTest {
             ).getCause().getCause().getMessage(),
             Matchers.stringContainsInOrder("0.0.1", "0.0.180")
         );
+    }
+
+    // The directory where the lowering keeps the atoms it rendered.
+    private static Path atoms(final Path temp) throws IOException {
+        return new Seqdir(
+            new Seqdir(temp.resolve("target"), 2).dirs().find("lowering").orElseThrow(), 1
+        ).dirs().find("atoms").orElseThrow();
     }
 
     private static String binary(final Path temp) throws IOException {

@@ -175,6 +175,18 @@ public final class MjLower extends MjOptions {
     private boolean minutes;
 
     /**
+     * Whether the lowering renders every atom without comments and empty
+     * lines, and with two-space indentation, for atoms that are read or
+     * measured by size at once.
+     */
+    @Parameter(
+        alias = "lower.terse",
+        property = "eo.lower.terse",
+        defaultValue = "false"
+    )
+    private boolean terse;
+
+    /**
      * The regular expression that the whole locator of an entry, such as
      * {@code Φ.string.printf}, must match for phino to run on it.
      */
@@ -240,7 +252,8 @@ public final class MjLower extends MjOptions {
                     this.steps,
                     this.loops,
                     Duration.ofSeconds(this.budget),
-                    this.minutes
+                    this.minutes,
+                    this.terse
                 );
                 if (this.optional && !pipeline.available()) {
                     Logger.warn(

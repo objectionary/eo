@@ -151,12 +151,28 @@ final class Rendering implements Proc<Path> {
     private final Path tables;
 
     /**
+     * Whether every atom is rendered in the terse layout, not the wide one.
+     */
+    private final boolean terse;
+
+    /**
      * Ctor.
      *
      * @param tbls The directory with the tables of {@code eo:infer}
      */
     Rendering(final Path tbls) {
+        this(tbls, false);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param tbls The directory with the tables of {@code eo:infer}
+     * @param narrow Whether every atom is rendered in the terse layout
+     */
+    Rendering(final Path tbls, final boolean narrow) {
         this.tables = tbls;
+        this.terse = narrow;
     }
 
     @Override
@@ -180,6 +196,7 @@ final class Rendering implements Proc<Path> {
             Rendering.class.getResource("/org/eolang/lowering/rendering.xsl"),
             "/org/eolang/lowering/rendering.xsl"
         ).with(new Hrefs())
+            .with("terse", this.terse)
             .with("voids", home.resolve("voids.tsv").toUri().toString())
             .with("stubs", home.resolve("stubs.tsv").toUri().toString())
             .with("inference", this.tables.toUri().toString()).with(

@@ -70,7 +70,7 @@ final class RenderPack {
         for (final Object key : this.story.map().keySet()) {
             if (!Arrays.asList(
                 "locator", "number", "eo", "voids", "stubs", "facts", "answers",
-                "protocol", "file", "java", "fragment", "numeric", "helpers"
+                "protocol", "file", "java", "fragment", "numeric", "helpers", "terse"
             ).contains(key)) {
                 failed.add(String.format("unknown key: %s", key));
             }
@@ -149,7 +149,10 @@ final class RenderPack {
         for (final Object helper : this.demands("helpers")) {
             this.record((Map<?, ?>) helper);
         }
-        new Rendering(new Tables(this.temp, this.story.map()).value()).exec(this.temp);
+        new Rendering(
+            new Tables(this.temp, this.story.map()).value(),
+            Boolean.TRUE.equals(this.story.map().get("terse"))
+        ).exec(this.temp);
         return this.temp.resolve("6-atoms");
     }
 
