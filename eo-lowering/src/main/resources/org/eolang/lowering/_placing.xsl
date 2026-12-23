@@ -108,7 +108,7 @@
   <xsl:function name="eo:marked" as="element(slot)">
     <xsl:param name="slot" as="element(slot)"/>
     <xsl:param name="kept" as="xs:string*"/>
-    <slot fit="{not($slot/@name = $kept) and $slot/@params = '' and $slot/@type = ('double', 'boolean') and empty($slot/let) and empty(key('eo:reading', $slot/@name, root($slot))[ancestor::lazy]) and (every $value in $slot//(return | test)/descendant::* satisfies eo:arithmetic($value))}">
+    <slot fit="{not($slot/@name = $kept) and $slot/@params = '' and ($slot/@bare or $slot/@type = ('double', 'boolean')) and empty($slot/let) and empty(key('eo:reading', $slot/@name, root($slot))[ancestor::lazy]) and (every $value in $slot//(return | test)/descendant::* satisfies eo:arithmetic($value))}">
       <xsl:sequence select="$slot/@*, $slot/*"/>
     </slot>
   </xsl:function>
@@ -127,7 +127,7 @@
   -->
   <xsl:function name="eo:arithmetic" as="xs:boolean">
     <xsl:param name="value" as="element()"/>
-    <xsl:sequence select="exists($value[self::const or self::local or self::read[@params = ''] or self::not or self::bits or self::pick or self::cast or self::helper or self::borrow or self::next[@type = 'double'] or self::pull or self::supplied or self::supplier or self::op[eo:spelling-row(.)/@total] or ancestor::cast[@from = 'Phi']])"/>
+    <xsl:sequence select="exists($value[self::const or self::local or self::read[@params = ''] or self::not or self::bits or self::pick or self::cast or self::helper or self::borrow or self::next[@type = 'double'] or self::pull or self::supplied or self::supplier or self::op[@bare or eo:spelling-row(.)/@total] or ancestor::cast[@from = 'Phi']])"/>
   </xsl:function>
   <!-- Whether a slot is computed in a local, wherever it is read. -->
   <xsl:function name="eo:local-of" as="xs:boolean" cache="yes">
@@ -143,7 +143,7 @@
   <!-- Whether a slot is arithmetic over constants, locals and other such slots. -->
   <xsl:function name="eo:pure" as="xs:boolean" cache="yes">
     <xsl:param name="slot" as="element(slot)"/>
-    <xsl:sequence select="$slot/@fit = 'true' and empty($slot//(throw | helper | next | pull | cast[@from = 'Phi'] | cast[@from = 'byte[]'])) and (every $read in $slot//read satisfies eo:pure(key('eo:slots', $read/@of, root($slot))))"/>
+    <xsl:sequence select="$slot/@fit = 'true' and empty($slot//(throw | helper | next | pull | cast[@from = 'Phi'] | cast[@from = 'byte[]'] | borrow[@asked] | op[not(eo:spelling-row(.)/@total)])) and (every $read in $slot//read satisfies eo:pure(key('eo:slots', $read/@of, root($slot))))"/>
   </xsl:function>
   <!--
   The slots a body reads for sure, on every path that comes to its end,
@@ -464,16 +464,21 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:variable name="total" select="empty($value/self::guard) and empty($value/self::op[not(eo:spelling-row(.)/@total)])"/>
-        <xsl:variable name="parts" select="eo:all($value/*, $state, $strict and $total and not(eo:choosing($value)))"/>
+        <xsl:variable name="parts" select="eo:all($value/*, $state, $strict and ($total or exists($value/@bare)) and not(eo:choosing($value)))"/>
         <xsl:variable name="choice" select="if (eo:choosing($value)) then eo:chosen($value/*, $state, $strict) else $parts"/>
         <xsl:variable name="built" as="element()">
           <xsl:element name="{name($value)}">
             <xsl:sequence select="$value/@*, $choice?value"/>
           </xsl:element>
         </xsl:variable>
-        <xsl:sequence select="eo:with($choice, map {'value': $built, 'loose': $choice?loose or not($total) or exists($value[self::take or self::helper or self::next or self::cast[@from = 'Phi'] or self::cast[@from = 'byte[]']])})"/>
+        <xsl:sequence select="eo:with($choice, map {'value': $built, 'loose': $choice?loose or not($total) or exists($value[self::take or self::helper or self::next or self::cast[@from = 'Phi'] or self::cast[@from = 'byte[]'][not(eo:eight-long(*))]])})"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!-- Whether a value reads a slice of eight bytes in a static method, which always turns into a double. -->
+  <xsl:function name="eo:eight-long" as="xs:boolean">
+    <xsl:param name="value" as="element()"/>
+    <xsl:sequence select="exists($value/self::read ! key('eo:slots', @of, root(.))/return/op[@bare][@λ = 'L_bytes_slice']/*[3][self::const][@bytes = '40-20-00-00-00-00-00-00'])"/>
   </xsl:function>
   <!-- The operands of a value that computes only the first of them for sure. -->
   <xsl:function name="eo:chosen" as="map(*)">

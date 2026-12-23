@@ -24,9 +24,10 @@
       <xsl:for-each select="$names[exists($eo:closures)]">
         <xsl:variable name="reads" select="key('eo:reading', ., $tree)"/>
         <xsl:variable name="metas" select="(key('eo:deferred', ., $eo:doc)[1][self::looped][@by = 'dataize'][matches(string(@dispatch), '^(φ(\.φ)*)?$')]/@object ! string(.), eo:dataized(.))"/>
-        <xsl:variable name="call" select="if (every $read in $reads satisfies exists($read[ancestor::slot][@type = 'double' or parent::cast[@to = ('double', 'byte[]')]])) then ($metas ! eo:helped(., $names))[1] else ()"/>
+        <xsl:variable name="helped" select="if (every $read in $reads satisfies exists($read[ancestor::slot][@type = 'double' or parent::cast[@to = ('double', 'byte[]')]])) then ($metas ! eo:helped(., $names))[1] else ()"/>
+        <xsl:variable name="call" select="($helped, eo:shaped(.)[@type = key('eo:slots', current(), $tree)/@type])[1]"/>
         <xsl:if test="exists($call)">
-          <slot name="{.}" type="double" params="">
+          <slot name="{.}" type="{$call/@type}" params="">
             <return>
               <xsl:sequence select="$call"/>
             </return>
@@ -42,7 +43,7 @@
         <xsl:variable name="whole" select="eo:planting(($tree/tree/main, $tree/tree/slot[not(@name = $linked/@name)], $linked, eo:records($linked, $names)))"/>
         <xsl:apply-templates select="$whole" mode="eo:unboxed">
           <xsl:with-param name="voids" select="()" tunnel="yes"/>
-          <xsl:with-param name="cuts" select="$linked/@name ! string(.)" tunnel="yes"/>
+          <xsl:with-param name="cuts" select="$linked[@type = 'double']/@name ! string(.)" tunnel="yes"/>
         </xsl:apply-templates>
       </xsl:otherwise>
     </xsl:choose>

@@ -68,7 +68,8 @@
   is written. "_names.xsl" takes out the slots that only rename a value,
   "_levels.xsl" and "_helpers.xsl" turn a loop phino cut into a Java method
   that calls itself, "_lending.xsl" lets that method take what the atom of
-  the parent computes already, "_placing.xsl" decides which slot is a local variable,
+  the parent computes already, "_shapes.xsl" finds the work of a nameless
+  helper in the atom of another entry and calls the helper there, "_placing.xsl" decides which slot is a local variable,
   which is a private method, and which stands right where it is read,
   "_signs.xsl" spells what is multiplied by minus one as a difference or a negation, and
   "_printing.xsl" writes the Java, once. Nobody reads that Java back.
@@ -96,6 +97,7 @@
   <xsl:include href="/org/eolang/lowering/_levels.xsl"/>
   <xsl:include href="/org/eolang/lowering/_helpers.xsl"/>
   <xsl:include href="/org/eolang/lowering/_lending.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_shapes.xsl"/>
   <xsl:include href="/org/eolang/lowering/_printing.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
   <!-- The number of the entry, the one "entries.tsv" gives it. -->
@@ -123,6 +125,8 @@
   <!-- The static methods the atom of the parent of the entry lends, each as a "lent" element. -->
   <xsl:param name="loans" as="xs:string" select="''"/>
   <xsl:variable name="eo:loans" select="if ($loans = '') then () else parse-xml($loans)/loans/lent"/>
+  <!-- Whether the atom of another entry calls the static method "eo:offered" gives this one. -->
+  <xsl:param name="asked" as="xs:string" select="''"/>
   <!--
   The directory with the tables of "eo:infer", as a URI, which holds
   "facts.xml" and "answers.xml". The tables are opened only when the root
@@ -212,6 +216,9 @@
           <xsl:value-of select="$java[1]"/>
         </atom>
         <xsl:sequence select="$java/(self::closure | self::lent)"/>
+        <xsl:for-each select="distinct-values($tree//borrow/@asked)">
+          <asked locator="{.}"/>
+        </xsl:for-each>
         <xsl:sequence select="eo:fold()"/>
         <xsl:catch errors="eo:taint">
           <taint>
@@ -258,11 +265,12 @@
     <xsl:variable name="flat" select="eo:flat($tree)"/>
     <xsl:sequence select="if (exists($flat)) then $flat else eo:leveled($tree)"/>
   </xsl:function>
-  <!-- The atom of an entry whose run never comes back to it, and the methods it lends. -->
+  <!-- The atom of an entry whose run never comes back to it, and the methods it lends or offers. -->
   <xsl:function name="eo:straight" as="element()+">
     <xsl:param name="tree" as="document-node()"/>
     <xsl:variable name="literate" select="eo:literate($tree)"/>
-    <xsl:sequence select="if (exists($literate)) then $literate else eo:plain($tree)"/>
+    <xsl:variable name="offered" select="if (exists($literate)) then () else eo:offered($tree)"/>
+    <xsl:sequence select="if (exists($literate)) then $literate else if (exists($offered/self::java)) then $offered else (eo:plain($tree), $offered)"/>
   </xsl:function>
   <!--
   The atom that computes everything in its lambda and in the methods of

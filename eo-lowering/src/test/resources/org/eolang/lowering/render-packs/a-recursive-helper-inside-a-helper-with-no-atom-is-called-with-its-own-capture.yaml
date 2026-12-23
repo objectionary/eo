@@ -1,0 +1,448 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The recursive helper has no name and is inside another helper with no name,
+# which has no atom.
+# The entry is `sine`, and it uses the helper twice, with a different `point`
+# each time. phino enters two levels of the helper and then cuts the loop. The
+# atom of `sine` calls the static method of the helper instead, and each call
+# takes the capture of its own copy.
+locator: Φ.number.sine
+number: 1
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b
+      [^num] > sine
+        plus. > @
+          series (num.plus 1)
+          series (num.times 1)
+        # The series.
+        [point] >> series
+          [^s depth] >> factor
+            if. > @
+              depth.gt 15
+              1
+              s.square.times (s.factor (depth.plus 1))
+          factor 1 > @
+          point.times point > square
+  app.eo: |
+    [] > app
+      5.sine > used
+voids:
+  - "𝜎1\t1\tρ\tnumber"
+  - "𝜎3\t2\tρ.v🌵point\tnumber"
+  - "𝜎2\t2\tv🌵depth\tnumber"
+stubs:
+  - "L_number_sine\tΦ.number.sine\tΦ.number.sine\tρ:number"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <morph at="Φ.l🌵.e1">
+        <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎1</symbol></applied>
+        <applied meta="𝑒·0·2" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></applied>
+        <applied meta="𝑒·0·3" of="Φ.bytes"><datum attr="φ">3F-F0-00-00-00-00-00-00</datum></applied>
+        <applied meta="𝑒·0·4" of="Φ.number"><meta attr="φ">𝑒·0·3</meta></applied>
+        <applied meta="𝑒·0·5" of="𝑒·0·2.plus"><meta attr="v🌵b">𝑒·0·4</meta></applied>
+        <applied meta="𝑒·0·6" of="𝑒·0·2.times"><meta attr="v🌵b">𝑒·0·4</meta></applied>
+        <formed meta="𝑒·0·7"><ref attr="v🌵point">𝑒·0·5</ref><ref attr="a🌵17-6">Φ.number.sine.a🌵16-4🌵.a🌵17-6</ref></formed>
+        <formed meta="𝑒·0·8"><ref attr="v🌵point">𝑒·0·6</ref><ref attr="a🌵17-6">Φ.number.sine.a🌵16-4🌵.a🌵17-6</ref></formed>
+        <applied meta="𝑒·0·28" of="𝑒·0·4.plus"><meta attr="v🌵b">𝑒·0·4</meta></applied>
+        <applied meta="𝑒·0·29" of="𝑒·0·28.plus"><meta attr="v🌵b">𝑒·0·4</meta></applied>
+        <formed meta="𝑛·0·3" λ="L_number_sine"/>
+        <morphed meta="𝑛·0·90">𝑛·0·3</morphed>
+      </morph>
+      <boxed meta="𝑛·0·91">𝑛·0·90.φ</boxed>
+      <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·91">
+        <dataize at="𝑛·1·1">
+          <evaluate λ="L_fork" by="dataize" at="𝑛·1·1">
+            <dataize at="𝑛·2·1">
+              <evaluate λ="L_number_gt" by="dataize" at="𝑛·2·1">
+                <dataize at="𝑛·3·1">
+                  <dataized meta="𝛿·3·1" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                </dataize>
+                <bound meta="𝛿1·3">𝛿·3·1</bound>
+                <dataize at="𝑛·3·2">
+                  <dataized meta="𝛿·3·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+                </dataize>
+                <bound meta="𝛿2·3">𝛿·3·2</bound>
+                <minted symbol="𝜎12">3F-F0-00-00-00-00-00-00 40-2E-00-00-00-00-00-00</minted>
+              </evaluate>
+              <manufactured meta="𝛿·2·1">𝜎12</manufactured>
+            </dataize>
+            <bound meta="𝛿1·2">𝛿·2·1</bound>
+            <symbolized symbol="𝜎20" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+            <evaluate λ="L_number_times" by="dataize" at="𝑛·2·1">
+              <dataize at="𝑛·4·1">
+                <evaluate λ="L_number_times" by="dataize" at="𝑛·4·1">
+                  <dataize at="𝑛·5·1">
+                    <evaluate λ="L_number_plus" by="dataize" at="𝑛·5·1">
+                      <dataize at="𝑛·6·1">
+                        <manufactured meta="𝛿·6·1">𝜎1</manufactured>
+                      </dataize>
+                      <bound meta="𝛿1·6">𝛿·6·1</bound>
+                      <dataize at="𝑛·6·2">
+                        <dataized meta="𝛿·6·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                      </dataize>
+                      <bound meta="𝛿2·6">𝛿·6·2</bound>
+                      <minted symbol="𝜎10">𝜎1 3F-F0-00-00-00-00-00-00</minted>
+                    </evaluate>
+                    <manufactured meta="𝛿·5·1">𝜎10</manufactured>
+                  </dataize>
+                  <bound meta="𝛿1·5">𝛿·5·1</bound>
+                  <dataize at="𝑛·5·2">
+                    <manufactured meta="𝛿·5·2">𝜎10</manufactured>
+                  </dataize>
+                  <bound meta="𝛿2·5">𝛿·5·2</bound>
+                  <minted symbol="𝜎11">𝜎10 𝜎10</minted>
+                </evaluate>
+                <manufactured meta="𝛿·4·1">𝜎11</manufactured>
+              </dataize>
+              <bound meta="𝛿1·4">𝛿·4·1</bound>
+              <dataize at="𝑛·4·2">
+                <formed meta="𝑛·61·1" of="𝑒·0·7.a🌵17-6"><meta attr="v🌵depth">𝑒·0·28</meta></formed>
+                <boxed meta="𝑛·61·2">𝑛·61·1.φ</boxed>
+                <evaluate λ="L_fork" by="dataize" at="𝑛·4·2">
+                  <dataize at="𝑛·7·1">
+                    <evaluate λ="L_number_gt" by="dataize" at="𝑛·7·1">
+                      <dataize at="𝑛·8·1">
+                        <evaluate λ="L_number_plus" by="dataize" at="𝑛·8·1">
+                          <dataize at="𝑛·9·1">
+                            <dataized meta="𝛿·9·1" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                          </dataize>
+                          <bound meta="𝛿1·9">𝛿·9·1</bound>
+                          <dataize at="𝑛·9·2">
+                            <dataized meta="𝛿·9·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                          </dataize>
+                          <bound meta="𝛿2·9">𝛿·9·2</bound>
+                          <minted symbol="𝜎13">3F-F0-00-00-00-00-00-00 3F-F0-00-00-00-00-00-00</minted>
+                        </evaluate>
+                        <manufactured meta="𝛿·8·1">𝜎13</manufactured>
+                      </dataize>
+                      <bound meta="𝛿1·8">𝛿·8·1</bound>
+                      <dataize at="𝑛·8·2">
+                        <dataized meta="𝛿·8·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+                      </dataize>
+                      <bound meta="𝛿2·8">𝛿·8·2</bound>
+                      <minted symbol="𝜎14">𝜎13 40-2E-00-00-00-00-00-00</minted>
+                    </evaluate>
+                    <manufactured meta="𝛿·7·1">𝜎14</manufactured>
+                  </dataize>
+                  <bound meta="𝛿1·7">𝛿·7·1</bound>
+                  <symbolized symbol="𝜎17" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+                  <evaluate λ="L_number_times" by="dataize" at="𝑛·7·1">
+                    <dataize at="𝑛·10·1">
+                      <manufactured meta="𝛿·10·1">𝜎11</manufactured>
+                    </dataize>
+                    <bound meta="𝛿1·10">𝛿·10·1</bound>
+                    <dataize at="𝑛·10·2">
+                      <looped symbol="𝜎15" by="dataize" match="plausible" at="𝑛·0·80" of="𝑛·0·91" object="𝑒·0·7.a🌵17-6"><with><meta attr="v🌵depth">𝑒·0·29</meta></with></looped>
+                      <manufactured meta="𝛿·10·2">𝜎15</manufactured>
+                    </dataize>
+                    <bound meta="𝛿2·10">𝛿·10·2</bound>
+                    <minted symbol="𝜎16">𝜎11 𝜎15</minted>
+                  </evaluate>
+                  <joined symbol="𝜎18" on="𝛿1·7" left="𝜎17" right="𝜎16"/>
+                </evaluate>
+                <manufactured meta="𝛿·7·2">𝜎18</manufactured>
+              </dataize>
+              <bound meta="𝛿2·4">𝛿·7·2</bound>
+              <minted symbol="𝜎19">𝜎11 𝜎18</minted>
+            </evaluate>
+            <joined symbol="𝜎21" on="𝛿1·2" left="𝜎20" right="𝜎19"/>
+          </evaluate>
+          <manufactured meta="𝛿·2·1">𝜎21</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·2·1</bound>
+        <dataize at="𝑛·1·2">
+          <evaluate λ="L_fork" by="dataize" at="𝑛·1·2">
+            <dataize at="𝑛·11·1">
+              <evaluate λ="L_number_gt" by="dataize" at="𝑛·11·1">
+                <dataize at="𝑛·12·1">
+                  <dataized meta="𝛿·12·1" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                </dataize>
+                <bound meta="𝛿1·12">𝛿·12·1</bound>
+                <dataize at="𝑛·12·2">
+                  <dataized meta="𝛿·12·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+                </dataize>
+                <bound meta="𝛿2·12">𝛿·12·2</bound>
+                <minted symbol="𝜎32">3F-F0-00-00-00-00-00-00 40-2E-00-00-00-00-00-00</minted>
+              </evaluate>
+              <manufactured meta="𝛿·11·1">𝜎32</manufactured>
+            </dataize>
+            <bound meta="𝛿1·11">𝛿·11·1</bound>
+            <symbolized symbol="𝜎40" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+            <evaluate λ="L_number_times" by="dataize" at="𝑛·11·1">
+              <dataize at="𝑛·13·1">
+                <evaluate λ="L_number_times" by="dataize" at="𝑛·13·1">
+                  <dataize at="𝑛·14·1">
+                    <evaluate λ="L_number_times" by="dataize" at="𝑛·14·1">
+                      <dataize at="𝑛·15·1">
+                        <manufactured meta="𝛿·15·1">𝜎1</manufactured>
+                      </dataize>
+                      <bound meta="𝛿1·15">𝛿·15·1</bound>
+                      <dataize at="𝑛·15·2">
+                        <dataized meta="𝛿·15·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                      </dataize>
+                      <bound meta="𝛿2·15">𝛿·15·2</bound>
+                      <minted symbol="𝜎30">𝜎1 3F-F0-00-00-00-00-00-00</minted>
+                    </evaluate>
+                    <manufactured meta="𝛿·14·1">𝜎30</manufactured>
+                  </dataize>
+                  <bound meta="𝛿1·14">𝛿·14·1</bound>
+                  <dataize at="𝑛·14·2">
+                    <manufactured meta="𝛿·14·2">𝜎30</manufactured>
+                  </dataize>
+                  <bound meta="𝛿2·14">𝛿·14·2</bound>
+                  <minted symbol="𝜎31">𝜎30 𝜎30</minted>
+                </evaluate>
+                <manufactured meta="𝛿·13·1">𝜎31</manufactured>
+              </dataize>
+              <bound meta="𝛿1·13">𝛿·13·1</bound>
+              <dataize at="𝑛·13·2">
+                <formed meta="𝑛·62·1" of="𝑒·0·8.a🌵17-6"><meta attr="v🌵depth">𝑒·0·28</meta></formed>
+                <boxed meta="𝑛·62·2">𝑛·62·1.φ</boxed>
+                <evaluate λ="L_fork" by="dataize" at="𝑛·13·2">
+                  <dataize at="𝑛·16·1">
+                    <evaluate λ="L_number_gt" by="dataize" at="𝑛·16·1">
+                      <dataize at="𝑛·17·1">
+                        <evaluate λ="L_number_plus" by="dataize" at="𝑛·17·1">
+                          <dataize at="𝑛·18·1">
+                            <dataized meta="𝛿·18·1" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                          </dataize>
+                          <bound meta="𝛿1·18">𝛿·18·1</bound>
+                          <dataize at="𝑛·18·2">
+                            <dataized meta="𝛿·18·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                          </dataize>
+                          <bound meta="𝛿2·18">𝛿·18·2</bound>
+                          <minted symbol="𝜎33">3F-F0-00-00-00-00-00-00 3F-F0-00-00-00-00-00-00</minted>
+                        </evaluate>
+                        <manufactured meta="𝛿·17·1">𝜎33</manufactured>
+                      </dataize>
+                      <bound meta="𝛿1·17">𝛿·17·1</bound>
+                      <dataize at="𝑛·17·2">
+                        <dataized meta="𝛿·17·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+                      </dataize>
+                      <bound meta="𝛿2·17">𝛿·17·2</bound>
+                      <minted symbol="𝜎34">𝜎33 40-2E-00-00-00-00-00-00</minted>
+                    </evaluate>
+                    <manufactured meta="𝛿·16·1">𝜎34</manufactured>
+                  </dataize>
+                  <bound meta="𝛿1·16">𝛿·16·1</bound>
+                  <symbolized symbol="𝜎37" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+                  <evaluate λ="L_number_times" by="dataize" at="𝑛·16·1">
+                    <dataize at="𝑛·19·1">
+                      <manufactured meta="𝛿·19·1">𝜎31</manufactured>
+                    </dataize>
+                    <bound meta="𝛿1·19">𝛿·19·1</bound>
+                    <dataize at="𝑛·19·2">
+                      <looped symbol="𝜎35" by="dataize" match="plausible" at="𝑛·0·80" of="𝑛·0·91" object="𝑒·0·8.a🌵17-6"><with><meta attr="v🌵depth">𝑒·0·29</meta></with></looped>
+                      <manufactured meta="𝛿·19·2">𝜎35</manufactured>
+                    </dataize>
+                    <bound meta="𝛿2·19">𝛿·19·2</bound>
+                    <minted symbol="𝜎36">𝜎31 𝜎35</minted>
+                  </evaluate>
+                  <joined symbol="𝜎38" on="𝛿1·16" left="𝜎37" right="𝜎36"/>
+                </evaluate>
+                <manufactured meta="𝛿·16·2">𝜎38</manufactured>
+              </dataize>
+              <bound meta="𝛿2·13">𝛿·16·2</bound>
+              <minted symbol="𝜎39">𝜎31 𝜎38</minted>
+            </evaluate>
+            <joined symbol="𝜎41" on="𝛿1·11" left="𝜎40" right="𝜎39"/>
+          </evaluate>
+          <manufactured meta="𝛿·11·2">𝜎41</manufactured>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·11·2</bound>
+        <minted symbol="𝜎50">𝜎21 𝜎41</minted>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎50</manufactured>
+    </dataize>
+    <msec>10</msec>
+    <firings>19</firings>
+    <fps>400</fps>
+  </protocol>
+helpers:
+  - locator: Φ.number.sine.a🌵16-4.a🌵17-6
+    number: 2
+    protocol: |
+      <protocol>
+        <dataize at="Φ.l🌵.e2">
+          <morph at="Φ.l🌵.e2">
+            <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎3</symbol></applied>
+            <applied meta="𝑒·0·2" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></applied>
+            <applied meta="𝑒·0·3" of="Φ.bytes"><symbol attr="φ">𝜎2</symbol></applied>
+            <applied meta="𝑒·0·4" of="Φ.number"><meta attr="φ">𝑒·0·3</meta></applied>
+            <applied meta="𝑒·0·5" of="Φ.bytes"><datum attr="φ">3F-F0-00-00-00-00-00-00</datum></applied>
+            <applied meta="𝑒·0·6" of="Φ.number"><meta attr="φ">𝑒·0·5</meta></applied>
+            <formed meta="𝑒·0·7" of="Φ.number.sine.a🌵16-4🌵"><meta attr="v🌵point">𝑒·0·2</meta></formed>
+            <applied meta="𝑒·0·28" of="𝑒·0·4.plus"><meta attr="v🌵b">𝑒·0·6</meta></applied>
+            <applied meta="𝑒·0·29" of="𝑒·0·28.plus"><meta attr="v🌵b">𝑒·0·6</meta></applied>
+            <formed meta="𝑛·0·3" of="𝑒·0·7.a🌵17-6"><meta attr="v🌵depth">𝑒·0·4</meta></formed>
+            <morphed meta="𝑛·0·90">𝑛·0·3</morphed>
+          </morph>
+          <boxed meta="𝑛·0·91">𝑛·0·90.φ</boxed>
+          <evaluate λ="L_fork" by="dataize" at="𝑛·0·91">
+            <dataize at="𝑛·1·1">
+              <evaluate λ="L_number_gt" by="dataize" at="𝑛·1·1">
+                <dataize at="𝑛·2·1">
+                  <manufactured meta="𝛿·2·1">𝜎2</manufactured>
+                </dataize>
+                <bound meta="𝛿1·2">𝛿·2·1</bound>
+                <dataize at="𝑛·2·2">
+                  <dataized meta="𝛿·2·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+                </dataize>
+                <bound meta="𝛿2·2">𝛿·2·2</bound>
+                <minted symbol="𝜎12">𝜎2 40-2E-00-00-00-00-00-00</minted>
+              </evaluate>
+              <manufactured meta="𝛿·1·1">𝜎12</manufactured>
+            </dataize>
+            <bound meta="𝛿1·1">𝛿·1·1</bound>
+            <symbolized symbol="𝜎20" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+            <evaluate λ="L_number_times" by="dataize" at="𝑛·1·1">
+              <dataize at="𝑛·3·1">
+                <evaluate λ="L_number_times" by="dataize" at="𝑛·3·1">
+                  <dataize at="𝑛·4·1">
+                    <manufactured meta="𝛿·4·1">𝜎3</manufactured>
+                  </dataize>
+                  <bound meta="𝛿1·4">𝛿·4·1</bound>
+                  <dataize at="𝑛·4·2">
+                    <manufactured meta="𝛿·4·2">𝜎3</manufactured>
+                  </dataize>
+                  <bound meta="𝛿2·4">𝛿·4·2</bound>
+                  <minted symbol="𝜎11">𝜎3 𝜎3</minted>
+                </evaluate>
+                <manufactured meta="𝛿·3·1">𝜎11</manufactured>
+              </dataize>
+              <bound meta="𝛿1·3">𝛿·3·1</bound>
+              <dataize at="𝑛·3·2">
+                <formed meta="𝑛·61·1" of="𝑒·0·7.a🌵17-6"><meta attr="v🌵depth">𝑒·0·28</meta></formed>
+                <boxed meta="𝑛·61·2">𝑛·61·1.φ</boxed>
+                <evaluate λ="L_fork" by="dataize" at="𝑛·3·2">
+                  <dataize at="𝑛·5·1">
+                    <evaluate λ="L_number_gt" by="dataize" at="𝑛·5·1">
+                      <dataize at="𝑛·6·1">
+                        <evaluate λ="L_number_plus" by="dataize" at="𝑛·6·1">
+                          <dataize at="𝑛·7·1">
+                            <manufactured meta="𝛿·7·1">𝜎2</manufactured>
+                          </dataize>
+                          <bound meta="𝛿1·7">𝛿·7·1</bound>
+                          <dataize at="𝑛·7·2">
+                            <dataized meta="𝛿·7·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+                          </dataize>
+                          <bound meta="𝛿2·7">𝛿·7·2</bound>
+                          <minted symbol="𝜎13">𝜎2 3F-F0-00-00-00-00-00-00</minted>
+                        </evaluate>
+                        <manufactured meta="𝛿·6·1">𝜎13</manufactured>
+                      </dataize>
+                      <bound meta="𝛿1·6">𝛿·6·1</bound>
+                      <dataize at="𝑛·6·2">
+                        <dataized meta="𝛿·6·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+                      </dataize>
+                      <bound meta="𝛿2·6">𝛿·6·2</bound>
+                      <minted symbol="𝜎14">𝜎13 40-2E-00-00-00-00-00-00</minted>
+                    </evaluate>
+                    <manufactured meta="𝛿·5·1">𝜎14</manufactured>
+                  </dataize>
+                  <bound meta="𝛿1·5">𝛿·5·1</bound>
+                  <symbolized symbol="𝜎17" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+                  <evaluate λ="L_number_times" by="dataize" at="𝑛·5·1">
+                    <dataize at="𝑛·8·1">
+                      <manufactured meta="𝛿·8·1">𝜎11</manufactured>
+                    </dataize>
+                    <bound meta="𝛿1·8">𝛿·8·1</bound>
+                    <dataize at="𝑛·8·2">
+                      <looped symbol="𝜎15" by="dataize" match="plausible" at="𝑛·0·80" of="𝑛·0·91" object="𝑒·0·7.a🌵17-6"><with><meta attr="v🌵depth">𝑒·0·29</meta></with></looped>
+                      <manufactured meta="𝛿·8·2">𝜎15</manufactured>
+                    </dataize>
+                    <bound meta="𝛿2·8">𝛿·8·2</bound>
+                    <minted symbol="𝜎16">𝜎11 𝜎15</minted>
+                  </evaluate>
+                  <joined symbol="𝜎18" on="𝛿1·5" left="𝜎17" right="𝜎16"/>
+                </evaluate>
+                <manufactured meta="𝛿·5·2">𝜎18</manufactured>
+              </dataize>
+              <bound meta="𝛿2·3">𝛿·5·2</bound>
+              <minted symbol="𝜎19">𝜎11 𝜎18</minted>
+            </evaluate>
+            <joined symbol="𝜎21" on="𝛿1·1" left="𝜎20" right="𝜎19"/>
+          </evaluate>
+          <manufactured meta="𝛿·0·1">𝜎21</manufactured>
+        </dataize>
+        <msec>10</msec>
+        <firings>8</firings>
+        <fps>400</fps>
+      </protocol>
+file: org/eolang/EOnumber$EOsine$EOφ.java
+fragment: |2
+      public Phi lambda() {
+          return new Data.ToPhi(this.𝜎21() + this.𝜎41());
+      }
+
+      private byte[] 𝜎1;
+
+      private byte[] 𝜎1() {
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("ρ")).take();
+      }
+
+      private double 𝜎11;
+      private boolean 𝜎11Ready;
+
+      private double 𝜎11() {
+          if (this.𝜎11Ready) {
+              return this.𝜎11;
+          }
+          final double 𝜎10 = new BytesOf(this.𝜎1()).asNumber() + 1.0d;
+          this.𝜎11 = 𝜎10 * 𝜎10;
+          this.𝜎11Ready = true;
+          return this.𝜎11;
+      }
+
+      private double 𝜎31;
+      private boolean 𝜎31Ready;
+
+      private double 𝜎31() {
+          if (this.𝜎31Ready) {
+              return this.𝜎31;
+          }
+          final double 𝜎30 = new BytesOf(this.𝜎1()).asNumber() * 1.0d;
+          this.𝜎31 = 𝜎30 * 𝜎30;
+          this.𝜎31Ready = true;
+          return this.𝜎31;
+      }
+
+      private double 𝜎21;
+      private boolean 𝜎21Ready;
+
+      private double 𝜎21() {
+          if (this.𝜎21Ready) {
+              return this.𝜎21;
+          }
+          this.𝜎21 = EOnumber$EOsine$EOa$u01F33516_4$EOa$u01F33517_6$EOφ.number(() -> this.𝜎11(), 1.0d);
+          this.𝜎21Ready = true;
+          return this.𝜎21;
+      }
+
+      private double 𝜎41;
+      private boolean 𝜎41Ready;
+
+      private double 𝜎41() {
+          if (this.𝜎41Ready) {
+              return this.𝜎41;
+          }
+          this.𝜎41 = EOnumber$EOsine$EOa$u01F33516_4$EOa$u01F33517_6$EOφ.number(() -> this.𝜎31(), 1.0d);
+          this.𝜎41Ready = true;
+          return this.𝜎41;
+      }

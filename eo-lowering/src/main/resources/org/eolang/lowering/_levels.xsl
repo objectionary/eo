@@ -17,11 +17,13 @@
   that read what the copy holds belong to the level, which keeps what they
   compute for itself. Every other slot reads nothing but the "ρ" of the
   copy, which is the same object at every level, so the atom keeps what it
-  computes once for all of them.
+  computes once for all of them. A level holds one level only, as
+  "eo:shallow" explains, and not every level phino entered.
   -->
   <xsl:function name="eo:leveled" as="element(java)">
     <xsl:param name="tree" as="document-node()"/>
-    <xsl:variable name="placed" select="eo:placed($tree, (eo:common($tree), eo:costly($tree)))"/>
+    <xsl:variable name="level" select="eo:shallow($tree)"/>
+    <xsl:variable name="placed" select="eo:placed($level, (eo:common($level), eo:costly($level)))"/>
     <xsl:variable name="own" select="eo:owned($placed)"/>
     <xsl:variable name="inner" as="document-node()">
       <xsl:apply-templates select="$placed" mode="eo:inner">
@@ -31,6 +33,35 @@
     <java>
       <xsl:value-of select="eo:java('        return ' || eo:printed(eo:next($eo:self)) || ';&#10;', string-join($placed/tree/slot[not(@name = $own)] ! eo:method(., '    '), '') || '&#10;    private final class Level {&#10;        private final Phi copy;&#10;&#10;        Level(final Phi copy) {&#10;            this.copy = copy;&#10;        }&#10;&#10;        Phi lambda() {&#10;' || eo:stated($inner/tree/main/*, '            ') || '        }&#10;' || string-join($inner/tree/slot[@name = $own] ! eo:method(., '        '), '') || '    }&#10;')"/>
     </java>
+  </xsl:function>
+  <!--
+  The tree where every symbol that is the data of the entry one level
+  deeper, as "eo:dataized" tells, is dataized off a new level. phino enters
+  the entry a few times before it cuts the loop, so without this the tree
+  computes all these levels in one. A symbol whose level the atom cannot
+  build is computed the way the protocol says.
+  -->
+  <xsl:function name="eo:shallow" as="document-node()">
+    <xsl:param name="tree" as="document-node()"/>
+    <xsl:variable name="deeper" as="element(slot)*">
+      <xsl:for-each select="$tree/tree/slot[@type = ('double', 'boolean', 'byte[]')]">
+        <xsl:variable name="slot" select="."/>
+        <xsl:for-each select="eo:dataized(@name)[eo:again(eo:record(.))][1]">
+          <xsl:try>
+            <xsl:variable name="next" select="eo:next(eo:computed(., 'The next level of the entry ' || $number))"/>
+            <xsl:if test="count(($next, eo:records($next, ()))/descendant-or-self::*) gt 0">
+              <slot name="{$slot/@name}" type="{$slot/@type}" params="">
+                <return>
+                  <xsl:sequence select="if ($slot/@type = 'boolean') then eo:cast(eo:cast($next, 'Phi', 'byte[]'), 'byte[]', 'boolean') else eo:cast($next, 'Phi', $slot/@type)"/>
+                </return>
+              </slot>
+            </xsl:if>
+            <xsl:catch errors="eo:taint"/>
+          </xsl:try>
+        </xsl:for-each>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:sequence select="eo:named(eo:planting(($tree/tree/main, $tree/tree/slot[not(@name = $deeper/@name)], $deeper, eo:records($deeper, $tree/tree/slot/@name ! string(.)))))"/>
   </xsl:function>
   <!-- The code of a level: it reads its own copy, and asks the atom for what all levels share. -->
   <xsl:mode name="eo:inner" on-no-match="shallow-copy"/>
@@ -102,7 +133,7 @@
     <xsl:param name="tree" as="document-node()"/>
     <xsl:variable name="voids" select="eo:own()"/>
     <xsl:variable name="looped" select="$tree/tree/slot[.//next]/@name ! string(.)"/>
-    <xsl:variable name="cuts" select="($looped, $tree/tree/slot[@type = 'double'][not(@name = $looped)][exists(eo:dataized(@name)[eo:again(.)])]/@name ! string(.))"/>
+    <xsl:variable name="cuts" select="($looped, $tree/tree/slot[@type = 'double'][not(@name = $looped)][exists(eo:dataized(@name)[eo:again(eo:record(.))])]/@name ! string(.))"/>
     <xsl:if test="eo:steady($voids) and eo:numbered() and exists($looped) and (every $read in key('eo:reading', $looped, $tree) satisfies exists($read/parent::cast[@to = ('double', 'byte[]')])) and (every $return in $tree/tree/main//return satisfies exists($return/call[@java = 'new Data.ToPhi']/*[@type = ('double', 'byte[]')])) and empty($tree/tree/main/let)">
       <xsl:variable name="level" select="eo:named(eo:unboxed($tree, $voids, $cuts))"/>
       <xsl:variable name="common" select="eo:common($level)"/>
@@ -111,7 +142,7 @@
         <xsl:variable name="capture" select="$placed/tree/main//read"/>
         <xsl:variable name="signature" select="$placed/tree/slot[@name = $capture/@of][count(distinct-values($capture/@of)) = 1][@type = 'double' or (every $read in $capture satisfies exists($read/parent::cast[@from = 'byte[]'][@to = 'double']))][count($voids) = 1][empty($placed/tree/main//(take | self))] ! eo:signature(@name, 'ρ.')"/>
         <xsl:variable name="args" select="$voids ! eo:cast(eo:object(.), 'Phi', 'double')"/>
-        <xsl:sequence select="if (exists($signature)) then eo:captured($level, $placed, $common, $signature, $voids, $args) else eo:recurring($placed, $voids, $args)"/>
+        <xsl:sequence select="if (exists($signature)) then eo:captured($level, $placed, $common, $signature, $voids, $args, $cuts) else eo:recurring($placed, $voids, $args)"/>
       </xsl:if>
     </xsl:if>
   </xsl:function>
@@ -138,6 +169,7 @@
     <xsl:param name="signature" as="xs:string"/>
     <xsl:param name="voids" as="xs:string*"/>
     <xsl:param name="args" as="element()*"/>
+    <xsl:param name="cuts" as="xs:string*"/>
     <xsl:variable name="capture" select="string(($placed/tree/main//read/@of)[1])"/>
     <xsl:variable name="supplied" select="eo:placed(eo:capturing($level, $capture, true()), $common[. != $capture])"/>
     <xsl:variable name="given" select="eo:placed(eo:capturing($level, $capture, false()), $common[. != $capture])"/>
@@ -155,7 +187,11 @@
     <java>
       <xsl:value-of select="eo:java('        return new Data.ToPhi(number' || eo:listed(($supplier, $args)) || ');&#10;', eo:kernel('static double number', ('final java.util.function.DoubleSupplier capture', $voids ! ('final double ' || .)), $supplied/tree/main/*) || eo:kernel('static double number', ('final double capture', $voids ! ('final double ' || .)), $given/tree/main/*) || string-join($home/tree/slot[not(@name = $capture and exists($direct))] ! eo:method(., '    ', not(. is $once)), ''))"/>
     </java>
-    <closure name="{tokenize($locator, '\.')[last()]}" class="{eo:class()}" signature="{$signature}" arguments="{string-join($voids ! $eo:voids(.)[1], ' ')}"/>
+    <closure name="{tokenize($locator, '\.')[last()]}" class="{eo:class()}" signature="{$signature}" arguments="{string-join($voids ! $eo:voids(.)[1], ' ')}" locator="{eo:unstubbed($locator)}">
+      <xsl:for-each select="distinct-values(map:keys($eo:leaves) ! eo:root($eo:leaves(.)))[last() = 1][eo:nameless($locator)]">
+        <xsl:sequence select="eo:spiral(., $capture, $voids, $cuts)"/>
+      </xsl:for-each>
+    </closure>
   </xsl:function>
   <!--
   Whether a run of the atom asks for the capture only once and pays only
@@ -351,7 +387,7 @@
   <xsl:function name="eo:passing" as="element()*">
     <xsl:param name="cut" as="xs:string"/>
     <xsl:param name="voids" as="xs:string*"/>
-    <xsl:variable name="binds" select="eo:binds(eo:record((key('eo:deferred', $cut, $eo:doc)[1] ! eo:repeated(.), eo:dataized($cut)[eo:again(.)])[1]))"/>
+    <xsl:variable name="binds" select="eo:binds((key('eo:deferred', $cut, $eo:doc)[1] ! eo:repeated(.), (eo:dataized($cut) ! eo:record(.))[eo:again(.)])[1])"/>
     <xsl:variable name="prefix" select="concat('The looped symbol ', $cut, ' of the entry ', $number)"/>
     <xsl:sequence select="for $void in $voids return $binds[@attr = $eo:voids($void)[1]] ! (if (self::meta) then eo:figure(normalize-space(.), $prefix, true()) else eo:cast(eo:bound(., $prefix), 'Phi', 'double'))"/>
   </xsl:function>
