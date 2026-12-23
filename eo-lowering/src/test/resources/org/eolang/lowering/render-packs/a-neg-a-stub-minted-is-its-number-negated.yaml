@@ -3,9 +3,9 @@
 ---
 # yamllint disable rule:line-length
 # A symbol the λ of a stub minted is computed in Java, with no object built,
-# when the table of operations spells that λ. The Java of "neg" multiplies
-# the number by minus one, as "neg.eo" does, and not negates it, since a
-# negated NaN has its sign flipped, while EO keeps the NaN it negates.
+# when the table of operations spells that λ. The Java of "neg" negates the
+# number, though "neg.eo" multiplies it by minus one, since only the sign of
+# a NaN tells the two apart.
 locator: Φ.number.flipped
 number: 4
 eo:
@@ -74,7 +74,7 @@ java: |
       }
 
       private static double number(final double 𝜎1) {
-          return 𝜎1 * -1.0d;
+          return -𝜎1;
       }
 
       static Phi literal(final double value, final java.util.function.Supplier<Phi> origin) {

@@ -22,7 +22,8 @@
   and with the slots that became locals taken out. The slots named in the
   second argument get methods whatever they are. A slot that turns out to
   be unfit for a local, since a frame reads it where a local cannot be
-  computed first, gets a method too, and the work starts again.
+  computed first, gets a method too, and the work starts again. Once every
+  value has its place, "eo:signed" spells the differences and the negations.
   -->
   <xsl:function name="eo:placed" as="document-node()">
     <xsl:param name="tree" as="document-node()"/>
@@ -36,7 +37,7 @@
         <xsl:sequence select="eo:placed($tree, ($kept, $unfit))"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:alive(eo:planting(for $i in 1 to count($frames) return eo:reframed($frames[$i], $states[$i]?lines)))"/>
+        <xsl:sequence select="eo:signed(eo:alive(eo:planting(for $i in 1 to count($frames) return eo:reframed($frames[$i], $states[$i]?lines))))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>

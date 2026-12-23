@@ -109,7 +109,7 @@ final class LoweringTest {
                     .filter(line -> line.contains("2.0d + 3.0d"))
                     .count(),
                 control.lines()
-                    .filter(line -> line.contains("final double ") && line.contains(" * -1.0d"))
+                    .filter(line -> line.contains("final double ") && line.contains(" = -"))
                     .count()
             ),
             Matchers.is(new ListOf<>(false, false, true, 1L, 1L))

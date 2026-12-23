@@ -67,7 +67,7 @@ java: |
       }
 
       private static double number(final double 𝜎200) {
-          return 𝜎200 * -1.0d;
+          return -𝜎200;
       }
 
       static Phi literal(final double value, final java.util.function.Supplier<Phi> origin) {
