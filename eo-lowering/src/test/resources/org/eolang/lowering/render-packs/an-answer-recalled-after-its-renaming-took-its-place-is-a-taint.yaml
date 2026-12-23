@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# phino fired "𝑛·0·3" and got "𝜎752". Then it renamed that firing into one
+# with other symbols, still under the name "𝑛·0·3", so the new answer took the
+# place of the old one. The root recalls "𝑛·0·3" and gets "𝜎753", which is the
+# answer of another call, so the atom would return a wrong number (#10408).
+locator: Φ.number.neg
+number: 217
+eo:
+  number.eo: |
+    [@] > number
+      [^] > neg
+        ^.times -1 > @
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+voids:
+  - "𝜎200\t217\tρ\tnumber"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e217">
+      <evaluate λ="L_number_times" by="morph" at="Φ.a🌵1">
+        <dataize at="Φ.a🌵6">
+          <manufactured meta="𝛿·3·1">𝜎200</manufactured>
+        </dataize>
+        <bound meta="𝛿1·3">𝛿·3·1</bound>
+        <dataize at="Φ.a🌵7">
+          <dataized meta="𝛿·3·2">BF-F0-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·3">𝛿·3·2</bound>
+        <minted symbol="𝜎752">𝜎200 BF-F0-00-00-00-00-00-00</minted>
+        <memoized of="𝑛·0·3" as="𝑛·3·1"/>
+      </evaluate>
+      <evaluate λ="L_number_times" by="morph" at="Φ.a🌵2">
+        <minted symbol="𝜎753">𝜎752 BF-F0-00-00-00-00-00-00</minted>
+        <renamed of="𝑛·0·3" as="𝑒·4·1" from="𝑛·0·3"><as symbol="𝜎200" by="𝜎752"/><as symbol="𝜎752" by="𝜎753"/></renamed>
+      </evaluate>
+      <evaluate λ="L_number_times" by="dataize" at="Φ.a🌵1">
+        <recalled of="𝑛·0·3" as="𝑒·4·1"/>
+      </evaluate>
+      <manufactured meta="𝛿·5·1">𝜎753</manufactured>
+    </dataize>
+    <msec>103</msec>
+    <firings>3</firings>
+    <fps>29</fps>
+  </protocol>

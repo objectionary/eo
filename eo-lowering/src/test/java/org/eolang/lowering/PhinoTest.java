@@ -182,6 +182,20 @@ final class PhinoTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
+    void tellsPhinoToCutLoopsWhileDataizing(@Mktmp final Path temp) throws IOException {
+        new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "2.8.14").dataize(
+            temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 3,
+            temp.resolve("3.xml"), 32, 4, Duration.ofSeconds(6L)
+        );
+        MatcherAssert.assertThat(
+            "phino must get --acyclic with no value while dataizing, but it doesnt",
+            new String(Files.readAllBytes(temp.resolve("args.txt")), StandardCharsets.UTF_8),
+            Matchers.containsString(" --acyclic ")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
     void pinsTheMergingToTheVersionItWasGiven(@Mktmp final Path temp) throws IOException {
         new Phino(
             PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "0.8.12"

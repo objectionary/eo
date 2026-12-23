@@ -50,7 +50,12 @@
   takes a side of a condition no fork above decided, or the other side of
   one a fork above did. A recalled dispatch on a bound application may
   also conflate independent sites with the same path. The reachable
-  bindings of the source distinguish them from reads of one binding.
+  bindings of the source distinguish them from reads of one binding. A
+  firing phino renamed into one with other symbols, but under the same name,
+  puts its new answer in place of the old one, so whatever recalls that name
+  afterwards gets the answer of another call. A firing recalled by its
+  operands gets the right one: phino works them out before it recalls, or
+  memoizes the answer right after.
   -->
   <xsl:function name="eo:checked">
     <xsl:variable name="timeout" select="($eo:doc//timeout)[1]"/>
@@ -87,6 +92,12 @@
         <xsl:sequence select="eo:taint(concat('The symbol ', current-grouping-key(), ' of the entry ', $number, ' is defined ', count(current-group()), ' times, while phino mints every symbol once'))"/>
       </xsl:if>
     </xsl:for-each-group>
+    <xsl:for-each select="$eo:doc//renamed[@of = @from]">
+      <xsl:variable name="renamed" select="."/>
+      <xsl:if test="exists($eo:doc//recalled[@of = $renamed/@of][@as = $renamed/@as][. &gt;&gt; $renamed][empty(preceding-sibling::*)][not(following-sibling::*[1][self::memoized])])">
+        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' recalls ', @of, ' as ', @as, ', which is the answer of another call, because phino renamed ', @of, ' under its own name'))"/>
+      </xsl:if>
+    </xsl:for-each>
     <xsl:for-each select="$eo:doc//assumed[@symbol = $eo:doc//(opaque | fed)/@symbol or exists(eo:callable-firing(string(@symbol)))]">
       <xsl:sequence select="eo:taint(concat('The entry ', $number, ' assumed ', @symbol, ' is ', @as, ', while phino minted ', @symbol, ' off an object nobody knows'))"/>
     </xsl:for-each>
@@ -166,16 +177,18 @@
   The record of the copy of "throw" a flow stopped at right where it
   dataized its root, or nothing: a child of that dataization, or, when the
   dataization closes inside the leaf, the record inside the leaf that
-  stands after the records of the dataizations that opened inside it.
+  stands after the records of the dataizations that opened inside it. A copy
+  phino met in an argument of a call, while it worked out that call, is not
+  the root, so the record says it was evaluated there and not dataized.
   -->
   <xsl:function name="eo:stop" as="element()?">
     <xsl:param name="leaf" as="element()"/>
     <xsl:choose>
       <xsl:when test="eo:split($leaf)">
-        <xsl:sequence select="($leaf/unanswered[@λ = 'L_throw'][count(preceding-sibling::*[self::manufactured or self::dataized]) = eo:opened($leaf)])[1]"/>
+        <xsl:sequence select="($leaf/unanswered[@λ = 'L_throw'][@by = 'dataize'][count(preceding-sibling::*[self::manufactured or self::dataized]) = eo:opened($leaf)])[1]"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="($eo:run/unanswered[@λ = 'L_throw'])[1]"/>
+        <xsl:sequence select="($eo:run/unanswered[@λ = 'L_throw'][@by = 'dataize'])[1]"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>

@@ -263,7 +263,7 @@ final class Phino {
                 String.format("--pin=%s", this.version),
                 "dataize",
                 "--cheat",
-                "--acyclic=plausible",
+                "--acyclic",
                 String.format("--max-loops=%d", loops),
                 "--partial",
                 "--quiet",
