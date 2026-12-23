@@ -142,7 +142,7 @@
         <xsl:variable name="capture" select="$placed/tree/main//read"/>
         <xsl:variable name="signature" select="$placed/tree/slot[@name = $capture/@of][count(distinct-values($capture/@of)) = 1][@type = 'double' or (every $read in $capture satisfies exists($read/parent::cast[@from = 'byte[]'][@to = 'double']))][count($voids) = 1][empty($placed/tree/main//(take | self))] ! eo:signature(@name, 'ρ.')"/>
         <xsl:variable name="args" select="$voids ! eo:cast(eo:object(.), 'Phi', 'double')"/>
-        <xsl:sequence select="if (exists($signature)) then eo:captured($level, $placed, $common, $signature, $voids, $args) else eo:recurring($placed, $voids, $args)"/>
+        <xsl:sequence select="if (exists($signature)) then eo:captured($level, $placed, $common, $signature, $voids, $args, $cuts) else eo:recurring($placed, $voids, $args)"/>
       </xsl:if>
     </xsl:if>
   </xsl:function>
@@ -169,6 +169,7 @@
     <xsl:param name="signature" as="xs:string"/>
     <xsl:param name="voids" as="xs:string*"/>
     <xsl:param name="args" as="element()*"/>
+    <xsl:param name="cuts" as="xs:string*"/>
     <xsl:variable name="capture" select="string(($placed/tree/main//read/@of)[1])"/>
     <xsl:variable name="supplied" select="eo:placed(eo:capturing($level, $capture, true()), $common[. != $capture])"/>
     <xsl:variable name="given" select="eo:placed(eo:capturing($level, $capture, false()), $common[. != $capture])"/>
@@ -186,7 +187,11 @@
     <java>
       <xsl:value-of select="eo:java('        return new Data.ToPhi(number' || eo:listed(($supplier, $args)) || ');&#10;', eo:kernel('static double number', ('final java.util.function.DoubleSupplier capture', $voids ! ('final double ' || .)), $supplied/tree/main/*) || eo:kernel('static double number', ('final double capture', $voids ! ('final double ' || .)), $given/tree/main/*) || string-join($home/tree/slot[not(@name = $capture and exists($direct))] ! eo:method(., '    ', not(. is $once)), ''))"/>
     </java>
-    <closure name="{tokenize($locator, '\.')[last()]}" class="{eo:class()}" signature="{$signature}" arguments="{string-join($voids ! $eo:voids(.)[1], ' ')}"/>
+    <closure name="{tokenize($locator, '\.')[last()]}" class="{eo:class()}" signature="{$signature}" arguments="{string-join($voids ! $eo:voids(.)[1], ' ')}" locator="{eo:unstubbed($locator)}">
+      <xsl:for-each select="distinct-values(map:keys($eo:leaves) ! eo:root($eo:leaves(.)))[last() = 1][eo:nameless($locator)]">
+        <xsl:sequence select="eo:spiral(., $capture, $voids, $cuts)"/>
+      </xsl:for-each>
+    </closure>
   </xsl:function>
   <!--
   Whether a run of the atom asks for the capture only once and pays only

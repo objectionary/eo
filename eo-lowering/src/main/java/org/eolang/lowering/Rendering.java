@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -81,7 +82,11 @@ import org.cactoos.text.TextOf;
  * needs data and the child can reuse a value its caller computes. The
  * atom of the parent then offers that calculation as a static method, and
  * the atom of the child is rendered once more, to call this method instead
- * of holding the same arithmetic itself.</p>
+ * of holding the same arithmetic itself. A helper that has no name in EO is
+ * offered not only to its parent, but to every atom inside the same named
+ * object, since the formation right around the helper may have no atom.
+ * Such an atom calls the static method of the helper when its own protocol
+ * spells out the very same calculation.</p>
  *
  * <p>An entry that phino did not run has no protocol, so it is skipped.
  * When the stylesheet finds that an entry is a taint, this class only
@@ -135,13 +140,6 @@ import org.cactoos.text.TextOf;
  *  {@code if} when the branches return different objects. Inference
  *  names the possible results of the whole body. Once phino names the
  *  object each root reduced to, read it from that branch of the protocol.
- * @todo #10393:90min Link a recursive child to the nearest enclosing entry
- *  that has an atom, and not only to its direct parent. The helper "poly"
- *  of "number.arc-sine" is inside "series", which has no atom, so the atom
- *  of "number.arc-sine" still holds a few levels of "poly" inline, instead
- *  of calling its static method. The capture of "poly" is made of the
- *  argument of "series", so its signature has to be compared with that
- *  argument put in the place of the void.
  */
 final class Rendering implements Proc<Path> {
 
@@ -310,29 +308,26 @@ final class Rendering implements Proc<Path> {
         final Path atoms, final Path protocols, final Map<String, String> rendered,
         final Map<String, XSL> sheets, final Map<String, Collection<String>> closures
     ) throws IOException {
-        final Map<String, Collection<String>> children = new HashMap<>(0);
         final Map<String, Collection<String>> loans = new HashMap<>(0);
-        for (final String row : rendered.keySet()) {
-            final String location = row.stripTrailing().split("\t", -1)[1];
-            if (!closures.get(location).isEmpty()) {
-                children.computeIfAbsent(
-                    location.substring(0, location.lastIndexOf('.')), key -> new ArrayList<>(1)
-                ).addAll(closures.get(location));
-            }
-        }
+        final Collection<String> asked = new HashSet<>(0);
         for (final Map.Entry<String, String> row : rendered.entrySet()) {
             final String location = row.getKey().stripTrailing().split("\t", -1)[1];
-            if (children.containsKey(location)) {
+            final Collection<String> offers = new ListOf<>(
+                new Offers(location, rendered.keySet(), closures)
+            );
+            if (!offers.isEmpty()) {
                 sheets.put(
                     location, sheets.get(location).with(
                         "closures", String.format(
-                            "<closures>%s</closures>", String.join("", children.get(location))
+                            "<closures>%s</closures>", String.join("", offers)
                         )
                     )
                 );
+                final XML out = Rendering.relinked(atoms, protocols, row, sheets.get(location));
                 loans.put(
-                    location, Rendering.relinked(atoms, protocols, row, sheets.get(location))
+                    location, new ListOf<>(new Mapped<>(XML::toString, out.nodes("/rendered/lent")))
                 );
+                asked.addAll(out.xpath("/rendered/asked/@locator"));
             }
         }
         for (final Map.Entry<String, String> row : rendered.entrySet()) {
@@ -340,7 +335,11 @@ final class Rendering implements Proc<Path> {
             final Collection<String> lent = loans.getOrDefault(
                 location.substring(0, location.lastIndexOf('.')), new ListOf<>()
             );
-            if (!closures.get(location).isEmpty() && !lent.isEmpty()) {
+            if (asked.contains(location)) {
+                Rendering.relinked(
+                    atoms, protocols, row, sheets.get(location).with("asked", "true")
+                );
+            } else if (!closures.get(location).isEmpty() && !lent.isEmpty()) {
                 Rendering.relinked(
                     atoms, protocols, row, sheets.get(location).with(
                         "loans", String.format("<loans>%s</loans>", String.join("", lent))
@@ -350,7 +349,7 @@ final class Rendering implements Proc<Path> {
         }
     }
 
-    private static Collection<String> relinked(
+    private static XML relinked(
         final Path atoms, final Path protocols, final Map.Entry<String, String> row,
         final XSL sheet
     ) throws IOException {
@@ -368,7 +367,7 @@ final class Rendering implements Proc<Path> {
                 out.xpath("/rendered/atom/text()").get(0), StandardCharsets.UTF_8
             );
         }
-        return new ListOf<>(new Mapped<>(XML::toString, out.nodes("/rendered/lent")));
+        return out;
     }
 
     private void summarize(
