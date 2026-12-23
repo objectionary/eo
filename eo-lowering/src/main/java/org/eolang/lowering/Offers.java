@@ -19,8 +19,14 @@ import java.util.Map;
  * atom at all. That is why such a helper is offered to every entry that is
  * inside the same named object, and to the entry of that object. For
  * example, {@code Φ.number.sine.a🌵16-4.a🌵17-6} is offered to
- * {@code Φ.number.sine}, but not to {@code Φ.number.cosine}. No helper is
- * offered to itself. The offers come in the order of the entries.</p>
+ * {@code Φ.number.sine}, but not to {@code Φ.number.cosine}. The offers come
+ * in the order of the entries.</p>
+ *
+ * <p>Two helpers may do the same work. If each of them could call the other,
+ * their methods would call one another forever. That is why an entry that
+ * has a calculation of its own only gets the helpers that are nested deeper
+ * than it is, and those that are nested as deep as it is but come before it.
+ * This way no chain of calls comes back to where it started.</p>
  *
  * @since 0.64.0
  */
@@ -60,9 +66,11 @@ final class Offers implements Iterable<String> {
     @Override
     public Iterator<String> iterator() {
         final Collection<String> offers = new ArrayList<>(0);
+        boolean passed = false;
         for (final String line : this.lines) {
             final String helper = line.stripTrailing().split("\t", -1)[1];
-            if (this.visible(helper)) {
+            passed = passed || this.user.equals(helper);
+            if (this.visible(helper) && this.below(helper, passed)) {
                 offers.addAll(this.closures.get(helper));
             }
         }
@@ -72,9 +80,14 @@ final class Offers implements Iterable<String> {
     private boolean visible(final String helper) {
         final String parent = helper.substring(0, helper.lastIndexOf('.'));
         return this.user.equals(parent)
-            || helper.startsWith("a🌵", parent.length() + 1) && !this.user.equals(helper)
+            || helper.startsWith("a🌵", parent.length() + 1)
             && String.format("%s.", this.user).startsWith(
                 String.format("%s.", parent.replaceFirst("(\\.a🌵[^.]+)+$", ""))
             );
+    }
+
+    private boolean below(final String helper, final boolean passed) {
+        final int gap = helper.split("\\.").length - this.user.split("\\.").length;
+        return this.closures.get(this.user).isEmpty() || gap > 0 || gap == 0 && !passed;
     }
 }

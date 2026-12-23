@@ -172,32 +172,36 @@
   </xsl:function>
   <!--
   The call of the static method of the helper whose shape a symbol has, or
-  nothing. A recursive helper gives a double and takes its capture through
-  a supplier, and any other one gives bytes and takes bytes.
+  nothing. When a few helpers have that shape, the first one is called. A
+  recursive helper gives a double and takes its capture through a supplier,
+  and any other one gives bytes and takes bytes.
   -->
   <xsl:function name="eo:shaped" as="element()?">
     <xsl:param name="symbol" as="xs:string"/>
-    <xsl:for-each select="$eo:closures[shape]">
-      <xsl:variable name="shape" select="shape"/>
-      <xsl:variable name="found" select="eo:fitted(., string($shape/@root), eo:sifted($symbol), map {})"/>
-      <xsl:variable name="inputs" select="if (exists($found)) then tokenize($shape/@inputs, ' ') ! $found(.) else ()"/>
-      <xsl:choose>
-        <xsl:when test="empty($found)"/>
-        <xsl:when test="exists($shape/@capture)">
-          <helper class="{@class}" type="double">
-            <supplier type="double">
-              <xsl:sequence select="eo:value($found(string($shape/@capture)), 'double')"/>
-            </supplier>
-            <xsl:sequence select="$inputs ! eo:value(., 'double')"/>
-          </helper>
-        </xsl:when>
-        <xsl:otherwise>
-          <borrow method="{@class}.bytes" type="byte[]" asked="{@locator}">
-            <xsl:sequence select="$inputs ! eo:value(., 'byte[]')"/>
-          </borrow>
-        </xsl:otherwise>
-      </xsl:choose>
-    </xsl:for-each>
+    <xsl:variable name="calls" as="element()*">
+      <xsl:for-each select="$eo:closures[shape]">
+        <xsl:variable name="shape" select="shape"/>
+        <xsl:variable name="found" select="eo:fitted(., string($shape/@root), eo:sifted($symbol), map {})"/>
+        <xsl:variable name="inputs" select="if (exists($found)) then tokenize($shape/@inputs, ' ') ! $found(.) else ()"/>
+        <xsl:choose>
+          <xsl:when test="empty($found)"/>
+          <xsl:when test="exists($shape/@capture)">
+            <helper class="{@class}" type="double">
+              <supplier type="double">
+                <xsl:sequence select="eo:value($found(string($shape/@capture)), 'double')"/>
+              </supplier>
+              <xsl:sequence select="$inputs ! eo:value(., 'double')"/>
+            </helper>
+          </xsl:when>
+          <xsl:otherwise>
+            <borrow method="{@class}.bytes" type="byte[]" asked="{@locator}">
+              <xsl:sequence select="$inputs ! eo:value(., 'byte[]')"/>
+            </borrow>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:sequence select="$calls[1]"/>
   </xsl:function>
   <!--
   The atom whose bytes come from one static method over the bytes of its
