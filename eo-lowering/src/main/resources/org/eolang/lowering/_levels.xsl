@@ -49,11 +49,13 @@
         <xsl:for-each select="eo:dataized(@name)[eo:again(eo:record(.))][1]">
           <xsl:try>
             <xsl:variable name="next" select="eo:next(eo:computed(., 'The next level of the entry ' || $number))"/>
-            <slot name="{$slot/@name}" type="{$slot/@type}" params="">
-              <return>
-                <xsl:sequence select="if ($slot/@type = 'boolean') then eo:cast(eo:cast($next, 'Phi', 'byte[]'), 'byte[]', 'boolean') else eo:cast($next, 'Phi', $slot/@type)"/>
-              </return>
-            </slot>
+            <xsl:if test="count(($next, eo:records($next, ()))/descendant-or-self::*) gt 0">
+              <slot name="{$slot/@name}" type="{$slot/@type}" params="">
+                <return>
+                  <xsl:sequence select="if ($slot/@type = 'boolean') then eo:cast(eo:cast($next, 'Phi', 'byte[]'), 'byte[]', 'boolean') else eo:cast($next, 'Phi', $slot/@type)"/>
+                </return>
+              </slot>
+            </xsl:if>
             <xsl:catch errors="eo:taint"/>
           </xsl:try>
         </xsl:for-each>
