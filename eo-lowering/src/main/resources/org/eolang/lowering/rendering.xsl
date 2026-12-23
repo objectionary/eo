@@ -216,7 +216,7 @@
           <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on an unresolved branch on the tuple tail at ', @of))"/>
         </xsl:for-each>
         <xsl:variable name="tree" select="eo:named(eo:linked(eo:tree($reached)))"/>
-        <xsl:variable name="java" select="if (exists($tree//next)) then eo:leveling($tree) else eo:straight($tree)"/>
+        <xsl:variable name="java" select="eo:leveling($tree)"/>
         <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
           <xsl:sequence select="$java[1]/@numeric"/>
           <xsl:value-of select="$java[1]"/>
@@ -265,11 +265,15 @@
   <xsl:function name="eo:file" as="xs:string">
     <xsl:sequence select="concat(replace(eo:package(), '\.', '/'), '/', eo:class(), '.java')"/>
   </xsl:function>
-  <!-- The atom of an entry whose run comes back to it, and its closure, when it has one. -->
+  <!--
+  The atom of an entry whose run comes back to it, and its closure, when it
+  has one, or the atom of an entry whose run never does.
+  -->
   <xsl:function name="eo:leveling" as="element()+">
     <xsl:param name="tree" as="document-node()"/>
     <xsl:variable name="flat" select="eo:flat($tree)"/>
-    <xsl:sequence select="if (exists($flat)) then $flat else eo:leveled($tree)"/>
+    <xsl:variable name="level" select="if (exists($flat)) then () else eo:shallow($tree)"/>
+    <xsl:sequence select="if (exists($flat)) then $flat else if (exists($level//next)) then eo:leveled($level) else eo:straight($tree)"/>
   </xsl:function>
   <!-- The atom of an entry whose run never comes back to it, and the methods it lends or offers. -->
   <xsl:function name="eo:straight" as="element()+">

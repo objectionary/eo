@@ -17,12 +17,11 @@
   that read what the copy holds belong to the level, which keeps what they
   compute for itself. Every other slot reads nothing but the "ρ" of the
   copy, which is the same object at every level, so the atom keeps what it
-  computes once for all of them. A level holds one level only, as
-  "eo:shallow" explains, and not every level phino entered.
+  computes once for all of them. A level holds one level only, since the
+  tree is the one "eo:shallow" gives, and not every level phino entered.
   -->
   <xsl:function name="eo:leveled" as="element(java)">
-    <xsl:param name="tree" as="document-node()"/>
-    <xsl:variable name="level" select="eo:shallow($tree)"/>
+    <xsl:param name="level" as="document-node()"/>
     <xsl:variable name="placed" select="eo:placed($level, (eo:common($level), eo:costly($level)))"/>
     <xsl:variable name="own" select="eo:owned($placed)"/>
     <xsl:variable name="inner" as="document-node()">
@@ -38,7 +37,9 @@
   The tree where every symbol that is the data of the entry one level
   deeper, as "eo:dataized" tells, is dataized off a new level. phino enters
   the entry a few times before it cuts the loop, so without this the tree
-  computes all these levels in one. A symbol whose level the atom cannot
+  computes all these levels in one. The cut may stand for something inside
+  the last of these levels, such as an operand of it, and not for that
+  level itself, so the levels are found here, and not by the cut. A symbol whose level the atom cannot
   build is computed the way the protocol says.
   -->
   <xsl:function name="eo:shallow" as="document-node()">
@@ -122,7 +123,9 @@
   "eo:figure" reads the argument the cut binds to it. phino enters the
   entry a few times before it cuts the loop, so a symbol that is the data
   of the next level, as "eo:dataized" tells, is a call of the method too,
-  and the method holds one level and not every level phino entered.
+  and the method holds one level and not every level phino entered. One
+  such symbol is enough, since phino may cut the loop at an operand inside
+  a level, and then no cut comes back to the entry.
   When all a level needs from the atom is one double, the method is static
   and takes it as a "capture", so that the atom of the parent, which often
   has that double already, may call the method too, as "eo:linked" does.
@@ -134,7 +137,7 @@
     <xsl:variable name="voids" select="eo:own()"/>
     <xsl:variable name="looped" select="$tree/tree/slot[.//next]/@name ! string(.)"/>
     <xsl:variable name="cuts" select="($looped, $tree/tree/slot[@type = 'double'][not(@name = $looped)][exists(eo:dataized(@name)[eo:again(eo:record(.))])]/@name ! string(.))"/>
-    <xsl:if test="eo:steady($voids) and eo:numbered() and exists($looped) and (every $read in key('eo:reading', $looped, $tree) satisfies exists($read/parent::cast[@to = ('double', 'byte[]')])) and (every $return in $tree/tree/main//return satisfies exists($return/call[@java = 'new Data.ToPhi']/*[@type = ('double', 'byte[]')])) and empty($tree/tree/main/let)">
+    <xsl:if test="eo:steady($voids) and eo:numbered() and exists($cuts) and (every $read in key('eo:reading', $looped, $tree) satisfies exists($read/parent::cast[@to = ('double', 'byte[]')])) and (every $return in $tree/tree/main//return satisfies exists($return/call[@java = 'new Data.ToPhi']/*[@type = ('double', 'byte[]')])) and empty($tree/tree/main/let)">
       <xsl:variable name="level" select="eo:named(eo:unboxed($tree, $voids, $cuts))"/>
       <xsl:variable name="common" select="eo:common($level)"/>
       <xsl:variable name="placed" select="eo:placed($level, $common)"/>
