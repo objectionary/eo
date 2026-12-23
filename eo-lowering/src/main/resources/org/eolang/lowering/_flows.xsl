@@ -254,14 +254,15 @@
   computes them before it throws. Whether the record can be built at all
   is not asked here, since a record that cannot says so where it is built,
   and its entry is a taint either way. A record that names the fork of an
-  atom names the symbols the fork reads, and a symbol names itself.
+  atom names the symbols the fork reads, and a symbol names itself. The
+  "ρ" a record binds counts too, since "eo:declared" takes the formation
+  the record copies off it.
   -->
   <xsl:function name="eo:borne" as="xs:string*">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="sides" select="eo:sides($meta)"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
-    <xsl:variable name="binds" select="$record/*[not(@attr = 'ρ')]"/>
-    <xsl:sequence select="if (matches($meta, '^𝜎\d+$')) then $meta else if (exists($sides)) then eo:branching($sides) else (eo:path($meta) ! tokenize(., '\.')[1][. != 'Φ'] ! eo:borne(.), $record/@of ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($binds))"/>
+    <xsl:sequence select="if (matches($meta, '^𝜎\d+$')) then $meta else if (exists($sides)) then eo:branching($sides) else (eo:path($meta) ! tokenize(., '\.')[1][. != 'Φ'] ! eo:borne(.), $record/@of ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($record/*))"/>
   </xsl:function>
   <!-- The symbols the message a flow throws is built from, or nothing when it throws none. -->
   <xsl:function name="eo:bearing" as="xs:string*">
