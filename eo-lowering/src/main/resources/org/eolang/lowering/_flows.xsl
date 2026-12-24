@@ -55,7 +55,10 @@
   puts its new answer in place of the old one, so whatever recalls that name
   afterwards gets the answer of another call. A firing recalled by its
   operands gets the right one: phino works them out before it recalls, or
-  memoizes the answer right after.
+  memoizes the answer right after. An "opaque" record with "of" mints a
+  symbol, while one without it says that phino tried to evaluate a symbol
+  and got stuck. Inside a fork phino then writes ⊥ for the whole side, and
+  an atom would throw where the object goes on.
   -->
   <xsl:function name="eo:checked">
     <xsl:variable name="timeout" select="($eo:doc//timeout)[1]"/>
@@ -87,11 +90,14 @@
         </xsl:if>
       </xsl:for-each-group>
     </xsl:if>
-    <xsl:for-each-group select="$eo:doc//(minted | joined | symbolized | deferred | looped | fed | opaque)/@symbol" group-by=".">
+    <xsl:for-each-group select="$eo:doc//(minted | joined | symbolized | deferred | looped | fed | opaque[@of])/@symbol" group-by=".">
       <xsl:if test="count(current-group()) &gt; 1">
         <xsl:sequence select="eo:taint(concat('The symbol ', current-grouping-key(), ' of the entry ', $number, ' is defined ', count(current-group()), ' times, while phino mints every symbol once'))"/>
       </xsl:if>
     </xsl:for-each-group>
+    <xsl:for-each select="($eo:doc//opaque[not(@of)])[1]">
+      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' got stuck evaluating ', @symbol, ', which stands for an object nobody knows, so phino never worked out what comes after it'))"/>
+    </xsl:for-each>
     <xsl:for-each select="$eo:doc//renamed[@of = @from]">
       <xsl:variable name="renamed" select="."/>
       <xsl:if test="exists($eo:doc//recalled[@of = $renamed/@of][@as = $renamed/@as][. &gt;&gt; $renamed][empty(preceding-sibling::*)][not(following-sibling::*[1][self::memoized])])">
