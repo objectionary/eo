@@ -3,7 +3,8 @@
 ---
 # yamllint disable rule:line-length
 # The entry is `low`, whose own λ fires inside its body, but its result is a
-# bool, while a level gives a double. So the symbol stays a copy of `low`.
+# bool, while a level gives a double. So the symbol stays a copy of `low`,
+# and the atom reads the bool that copy gives.
 locator: Φ.low
 number: 2
 terse: true
@@ -19,20 +20,29 @@ eo:
       [] > gt /Q.bool
         ? > ^
         ? > b /Q.number
+  bool.eo: |
+    [@] > bool
+      [] > and /Q.bool
+        ? > ^
+        ? > x /Q.bool
   low.eo: |
     [n] > low
-      if. > @
+      and. > @
         n.gt 0
         low
           n.plus -1
-        false
   app.eo: |
     [] > app
       low 7 > used
 voids:
   - "𝜎1\t2\tv🌵n\tnumber"
 stubs:
+  - "L_bool_and\tΦ.bool.and\tΦ.bool.and\tρ:bool\tv🌵x:bool"
   - "L_low\tΦ.low\tΦ.low\tv🌵n:number"
+answers: |
+  <answers>
+    <o loc="Φ.low.φ" copies="1"><is loc="Φ.bool"/></o>
+  </answers>
 protocol: |
   <protocol>
     <dataize at="Φ.l🌵.e2">
@@ -48,33 +58,36 @@ protocol: |
         <bound meta="𝛿2·1">𝛿·1·2</bound>
         <minted symbol="𝜎2">𝜎1 00-00-00-00-00-00-00-00</minted>
       </evaluate>
-      <evaluate λ="L_fork" by="dataize" at="𝑛·0·2">
+      <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·2">
         <dataize at="𝑛·2·1">
-          <manufactured meta="𝛿·2·1">𝜎2</manufactured>
+          <manufactured meta="𝛿·2·1">𝜎1</manufactured>
         </dataize>
         <bound meta="𝛿1·2">𝛿·2·1</bound>
-        <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·3">
-          <dataize at="𝑛·3·1">
-            <manufactured meta="𝛿·3·1">𝜎1</manufactured>
-          </dataize>
-          <bound meta="𝛿1·3">𝛿·3·1</bound>
-          <dataize at="𝑛·3·2">
-            <dataized meta="𝛿·3·2" number="-1.0">BF-F0-00-00-00-00-00-00</dataized>
-          </dataize>
-          <bound meta="𝛿2·3">𝛿·3·2</bound>
-          <minted symbol="𝜎3">𝜎1 BF-F0-00-00-00-00-00-00</minted>
-        </evaluate>
-        <evaluate λ="L_low" by="dataize" at="𝑛·0·4">
-          <dataize at="𝑛·4·1">
-            <manufactured meta="𝛿·4·1">𝜎3</manufactured>
-          </dataize>
-          <bound meta="𝛿1·4">𝛿·4·1</bound>
-          <minted symbol="𝜎4">𝜎3</minted>
-        </evaluate>
-        <symbolized symbol="𝜎5">00-</symbolized>
-        <joined symbol="𝜎6" on="𝛿1·2" left="𝜎4" right="𝜎5"/>
+        <dataize at="𝑛·2·2">
+          <dataized meta="𝛿·2·2" number="-1.0">BF-F0-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·2">𝛿·2·2</bound>
+        <minted symbol="𝜎3">𝜎1 BF-F0-00-00-00-00-00-00</minted>
       </evaluate>
-      <manufactured meta="𝛿·0·1">𝜎6</manufactured>
+      <evaluate λ="L_low" by="dataize" at="𝑛·0·3">
+        <dataize at="𝑛·3·1">
+          <manufactured meta="𝛿·3·1">𝜎3</manufactured>
+        </dataize>
+        <bound meta="𝛿1·3">𝛿·3·1</bound>
+        <minted symbol="𝜎4">𝜎3</minted>
+      </evaluate>
+      <evaluate λ="L_bool_and" by="dataize" at="𝑛·0·4">
+        <dataize at="𝑛·4·1">
+          <manufactured meta="𝛿·4·1">𝜎2</manufactured>
+        </dataize>
+        <bound meta="𝛿1·4">𝛿·4·1</bound>
+        <dataize at="𝑛·4·2">
+          <manufactured meta="𝛿·4·2">𝜎4</manufactured>
+        </dataize>
+        <bound meta="𝛿2·4">𝛿·4·2</bound>
+        <minted symbol="𝜎5">𝜎2 𝜎4</minted>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎5</manufactured>
     </dataize>
     <msec>1</msec>
     <firings>1</firings>
@@ -91,7 +104,7 @@ java: |
     }
     @Override
     public Phi lambda() {
-      return new Data.ToPhi(this.𝜎6()[0] == -1);
+      return new Data.ToPhi(new BytesOf(this.𝜎1()).asNumber() > 0.0d && this.𝜎4()[0] == -1);
     }
     private byte[] 𝜎1;
     private byte[] 𝜎1() {
@@ -116,15 +129,5 @@ java: |
         return this.𝜎4;
       }
       return this.𝜎4 = new Dataized(new PhApplication(Phi.Φ.take("low"), new Bind("n", new PhLazy(() -> new Data.ToPhi(this.𝜎3()))))).take();
-    }
-    private byte[] 𝜎6;
-    private byte[] 𝜎6() {
-      if (this.𝜎6 != null) {
-        return this.𝜎6;
-      }
-      if (new BytesOf(this.𝜎1()).asNumber() > 0.0d) {
-        return this.𝜎6 = this.𝜎4();
-      }
-      return this.𝜎6 = new byte[] {(byte) 0x00};
     }
   }
