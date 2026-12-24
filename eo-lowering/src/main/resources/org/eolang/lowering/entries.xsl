@@ -25,7 +25,7 @@
   and that order is fixed by the caller, so the three files written here come
   out the same on every run.
   A void is filled with a symbol, a "λ" nobody answers, wrapped in the carrier
-  the void holds. It is wrapped and never planted bare, because a formation
+  the void holds. It is normally wrapped, because a formation
   holding nothing but a "λ" carries no attribute at all, and the body of the
   formation is going to dispatch on its inputs. So a number arrives as the
   formation of "number" with the symbol where its bytes would be, and every
@@ -38,7 +38,9 @@
   terminations and the unknowns left out, it names one
   object and nothing else. When it names more, and the least object of the
   row, the one every object bound there decorates, is bytes, a string, a
-  number or a tuple, the void holds that object. Otherwise, the void is
+  number or a tuple, the void holds that object. When the least is "[]",
+  the symbol stands alone in a formation with no attributes. It lets the
+  renderer detect a dataization that inference ruled out. Otherwise, the void is
   assumed to hold the carrier the most copies bind there, if one of them
   does, and nothing
   when no carrier is named or two of them tie. EO has no types, so a few
@@ -209,7 +211,7 @@
   What the named void of the formation with this locator holds, declared,
   the formation a declared "ρ" is written in, the one object the answers
   name, the least object of the void when it is "bytes", "string", "number"
-  or "tuple", since every object bound there can be seen as that object, or
+  or "tuple" or the empty formation "[]", or
   the carrier the most copies bind there, with the trailing "?" of a maybe-⊥
   annotation dropped, or an empty string where the tables say nothing.
   -->
@@ -218,7 +220,8 @@
     <xsl:param name="name" as="xs:string"/>
     <xsl:variable name="void" as="element(attr)?" select="key('eo:type', $loc, $eo:facts)[1]/attr[@name = $name][@void = 'true'][1]"/>
     <xsl:variable name="row" as="element()*" select="key('eo:row', concat($loc, '.', $name), $eo:answers)"/>
-    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else (eo:one(eo:labels($row)), $row/least/@loc[. = ('Φ.bytes', 'Φ.string', 'Φ.number', 'Φ.tuple')], eo:most($row)))[1]), '\?$', '')"/>
+    <xsl:variable name="least" select="$row/least/@loc[. = ('Φ.bytes', 'Φ.string', 'Φ.number', 'Φ.tuple', '[]')]"/>
+    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else (eo:one(eo:labels($row)), $least, eo:most($row)))[1]), '\?$', '')"/>
   </xsl:function>
   <!--
   The object of the carrier the most copies bind at the place of this row,
@@ -387,7 +390,7 @@
               <o name="φ" base="ξ.result🌵"/>
               <sym name="result🌵" carrier="attribute" path="{$returned}"/>
             </xsl:when>
-            <xsl:when test="empty(($unused, $partial, $args/plant[@carrier = ('callable', 'structure')], $args//plant[@carrier = 'unused'])) and not(eo:stubbed(.)) and eo:projected($body, $held)">
+            <xsl:when test="empty(($unused, $partial, $args/plant[@carrier = ('callable', 'structure')], $args//plant[@carrier = ('unused', 'empty')])) and not(eo:stubbed(.)) and eo:projected($body, $held)">
               <xsl:variable name="project" as="element(o)">
                 <xsl:apply-templates select="$body" mode="eo:project"/>
               </xsl:variable>
@@ -581,7 +584,7 @@
       </o>
     </o>
   </xsl:template>
-  <xsl:template match="plant[@carrier = ('object', 'unused')]" mode="eo:xmir">
+  <xsl:template match="plant[@carrier = ('object', 'unused', 'empty')]" mode="eo:xmir">
     <xsl:param name="as" as="xs:string"/>
     <o as="{$as}">
       <o name="λ">

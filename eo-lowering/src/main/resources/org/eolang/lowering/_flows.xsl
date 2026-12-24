@@ -17,6 +17,14 @@
   Any other mention means the trace can observe the mock.
   -->
   <xsl:function name="eo:unobserved" as="empty-sequence()">
+    <!-- A copy can pass [] on. Only a manufactured datum contradicts inference. -->
+    <xsl:variable name="empty" select="map:keys($eo:voids)[$eo:voids(.)[2] = 'empty']"/>
+    <xsl:if test="exists($empty)">
+      <xsl:for-each select="($eo:run//manufactured[normalize-space(.) = $empty])[1]">
+        <xsl:variable name="path" select="$eo:voids(normalize-space(.))[1]"/>
+        <xsl:sequence select="error(QName('https://www.eolang.org', 'eo:empty'), concat('The entry ', $number, ' dataizes ', $path, ' whose inferred least is []'))"/>
+      </xsl:for-each>
+    </xsl:if>
     <xsl:for-each select="map:keys($eo:voids)[$eo:voids(.)[2] = 'unused']">
       <xsl:variable name="symbol" select="."/>
       <xsl:variable name="path" select="$eo:voids($symbol)[1]"/>
