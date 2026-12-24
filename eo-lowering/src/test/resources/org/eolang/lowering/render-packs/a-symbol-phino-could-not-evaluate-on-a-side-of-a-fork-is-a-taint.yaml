@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The right side of the "if" calls the object again, and phino works out the
+# argument of that call before it cuts the loop. The argument comes to the
+# bare symbol 𝜎3, which the first "opaque" mints. Then phino tries to evaluate
+# 𝜎3 and gets stuck, as the second "opaque" says, and writes ⊥ for the whole
+# side (objectionary/phino#2670). The object goes on there, so an atom that
+# throws on that side would be wrong, and the entry stays in EO.
+locator: Φ.app
+number: 1
+eo:
+  app.eo: |
+    [flag task] > app
+      flag.if > @
+        5
+        app flag task.next
+voids:
+  - "𝜎1\t1\tv🌵flag\tbool"
+  - "𝜎2\t1\tv🌵task\tattribute"
+answers: |
+  <answers>
+    <o loc="Φ.app.φ"><is loc="Φ.number"/></o>
+  </answers>
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <evaluate λ="L_fork" by="dataize" at="Φ.l🌵.e1.φ">
+        <dataize at="ξ.on🌵">
+          <manufactured meta="𝛿·1·1">𝜎1</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <morph at="ξ.left🌵">
+          <morphed meta="𝑛·1·1">5</morphed>
+        </morph>
+        <bound meta="𝑛1·1">𝑛·1·1</bound>
+        <symbolized symbol="𝜎4" number="5">40-14-00-00-00-00-00-00</symbolized>
+        <morph at="𝑛·1·2.v🌵task">
+          <opaque symbol="𝜎3" of="𝜎2.next"/>
+          <morphed meta="𝑛·1·3">𝜎3</morphed>
+        </morph>
+        <opaque symbol="𝜎3" by="evaluate">𝜎3</opaque>
+        <bound meta="𝑛6·1">⊥</bound>
+        <joined symbol="𝜎6" on="𝛿1·1" left="𝜎4" right="𝜎5" terminator="𝜎5"/>
+        <applied meta="𝑒·1·1" of="Φ.bytes"><symbol attr="φ">𝜎6</symbol></applied>
+        <formed meta="𝑒·1·2" of="Φ.number"><meta attr="φ">𝑒·1·1</meta></formed>
+        <answered meta="𝑛·1·4">𝑒·1·2</answered>
+      </evaluate>
+      <boxed meta="𝑛·0·1">𝑛·1·4.φ</boxed>
+      <normalized meta="𝑛·0·2" of="𝑛·0·1">𝑒·1·1</normalized>
+      <manufactured meta="𝛿·0·1">𝜎6</manufactured>
+    </dataize>
+    <msec>5</msec>
+    <firings>1</firings>
+    <fps>200</fps>
+  </protocol>
