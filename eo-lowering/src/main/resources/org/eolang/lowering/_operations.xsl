@@ -115,9 +115,9 @@
   over its condition, as "eo:spelled-out" writes it.
   -->
   <xsl:function name="eo:fold" as="element()?">
-    <xsl:variable name="lambda" select="(if (unparsed-text-available($stubs)) then unparsed-text-lines($stubs) else ())[tokenize(., '&#9;')[2] = $locator] ! tokenize(., '&#9;')[1]"/>
+    <xsl:variable name="lambda" select="eo:own-lambda()"/>
     <xsl:variable name="operands" select="$lambda ! subsequence($eo:stubs(.), 2)"/>
-    <xsl:variable name="root" select="if (count($lambda) = 1 and empty($eo:operations[@λ = $lambda][empty(@proven)]) and map:size($eo:nodes) = 0 and empty(eo:thrown($eo:run))) then eo:root($eo:run) else ()"/>
+    <xsl:variable name="root" select="if (exists($lambda) and empty($eo:operations[@λ = $lambda][empty(@proven)]) and map:size($eo:nodes) = 0 and empty(eo:thrown($eo:run))) then eo:root($eo:run) else ()"/>
     <xsl:variable name="type" select="$root[not(eo:constant(.))] ! eo:folding-as(.)"/>
     <xsl:variable name="body" select="$type ! eo:spelled-out($root, ., $operands)"/>
     <xsl:if test="exists($body)">

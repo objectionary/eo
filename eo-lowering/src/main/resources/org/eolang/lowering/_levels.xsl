@@ -22,8 +22,8 @@
   -->
   <xsl:function name="eo:leveled" as="element(java)">
     <xsl:param name="level" as="document-node()"/>
-    <xsl:variable name="placed" select="eo:placed($level, (eo:common($level), eo:costly($level)))"/>
-    <xsl:variable name="own" select="eo:owned($placed)"/>
+    <xsl:variable name="placed" select="eo:placed($level, (eo:common($level, 'ρ'), eo:costly($level)))"/>
+    <xsl:variable name="own" select="eo:owned($placed, 'ρ')"/>
     <xsl:variable name="inner" as="document-node()">
       <xsl:apply-templates select="$placed" mode="eo:inner">
         <xsl:with-param name="own" select="$own" tunnel="yes"/>
@@ -78,18 +78,21 @@
       <xsl:sequence select="@*"/>
     </read>
   </xsl:template>
-  <!-- Whether the entry is read only to take its "ρ", which is the same at every level. -->
+  <!-- Whether the entry is read only to take one of the attributes that are the same at every level, such as its "ρ". -->
   <xsl:function name="eo:unchanging" as="xs:boolean">
     <xsl:param name="self" as="element(self)"/>
-    <xsl:sequence select="exists($self/parent::take[@name = 'ρ'])"/>
+    <xsl:param name="kept" as="xs:string*"/>
+    <xsl:sequence select="exists($self/parent::take[@name = $kept])"/>
   </xsl:function>
   <!--
   The slots that vary between levels: the ones that read the copy of the
-  entry, or a double of a level, and every slot that reads one of them.
+  entry, for more than the attributes that are the same at every level, or
+  a double of a level, and every slot that reads one of them.
   -->
   <xsl:function name="eo:owned" as="xs:string*">
     <xsl:param name="tree" as="document-node()"/>
-    <xsl:sequence select="eo:spread($tree, (), $tree/tree/slot[.//self[not(eo:unchanging(.))] or .//local[@void] or .//next]/@name ! string(.))"/>
+    <xsl:param name="kept" as="xs:string*"/>
+    <xsl:sequence select="eo:spread($tree, (), $tree/tree/slot[.//self[not(eo:unchanging(., $kept))] or .//local[@void] or .//next]/@name ! string(.))"/>
   </xsl:function>
   <xsl:function name="eo:spread" as="xs:string*">
     <xsl:param name="tree" as="document-node()"/>
@@ -107,7 +110,8 @@
   -->
   <xsl:function name="eo:common" as="xs:string*">
     <xsl:param name="tree" as="document-node()"/>
-    <xsl:variable name="own" select="eo:owned($tree)"/>
+    <xsl:param name="kept" as="xs:string*"/>
+    <xsl:variable name="own" select="eo:owned($tree, $kept)"/>
     <xsl:variable name="marked" select="eo:planting(($tree/tree/main, $tree/tree/slot ! eo:marked(., ())))"/>
     <xsl:sequence select="$marked/tree/slot[not(@name = $own)][exists(key('eo:reading', @name, $marked)/(ancestor::main | ancestor::slot[@name = $own]))][not(eo:pure(.))]/@name ! string(.)"/>
   </xsl:function>
@@ -137,17 +141,34 @@
     <xsl:variable name="voids" select="eo:own()"/>
     <xsl:variable name="looped" select="$tree/tree/slot[.//next]/@name ! string(.)"/>
     <xsl:variable name="cuts" select="($looped, $tree/tree/slot[@type = 'double'][not(@name = $looped)][exists(eo:dataized(@name)[eo:again(eo:record(.))])]/@name ! string(.))"/>
-    <xsl:if test="eo:steady($voids) and eo:numbered() and exists($cuts) and (every $read in key('eo:reading', $looped, $tree) satisfies exists($read/parent::cast[@to = ('double', 'byte[]')])) and (every $return in $tree/tree/main//return satisfies exists($return/call[@java = 'new Data.ToPhi']/*[@type = ('double', 'byte[]')])) and empty($tree/tree/main/let)">
-      <xsl:variable name="level" select="eo:named(eo:unboxed($tree, $voids, $cuts))"/>
-      <xsl:variable name="common" select="eo:common($level)"/>
+    <xsl:if test="eo:steady($voids) and exists($cuts) and (every $read in key('eo:reading', $looped, $tree) satisfies exists($read/parent::cast[@to = ('double', 'byte[]')])) and eo:doubling($tree)">
+      <xsl:variable name="level" select="eo:named(eo:unboxed($tree, $voids, $cuts ! eo:following(., eo:passing(., $voids))))"/>
+      <xsl:variable name="common" select="eo:common($level, 'ρ')"/>
       <xsl:variable name="placed" select="eo:placed($level, $common)"/>
-      <xsl:if test="empty($placed//self[not(eo:unchanging(.))]) and empty(eo:owned($placed))">
+      <xsl:if test="empty($placed//self[not(eo:unchanging(., 'ρ'))]) and empty(eo:owned($placed, 'ρ'))">
         <xsl:variable name="capture" select="$placed/tree/main//read"/>
         <xsl:variable name="signature" select="$placed/tree/slot[@name = $capture/@of][count(distinct-values($capture/@of)) = 1][@type = 'double' or (every $read in $capture satisfies exists($read/parent::cast[@from = 'byte[]'][@to = 'double']))][count($voids) = 1][empty($placed/tree/main//(take | self))] ! eo:signature(@name, 'ρ.')"/>
         <xsl:variable name="args" select="$voids ! eo:cast(eo:object(.), 'Phi', 'double')"/>
         <xsl:sequence select="if (exists($signature)) then eo:captured($level, $placed, $common, $signature, $voids, $args, $cuts) else eo:recurring($placed, $voids, $args)"/>
       </xsl:if>
     </xsl:if>
+  </xsl:function>
+  <!-- Whether every flow returns a number the atom computes, and the atom keeps no record of a call. -->
+  <xsl:function name="eo:doubling" as="xs:boolean">
+    <xsl:param name="tree" as="document-node()"/>
+    <xsl:sequence select="eo:numbered() and (every $return in $tree/tree/main//return satisfies exists($return/call[@java = 'new Data.ToPhi']/*[@type = ('double', 'byte[]')])) and empty($tree/tree/main/let)"/>
+  </xsl:function>
+  <!-- The slot of a symbol that is the double the next level gives for these doubles. -->
+  <xsl:function name="eo:following" as="element(slot)">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:param name="args" as="element()*"/>
+    <slot name="{$symbol}" type="double" params="">
+      <return>
+        <next static="true" type="double">
+          <xsl:sequence select="$args"/>
+        </next>
+      </return>
+    </slot>
   </xsl:function>
   <!-- The atom whose levels are calls of one private method over doubles. -->
   <xsl:function name="eo:recurring" as="element(java)">
@@ -275,28 +296,18 @@
   <!--
   The tree of a level that holds its voids as doubles, named after their
   symbols, and gives its data back as a double. A void dataized is that
-  double, a cut dataized is the double the next level gives, and what the
-  main returns is a double and not an object.
+  double, a cut dataized is the double the next level gives, as its slot
+  here computes it, and what the main returns is a double and not an
+  object.
   -->
   <xsl:function name="eo:unboxed" as="document-node()">
     <xsl:param name="tree" as="document-node()"/>
     <xsl:param name="voids" as="xs:string*"/>
-    <xsl:param name="cuts" as="xs:string*"/>
-    <xsl:variable name="fresh" as="element(slot)*">
-      <xsl:for-each select="$cuts">
-        <slot name="{.}" type="double" params="">
-          <return>
-            <next static="true" type="double">
-              <xsl:sequence select="eo:passing(., $voids)"/>
-            </next>
-          </return>
-        </slot>
-      </xsl:for-each>
-    </xsl:variable>
-    <xsl:variable name="whole" select="eo:planting(($tree/tree/main, $tree/tree/slot[not(@name = $cuts)], $fresh, eo:records($fresh, $tree/tree/slot/@name ! string(.))))"/>
+    <xsl:param name="cuts" as="element(slot)*"/>
+    <xsl:variable name="whole" select="eo:planting(($tree/tree/main, $tree/tree/slot[not(@name = $cuts/@name)], $cuts, eo:records($cuts, $tree/tree/slot/@name ! string(.))))"/>
     <xsl:apply-templates select="$whole" mode="eo:unboxed">
       <xsl:with-param name="voids" select="$voids" tunnel="yes"/>
-      <xsl:with-param name="cuts" select="$cuts" tunnel="yes"/>
+      <xsl:with-param name="cuts" select="$cuts/@name ! string(.)" tunnel="yes"/>
       <xsl:with-param name="bare" select="true()" tunnel="yes"/>
     </xsl:apply-templates>
   </xsl:function>
@@ -312,7 +323,11 @@
   </xsl:template>
   <xsl:template match="read" mode="eo:unboxed">
     <xsl:param name="voids" as="xs:string*" tunnel="yes"/>
-    <xsl:sequence select="if (@of = $voids) then eo:cast(eo:void-of(@of), 'double', 'byte[]') else ."/>
+    <xsl:param name="cuts" as="xs:string*" tunnel="yes"/>
+    <xsl:variable name="cut" as="element(read)">
+      <read of="{@of}" type="double" params=""/>
+    </xsl:variable>
+    <xsl:sequence select="if (@of = $voids) then eo:cast(eo:void-of(@of), 'double', 'byte[]') else if (@of = $cuts) then eo:cast($cut, 'double', @type) else ."/>
   </xsl:template>
   <xsl:template match="cast" mode="eo:unboxed">
     <xsl:param name="voids" as="xs:string*" tunnel="yes"/>

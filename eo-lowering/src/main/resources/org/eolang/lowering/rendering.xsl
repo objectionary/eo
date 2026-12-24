@@ -67,7 +67,8 @@
   The tree goes through a few stylesheets, one concern each, before any Java
   is written. "_names.xsl" takes out the slots that only rename a value,
   "_levels.xsl" and "_helpers.xsl" turn a loop phino cut into a Java method
-  that calls itself, "_lending.xsl" lets that method take what the atom of
+  that calls itself, "_repeats.xsl" does the same with a stub that fires
+  inside its own formation, "_lending.xsl" lets that method take what the atom of
   the parent computes already, "_shapes.xsl" finds the work of a nameless
   helper in the atom of another entry and calls the helper there, "_placing.xsl" decides which slot is a local variable,
   which is a private method, and which stands right where it is read,
@@ -95,6 +96,7 @@
   <xsl:include href="/org/eolang/lowering/_signs.xsl"/>
   <xsl:include href="/org/eolang/lowering/_placing.xsl"/>
   <xsl:include href="/org/eolang/lowering/_levels.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_repeats.xsl"/>
   <xsl:include href="/org/eolang/lowering/_helpers.xsl"/>
   <xsl:include href="/org/eolang/lowering/_lending.xsl"/>
   <xsl:include href="/org/eolang/lowering/_shapes.xsl"/>
@@ -271,7 +273,8 @@
   -->
   <xsl:function name="eo:leveling" as="element()+">
     <xsl:param name="tree" as="document-node()"/>
-    <xsl:variable name="flat" select="eo:flat($tree)"/>
+    <xsl:variable name="repeating" select="eo:repeating($tree)"/>
+    <xsl:variable name="flat" select="if (exists($repeating)) then $repeating else eo:flat($tree)"/>
     <xsl:variable name="level" select="if (exists($flat)) then () else eo:shallow($tree)"/>
     <xsl:sequence select="if (exists($flat)) then $flat else if (exists($level//next)) then eo:leveled($level) else eo:straight($tree)"/>
   </xsl:function>
