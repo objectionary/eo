@@ -819,6 +819,32 @@ final class RenderingTest {
     }
 
     @Test
+    void rejectsDataizationOfAnEmptyLeast(@Mktmp final Path temp) throws IOException {
+        final Path inputs = Files.writeString(
+            temp.resolve("voids.tsv"), "𝜎1\t1\tv🌵item\tempty\n", StandardCharsets.UTF_8
+        );
+        final String sheet = "/org/eolang/lowering/rendering.xsl";
+        final XMLDocument protocol = new XMLDocument(
+            String.join(
+                "", "<protocol><dataize at='Φ.l🌵.e1'><dataize at='ξ.v🌵item'>",
+                "<manufactured meta='𝛿·1·1'>𝜎1</manufactured>",
+                "</dataize></dataize></protocol>"
+            )
+        );
+        MatcherAssert.assertThat(
+            "the failure must name the dataized input and its empty least",
+            Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new XSLDocument(Rendering.class.getResource(sheet), sheet)
+                    .with(new Hrefs()).with("number", "1")
+                    .with("voids", inputs.toUri().toString()).transform(protocol),
+                "dataizing a mock that inference says is empty must fail"
+            ).getMessage(),
+            Matchers.containsString("dataizes v🌵item whose inferred least is []")
+        );
+    }
+
+    @Test
     void failsNamingTheHomeWithoutProtocols(@Mktmp final Path temp) throws IOException {
         Files.write(
             Files.createDirectories(temp).resolve("entries.tsv"),
