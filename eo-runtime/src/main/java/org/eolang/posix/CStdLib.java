@@ -11,9 +11,11 @@ import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
 import com.sun.jna.Structure;
 import com.sun.jna.ptr.IntByReference;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * C standard library with unix syscalls.
@@ -355,28 +357,23 @@ public interface CStdLib extends Library {
     String strerror(int errno);
 
     private static CStdLib load() {
-        final CStdLib result;
+        final Map<String, Object> options = new HashMap<>();
+        options.put(Library.OPTION_STRING_ENCODING, StandardCharsets.UTF_8.name());
         if (Platform.isMac() && !Platform.isARM()) {
-            result = Native.load(
-                "c",
-                CStdLib.class,
-                Collections.singletonMap(
-                    Library.OPTION_FUNCTION_MAPPER,
-                    (FunctionMapper) (lib, method) -> {
-                        final String name = method.getName();
-                        final String mapped;
-                        if (CStdLib.INODE64.contains(name)) {
-                            mapped = String.format("%s$INODE64", name);
-                        } else {
-                            mapped = name;
-                        }
-                        return mapped;
+            options.put(
+                Library.OPTION_FUNCTION_MAPPER,
+                (FunctionMapper) (lib, method) -> {
+                    final String name = method.getName();
+                    final String mapped;
+                    if (CStdLib.INODE64.contains(name)) {
+                        mapped = String.format("%s$INODE64", name);
+                    } else {
+                        mapped = name;
                     }
-                )
+                    return mapped;
+                }
             );
-        } else {
-            result = Native.load("c", CStdLib.class);
         }
-        return result;
+        return Native.load("c", CStdLib.class, options);
     }
 }
