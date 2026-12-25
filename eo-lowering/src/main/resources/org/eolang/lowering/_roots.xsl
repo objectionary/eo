@@ -16,6 +16,9 @@
   or came down to a constant. A flow that did none of these is a taint.
   A symbol planted for a local attribute stands for the entire object,
   so returning it preserves every attribute that bare data would lose.
+  When the body is a copy of an object the world declares, the root is only
+  what this copy decorates, so an atom that cannot build the copy around
+  the root is a taint too.
   -->
   <xsl:function name="eo:root" as="xs:string?">
     <xsl:param name="leaf" as="element()"/>
@@ -26,6 +29,9 @@
         <xsl:variable name="bare" select="if (map:contains($eo:voids, $symbol)) then $eo:voids($symbol)[2] != 'attribute' and not($eo:identity = concat('ξ.', $eo:voids($symbol)[1])) and exists(eo:returns($locator)) else not(eo:type($symbol) = 'Phi')"/>
         <xsl:if test="not(eo:constant($symbol)) and empty($eo:around) and $bare">
           <xsl:sequence select="eo:bare($symbol)"/>
+        </xsl:if>
+        <xsl:if test="exists($eo:applied) and empty($eo:around) and eo:type($symbol) = 'Phi'">
+          <xsl:sequence select="eo:taint(concat('The root ', $symbol, ' of the entry ', $number, ' is what a copy of ', $eo:applied/@of, ' decorates, and returning it alone would lose that copy'))"/>
         </xsl:if>
         <xsl:sequence select="$symbol"/>
       </xsl:when>

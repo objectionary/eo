@@ -36,7 +36,10 @@
   objects, so the record is built as any other one. A record that spells
   out a copy of a formation of the world, as "eo:prototype" finds it,
   is that formation with its voids bound, as "eo:application" builds
-  it. Anything else names an object this stage cannot build,
+  it. A callback the entry takes and never calls is passed on as it is. A
+  record that spells out what a λ answered, which no object of the world
+  declares, is the object phino fired that λ of, as "eo:fired" finds it.
+  Anything else names an object this stage cannot build,
   since it never parses a phi-expression, so its entry is a taint, whose
   reason opens with the subject, the object that is being built.
   -->
@@ -57,11 +60,17 @@
       <xsl:when test="exists($record) and eo:entry(string($record/@meta))">
         <xsl:sequence select="$eo:self"/>
       </xsl:when>
+      <xsl:when test="exists(eo:callable-input($record)) and exists($binds) and empty($binds[not(self::void)])">
+        <xsl:sequence select="eo:object(eo:callable-input($record))"/>
+      </xsl:when>
       <xsl:when test="exists(eo:callable-input($record))">
         <xsl:sequence select="eo:callable-application($record, $prefix)"/>
       </xsl:when>
       <xsl:when test="empty($record)">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of ', $meta, ', which no record of the protocol spells out, so the atom cannot build it'))"/>
+      </xsl:when>
+      <xsl:when test="empty($record/@of) and empty(eo:prototype($record)) and eo:fired($meta) != ''">
+        <xsl:sequence select="eo:computed(eo:fired($meta), $prefix)"/>
       </xsl:when>
       <xsl:when test="empty($record/@of) and empty(eo:prototype($record))">
         <xsl:sequence select="eo:taint(concat($prefix, ' is built of the formation ', $meta, ', which no object of the world declares, so the atom cannot build it'))"/>
@@ -118,8 +127,63 @@
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
     <xsl:variable name="object" select="if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared($record, $prefix)"/>
-    <xsl:variable name="args" select="eo:binds($record)[exists($record/@of) or starts-with(@attr, 'v🌵')]"/>
+    <xsl:variable name="args" select="eo:binds($record)[exists($record/@of) or starts-with(@attr, 'v🌵')][not(@attr = 'φ' and eo:bodied($record))]"/>
     <xsl:sequence select="if (empty($args)) then $object else if (count($args) = 1) then eo:calling('new PhApplication', ($object, eo:quoted(eo:unveiled($args/@attr)), eo:bound($args, $prefix))) else eo:calling('new PhApplication', ($object, $args ! eo:calling('new Bind', (eo:quoted(eo:unveiled(@attr)), eo:bound(., $prefix)))))"/>
+  </xsl:function>
+  <!--
+  Whether a record binds to "φ" the very body the formation it copies
+  declares, which is then no argument, since the formation computes it
+  itself. phino spells such a body out when it joins the bytes two copies
+  of the formation hold in it. phino may also name a formation after
+  another one that differs from it only in the body, so the two bodies are
+  compared.
+  -->
+  <xsl:function name="eo:bodied" as="xs:boolean">
+    <xsl:param name="record" as="element()?"/>
+    <xsl:variable name="body" select="$record[self::formed][@of]/meta[@attr = 'φ'] ! normalize-space(.)"/>
+    <xsl:variable name="declared" select="if (exists($body)) then eo:formation(eo:origin(string($record/@of)))/o[@name = 'φ'][not(@base = '∅')] else ()"/>
+    <xsl:sequence select="exists($declared) and eo:written($body) = eo:declaration($declared)"/>
+  </xsl:function>
+  <!-- An object of the world as one line, with its arguments in the order of their names. -->
+  <xsl:function name="eo:declaration" as="xs:string">
+    <xsl:param name="object" as="element(o)"/>
+    <xsl:variable name="base" select="string($object/@base)"/>
+    <xsl:variable name="head" select="if (starts-with($base, '.')) then concat($object/o[1] ! eo:declaration(.), $base) else if ($base != '') then replace($base, '^ξ\.', '') else if (empty($object/o)) then upper-case(normalize-space($object)) else concat('⟦', $object/@loc, '⟧')"/>
+    <xsl:sequence select="eo:sentence($head, $object[$base != '']/o[@as] ! concat(@as, '=', eo:declaration(.)))"/>
+  </xsl:function>
+  <!--
+  An object of the protocol as one line, the way "eo:declaration" writes
+  one of the world. A symbol phino made of bytes is those bytes, and so is
+  one with these bytes on one side and a terminator on the other.
+  -->
+  <xsl:function name="eo:written" as="xs:string">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
+    <xsl:variable name="record" select="if ($head = 'Φ') then () else eo:spelling($head)"/>
+    <xsl:variable name="joined" select="key('eo:joined', $head, $eo:doc)[1][@terminator]"/>
+    <xsl:variable name="spelled" as="xs:string">
+      <xsl:choose>
+        <xsl:when test="exists($record/@of)">
+          <xsl:sequence select="eo:sentence(eo:written(string($record/@of)), $record/* ! concat(@attr, '=', if (self::datum) then upper-case(normalize-space(.)) else eo:written(normalize-space(.))))"/>
+        </xsl:when>
+        <xsl:when test="exists($joined)">
+          <xsl:sequence select="string-join(($joined/@left, $joined/@right)[not(. = $joined/@terminator)] ! eo:written(.))"/>
+        </xsl:when>
+        <xsl:when test="starts-with($head, '𝜎') and eo:constant($head)">
+          <xsl:sequence select="upper-case(eo:bytes($head))"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:sequence select="$head"/>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:sequence select="concat($spelled, substring($path, string-length($head) + 1))"/>
+  </xsl:function>
+  <!-- An object with its arguments in brackets, or alone when it has none. -->
+  <xsl:function name="eo:sentence" as="xs:string">
+    <xsl:param name="object" as="xs:string"/>
+    <xsl:param name="args" as="xs:string*"/>
+    <xsl:sequence select="if (empty($args)) then $object else concat($object, '(', string-join(sort($args), ', '), ')')"/>
   </xsl:function>
   <!-- The application reads the actual void and keeps the original arguments lazy. -->
   <xsl:function name="eo:callable-application" as="element()">
