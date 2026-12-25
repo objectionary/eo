@@ -115,6 +115,8 @@
   Next to the entries stands "throw", which every "T" of the copies is a
   copy of by now. Its λ is in no table of operations, so the calculus
   stops there, with the message the copy was given still in its protocol.
+  The "unset" beside it holds one more such formation for every void the
+  pruning gave a terminator to, under the name of that void.
   -->
   <xsl:output encoding="UTF-8" method="xml"/>
   <!--
@@ -147,6 +149,8 @@
   <xsl:variable name="eo:reasons" as="xs:string*" select="for $s in $eo:sources return document($s)//o[eo:formation(.)]/eo:reason(.)[. != '']"/>
   <!-- The λ of every formation that may have a stub, so that a λ two of them ask for is given to neither. -->
   <xsl:variable name="eo:lambdas" as="xs:string*" select="$eo:formations ! eo:lambda(.)"/>
+  <!-- The name of every void the pruning gave a terminator to, once. -->
+  <xsl:variable name="eo:unset" as="xs:string*" select="sort(distinct-values($eo:sources ! document(.)//o/@base[starts-with(., 'Φ.l🌵.unset.')] ! substring-after(., 'Φ.l🌵.unset.')))"/>
   <xsl:variable name="eo:declared-lambdas" as="xs:string*" select="distinct-values(($eo:lambdas, $eo:sources ! document(.)//o[@name = 'λ']/normalize-space(.)))"/>
   <!--
   Whether this object is a formation: it copies nothing and it is not data
@@ -294,16 +298,24 @@
     <xsl:param name="carrier" as="xs:string"/>
     <xsl:sequence select="map {'number': 'Φ.number( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'string': 'Φ.string( φ ↦ Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ ) )', 'bytes': 'Φ.bytes( φ ↦ ⟦ λ ⤍ 𝜎 ⟧ )', 'bool': '⟦ φ ↦ Φ.bool( v🌵fork ↦ ⟦ λ ⤍ L_fork, v🌵left ↦ ∅, v🌵right ↦ ∅, site🌵 ↦ ∅, on🌵 ↦ ⟦ λ ⤍ 𝜎 ⟧, left🌵 ↦ ξ.v🌵left, right🌵 ↦ ξ.v🌵right ⟧ ) ⟧'}($carrier)"/>
   </xsl:function>
+  <!-- The terminators the pruning gave to the voids of the formation an object names. -->
+  <xsl:function name="eo:terminators" as="element(o)*">
+    <xsl:param name="o" as="element(o)"/>
+    <xsl:sequence select="$o/o[starts-with(@base, 'Φ.l🌵.unset.')]"/>
+  </xsl:function>
   <!--
   A symbol by itself has no voids to bind. Dispatch a local call on a
   symbol for the owner, so the protocol keeps the whole application.
   For a parent reached through two ρ attributes, read both from the
-  real object before asking it for any member.
+  real object before asking it for any member. The terminators the
+  pruning gave to the voids of a body are left out, because the body
+  returns the formation as the source has it, with those voids empty.
   -->
   <xsl:mode name="eo:project" on-no-match="shallow-copy"/>
-  <xsl:template match="o[o[@as]]/@base[matches(., '^ξ\.[^.]+$')]" mode="eo:project">
+  <xsl:template match="o[o[@as] except eo:terminators(.)]/@base[matches(., '^ξ\.[^.]+$')]" mode="eo:project">
     <xsl:attribute name="base" select="concat('ξ.self🌵.', substring-after(., 'ξ.'))"/>
   </xsl:template>
+  <xsl:template match="o[@as][starts-with(@base, 'Φ.l🌵.unset.')]" mode="eo:project"/>
   <xsl:template match="o/@base[starts-with(., 'ξ.ρ.ρ.')]" mode="eo:project">
     <xsl:attribute name="base" select="concat('ξ.outer🌵.', substring-after(., 'ξ.ρ.ρ.'))"/>
   </xsl:template>
@@ -314,8 +326,9 @@
   <!--
   Whether the body should run with its local attributes as symbols.
   A direct reference to a formation with a void besides "ρ" returns
-  that formation as it is. Dataizing it would use ⊥ for the argument
-  its caller has yet to supply.
+  that formation as it is, whatever terminators the pruning gave to its
+  voids. Dataizing it would use ⊥ for the argument its caller has yet to
+  supply.
   A call on a member of the parent can have several targets even
   within one copy. Leave that dispatch to the actual parent instead
   of expanding every way of computing the member.
@@ -327,7 +340,7 @@
   <xsl:function name="eo:projected" as="xs:boolean">
     <xsl:param name="body" as="element(o)"/>
     <xsl:param name="held" as="xs:string"/>
-    <xsl:variable name="open" select="$body/../o[concat('ξ.', @name) = $body[empty(o)]/@base][eo:formation(.)][o[@base = '∅'][@name != 'ρ']]"/>
+    <xsl:variable name="open" select="$body/../o[concat('ξ.', @name) = $body[empty(o except eo:terminators(.))]/@base][eo:formation(.)][o[@base = '∅'][@name != 'ρ']]"/>
     <xsl:variable name="calls" select="$body/descendant-or-self::o[not(@as)][o[@as]][matches(@base, '^ξ\.ρ\.[^.]+\.[^.]+$')]"/>
     <xsl:variable name="targets" select="$calls/@base ! concat($held, '.', tokenize(., '\.')[3])"/>
     <xsl:variable name="dynamic" select="empty($body//o[not(@base)][o]) and exists(key('eo:row', $targets, $eo:answers)/is[2])"/>
@@ -439,6 +452,16 @@
             <o base="∅" name="x"/>
             <o name="λ">L_throw</o>
           </o>
+          <xsl:if test="exists($eo:unset)">
+            <o name="unset">
+              <xsl:for-each select="$eo:unset">
+                <o name="{.}">
+                  <o base="∅" name="x"/>
+                  <o name="λ">L_throw</o>
+                </o>
+              </xsl:for-each>
+            </o>
+          </xsl:if>
           <xsl:apply-templates select="$eo:plan/entry" mode="eo:xmir"/>
         </o>
       </object>

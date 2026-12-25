@@ -69,6 +69,24 @@ final class UsesTest {
     }
 
     @Test
+    void changesTheHashWhenATerminatorOfAVoidAppears(@Mktmp final Path temp) throws IOException {
+        final Path entries = temp.resolve("entries.xmir");
+        final String xmir = String.join(
+            "",
+            "<object><o><o name='unset'><o name='%s'/></o>",
+            "<o name='e7'><o base='Φ.qz'/></o></o></object>"
+        );
+        Files.write(entries, String.format(xmir, "v🌵cant").getBytes(StandardCharsets.UTF_8));
+        final String before = new Uses(temp).hash(7, "Φ.qz");
+        Files.write(entries, String.format(xmir, "v🌵nope").getBytes(StandardCharsets.UTF_8));
+        MatcherAssert.assertThat(
+            "the hash must change when the terminators of the unset voids change, but it doesnt",
+            new Uses(temp).hash(7, "Φ.qz"),
+            Matchers.not(Matchers.equalTo(before))
+        );
+    }
+
+    @Test
     void givesEveryThreadTheHashItGetsAlone(@Mktmp final Path temp) throws IOException {
         final int count = 100;
         final Collection<String> rows = new ArrayList<>(count);

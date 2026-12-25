@@ -326,11 +326,13 @@
   nothing. phino writes every formation nested in such a copy as a path
   to the one the world declares, which ends in the name the record binds
   it to, so the rest of that path is the formation the record copies,
-  when every such path agrees on it.
+  when every such path agrees on it. A path a void holds is no such one,
+  since it says where the argument is declared, even when it ends in the
+  name of that void.
   -->
   <xsl:function name="eo:prototype" as="xs:string?">
     <xsl:param name="record" as="element()?"/>
-    <xsl:variable name="found" select="distinct-values($record[self::formed][empty(@of | @λ)]/ref[starts-with(normalize-space(.), 'Φ.')][ends-with(normalize-space(.), concat('.', @attr))] ! substring(normalize-space(.), 1, string-length(normalize-space(.)) - string-length(@attr) - 1))"/>
+    <xsl:variable name="found" select="distinct-values($record[self::formed][empty(@of | @λ)]/ref[not(starts-with(@attr, 'v🌵'))][starts-with(normalize-space(.), 'Φ.')][ends-with(normalize-space(.), concat('.', @attr))] ! substring(normalize-space(.), 1, string-length(normalize-space(.)) - string-length(@attr) - 1))"/>
     <xsl:sequence select="$found[count($found) = 1]"/>
   </xsl:function>
   <!--
@@ -460,8 +462,10 @@
   the fork takes. A path that takes "left🌵" or "right🌵" off such a fork,
   or off an if, names that side alone, whatever its condition takes, so
   it is the argument the copy binds to that side, as "eo:member" finds
-  it, or the side "eo:branched" builds of the fork. A symbol is the
-  object a copy reads it as, as "eo:argument" builds it.
+  it, or the side "eo:branched" builds of the fork. A "ρ" taken off a
+  formation the protocol spells out is what the formation binds to it, so
+  the formation, which the world may not declare, is not built at all. A
+  symbol is the object a copy reads it as, as "eo:argument" builds it.
   -->
   <xsl:function name="eo:dispatched" as="element()">
     <xsl:param name="raw" as="xs:string"/>
@@ -477,6 +481,9 @@
       </xsl:when>
       <xsl:when test="exists($fork) and empty($sides)">
         <xsl:sequence select="eo:branched($fork, substring-before($side, $eo:cactoos), $prefix)"/>
+      </xsl:when>
+      <xsl:when test="ends-with($raw, '.ρ') and eo:member($raw) != '' and exists(eo:record(eo:member(replace($raw, '\.ρ$', '')))[empty(@of)])">
+        <xsl:sequence select="eo:computed(eo:member($raw), $prefix)"/>
       </xsl:when>
       <xsl:when test="$head = 'Φ' and eo:inside($path)">
         <xsl:sequence select="eo:inner($path, $prefix)"/>
@@ -535,11 +542,14 @@
   An object of the world, as a chain of takes off the root of the universe.
   The "throw" the lowering keeps in "Φ.l🌵" lives only in the world phino
   reads, while the program knows every "T" it came from as the
-  terminator, which keeps its argument as the message.
+  terminator, which keeps its argument as the message. A formation of
+  "unset" is the terminator an empty void gives, which names that void
+  until it gets an argument.
   -->
   <xsl:function name="eo:global" as="element()">
     <xsl:param name="object" as="xs:string"/>
-    <xsl:sequence select="if ($object = 'Φ.l🌵.throw') then eo:calling('new PhTerminator', ()) else fold-left(tokenize(substring-after($object, 'Φ.'), '\.') ! eo:spelled(.), eo:raw('Phi.Φ'), eo:take#2)"/>
+    <xsl:variable name="void" select="substring-after($object, 'Φ.l🌵.unset.')"/>
+    <xsl:sequence select="if ($object = 'Φ.l🌵.throw') then eo:calling('new PhTerminator', ()) else if ($void != '') then eo:calling('new PhTerminator', eo:quoted('the attribute &quot;' || eo:unveiled($void) || '&quot; is not set')) else fold-left(tokenize(substring-after($object, 'Φ.'), '\.') ! eo:spelled(.), eo:raw('Phi.Φ'), eo:take#2)"/>
   </xsl:function>
   <!--
   The tree of a symbol as an object a copy takes: a void and a copy as they

@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The lowering puts a formation of "Φ.l🌵.unset" into a void nobody fills.
+# The program knows no such formation, and reading that void gives it the
+# terminator that says which void is not set, so the atom builds this one.
+locator: Φ.app
+number: 7
+eo:
+  app.eo: |
+    [] > app
+      (keep T).inner > @
+      [v] > keep
+        [] > inner
+          v > @
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <applied meta="𝑒·0·4" of="Φ.app.keep"><ref attr="v🌵v">Φ.l🌵.unset.v🌵cant-open</ref></applied>
+      <formed meta="𝑛·0·5" of="𝑒·0·4.inner"/>
+      <looped symbol="𝜎54" by="dataize" at="𝑛·0·6" of="𝑛·0·2" object="𝑛·0·5"><with/></looped>
+      <manufactured meta="𝛿·0·1">𝜎54</manufactured>
+    </dataize>
+    <msec>100</msec>
+    <firings>3</firings>
+    <fps>30</fps>
+  </protocol>
+file: org/eolang/EOapp$EOφ.java
+fragment: |-
+  new PhApplication(this.take("ρ").take("keep"), "v", new PhTerminator("the attribute \"cant-open\" is not set"))

@@ -339,10 +339,15 @@
             <object>number.sine</object>
             <object>number.sqrt</object>
             <object>string.as-ascii</object>
+            <object>string.as-number</object>
             <object>string.contains</object>
             <object>string.ends-with</object>
             <object>string.english</object>
             <object>string.index-of</object>
+            <object>string.is-alpha</object>
+            <object>string.is-alphanumeric</object>
+            <object>string.is-ascii</object>
+            <object>string.is-digit</object>
             <object>string.last-index-of</object>
             <object>string.length</object>
             <object>string.nsplit</object>
@@ -362,15 +367,10 @@
             <object>number.as-i64</object>
             <object>number.as-scientific</object>
             <object>number.as-u64</object>
-            <object>string.as-number</object>
             <object>string.at</object>
             <object>string.chained</object>
             <object>string.contains-all</object>
             <object>string.contains-any</object>
-            <object>string.is-alpha</object>
-            <object>string.is-alphanumeric</object>
-            <object>string.is-ascii</object>
-            <object>string.is-digit</object>
             <object>string.joined</object>
             <object>string.lower</object>
             <object>string.padded-left</object>

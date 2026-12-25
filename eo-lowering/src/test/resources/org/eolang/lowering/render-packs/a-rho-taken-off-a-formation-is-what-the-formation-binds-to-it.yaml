@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The formation "𝑒·0·2" is one phino made, which no object of the world
+# declares, so the atom cannot build it. The argument needs only its "ρ",
+# which the formation binds to the copy "𝑒·0·1", so the atom builds that copy.
+locator: Φ.app
+number: 7
+eo:
+  app.eo: |
+    [] > app
+      (keep (box 42)).inner > @
+      [v] > keep
+        [] > inner
+          v > @
+  box.eo: |
+    [x] > box
+      x > @
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <applied meta="𝑒·0·1" of="Φ.box"><datum attr="v🌵x">2A-</datum></applied>
+      <formed meta="𝑒·0·2"><meta attr="ρ">𝑒·0·1</meta><datum attr="v🌵y">2B-</datum></formed>
+      <shared meta="𝑛·1">𝑒·0·2.ρ</shared>
+      <applied meta="𝑒·0·4" of="Φ.app.keep"><meta attr="v🌵v">𝑛·1</meta></applied>
+      <formed meta="𝑛·0·5" of="𝑒·0·4.inner"/>
+      <looped symbol="𝜎54" by="dataize" at="𝑛·0·6" of="𝑛·0·2" object="𝑛·0·5"><with/></looped>
+      <manufactured meta="𝛿·0·1">𝜎54</manufactured>
+    </dataize>
+    <msec>100</msec>
+    <firings>3</firings>
+    <fps>30</fps>
+  </protocol>
+file: org/eolang/EOapp$EOφ.java
+fragment: |-
+  new PhApplication(this.take("ρ").take("keep"), "v", this.𝑒_0_1())
