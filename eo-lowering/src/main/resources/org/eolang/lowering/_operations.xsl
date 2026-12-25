@@ -11,6 +11,8 @@
   operands put in. Here we also fold the stub of the formation of the entry
   into one expression over its operands, when Java can spell it so.
   -->
+  <!-- The λ of every operation that reads its second operand only when the first one does not decide. -->
+  <xsl:variable name="eo:choices" as="xs:string*" select="('L_bool_and', 'L_bool_or')"/>
   <!--
   What every λ the atom can spell is: the Java type of what its operation
   computes, the Java types its operation reads its operands as, in the

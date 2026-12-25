@@ -380,14 +380,23 @@
   <!--
   The symbols these ones read for sure, and the ones those read for sure
   in turn, again and again, until no new one comes. A minted symbol reads
-  all of its operands, and a joined symbol reads its condition, but only
-  one of its branches, which may be either.
+  what "eo:needed" gives, and a joined symbol reads its condition, but
+  only one of its branches, which may be either.
   -->
   <xsl:function name="eo:certain" as="xs:string*">
     <xsl:param name="fresh" as="xs:string*"/>
     <xsl:param name="seen" as="xs:string*"/>
-    <xsl:variable name="next" select="distinct-values($fresh ! (if (exists(key('eo:joined', ., $eo:doc))) then eo:condition(key('eo:joined', ., $eo:doc)[1]) else if (exists(key('eo:minted', ., $eo:doc))) then eo:operands(.) else ()))[not(eo:constant(.))][not(. = ($seen, $fresh))]"/>
+    <xsl:variable name="next" select="distinct-values($fresh ! (if (exists(key('eo:joined', ., $eo:doc))) then eo:condition(key('eo:joined', ., $eo:doc)[1]) else if (exists(key('eo:minted', ., $eo:doc))) then eo:needed(.) else ()))[not(eo:constant(.))][not(. = ($seen, $fresh))]"/>
     <xsl:sequence select="if (empty($next)) then ($seen, $fresh) else eo:certain($next, ($seen, $fresh))"/>
+  </xsl:function>
+  <!--
+  The operands a minted symbol reads for sure: only the first one of an
+  "and" or an "or", since the first may decide alone, and all of them of
+  any other operation.
+  -->
+  <xsl:function name="eo:needed" as="xs:string*">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:sequence select="eo:operands($symbol)[position() = 1 or not(eo:lambda($symbol) = $eo:choices)]"/>
   </xsl:function>
   <!--
   Whether the body of the entry is a number, as the protocol names the

@@ -173,7 +173,7 @@
   <!-- Whether a value computes only its first operand for sure. -->
   <xsl:function name="eo:choosing" as="xs:boolean">
     <xsl:param name="value" as="element()"/>
-    <xsl:sequence select="exists($value[self::pick or self::op[@λ = ('L_bool_and', 'L_bool_or')]])"/>
+    <xsl:sequence select="exists($value[self::pick or self::op[@λ = $eo:choices]])"/>
   </xsl:function>
   <!-- The slots a body may read, right away or through the locals it reads. -->
   <xsl:function name="eo:touched" as="xs:string*">
