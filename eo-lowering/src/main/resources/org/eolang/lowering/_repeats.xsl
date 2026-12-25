@@ -48,31 +48,11 @@
     <xsl:param name="voids" as="xs:string*"/>
     <xsl:param name="calls" as="element(slot)*"/>
     <xsl:param name="kept" as="xs:string*"/>
-    <xsl:variable name="level" select="eo:named(eo:unboxed(eo:unheld($tree), $voids, $calls))"/>
+    <xsl:variable name="level" select="eo:named(eo:unboxed($tree, $voids, $calls))"/>
     <xsl:variable name="placed" select="eo:placed($level, eo:common($level, $kept))"/>
     <xsl:if test="empty($placed//self[not(eo:unchanging(., $kept))]) and empty(eo:owned($placed, $kept))">
       <xsl:sequence select="eo:recurring($placed, $voids, $voids ! eo:cast(eo:object(.), 'Phi', 'double'))"/>
     </xsl:if>
-  </xsl:function>
-  <!--
-  The tree where eight constant bytes a slot holds in a local stand right
-  where the slot reads them. A slot with a local of its own needs a method,
-  and no method of the atom can read the doubles of a level, while bytes
-  this short are cheap to write twice.
-  -->
-  <xsl:function name="eo:unheld" as="document-node()">
-    <xsl:param name="tree" as="document-node()"/>
-    <xsl:apply-templates select="$tree" mode="eo:unheld"/>
-  </xsl:function>
-  <xsl:mode name="eo:unheld" on-no-match="shallow-copy"/>
-  <xsl:template match="slot/let[eo:brief(.)]" mode="eo:unheld"/>
-  <xsl:template match="slot//local" mode="eo:unheld">
-    <xsl:sequence select="(ancestor::slot/let[@name = current()/@name][eo:brief(.)]/const, .)[1]"/>
-  </xsl:template>
-  <!-- Whether a local holds eight constant bytes. -->
-  <xsl:function name="eo:brief" as="xs:boolean">
-    <xsl:param name="let" as="element(let)"/>
-    <xsl:sequence select="exists($let/const[matches(@bytes, '^([0-9A-F]{2}-){7}[0-9A-F]{2}$')])"/>
   </xsl:function>
   <!--
   The double a call of the stub of the entry binds to one input, or
