@@ -127,8 +127,8 @@
     <xsl:sequence select="eo:picking($parts[1], $parts[2], $parts[3])"/>
   </xsl:template>
   <!--
-  Bytes compared with bytes, where one side is a double turned into its
-  eight bytes and the other is such a double too, or eight constant bytes.
+  Bytes compared with bytes, where each side is a double turned into its
+  eight bytes or eight constant bytes.
   The bytes of a double are its raw bits, so the raw bits are compared
   instead, with no array made. This still tells the two zeros apart and
   a NaN from a NaN of another payload, since no bit is lost, unlike in
@@ -139,7 +139,7 @@
       <xsl:apply-templates select="*" mode="#current"/>
     </xsl:variable>
     <xsl:choose>
-      <xsl:when test="$sides/self::cast[@from = 'double'] and (every $side in $sides satisfies ($side/self::cast[@from = 'double'] or $side/self::const[matches(@bytes, '^([0-9A-F]{2}-){7}[0-9A-F]{2}$')]))">
+      <xsl:when test="every $side in $sides satisfies ($side/self::cast[@from = 'double'] or $side/self::const[matches(@bytes, '^([0-9A-F]{2}-){7}[0-9A-F]{2}$')])">
         <bits type="boolean">
           <xsl:sequence select="$sides ! (if (self::cast) then * else .)"/>
         </bits>

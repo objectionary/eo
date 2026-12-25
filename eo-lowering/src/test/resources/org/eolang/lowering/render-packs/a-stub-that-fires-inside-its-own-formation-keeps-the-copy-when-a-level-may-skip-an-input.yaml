@@ -1,0 +1,168 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry is `power`, whose own λ fires inside its body with another `x`.
+# The path where `n` is not positive never reads `x`, so a level that takes
+# `x` as a double would compute what EO never does. So the symbol stays a
+# copy of `power`, which computes `x` only when it reads it.
+locator: Φ.power
+number: 2
+terse: true
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+  power.eo: |
+    [x n] > power
+      if. > @
+        n.gt 0
+        x.times
+          power
+            x.plus 1
+            n.plus -1
+        1
+  app.eo: |
+    [] > app
+      power 2 10 > used
+voids:
+  - "𝜎1\t2\tv🌵x\tnumber"
+  - "𝜎2\t2\tv🌵n\tnumber"
+stubs:
+  - "L_power\tΦ.power\tΦ.power\tv🌵x:number\tv🌵n:number"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e2">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e2.φ</boxed>
+      <evaluate λ="L_number_gt" by="dataize" at="𝑛·0·1">
+        <dataize at="𝑛·1·1">
+          <manufactured meta="𝛿·1·1">𝜎2</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <dataize at="𝑛·1·2">
+          <dataized meta="𝛿·1·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·1·2</bound>
+        <minted symbol="𝜎3">𝜎2 00-00-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="dataize" at="𝑛·0·2">
+        <dataize at="𝑛·2·1">
+          <manufactured meta="𝛿·2·1">𝜎3</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·3">
+          <dataize at="𝑛·3·1">
+            <manufactured meta="𝛿·3·1">𝜎1</manufactured>
+          </dataize>
+          <bound meta="𝛿1·3">𝛿·3·1</bound>
+          <dataize at="𝑛·3·2">
+            <dataized meta="𝛿·3·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+          </dataize>
+          <bound meta="𝛿2·3">𝛿·3·2</bound>
+          <minted symbol="𝜎4">𝜎1 3F-F0-00-00-00-00-00-00</minted>
+        </evaluate>
+        <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·4">
+          <dataize at="𝑛·4·1">
+            <manufactured meta="𝛿·4·1">𝜎2</manufactured>
+          </dataize>
+          <bound meta="𝛿1·4">𝛿·4·1</bound>
+          <dataize at="𝑛·4·2">
+            <dataized meta="𝛿·4·2" number="-1.0">BF-F0-00-00-00-00-00-00</dataized>
+          </dataize>
+          <bound meta="𝛿2·4">𝛿·4·2</bound>
+          <minted symbol="𝜎5">𝜎2 BF-F0-00-00-00-00-00-00</minted>
+        </evaluate>
+        <evaluate λ="L_power" by="dataize" at="𝑛·0·5">
+          <dataize at="𝑛·5·1">
+            <manufactured meta="𝛿·5·1">𝜎4</manufactured>
+          </dataize>
+          <bound meta="𝛿1·5">𝛿·5·1</bound>
+          <dataize at="𝑛·5·2">
+            <manufactured meta="𝛿·5·2">𝜎5</manufactured>
+          </dataize>
+          <bound meta="𝛿2·5">𝛿·5·2</bound>
+          <minted symbol="𝜎6">𝜎4 𝜎5</minted>
+        </evaluate>
+        <evaluate λ="L_number_times" by="dataize" at="𝑛·0·6">
+          <dataize at="𝑛·6·1">
+            <manufactured meta="𝛿·6·1">𝜎1</manufactured>
+          </dataize>
+          <bound meta="𝛿1·6">𝛿·6·1</bound>
+          <dataize at="𝑛·6·2">
+            <manufactured meta="𝛿·6·2">𝜎6</manufactured>
+          </dataize>
+          <bound meta="𝛿2·6">𝛿·6·2</bound>
+          <minted symbol="𝜎7">𝜎1 𝜎6</minted>
+        </evaluate>
+        <symbolized symbol="𝜎8" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+        <joined symbol="𝜎9" on="𝛿1·2" left="𝜎7" right="𝜎8"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎9</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>1</firings>
+    <fps>1000</fps>
+  </protocol>
+file: org/eolang/EOpower$EOφ.java
+java: |
+  package org.eolang;
+  import org.eolang.*;
+  @XmirObject(oname = "power.φ")
+  public final class EOpower$EOφ extends PhDefault implements Atom {
+    public EOpower$EOφ() {
+      super(new Attrs(new Attr(Phi.RHO, new AtRho())));
+    }
+    @Override
+    public Phi lambda() {
+      return new Data.ToPhi(new BytesOf(this.𝜎2()).asNumber() > 0.0d ? new BytesOf(this.𝜎1()).asNumber() * new BytesOf(this.𝜎6()).asNumber() : 1.0d);
+    }
+    private byte[] 𝜎1;
+    private byte[] 𝜎1() {
+      if (this.𝜎1 != null) {
+        return this.𝜎1;
+      }
+      return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵x")).take();
+    }
+    private byte[] 𝜎2;
+    private byte[] 𝜎2() {
+      if (this.𝜎2 != null) {
+        return this.𝜎2;
+      }
+      return this.𝜎2 = new Dataized(this.take("ρ").take("v🌵n")).take();
+    }
+    private double 𝜎4;
+    private boolean 𝜎4Ready;
+    private double 𝜎4() {
+      if (this.𝜎4Ready) {
+        return this.𝜎4;
+      }
+      this.𝜎4 = new BytesOf(this.𝜎1()).asNumber() + 1.0d;
+      this.𝜎4Ready = true;
+      return this.𝜎4;
+    }
+    private double 𝜎5;
+    private boolean 𝜎5Ready;
+    private double 𝜎5() {
+      if (this.𝜎5Ready) {
+        return this.𝜎5;
+      }
+      this.𝜎5 = new BytesOf(this.𝜎2()).asNumber() + -1.0d;
+      this.𝜎5Ready = true;
+      return this.𝜎5;
+    }
+    private byte[] 𝜎6;
+    private byte[] 𝜎6() {
+      if (this.𝜎6 != null) {
+        return this.𝜎6;
+      }
+      return this.𝜎6 = new Dataized(new PhApplication(Phi.Φ.take("power"), new Bind("x", new PhLazy(() -> new Data.ToPhi(this.𝜎4()))), new Bind("n", new PhLazy(() -> new Data.ToPhi(this.𝜎5()))))).take();
+    }
+  }

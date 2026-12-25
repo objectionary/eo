@@ -1,0 +1,133 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry is `low`, whose own λ fires inside its body, but its result is a
+# bool, while a level gives a double. So the symbol stays a copy of `low`,
+# and the atom reads the bool that copy gives.
+locator: Φ.low
+number: 2
+terse: true
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+  bool.eo: |
+    [@] > bool
+      [] > and /Q.bool
+        ? > ^
+        ? > x /Q.bool
+  low.eo: |
+    [n] > low
+      and. > @
+        n.gt 0
+        low
+          n.plus -1
+  app.eo: |
+    [] > app
+      low 7 > used
+voids:
+  - "𝜎1\t2\tv🌵n\tnumber"
+stubs:
+  - "L_bool_and\tΦ.bool.and\tΦ.bool.and\tρ:bool\tv🌵x:bool"
+  - "L_low\tΦ.low\tΦ.low\tv🌵n:number"
+answers: |
+  <answers>
+    <o loc="Φ.low.φ" copies="1"><is loc="Φ.bool"/></o>
+  </answers>
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e2">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e2.φ</boxed>
+      <evaluate λ="L_number_gt" by="dataize" at="𝑛·0·1">
+        <dataize at="𝑛·1·1">
+          <manufactured meta="𝛿·1·1">𝜎1</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <dataize at="𝑛·1·2">
+          <dataized meta="𝛿·1·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·1·2</bound>
+        <minted symbol="𝜎2">𝜎1 00-00-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·2">
+        <dataize at="𝑛·2·1">
+          <manufactured meta="𝛿·2·1">𝜎1</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <dataize at="𝑛·2·2">
+          <dataized meta="𝛿·2·2" number="-1.0">BF-F0-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·2">𝛿·2·2</bound>
+        <minted symbol="𝜎3">𝜎1 BF-F0-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_low" by="dataize" at="𝑛·0·3">
+        <dataize at="𝑛·3·1">
+          <manufactured meta="𝛿·3·1">𝜎3</manufactured>
+        </dataize>
+        <bound meta="𝛿1·3">𝛿·3·1</bound>
+        <minted symbol="𝜎4">𝜎3</minted>
+      </evaluate>
+      <evaluate λ="L_bool_and" by="dataize" at="𝑛·0·4">
+        <dataize at="𝑛·4·1">
+          <manufactured meta="𝛿·4·1">𝜎2</manufactured>
+        </dataize>
+        <bound meta="𝛿1·4">𝛿·4·1</bound>
+        <dataize at="𝑛·4·2">
+          <manufactured meta="𝛿·4·2">𝜎4</manufactured>
+        </dataize>
+        <bound meta="𝛿2·4">𝛿·4·2</bound>
+        <minted symbol="𝜎5">𝜎2 𝜎4</minted>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎5</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>1</firings>
+    <fps>1000</fps>
+  </protocol>
+file: org/eolang/EOlow$EOφ.java
+java: |
+  package org.eolang;
+  import org.eolang.*;
+  @XmirObject(oname = "low.φ")
+  public final class EOlow$EOφ extends PhDefault implements Atom {
+    public EOlow$EOφ() {
+      super(new Attrs(new Attr(Phi.RHO, new AtRho())));
+    }
+    @Override
+    public Phi lambda() {
+      return new Data.ToPhi(new BytesOf(this.𝜎1()).asNumber() > 0.0d && this.𝜎4()[0] == -1);
+    }
+    private byte[] 𝜎1;
+    private byte[] 𝜎1() {
+      if (this.𝜎1 != null) {
+        return this.𝜎1;
+      }
+      return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵n")).take();
+    }
+    private double 𝜎3;
+    private boolean 𝜎3Ready;
+    private double 𝜎3() {
+      if (this.𝜎3Ready) {
+        return this.𝜎3;
+      }
+      this.𝜎3 = new BytesOf(this.𝜎1()).asNumber() + -1.0d;
+      this.𝜎3Ready = true;
+      return this.𝜎3;
+    }
+    private byte[] 𝜎4;
+    private byte[] 𝜎4() {
+      if (this.𝜎4 != null) {
+        return this.𝜎4;
+      }
+      return this.𝜎4 = new Dataized(new PhApplication(Phi.Φ.take("low"), new Bind("n", new PhLazy(() -> new Data.ToPhi(this.𝜎3()))))).take();
+    }
+  }
