@@ -228,7 +228,9 @@
   <!--
   The slot of a symbol the operation of its λ computes. Bytes that stand
   in the operation more than once are held in a local, so that they are
-  written into the slot once, however large they are. An operation whose
+  written into the slot once, however large they are. Eight bytes are not,
+  since they may be a double, and "_names.xsl" and "_signs.xsl" compare it
+  as one only when they see the constant itself. An operation whose
   caller binds a fallback checks the bounds of its operands first, and
   gives the bytes of that fallback out of them.
   -->
@@ -242,7 +244,7 @@
     </xsl:if>
     <xsl:variable name="wants" select="eo:wants($symbol), 'byte[]'[$bound != '']"/>
     <xsl:variable name="tokens" select="eo:operands($symbol), $bytes[$bound != '']"/>
-    <xsl:variable name="held" as="xs:integer*" select="for $i in 1 to count($wants) return $i[$wants[$i] = 'byte[]' and eo:constant($tokens[$i]) and count((eo:holes($op, $bound != ''))[. = $i]) gt 1]"/>
+    <xsl:variable name="held" as="xs:integer*" select="for $i in 1 to count($wants) return $i[$wants[$i] = 'byte[]' and eo:constant($tokens[$i]) and not(matches(eo:bytes($tokens[$i]), '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$')) and count((eo:holes($op, $bound != ''))[. = $i]) gt 1]"/>
     <xsl:for-each select="$held">
       <xsl:variable name="index" select="."/>
       <let name="{$symbol}${$index}" type="{$wants[$index]}">
