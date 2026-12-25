@@ -185,7 +185,7 @@
     <xsl:variable name="marks" select="distinct-values(($kept, $record/*[@attr = 'φ'] ! eo:marks(normalize-space(.))))"/>
     <xsl:variable name="guards" select="$kept[1] ! eo:guards(.)"/>
     <xsl:variable name="shells" as="array(element(joined)*)*" select="for $depth in 1 to count($guards) return [subsequence($guards, 1, $depth)]"/>
-    <xsl:sequence select="$shells[every $mark in $marks satisfies eo:behind($mark, ?*)][eo:bodied($record, .?*)][1]?*"/>
+    <xsl:sequence select="$shells[every $mark in $marks satisfies eo:behind($mark, .?*)][eo:bodied($record, .?*)][1]?*"/>
   </xsl:function>
   <!--
   Every symbol, and all bytes with no symbol, that the protocol writes in an
