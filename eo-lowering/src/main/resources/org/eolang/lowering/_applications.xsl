@@ -148,7 +148,7 @@
   <xsl:function name="eo:declaration" as="xs:string">
     <xsl:param name="object" as="element(o)"/>
     <xsl:variable name="base" select="string($object/@base)"/>
-    <xsl:variable name="head" select="if (starts-with($base, '.')) then concat($object/o[1] ! eo:declaration(.), $base) else if ($base != '') then replace($base, '^ξ\.', '') else if (empty($object/o)) then upper-case(normalize-space($object)) else concat('⟦', $object/@loc, '⟧')"/>
+    <xsl:variable name="head" select="if (starts-with($base, '.')) then ($object/o[1] ! eo:declaration(.)) || $base else if ($base != '') then replace($base, '^ξ\.', '') else if (empty($object/o)) then upper-case(normalize-space($object)) else concat('⟦', $object/@loc, '⟧')"/>
     <xsl:sequence select="eo:sentence($head, $object[$base != '']/o[@as] ! concat(@as, '=', eo:declaration(.)))"/>
   </xsl:function>
   <!--
