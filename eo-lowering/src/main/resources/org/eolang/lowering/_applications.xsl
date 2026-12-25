@@ -168,18 +168,51 @@
   </xsl:function>
   <!--
   The guards that stand around the entire copy a record is, from the
-  outermost one in, or nothing: the ones around a symbol of the copy, such
-  that the body of the record is the declared one behind the same guards.
-  phino puts a guard on every symbol of a copy when it joins the copy with
-  a terminator. So a guard the body alone carries, and nothing the atom
-  keeps of the copy, says nothing about the entire copy. The symbol may
-  have more guards of its own, so only as many are taken as the body has.
+  outermost one in, or nothing: the ones around everything "eo:marks" finds
+  in the copy, such that the body of the record is the declared one behind
+  the same guards. phino puts a guard on every symbol it writes in a copy
+  when it joins the copy with a terminator. So one symbol without the guard
+  says that the protocol answers something there, while an atom with the
+  guard around the entire copy would throw. An argument is no such symbol
+  when phino shared it, which means it had a name before the join, and the
+  join keeps that name as it is. A guard the body alone carries says nothing
+  about the entire copy. A symbol may have more guards of its own, so only
+  as many are taken as all of them have.
   -->
   <xsl:function name="eo:shell" as="element(joined)*">
     <xsl:param name="record" as="element()"/>
-    <xsl:variable name="kept" select="distinct-values((tokenize($record/@of, '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($record/*[@attr != 'φ'])))"/>
-    <xsl:variable name="shells" as="array(element(joined)*)*" select="for $symbol in $kept, $depth in 1 to count(eo:guards($symbol)) return [subsequence(eo:guards($symbol), 1, $depth)]"/>
-    <xsl:sequence select="$shells[eo:bodied($record, .?*)][1]?*"/>
+    <xsl:variable name="kept" select="distinct-values($record/(@of, *[@attr != 'φ'][empty(key('eo:aliased', normalize-space(.), $eo:doc)[self::shared])]) ! eo:marks(normalize-space(.)))"/>
+    <xsl:variable name="marks" select="distinct-values(($kept, $record/*[@attr = 'φ'] ! eo:marks(normalize-space(.))))"/>
+    <xsl:variable name="guards" select="$kept[1] ! eo:guards(.)"/>
+    <xsl:variable name="shells" as="array(element(joined)*)*" select="for $depth in 1 to count($guards) return [subsequence($guards, 1, $depth)]"/>
+    <xsl:sequence select="$shells[every $mark in $marks satisfies eo:behind($mark, ?*)][eo:bodied($record, .?*)][1]?*"/>
+  </xsl:function>
+  <!--
+  Every symbol, and all bytes with no symbol, that the protocol writes in an
+  object, down to the bottom. The "site🌵" of an "if" is left out, since it
+  only tells phino where the "if" stands.
+  -->
+  <xsl:function name="eo:marks" as="xs:string*">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
+    <xsl:variable name="record" select="key('eo:recorded', $head, $eo:doc)[1]"/>
+    <xsl:choose>
+      <xsl:when test="matches($head, '^(𝜎|[0-9A-Fa-f-]{2})')">
+        <xsl:sequence select="$head"/>
+      </xsl:when>
+      <xsl:when test="exists($record)">
+        <xsl:sequence select="$record/(@of, *[not(@attr = 'site🌵')]) ! eo:marks(normalize-space(.))"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="$head ! eo:alias(.) ! eo:marks(.)"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+  <!-- Whether a symbol stands behind the guards, with no other guard before or between them. -->
+  <xsl:function name="eo:behind" as="xs:boolean">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:param name="guards" as="element(joined)*"/>
+    <xsl:sequence select="deep-equal(subsequence(eo:guards($symbol), 1, count($guards)) ! eo:warning(.), $guards ! eo:warning(.))"/>
   </xsl:function>
   <!--
   The guards around a symbol, from the outermost one in. A guard is a joined
@@ -191,10 +224,14 @@
     <xsl:variable name="guard" select="key('eo:joined', $symbol, $eo:doc)[1][@raised]"/>
     <xsl:sequence select="$guard, $guard/(@left, @right)[not(. = $guard/@terminator)] ! eo:guards(string(.))"/>
   </xsl:function>
-  <!-- What makes two guards one: the condition, the side that raises, and the message it raises. -->
+  <!--
+  What makes two guards one: the condition, the side that raises, and the
+  message it raises. The condition is the one the if tests, and not the name
+  the guard gives it, since phino may bind one name twice.
+  -->
   <xsl:function name="eo:warning" as="xs:string">
     <xsl:param name="guard" as="element(joined)"/>
-    <xsl:sequence select="string-join(($guard/@on, if ($guard/@left = $guard/@terminator) then 'left' else 'right', $guard/@raised), ' ')"/>
+    <xsl:sequence select="string-join((eo:condition($guard), if ($guard/@left = $guard/@terminator) then 'left' else 'right', $guard/@raised), ' ')"/>
   </xsl:function>
   <!--
   The tree of a copy behind guards: an if for each of them that takes the
