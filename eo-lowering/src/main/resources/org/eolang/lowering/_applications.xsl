@@ -121,14 +121,35 @@
   spells out a copy of a formation of the world, as "eo:prototype" finds
   it, applies that formation to the voids it binds alone, since every
   other attribute it spells out is what the formation computes of them.
+  The body the formation declares is no argument either, as "eo:bodied"
+  tells. When only guards around that body tell the two apart, as
+  "eo:shell" finds them, the copy is one side of an if and the other side
+  is what the guard raises, so the atom builds that if. A formation never
+  lets a copy replace the body it declares, so a record with any other
+  body is a taint.
   -->
   <xsl:function name="eo:application" as="element()">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
     <xsl:variable name="object" select="if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared($record, $prefix)"/>
-    <xsl:variable name="args" select="eo:binds($record)[exists($record/@of) or starts-with(@attr, 'v🌵')][not(@attr = 'φ' and eo:bodied($record))]"/>
-    <xsl:sequence select="if (empty($args)) then $object else if (count($args) = 1) then eo:calling('new PhApplication', ($object, eo:quoted(eo:unveiled($args/@attr)), eo:bound($args, $prefix))) else eo:calling('new PhApplication', ($object, $args ! eo:calling('new Bind', (eo:quoted(eo:unveiled(@attr)), eo:bound(., $prefix)))))"/>
+    <xsl:variable name="body" select="eo:body($record)"/>
+    <xsl:variable name="shell" select="if (empty($body) or eo:bodied($record, ())) then () else eo:shell($record)"/>
+    <xsl:if test="exists($body) and empty($shell) and not(eo:bodied($record, ()))">
+      <xsl:sequence select="eo:taint(concat($prefix, ' has another body than ', $record/@of, ' declares, and no copy can replace the declared one'))"/>
+    </xsl:if>
+    <xsl:variable name="args" select="eo:binds($record)[exists($record/@of) or starts-with(@attr, 'v🌵')][not(@attr = 'φ' and exists($body))]"/>
+    <xsl:variable name="copy" select="if (empty($args)) then $object else if (count($args) = 1) then eo:calling('new PhApplication', ($object, eo:quoted(eo:unveiled($args/@attr)), eo:bound($args, $prefix))) else eo:calling('new PhApplication', ($object, $args ! eo:calling('new Bind', (eo:quoted(eo:unveiled(@attr)), eo:bound(., $prefix)))))"/>
+    <xsl:sequence select="if (empty($shell)) then $copy else eo:lazily(eo:guarded($copy, $shell, $prefix))"/>
+  </xsl:function>
+  <!--
+  The body declared by the formation a record copies, when the record
+  binds "φ" too, or nothing when it does not, or when the formation takes
+  its "φ" from the copy.
+  -->
+  <xsl:function name="eo:body" as="element(o)?">
+    <xsl:param name="record" as="element()?"/>
+    <xsl:sequence select="$record[@of][*[@attr = 'φ'][not(self::void)]] ! eo:formation(eo:origin(string(@of)))/o[@name = 'φ'][not(@base = '∅')]"/>
   </xsl:function>
   <!--
   Whether a record binds to "φ" the very body the formation it copies
@@ -136,13 +157,67 @@
   itself. phino spells such a body out when it joins the bytes two copies
   of the formation hold in it. phino may also name a formation after
   another one that differs from it only in the body, so the two bodies are
-  compared.
+  compared. The bytes in the body may stand behind the guards, if any are
+  given.
   -->
   <xsl:function name="eo:bodied" as="xs:boolean">
     <xsl:param name="record" as="element()?"/>
-    <xsl:variable name="body" select="$record[self::formed][@of]/meta[@attr = 'φ'] ! normalize-space(.)"/>
-    <xsl:variable name="declared" select="if (exists($body)) then eo:formation(eo:origin(string($record/@of)))/o[@name = 'φ'][not(@base = '∅')] else ()"/>
-    <xsl:sequence select="exists($declared) and eo:written($body) = eo:declaration($declared)"/>
+    <xsl:param name="guards" as="element(joined)*"/>
+    <xsl:variable name="body" select="eo:body($record)"/>
+    <xsl:sequence select="exists($body) and eo:written(normalize-space($record/*[@attr = 'φ']), $guards) = eo:declaration($body)"/>
+  </xsl:function>
+  <!--
+  The guards that stand around the entire copy a record is, from the
+  outermost one in, or nothing: the ones around a symbol of the copy, such
+  that the body of the record is the declared one behind the same guards.
+  phino puts a guard on every symbol of a copy when it joins the copy with
+  a terminator. So a guard the body alone carries, and nothing the atom
+  keeps of the copy, says nothing about the entire copy. The symbol may
+  have more guards of its own, so only as many are taken as the body has.
+  -->
+  <xsl:function name="eo:shell" as="element(joined)*">
+    <xsl:param name="record" as="element()"/>
+    <xsl:variable name="kept" select="distinct-values((tokenize($record/@of, '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($record/*[@attr != 'φ'])))"/>
+    <xsl:variable name="shells" as="array(element(joined)*)*" select="for $symbol in $kept, $depth in 1 to count(eo:guards($symbol)) return [subsequence(eo:guards($symbol), 1, $depth)]"/>
+    <xsl:sequence select="$shells[eo:bodied($record, .?*)][1]?*"/>
+  </xsl:function>
+  <!--
+  The guards around a symbol, from the outermost one in. A guard is a joined
+  symbol that raises a message on one of its sides. A bare ⊥ on a side is
+  no guard, since it may only mean that the object there has no data.
+  -->
+  <xsl:function name="eo:guards" as="element(joined)*">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:variable name="guard" select="key('eo:joined', $symbol, $eo:doc)[1][@raised]"/>
+    <xsl:sequence select="$guard, $guard/(@left, @right)[not(. = $guard/@terminator)] ! eo:guards(string(.))"/>
+  </xsl:function>
+  <!-- What makes two guards one: the condition, the side that raises, and the message it raises. -->
+  <xsl:function name="eo:warning" as="xs:string">
+    <xsl:param name="guard" as="element(joined)"/>
+    <xsl:sequence select="string-join(($guard/@on, if ($guard/@left = $guard/@terminator) then 'left' else 'right', $guard/@raised), ' ')"/>
+  </xsl:function>
+  <!--
+  The tree of a copy behind guards: an if for each of them that takes the
+  copy or what the guard raises. The arguments of the copy that carry the
+  guards do not replace these ifs, since they are lazy, and the body may
+  never read them.
+  -->
+  <xsl:function name="eo:guarded" as="element()">
+    <xsl:param name="copy" as="element()"/>
+    <xsl:param name="guards" as="element(joined)*"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:choose>
+      <xsl:when test="empty($guards)">
+        <xsl:sequence select="$copy"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="guard" select="$guards[1]"/>
+        <xsl:variable name="raised" select="eo:computed(string($guard/@raised), $prefix)"/>
+        <xsl:variable name="inner" select="eo:guarded($copy, tail($guards), $prefix)"/>
+        <xsl:variable name="sides" select="if ($guard/@left = $guard/@terminator) then ($raised, $inner) else ($inner, $raised)"/>
+        <xsl:sequence select="eo:picking(eo:value(eo:condition($guard), 'boolean'), $sides[1], $sides[2])"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:function>
   <!-- An object of the world as one line, with its arguments in the order of their names. -->
   <xsl:function name="eo:declaration" as="xs:string">
@@ -154,20 +229,21 @@
   <!--
   An object of the protocol as one line, the way "eo:declaration" writes
   one of the world. A symbol phino made of bytes is those bytes, and so is
-  one with these bytes on one side and a terminator on the other.
+  one that has these bytes behind the guards, if any are given.
   -->
   <xsl:function name="eo:written" as="xs:string">
     <xsl:param name="path" as="xs:string"/>
+    <xsl:param name="guards" as="element(joined)*"/>
     <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
     <xsl:variable name="record" select="if ($head = 'Φ') then () else eo:spelling($head)"/>
-    <xsl:variable name="joined" select="key('eo:joined', $head, $eo:doc)[1][@terminator]"/>
+    <xsl:variable name="joined" select="key('eo:joined', $head, $eo:doc)[1][eo:warning(.) = $guards[1] ! eo:warning(.)]"/>
     <xsl:variable name="spelled" as="xs:string">
       <xsl:choose>
         <xsl:when test="exists($record/@of)">
-          <xsl:sequence select="eo:sentence(eo:written(string($record/@of)), $record/* ! concat(@attr, '=', if (self::datum) then upper-case(normalize-space(.)) else eo:written(normalize-space(.))))"/>
+          <xsl:sequence select="eo:sentence(eo:written(string($record/@of), $guards), $record/* ! concat(@attr, '=', if (self::datum) then upper-case(normalize-space(.)) else eo:written(normalize-space(.), $guards)))"/>
         </xsl:when>
         <xsl:when test="exists($joined)">
-          <xsl:sequence select="string-join(($joined/@left, $joined/@right)[not(. = $joined/@terminator)] ! eo:written(.))"/>
+          <xsl:sequence select="string-join(($joined/@left, $joined/@right)[not(. = $joined/@terminator)] ! eo:written(., tail($guards)))"/>
         </xsl:when>
         <xsl:when test="starts-with($head, '𝜎') and eo:constant($head)">
           <xsl:sequence select="upper-case(eo:bytes($head))"/>
