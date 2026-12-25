@@ -39,7 +39,9 @@
   in the place of every call, a joined one is an if that returns one branch
   or the other, or throws the message of the copy of "throw" that a side
   raised, or a failure when that side came to a bare ⊥, when phino took
-  that side for the terminator, and a deferred one is the copy of an object of the entry,
+  that side for the terminator, unless both branches are the same constant,
+  which is a literal in the place of every call then, and a deferred one is
+  the copy of an object of the entry,
   or of an object a record of the protocol spells out, with
   its arguments bound, which phino left for the run to work out. A copy
   of the fork an atom answers inside a bool is an if on the condition of
