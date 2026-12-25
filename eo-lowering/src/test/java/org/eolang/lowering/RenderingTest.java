@@ -5,6 +5,7 @@
 package org.eolang.lowering;
 
 import com.jcabi.xml.XMLDocument;
+import com.jcabi.xml.XSL;
 import com.jcabi.xml.XSLDocument;
 import com.yegor256.Mktmp;
 import com.yegor256.MktmpResolver;
@@ -831,13 +832,14 @@ final class RenderingTest {
                 "</dataize></dataize></protocol>"
             )
         );
+        final XSL rendering = new XSLDocument(Rendering.class.getResource(sheet), sheet)
+            .with(new Hrefs()).with("number", "1")
+            .with("voids", inputs.toUri().toString());
         MatcherAssert.assertThat(
             "the failure must name the dataized input and its empty least",
             Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> new XSLDocument(Rendering.class.getResource(sheet), sheet)
-                    .with(new Hrefs()).with("number", "1")
-                    .with("voids", inputs.toUri().toString()).transform(protocol),
+                () -> rendering.transform(protocol),
                 "dataizing a mock that inference says is empty must fail"
             ).getMessage(),
             Matchers.containsString("dataizes v🌵item whose inferred least is []")
