@@ -33,7 +33,7 @@ jobs:
       - uses: objectionary/phino@a0df00d27d21d173dffd916d9bc7b184fc5f8b6f  # 0.0.184
         with:
           version: 0.0.184
-      - run: mvn install '-Deo.transpile.coverage=true' '-Deo.lower.bypass=false'
+      - run: mvn install '-Deo.transpile.coverage=true' '-Deo.lower.bypass=false' '-Deo.lower.optional=false'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # The goal must have run, and a missing folder is how a silently

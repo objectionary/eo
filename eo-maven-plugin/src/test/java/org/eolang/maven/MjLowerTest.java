@@ -81,6 +81,37 @@ final class MjLowerTest {
     }
 
     @Test
+    void skipsMandatoryAtomsWhenTheMissingBinaryIsAllowed(@Mktmp final Path temp) {
+        Assertions.assertDoesNotThrow(
+            () -> new FakeMaven(temp)
+                .with("bypass", false)
+                .with("optional", true)
+                .with("mandatory", new ListOf<>("gap"))
+                .with("binary", temp.resolve("absent").toString())
+                .execute(MjLower.class),
+            "the goal didnt skip a mandatory atom without phino"
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void reportsEveryMissingMandatoryAtom(@Mktmp final Path temp) {
+        MatcherAssert.assertThat(
+            "the goal didnt report exactly the missing atoms",
+            Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> MjLowerTest.inferred(temp)
+                    .with("bypass", false)
+                    .with("mandatory", new ListOf<>("first", "gap", "last"))
+                    .with("binary", MjLowerTest.binary(temp, 0, MjLowerTest.rooted()))
+                    .execute(MjLower.class),
+                "the goal didnt reject missing mandatory atoms"
+            ).getCause().getCause().getMessage(),
+            Matchers.endsWith("first, last")
+        );
+    }
+
+    @Test
     @DisabledOnOs(OS.WINDOWS)
     void createsItsFolderWhenPhinoReportsThePinnedVersion(@Mktmp final Path temp)
         throws IOException {

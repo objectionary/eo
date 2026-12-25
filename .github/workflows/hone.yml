@@ -28,5 +28,5 @@ jobs:
           key: maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             maven-
-      - run: mvn install -PskipTests -Phone
-      - run: mvn test -Phone -pl :eo-runtime
+      - run: mvn install -PskipTests -Phone -Deo.lower.bypass=true
+      - run: mvn test -Phone -Deo.lower.bypass=true -pl :eo-runtime
