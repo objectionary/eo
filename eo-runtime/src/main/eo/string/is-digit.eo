@@ -24,6 +24,8 @@
 
   "1a2".is-digit?.not ++> can-tell-it-is-not-digits-with-a-letter
 
+  "٣".is-digit?.not ++> can-tell-it-is-not-digits-with-a-non-ascii-digit
+
   "12 34".is-digit?.not ++> can-tell-it-is-not-digits-with-a-space
 
   "1🌵2".is-digit?.not ++> can-tell-it-is-not-digits-with-a-special-character
