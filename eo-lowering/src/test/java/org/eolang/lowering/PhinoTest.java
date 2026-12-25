@@ -68,7 +68,7 @@ final class PhinoTest {
     void handsPhinoTheBudgetInSeconds(@Mktmp final Path temp) throws IOException {
         new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "1.9.27").dataize(
             temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 4,
-            temp.resolve("4.xml"), 32, 2, Duration.ofSeconds(7L)
+            temp.resolve("4.xml"), 32, 2, 0, Duration.ofSeconds(7L)
         );
         MatcherAssert.assertThat(
             "phino must be told the budget in seconds, but it isnt",
@@ -84,7 +84,7 @@ final class PhinoTest {
             PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "1.9.27", "3G"
         ).dataize(
             temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 5,
-            temp.resolve("5.xml"), 32, 2, Duration.ofSeconds(3L)
+            temp.resolve("5.xml"), 32, 2, 0, Duration.ofSeconds(3L)
         );
         MatcherAssert.assertThat(
             "phino must be told the limit of memory it was given, but it isnt",
@@ -100,7 +100,7 @@ final class PhinoTest {
             PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "1.9.27", "0"
         ).dataize(
             temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 6,
-            temp.resolve("6.xml"), 32, 2, Duration.ofSeconds(3L)
+            temp.resolve("6.xml"), 32, 2, 0, Duration.ofSeconds(3L)
         );
         MatcherAssert.assertThat(
             "phino must not be told any limit of memory when it is zero, but it is",
@@ -141,7 +141,7 @@ final class PhinoTest {
     void handsPhinoTheLoopsItWasGiven(@Mktmp final Path temp) throws IOException {
         new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "1.9.27").dataize(
             temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 8,
-            temp.resolve("8.xml"), 32, 6, Duration.ofSeconds(3L)
+            temp.resolve("8.xml"), 32, 6, 0, Duration.ofSeconds(3L)
         );
         MatcherAssert.assertThat(
             "phino must be told how often it may enter a formation again, but it isnt",
@@ -157,7 +157,7 @@ final class PhinoTest {
             PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "3.1.7"
         ).dataize(
             temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 2,
-            temp.resolve("2.xml"), 32, 2, Duration.ofSeconds(3L)
+            temp.resolve("2.xml"), 32, 2, 0, Duration.ofSeconds(3L)
         );
         MatcherAssert.assertThat(
             "phino must be pinned to the version it was given before its command, but it isnt",
@@ -171,7 +171,7 @@ final class PhinoTest {
     void letsPhinoCheatWhileDataizing(@Mktmp final Path temp) throws IOException {
         new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "4.2.9").dataize(
             temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 5,
-            temp.resolve("5.xml"), 32, 3, Duration.ofSeconds(3L)
+            temp.resolve("5.xml"), 32, 3, 0, Duration.ofSeconds(3L)
         );
         MatcherAssert.assertThat(
             "phino must be let to take the shortcuts of --cheat while dataizing, but it isnt",
@@ -185,7 +185,7 @@ final class PhinoTest {
     void tellsPhinoToCutLoopsWhileDataizing(@Mktmp final Path temp) throws IOException {
         new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "2.8.14").dataize(
             temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 3,
-            temp.resolve("3.xml"), 32, 4, Duration.ofSeconds(6L)
+            temp.resolve("3.xml"), 32, 4, 0, Duration.ofSeconds(6L)
         );
         MatcherAssert.assertThat(
             "phino must get --acyclic with no value while dataizing, but it doesnt",
@@ -222,7 +222,7 @@ final class PhinoTest {
         throws IOException {
         new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "1.9.27").dataize(
             temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 7,
-            temp.resolve("7.xml"), temp.resolve("7.txt"), 16, 2, Duration.ofSeconds(5L)
+            temp.resolve("7.xml"), temp.resolve("7.txt"), 16, 2, 0, Duration.ofSeconds(5L)
         );
         MatcherAssert.assertThat(
             "phino must be told where to write the minutes in the same run, but it isnt",
@@ -236,7 +236,7 @@ final class PhinoTest {
     void roundsABudgetShorterThanASecondUpToOne(@Mktmp final Path temp) throws IOException {
         new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "1.9.27").dataize(
             temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 9,
-            temp.resolve("9.xml"), 16, 2, Duration.ofMillis(300L)
+            temp.resolve("9.xml"), 16, 2, 0, Duration.ofMillis(300L)
         );
         MatcherAssert.assertThat(
             "a budget under a second must reach phino as one second, but it doesnt",
@@ -252,7 +252,7 @@ final class PhinoTest {
         Assertions.assertDoesNotThrow(
             () -> phino.dataize(
                 temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 5,
-                temp.resolve("5.xml"), 32, 2, Duration.ofMillis(500L)
+                temp.resolve("5.xml"), 32, 2, 0, Duration.ofMillis(500L)
             ),
             "phino must stop by itself, and never be killed from Java"
         );
@@ -275,11 +275,61 @@ final class PhinoTest {
                 KilledException.class,
                 () -> phino.dataize(
                     temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 3,
-                    temp.resolve("3.xml"), 32, 2, Duration.ofSeconds(2L)
+                    temp.resolve("3.xml"), 32, 2, 0, Duration.ofSeconds(2L)
                 ),
                 "a run that phino stopped on time must be reported as one"
             ).getMessage(),
             Matchers.containsString("2s")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void handsPhinoTheLimitOfFirings(@Mktmp final Path temp) throws IOException {
+        new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "1.9.27").dataize(
+            temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 8,
+            temp.resolve("8.xml"), 32, 2, 417, Duration.ofSeconds(3L)
+        );
+        MatcherAssert.assertThat(
+            "phino must be told how many atoms it may fire, but it isnt",
+            new String(Files.readAllBytes(temp.resolve("args.txt")), StandardCharsets.UTF_8),
+            Matchers.containsString("--max-firings=417")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void handsPhinoNoLimitOfFiringsWhenTheLimitIsZero(@Mktmp final Path temp)
+        throws IOException {
+        new Phino(PhinoTest.binary(temp, "echo \"$@\" > \"${0%/*}/args.txt\""), "1.9.27").dataize(
+            temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 9,
+            temp.resolve("9.xml"), 32, 2, 0, Duration.ofSeconds(3L)
+        );
+        MatcherAssert.assertThat(
+            "phino must not be told any limit of firings when it is zero, but it is",
+            new String(Files.readAllBytes(temp.resolve("args.txt")), StandardCharsets.UTF_8),
+            Matchers.not(Matchers.containsString("--max-firings"))
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void reportsADataizationThatSpentItsFirings(@Mktmp final Path temp) throws IOException {
+        final Phino phino = new Phino(
+            PhinoTest.binary(
+                temp,
+                "for a; do case $a in --protocol=*) p=${a#--protocol=};; esac; done;",
+                "echo '<protocol><dataize><spent limit=\"83\"/></dataize></protocol>' > \"$p\""
+            ),
+            "1.9.27"
+        );
+        Assertions.assertThrows(
+            SpentException.class,
+            () -> phino.dataize(
+                temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 3,
+                temp.resolve("3.xml"), 32, 2, 83, Duration.ofSeconds(6L)
+            ),
+            "a run that fired as many atoms as it may must be reported, but it isnt"
         );
     }
 
@@ -291,7 +341,7 @@ final class PhinoTest {
             IllegalStateException.class,
             () -> phino.dataize(
                 temp.resolve("world.phi"), temp.resolve("atoms.yaml"), 6,
-                temp.resolve("6.xml"), 32, 2, Duration.ofSeconds(4L)
+                temp.resolve("6.xml"), 32, 2, 0, Duration.ofSeconds(4L)
             ),
             "a run that broke without a timeout must not be taken for one that ran out of time"
         );

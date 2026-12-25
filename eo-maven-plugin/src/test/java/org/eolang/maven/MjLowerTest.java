@@ -355,6 +355,28 @@ final class MjLowerTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
+    void handsPhinoTheNumberOfFiringsItWasGiven(@Mktmp final Path temp) throws IOException {
+        final int firings = new SecureRandom().nextInt(50) + 1;
+        new FakeMaven(temp)
+            .withProgram(String.format("[] > exact%n  71 > @%n"))
+            .withProgram(String.format("[@] > bytes%n"))
+            .withProgram(MjLowerTest.number())
+            .execute(MjParse.class)
+            .execute(MjInfer.class)
+            .with("bypass", false)
+            .with("loops", 2)
+            .with("firings", firings)
+            .with("binary", MjLowerTest.binary(temp))
+            .execute(MjLower.class);
+        MatcherAssert.assertThat(
+            "the goal must hand phino the number of firings it was given, but it didnt",
+            Files.readString(temp.resolve("dataize.txt"), StandardCharsets.UTF_8),
+            Matchers.containsString(String.format("--max-firings=%d", firings))
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
     void plantsTheEntriesOfTheProgramItCompiled(@Mktmp final Path temp) throws IOException {
         final Path home = new Seqdir(temp.resolve("target"), 2).dirs().once("lowering");
         MjLowerTest.inferred(temp)
