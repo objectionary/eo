@@ -158,6 +158,18 @@
     <xsl:sequence select="eo:filling(string($row), *, if ($rank = 14) then 0 else $rank)"/>
   </xsl:template>
   <!--
+  The equality of two values that are both a "Double" and not a "double". Java
+  would compare them as objects, so the first one is turned into a "double".
+  -->
+  <xsl:template match="op[@λ = 'L_number_eq'][every $side in * satisfies eo:boxed($side)]" mode="eo:java">
+    <xsl:sequence select="'(double) ' || eo:printed(*[1], 14) || ' == ' || eo:printed(*[2], 9)"/>
+  </xsl:template>
+  <!-- Whether the Java of a value gives a "Double", as "asNumber" does, or picks one of two such values. -->
+  <xsl:function name="eo:boxed" as="xs:boolean">
+    <xsl:param name="value" as="element()"/>
+    <xsl:sequence select="exists($value/self::cast[@to = 'double']) or exists($value/self::pick[eo:boxed(*[2])][eo:boxed(*[3])])"/>
+  </xsl:function>
+  <!--
   An operation with a check of its bounds in front of it: while the
   operands stay in the bounds, it gives what the operation computes, and
   out of them its last operand.
