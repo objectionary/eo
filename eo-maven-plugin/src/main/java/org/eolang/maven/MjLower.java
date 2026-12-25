@@ -8,9 +8,12 @@ import com.jcabi.log.Logger;
 import io.github.sekator778.seqdir.Seqdir;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -221,6 +224,14 @@ public final class MjLower extends MjOptions {
     private String never;
 
     /**
+     * Objects that must become Java atoms in this run, such as
+     * {@code string.printf}. Nothing is checked when the goal skips the
+     * lowering, because of {@code lower.bypass} or {@code lower.optional}.
+     */
+    @Parameter(alias = "lower.mandatory", property = "eo.lower.mandatory")
+    private List<String> mandatory;
+
+    /**
      * The directory with the tables of {@code eo:infer}. When it is not
      * set, the goal uses the directory that {@code Seqdir} gives to the name
      * "inference", which is where {@code eo:infer} saves the tables.
@@ -276,6 +287,7 @@ public final class MjLower extends MjOptions {
                     );
                 } else {
                     pipeline.exec();
+                    this.verify(home);
                     final Path atoms = new Seqdir(home, 1).dirs().find("atoms").orElseThrow(
                         () -> new IllegalStateException(
                             String.format(
@@ -290,6 +302,25 @@ public final class MjLower extends MjOptions {
                         this, "The directory added to Maven 'compile-source-root': %[file]s", atoms
                     );
                 }
+            }
+        }
+    }
+
+    private void verify(final Path home) throws IOException {
+        if (this.mandatory != null && !this.mandatory.isEmpty()) {
+            final Collection<String> missing = new LinkedHashSet<>(this.mandatory);
+            for (final String row : Files.readAllLines(home.resolve("rendered.tsv"))) {
+                final String locator = row.split("\t", 3)[1];
+                missing.remove(locator);
+                missing.remove(locator.substring("Φ.".length()));
+            }
+            if (!missing.isEmpty()) {
+                throw new IllegalStateException(
+                    String.format(
+                        "Mandatory objects did not lower to Java atoms: %s",
+                        String.join(", ", missing)
+                    )
+                );
             }
         }
     }

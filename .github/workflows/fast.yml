@@ -122,7 +122,7 @@ jobs:
       # `OyRemote` reads `GITHUB_TOKEN`: without it every directory check asks
       # `api.github.com` anonymously, on a budget of sixty requests per hour
       # that the whole runner pool shares, and answers 403 instead.
-      - run: mvn -ntp -PskipITs --errors --batch-mode '-Deo.transpile.coverage=false' '-Deo.transpile.tests=false' ${{ env.LOWERING }} clean install
+      - run: mvn -ntp -PskipITs --errors --batch-mode '-Deo.transpile.coverage=false' '-Deo.transpile.tests=false' '-Deo.lower.optional=false' ${{ env.LOWERING }} clean install
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # The build above transpiled no tests at all, so `eo-runtime` is rebuilt
