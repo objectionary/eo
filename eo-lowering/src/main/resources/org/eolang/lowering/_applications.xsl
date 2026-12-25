@@ -272,8 +272,53 @@
     <xsl:param name="meta" as="xs:string"/>
     <xsl:sequence select="translate($meta, '·', '_')"/>
   </xsl:function>
-  <!-- The tree of one argument a record binds. -->
+  <!--
+  The tree of one argument a record binds. A side of an if that cannot be
+  built without the "φ" of another object, as "eo:forcing" tells, is an
+  object that is built only when somebody asks it for anything, the way EO
+  does, since the if may take its other side, and working out that "φ" may
+  never end.
+  -->
   <xsl:function name="eo:bound" as="element()">
+    <xsl:param name="bind" as="element()"/>
+    <xsl:param name="prefix" as="xs:string"/>
+    <xsl:variable name="tree" select="eo:bind($bind, $prefix)"/>
+    <xsl:sequence select="if (eo:sided($bind) and empty($tree/self::lazy) and eo:forcing(normalize-space($bind))) then eo:lazily($tree) else $tree"/>
+  </xsl:function>
+  <!-- Whether an argument is a side of an if, applied by a record or cut as a loop. -->
+  <xsl:function name="eo:sided" as="xs:boolean">
+    <xsl:param name="bind" as="element()"/>
+    <xsl:sequence select="exists($bind[self::ref or self::meta][@attr = ('v🌵left', 'v🌵right')]) and ends-with(($bind/../@of, $bind/parent::with/../@object)[1], '.if')"/>
+  </xsl:function>
+  <!--
+  Whether an object cannot be built without the "φ" of another one: its
+  path takes an attribute off a formation of the world that declares none
+  by that name, so that only the "φ" of the formation can give it, or its
+  record applies an object of such a path, or binds one as an argument that
+  is no side of an if.
+  -->
+  <xsl:function name="eo:forcing" as="xs:boolean" cache="yes">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:variable name="names" select="tokenize($path, '\.')"/>
+    <xsl:variable name="inner" select="string-join($names[position() lt last()], '.')"/>
+    <xsl:choose>
+      <xsl:when test="$path = '' or $names[1] = 'Φ'">
+        <xsl:sequence select="false()"/>
+      </xsl:when>
+      <xsl:when test="$inner = ''">
+        <xsl:variable name="record" select="if (eo:path($path) = '') then eo:record($path)[empty(@λ)] else ()"/>
+        <xsl:sequence select="some $part in (eo:path($path), $record/@of, $record/(ref, meta)[@attr != 'ρ'][not(eo:sided(.))]) ! normalize-space(.) satisfies eo:forcing($part)"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="origin" select="eo:origin($inner)"/>
+        <xsl:variable name="formation" select="if ($origin = '') then () else eo:formation($origin)"/>
+        <xsl:variable name="name" select="eo:spelled($names[last()])"/>
+        <xsl:sequence select="(exists($formation) and $name != 'ρ' and empty($formation/o[@name = $name]) and empty(eo:formation(concat($origin, '.', $name)))) or eo:forcing($inner)"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+  <!-- The tree of the object an argument names, built right away. -->
+  <xsl:function name="eo:bind" as="element()">
     <xsl:param name="bind" as="element()"/>
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:choose>
