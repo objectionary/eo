@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
-          distribution: 'temurin'
-          java-version: 17.0.21+9
+          distribution: 'zulu'
+          java-version: 17.0.21
       - run: wget --quiet https://public.yegor256.com/simian.jar -O /tmp/simian.jar
       - run: java -jar /tmp/simian.jar -threshold=15 "-excludes=**/EOsocketTest.java" "-excludes=**/gen" "-excludes=**/it" "**/*.java"
