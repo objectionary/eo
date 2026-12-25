@@ -285,10 +285,10 @@
     <xsl:variable name="tree" select="eo:bind($bind, $prefix)"/>
     <xsl:sequence select="if (eo:sided($bind) and empty($tree/self::lazy) and eo:forcing(normalize-space($bind))) then eo:lazily($tree) else $tree"/>
   </xsl:function>
-  <!-- Whether an argument is a side of an if, applied by a record or cut as a loop. -->
+  <!-- Whether an argument is a side of an if. -->
   <xsl:function name="eo:sided" as="xs:boolean">
     <xsl:param name="bind" as="element()"/>
-    <xsl:sequence select="exists($bind[self::ref or self::meta][@attr = ('v🌵left', 'v🌵right')]) and ends-with(($bind/../@of, $bind/parent::with/../@object)[1], '.if')"/>
+    <xsl:sequence select="exists($bind[self::ref or self::meta][@attr = ('v🌵left', 'v🌵right')]) and ends-with($bind/../@of, '.if')"/>
   </xsl:function>
   <!--
   Whether an object cannot be built without the "φ" of another one: its
