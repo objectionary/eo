@@ -101,10 +101,13 @@
     <op λ="L_win32_read" type="Phi" args="double double" fields="code data">new PhApplication(new EOwin32$EOread(), new Bind("descriptor", new Data.ToPhi(⟨1⟩)), new Bind("size", new Data.ToPhi(⟨2⟩))).take(Phi.LAMBDA)</op>
     <xsl:for-each select="parse-xml('&lt;folds&gt;' || $folds || '&lt;/folds&gt;')/folds/fold">
       <op λ="{@λ}" type="{@type}" args="{@args}">
-        <xsl:sequence select="*"/>
+        <xsl:apply-templates select="*" mode="eo:unspaced"/>
       </op>
     </xsl:for-each>
   </xsl:variable>
+  <!-- A fold without the spaces it was indented with on its way here, so that its nodes equal the ones of the tree. -->
+  <xsl:mode name="eo:unspaced" on-no-match="shallow-copy"/>
+  <xsl:template match="text()[normalize-space(.) = '']" mode="eo:unspaced"/>
   <!--
   The operation of the stub of the formation of this entry, when Java can
   spell it as one expression over the operands of the stub, or nothing.

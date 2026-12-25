@@ -172,7 +172,7 @@ java: |
       return new Data.ToPhi(number(new Dataized(this.take("ρ").take("v🌵n")).asNumber()));
     }
     private double number(final double 𝜎2) {
-      if (Double.doubleToRawLongBits(𝜎2) == 0x0000000000000000L || 0x0000000000000000L == 0x8000000000000000L) {
+      if (Double.doubleToRawLongBits(𝜎2) == 0x0000000000000000L) {
         return 1.0d;
       }
       return new BytesOf(this.𝜎1()).asNumber() * number(𝜎2 + -1.0d);
