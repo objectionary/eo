@@ -172,7 +172,9 @@ final class Phino {
      * so phino is told how many seconds it may work, and it stops by itself
      * when they are over. Then it closes the protocol with a {@code timeout}
      * element and exits normally, and this class reports the run as one that
-     * ran out of time. This class never kills phino, because a killed
+     * ran out of time. A run may also be given a limit of firings, which stops
+     * it at the same place on every computer, with a {@code spent} element in
+     * the protocol. This class never kills phino, because a killed
      * phino leaves a protocol cut in the middle, which nobody can read.</p>
      *
      * @param world The world, which {@link Merging} wrote
@@ -182,16 +184,18 @@ final class Phino {
      * @param steps The largest number of steps phino may take inside one another
      * @param loops How many times phino may enter the same formation again
      *  before it decides that the run loops and cuts it
+     * @param firings How many atoms phino may fire, or zero for no limit
      * @param budget The time phino may work, rounded up to whole seconds
      * @throws IOException If phino cannot be started, or a
-     *  {@link KilledException} if phino stopped because its time was over
+     *  {@link KilledException} if phino stopped because its time was over,
+     *  or a {@link SpentException} if it fired as many atoms as it may
      * @checkstyle ParameterNumberCheck (10 lines)
      */
     void dataize(
         final Path world, final Path atoms, final int entry, final Path protocol,
-        final int steps, final int loops, final Duration budget
+        final int steps, final int loops, final int firings, final Duration budget
     ) throws IOException {
-        this.record(world, atoms, entry, protocol, new ListOf<>(), steps, loops, budget);
+        this.record(world, atoms, entry, protocol, new ListOf<>(), steps, loops, firings, budget);
     }
 
     /**
@@ -213,19 +217,22 @@ final class Phino {
      * @param steps The largest number of steps phino may take inside one another
      * @param loops How many times phino may enter the same formation again
      *  before it decides that the run loops and cuts it
+     * @param firings How many atoms phino may fire, or zero for no limit
      * @param budget The time phino may work, rounded up to whole seconds
      * @throws IOException If phino cannot be started, or a
-     *  {@link KilledException} if phino stopped because its time was over
+     *  {@link KilledException} if phino stopped because its time was over,
+     *  or a {@link SpentException} if it fired as many atoms as it may
      * @checkstyle ParameterNumberCheck (10 lines)
      */
     void dataize(
         final Path world, final Path atoms, final int entry, final Path protocol,
-        final Path minutes, final int steps, final int loops, final Duration budget
+        final Path minutes, final int steps, final int loops, final int firings,
+        final Duration budget
     ) throws IOException {
         this.record(
             world, atoms, entry, protocol,
             new ListOf<>(String.format("--minutes=%s", minutes)),
-            steps, loops, budget
+            steps, loops, firings, budget
         );
     }
 
@@ -254,7 +261,8 @@ final class Phino {
 
     private void record(
         final Path world, final Path atoms, final int entry, final Path protocol,
-        final List<String> extra, final int steps, final int loops, final Duration budget
+        final List<String> extra, final int steps, final int loops, final int firings,
+        final Duration budget
     ) throws IOException {
         final String task = String.format("dataizing the entry %d of '%s'", entry, world);
         this.run(
@@ -286,21 +294,44 @@ final class Phino {
                         new Filtered<>(limit -> !"0".equals(limit), new ListOf<>(this.memory))
                     )
                 )
+            ).with(
+                new ListOf<>(
+                    new Mapped<>(
+                        cap -> String.format("--max-firings=%d", cap),
+                        new Filtered<>(cap -> cap > 0, new ListOf<>(firings))
+                    )
+                )
             ).with(world.toString()),
             task
         );
+        if (Phino.holds(protocol, "<timeout ")) {
+            throw new KilledException(
+                Logger.format(
+                    "The binary '%s' ran out of its budget of %[ms]s while %s",
+                    this.binary, budget.toMillis(), task
+                )
+            );
+        }
+        if (Phino.holds(protocol, "<spent ")) {
+            throw new SpentException(
+                String.format(
+                    "The binary '%s' spent its limit of %d firings while %s",
+                    this.binary, firings, task
+                )
+            );
+        }
+    }
+
+    private static boolean holds(final Path protocol, final String mark) throws IOException {
+        final boolean found;
         if (Files.exists(protocol)) {
             try (Stream<String> lines = Files.lines(protocol)) {
-                if (lines.anyMatch(line -> line.contains("<timeout "))) {
-                    throw new KilledException(
-                        Logger.format(
-                            "The binary '%s' ran out of its budget of %[ms]s while %s",
-                            this.binary, budget.toMillis(), task
-                        )
-                    );
-                }
+                found = lines.anyMatch(line -> line.contains(mark));
             }
+        } else {
+            found = false;
         }
+        return found;
     }
 
     private void run(final Jaxec command, final String task) throws IOException {

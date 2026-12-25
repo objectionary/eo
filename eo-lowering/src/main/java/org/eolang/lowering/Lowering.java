@@ -107,7 +107,13 @@ public final class Lowering {
     private final int loops;
 
     /**
-     * The time budget shared by the Phino runs on one entry.
+     * How many atoms the first run on one entry may fire before the retry,
+     * or zero for no limit.
+     */
+    private final int firings;
+
+    /**
+     * The time budget of every Phino run on one entry.
      */
     private final Duration budget;
 
@@ -135,7 +141,7 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time budget per entry
+     * @param span The time budget of one run of phino
      * @param mins Whether every entry gets its minutes too
      */
     public Lowering(
@@ -144,8 +150,8 @@ public final class Lowering {
         final int ceiling, final int again, final Duration span, final boolean mins
     ) {
         this(
-            srcs, tbls, dir, new Phino(exe, pin), store, range, ceiling, again, span, mins,
-            false
+            srcs, tbls, dir, new Phino(exe, pin), store, range, ceiling, again, 0, span,
+            mins, false
         );
     }
 
@@ -165,7 +171,9 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time budget per entry
+     * @param cap How many atoms the first run on one entry may fire before
+     *  the retry, or zero for no limit
+     * @param span The time budget of one run of phino
      * @param mins Whether every entry gets its minutes too
      * @param terse Whether every atom is rendered in the terse layout
      * @checkstyle ParameterNumberCheck (10 lines)
@@ -173,11 +181,11 @@ public final class Lowering {
     public Lowering(
         final Collection<Path> srcs, final Path tbls, final Path dir, final String exe,
         final String pin, final String memory, final GlobalCache store, final Scope range,
-        final int ceiling, final int again, final Duration span, final boolean mins,
-        final boolean terse
+        final int ceiling, final int again, final int cap, final Duration span,
+        final boolean mins, final boolean terse
     ) {
         this(
-            srcs, tbls, dir, new Phino(exe, pin, memory), store, range, ceiling, again,
+            srcs, tbls, dir, new Phino(exe, pin, memory), store, range, ceiling, again, cap,
             span, mins, terse
         );
     }
@@ -195,14 +203,17 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time budget per entry
+     * @param cap How many atoms the first run on one entry may fire before
+     *  the retry, or zero for no limit
+     * @param span The time budget of one run of phino
      * @param mins Whether every entry gets its minutes too
      * @param terse Whether every atom is rendered in the terse layout
      */
     Lowering(
         final Collection<Path> srcs, final Path tbls, final Path dir, final Phino exe,
         final GlobalCache store, final Scope range, final int ceiling,
-        final int again, final Duration span, final boolean mins, final boolean terse
+        final int again, final int cap, final Duration span, final boolean mins,
+        final boolean terse
     ) {
         this.sources = srcs;
         this.tables = tbls;
@@ -212,6 +223,7 @@ public final class Lowering {
         this.scope = range;
         this.steps = ceiling;
         this.loops = again;
+        this.firings = cap;
         this.budget = span;
         this.minutes = mins;
         this.terse = terse;
@@ -284,8 +296,8 @@ public final class Lowering {
                 new Planting(this.tables),
                 new Merging(this.phino),
                 new Morphing(
-                    this.phino, this.cache, this.scope, this.steps, this.loops, this.budget,
-                    this.minutes
+                    this.phino, this.cache, this.scope, this.steps, this.loops, this.firings,
+                    this.budget, this.minutes
                 ),
                 new Rendering(this.tables, this.terse),
                 new Patching(this.sources, this.tables)

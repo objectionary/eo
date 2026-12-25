@@ -6,20 +6,24 @@ package org.eolang.lowering;
 
 import com.jcabi.log.Logger;
 import java.io.IOException;
-import java.time.Duration;
 import org.cactoos.Proc;
 
 /**
- * Time for morphing one entry, with a stricter loop limit after a timeout.
+ * Firings for morphing one entry, with a stricter loop limit once they are
+ * spent.
+ *
+ * <p>The retry must never depend on the clock. Otherwise a busy computer
+ * makes another atom from the same sources. So, a run out of its time is
+ * never retried here.</p>
  *
  * @since 0.69.0
  */
 final class MorphingBudget implements Proc<MorphingBudget.Attempt> {
 
     /**
-     * Time available to the entry.
+     * Number of atoms the first attempt may fire, or zero for no limit.
      */
-    private final Duration time;
+    private final int firings;
 
     /**
      * Number of permitted loop re-entries in the first attempt.
@@ -39,13 +43,13 @@ final class MorphingBudget implements Proc<MorphingBudget.Attempt> {
     /**
      * New budget.
      *
-     * @param span Time available
+     * @param cap Atoms the first attempt may fire, or zero for no limit
      * @param again Loop re-entries initially permitted
      * @param loc Locator of the entry
      * @param known Whether the result has an exact primitive type
      */
-    MorphingBudget(final Duration span, final int again, final String loc, final boolean known) {
-        this.time = span;
+    MorphingBudget(final int cap, final int again, final String loc, final boolean known) {
+        this.firings = cap;
         this.loops = again;
         this.locator = loc;
         this.primitive = known;
@@ -53,31 +57,19 @@ final class MorphingBudget implements Proc<MorphingBudget.Attempt> {
 
     @Override
     public void exec(final Attempt attempt) throws IOException {
-        final Duration spare = this.reserve();
-        final Duration first = this.time.minus(spare);
-        try {
-            attempt.run(this.loops, first);
-        } catch (final KilledException ex) {
-            if (spare.isZero()) {
-                throw ex;
+        if (this.primitive && this.loops > 0) {
+            try {
+                attempt.run(this.loops, this.firings);
+            } catch (final SpentException ex) {
+                Logger.info(
+                    this, "Retrying %s without loop re-entry after %d firings",
+                    this.locator, this.firings
+                );
+                attempt.run(0, 0);
             }
-            Logger.info(
-                this, "Retrying %s without loop re-entry after a %[ms]s timeout",
-                this.locator, first.toMillis()
-            );
-            attempt.run(0, spare);
-        }
-    }
-
-    private Duration reserve() {
-        final long seconds = this.time.toSeconds();
-        final Duration spare;
-        if (this.primitive && this.loops > 0 && seconds >= 2L) {
-            spare = Duration.ofSeconds(1L + (seconds - 1L) / 4L);
         } else {
-            spare = Duration.ZERO;
+            attempt.run(this.loops, 0);
         }
-        return spare;
     }
 
     /**
@@ -92,9 +84,9 @@ final class MorphingBudget implements Proc<MorphingBudget.Attempt> {
          * Morph the entry.
          *
          * @param loops Permitted loop re-entries
-         * @param budget Time for this attempt
+         * @param firings Atoms this attempt may fire, or zero for no limit
          * @throws IOException If the attempt failed
          */
-        void run(int loops, Duration budget) throws IOException;
+        void run(int loops, int firings) throws IOException;
     }
 }

@@ -45,12 +45,12 @@
     <!--
     The time budget per 'eo:lower' entry and the memory and nested step
     limits for each Phino run. An entry with an exact primitive result
-    type may use part of its time for a retry with a stricter loop limit.
-    An entry without a renderable trace stays in EO as written. These
+    type gets a second run with a stricter loop limit, when the first one
+    fires more atoms than 'eo.lower.firings' allows. An entry without a renderable trace stays in EO as written. These
     properties can be raised on the command line, for example with
     -Deo.lower.budget=60.
     -->
-    <eo.lower.budget>5</eo.lower.budget>
+    <eo.lower.budget>20</eo.lower.budget>
     <eo.lower.memory>2G</eo.lower.memory>
     <eo.lower.steps>1000</eo.lower.steps>
   </properties>

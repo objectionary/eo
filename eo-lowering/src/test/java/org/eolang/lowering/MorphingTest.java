@@ -461,6 +461,51 @@ final class MorphingTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
+    void morphsAgainWhenTheFiringsChange(@Mktmp final Path temp) throws IOException {
+        MorphingTest.typed(temp, 5);
+        final Phino phino = MorphingTest.counting(temp);
+        new Morphing(
+            phino, new GcShared(temp.resolve("cache"), "0.3.7"),
+            new Scope(".*", "(?!)"), 16, 2, 310, Duration.ofMinutes(1L), false
+        ).exec(temp);
+        new Morphing(
+            phino, new GcShared(temp.resolve("cache"), "0.3.7"),
+            new Scope(".*", "(?!)"), 16, 2, 90, Duration.ofMinutes(1L), false
+        ).exec(temp);
+        MatcherAssert.assertThat(
+            "a build with other firings must not take the protocol from the cache, but it does",
+            Files.readAllLines(temp.resolve("runs.txt")),
+            Matchers.hasSize(2)
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void replacesTheProtocolOfARunThatSpentItsFirings(@Mktmp final Path temp)
+        throws IOException {
+        MorphingTest.typed(temp, 7);
+        new Morphing(
+            MorphingTest.phino(
+                temp,
+                String.join(
+                    " ",
+                    "for a; do case $a in --protocol=*) p=${a#--protocol=};; --max-firings=*) f=y;; esac; done;",
+                    "if [ -n \"$f\" ]; then echo '<protocol><spent limit=\"40\"/></protocol>' > \"$p\";",
+                    "else echo \"<protocol>$*</protocol>\" > \"$p\"; fi"
+                )
+            ),
+            new GlobalCache.GcFresh(),
+            new Scope(".*", "(?!)"), 16, 3, 40, Duration.ofMinutes(1L), false
+        ).exec(temp);
+        MatcherAssert.assertThat(
+            "the retry must leave the protocol that cuts every loop, but it doesnt",
+            MorphingTest.text(temp.resolve("2-protocols/e7.xml")),
+            Matchers.containsString("--max-loops=0")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
     void printsEveryProtocolSweetAndWithoutRho(@Mktmp final Path temp) throws IOException {
         MorphingTest.merged(temp, 1);
         final Path protocols = temp.resolve("2-protocols");
@@ -815,6 +860,15 @@ final class MorphingTest {
                 .getBytes(StandardCharsets.UTF_8)
         );
         return home;
+    }
+
+    private static void typed(final Path temp, final int entry) throws IOException {
+        MorphingTest.merged(temp, entry);
+        Files.write(
+            temp.resolve("entries.tsv"),
+            String.format("%d\tΦ.e%d\tΦ.number%n", entry, entry)
+                .getBytes(StandardCharsets.UTF_8)
+        );
     }
 
     private void gap(final Path temp, final Phino phino) throws IOException {

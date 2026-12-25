@@ -116,9 +116,8 @@ public final class MjLower extends MjOptions {
     private boolean optional;
 
     /**
-     * The time budget in seconds for one entry. An entry with an exact
-     * primitive result type and loop re-entry enabled reserves part of
-     * its budget for a retry with loop re-entry disabled.
+     * The time budget in seconds for one run of phino on one entry. An
+     * entry that runs out of it stays in EO as written.
      */
     @Parameter(
         alias = "lower.budget",
@@ -148,6 +147,19 @@ public final class MjLower extends MjOptions {
         defaultValue = "2"
     )
     private int loops;
+
+    /**
+     * How many atoms the first run of phino may fire on an entry with an
+     * exact primitive result type, before a retry with loop re-entry
+     * disabled. This number, unlike time, stops the run at the same place in
+     * every build. Zero means no limit and no retry.
+     */
+    @Parameter(
+        alias = "lower.firings",
+        property = "eo.lower.firings",
+        defaultValue = "600"
+    )
+    private int firings;
 
     /**
      * The largest memory one run of phino may take, such as {@code 4G} or
@@ -251,6 +263,7 @@ public final class MjLower extends MjOptions {
                     new Scope(this.only, this.never),
                     this.steps,
                     this.loops,
+                    this.firings,
                     Duration.ofSeconds(this.budget),
                     this.minutes,
                     this.terse

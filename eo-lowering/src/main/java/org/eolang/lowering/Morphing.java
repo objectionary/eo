@@ -65,31 +65,35 @@ import org.eolang.cache.GlobalCache;
  * atom as it is. Then the entry becomes a taint: nothing is guessed about
  * it, and nothing about it is turned into Java.</p>
  *
- * <p>Every run has two limits. The first limit is the largest number of
+ * <p>Every run has limits. The first limit is the largest number of
  * steps phino may take inside one another. This limit is needed because
  * some objects grow on every round, like a loop that counts up. Such an
  * object never repeats itself, so phino cannot see that it is going around
  * in a circle. When phino reaches this limit, it stops working on that
  * object, and the entry becomes a taint. The second limit is time. The
  * first limit controls how deep phino goes, but not how wide, so a run may
- * still take a very long time. For an entry with an exact primitive result
- * type that permits loop re-entry, this stage reserves part of its time for
- * one retry. If the first run times out, the retry cuts loops at their first
- * repetition. Capping the expansion earlier can keep a complete trace of
- * the surrounding computation. {@link Rendering} still decides whether
- * the trace can become Java. If the retry times out, its protocol stays on
- * disk for study and is kept out of the cache.</p>
+ * still take a very long time. A run out of its time becomes a taint, its
+ * protocol stays on disk for study and is kept out of the cache.</p>
+ *
+ * <p>An entry with an exact primitive result type that permits loop
+ * re-entry has one more limit, which is the number of atoms its first run
+ * may fire. When the first run spends them all, a retry cuts loops at their
+ * first repetition. Capping the expansion earlier can keep a complete trace
+ * of the surrounding computation. {@link Rendering} still decides whether
+ * the trace can become Java. Only the number of firings decides on the
+ * retry, and never the clock, because a busy computer would otherwise make
+ * another atom from the same sources.</p>
  *
  * <p>phino runs only on the entries that the {@link Scope} given to the
  * constructor covers, which helps to study one slow entry alone, or to keep
  * one entry away from phino. The other entries get no protocol, and they
  * stay in EO.</p>
  *
- * <p>A protocol stays the same as long as six things stay the same: the
+ * <p>A protocol stays the same as long as seven things stay the same: the
  * part of the world that its entry uses, as {@link Uses} says, the table of
  * operations, the version of phino, its limit of memory, the limit of
- * steps, and the limit of loops. So, every protocol is saved in the cache,
- * together with these six things. When a later build has the same six
+ * steps, the limit of loops, and the limit of firings. So, every protocol is saved in the cache,
+ * together with these seven things. When a later build has the same seven
  * things, it takes the protocol from the cache and does not run phino at
  * all. An object that changed makes phino run again only on the entries
  * that use it. A run that was stopped saves nothing in the cache, so the
@@ -144,7 +148,13 @@ final class Morphing implements Proc<Path> {
     private final int loops;
 
     /**
-     * The time budget shared by the attempts to morph one entry.
+     * How many atoms the first run may fire before the retry, or zero for
+     * no limit.
+     */
+    private final int firings;
+
+    /**
+     * The time budget of every attempt to morph one entry.
      */
     private final Duration budget;
 
@@ -161,18 +171,40 @@ final class Morphing implements Proc<Path> {
      * @param range The entries that phino is allowed to run on
      * @param ceiling The largest number of steps inside one another
      * @param again How many times one run may enter the same formation again
-     * @param span The time budget per entry
+     * @param span The time budget per attempt
      * @param mins Whether every entry gets its minutes too
      */
     Morphing(
         final Phino exe, final GlobalCache store, final Scope range, final int ceiling,
         final int again, final Duration span, final boolean mins
     ) {
+        this(exe, store, range, ceiling, again, 0, span, mins);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param exe The phino program, which does the morphing
+     * @param store The cache, where the protocols are kept between builds
+     * @param range The entries that phino is allowed to run on
+     * @param ceiling The largest number of steps inside one another
+     * @param again How many times one run may enter the same formation again
+     * @param cap How many atoms the first run may fire before the retry, or
+     *  zero for no limit
+     * @param span The time budget per attempt
+     * @param mins Whether every entry gets its minutes too
+     * @checkstyle ParameterNumberCheck (10 lines)
+     */
+    Morphing(
+        final Phino exe, final GlobalCache store, final Scope range, final int ceiling,
+        final int again, final int cap, final Duration span, final boolean mins
+    ) {
         this.phino = exe;
         this.cache = store;
         this.scope = range;
         this.steps = ceiling;
         this.loops = again;
+        this.firings = cap;
         this.budget = span;
         this.minutes = mins;
     }
@@ -306,13 +338,14 @@ final class Morphing implements Proc<Path> {
         progress.begin(cells[1]);
         try {
             new MorphingBudget(
-                this.budget, this.loops, cells[1], cells.length > 2 && !cells[2].isEmpty()
+                this.firings, this.loops, cells[1], cells.length > 2 && !cells[2].isEmpty()
             ).exec(
-                (cap, span) -> fresh.set(
+                (again, cap) -> fresh.set(
                     this.kept(
-                        store.with(String.valueOf(cap)).with(String.valueOf(this.minutes)),
+                        store.with(String.valueOf(again)).with(String.valueOf(cap))
+                            .with(String.valueOf(this.minutes)),
                         world, protocol, notes, locator, hash,
-                        this.trace(atoms, number, draft, cap, span)
+                        this.trace(atoms, number, draft, again, cap)
                     )
                 )
             );
@@ -348,13 +381,13 @@ final class Morphing implements Proc<Path> {
     }
 
     private Footprint trace(
-        final Path atoms, final int number, final Path draft, final int cap, final Duration span
+        final Path atoms, final int number, final Path draft, final int again, final int cap
     ) {
         return (world, protocol) -> {
             if (this.minutes) {
-                this.phino.dataize(world, atoms, number, protocol, draft, this.steps, cap, span);
+                this.phino.dataize(world, atoms, number, protocol, draft, this.steps, again, cap, this.budget);
             } else {
-                this.phino.dataize(world, atoms, number, protocol, this.steps, cap, span);
+                this.phino.dataize(world, atoms, number, protocol, this.steps, again, cap, this.budget);
             }
             return protocol;
         };
