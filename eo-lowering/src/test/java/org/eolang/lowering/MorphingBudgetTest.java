@@ -38,7 +38,7 @@ final class MorphingBudgetTest {
     }
 
     @Test
-    void neverRetriesAnEntryOutOfItsTime() {
+    void failsWithoutRetryWhenTimeIsOver() {
         final Collection<Integer> attempts = new ArrayList<>(1);
         Assertions.assertThrows(
             KilledException.class,

@@ -193,7 +193,6 @@ final class Morphing implements Proc<Path> {
      *  zero for no limit
      * @param span The time budget per attempt
      * @param mins Whether every entry gets its minutes too
-     * @checkstyle ParameterNumberCheck (10 lines)
      */
     Morphing(
         final Phino exe, final GlobalCache store, final Scope range, final int ceiling,
@@ -385,9 +384,13 @@ final class Morphing implements Proc<Path> {
     ) {
         return (world, protocol) -> {
             if (this.minutes) {
-                this.phino.dataize(world, atoms, number, protocol, draft, this.steps, again, cap, this.budget);
+                this.phino.dataize(
+                    world, atoms, number, protocol, draft, this.steps, again, cap, this.budget
+                );
             } else {
-                this.phino.dataize(world, atoms, number, protocol, this.steps, again, cap, this.budget);
+                this.phino.dataize(
+                    world, atoms, number, protocol, this.steps, again, cap, this.budget
+                );
             }
             return protocol;
         };
