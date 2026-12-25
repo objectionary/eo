@@ -3,19 +3,18 @@
 * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 * SPDX-License-Identifier: MIT
 -->
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="_protocol" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo map xs" id="_protocol" version="3.0">
   <!--
   Here we look things up in the protocol phino wrote for one entry: the
   keys that find its records by symbol and by meta, the place of a record
   in the tree of ifs, the firing it belongs to, the record that spells out
   the object a meta names, and what a symbol was minted from. Nothing here
   writes Java. A stylesheet that includes this one reads the protocol as
-  its input, keeps it in the variable "eo:doc", and keeps its run in
-  "eo:run".
+  its input, keeps it in the variable "eo:doc", keeps its run in
+  "eo:run", and keeps the leaves of its tree of ifs in "eo:leaves".
   -->
   <xsl:key name="eo:minted" match="minted" use="@symbol"/>
   <xsl:key name="eo:joined" match="joined" use="@symbol"/>
-  <xsl:key name="eo:symbolized" match="symbolized" use="@symbol"/>
   <xsl:key name="eo:number" match="dataized[@number] | symbolized[@number]" use="upper-case(normalize-space(.))"/>
   <xsl:key name="eo:deferred" match="deferred | looped[@symbol] | fed | opaque" use="@symbol"/>
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
@@ -314,15 +313,52 @@
     </xsl:if>
     <xsl:sequence select="xs:integer(substring($symbol, 2))"/>
   </xsl:function>
-  <!-- A token is a constant when it is bytes written out, or a symbolized literal. -->
+  <!--
+  The bytes of every symbol that is a constant, by the symbol: of every
+  symbolized literal, and of every joined symbol "eo:settled" finds.
+  -->
+  <xsl:variable name="eo:constants" as="map(xs:string, xs:string)" select="eo:settled(map:merge($eo:doc//symbolized ! map:entry(string(@symbol), normalize-space(.)), map {'duplicates': 'use-first'}))"/>
+  <!--
+  The constants known, and every joined symbol that gives the same bytes
+  whichever side its condition takes, again and again, until no new one
+  comes, since a side may be such a symbol too. The condition of such a
+  symbol decides nothing, so the atom never asks it. A symbol with a
+  terminator is none of them, since that side throws, and neither is one
+  "eo:telling" finds, since its bytes do not say what object it is.
+  -->
+  <xsl:function name="eo:settled" as="map(xs:string, xs:string)">
+    <xsl:param name="known" as="map(xs:string, xs:string)"/>
+    <xsl:variable name="fresh" as="map(xs:string, xs:string)*">
+      <xsl:for-each select="$eo:doc//joined[empty(@terminator)][not(map:contains($known, @symbol))]">
+        <xsl:variable name="sides" select="(@left, @right) ! (if (starts-with(., '𝜎')) then $known(.) else string(.))"/>
+        <xsl:if test="count($sides) = 2 and upper-case($sides[1]) = upper-case($sides[2]) and not(eo:telling(.))">
+          <xsl:sequence select="map:entry(string(@symbol), $sides[1])"/>
+        </xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:sequence select="if (empty($fresh)) then $known else eo:settled(map:merge(($known, $fresh), map {'duplicates': 'use-first'}))"/>
+  </xsl:function>
+  <!--
+  Whether a joined symbol is the root of a flow, every side of which came to
+  an object the protocol names, as "eo:answer" finds it, while one of these
+  objects is no number, bool or bytes, so that the bytes of the symbol alone
+  lose the kind of the object.
+  -->
+  <xsl:function name="eo:telling" as="xs:boolean">
+    <xsl:param name="joined" as="element(joined)"/>
+    <xsl:variable name="sides" select="($joined/@left, $joined/@right)[not(. = $joined/@terminator)]"/>
+    <xsl:variable name="answers" select="$sides ! eo:answer(string(.))"/>
+    <xsl:sequence select="$joined/@symbol = (map:keys($eo:leaves) ! eo:rooted($eo:leaves(.))[self::manufactured] ! string(.)) and exists($sides) and count($answers) = count($sides) and exists($answers/@of[not(. = ('Φ.number', 'Φ.bool', 'Φ.true', 'Φ.false', 'Φ.bytes'))])"/>
+  </xsl:function>
+  <!-- A token is a constant when it is bytes written out, or a symbol "eo:constants" holds. -->
   <xsl:function name="eo:constant" as="xs:boolean">
     <xsl:param name="token" as="xs:string"/>
-    <xsl:sequence select="not(starts-with($token, '𝜎')) or exists(key('eo:symbolized', $token, $eo:doc))"/>
+    <xsl:sequence select="not(starts-with($token, '𝜎')) or map:contains($eo:constants, $token)"/>
   </xsl:function>
-  <!-- The bytes of a constant token. -->
+  <!-- The bytes of a constant token, or an empty string for any other symbol. -->
   <xsl:function name="eo:bytes" as="xs:string">
     <xsl:param name="token" as="xs:string"/>
-    <xsl:sequence select="if (starts-with($token, '𝜎')) then normalize-space(key('eo:symbolized', $token, $eo:doc)[1]) else $token"/>
+    <xsl:sequence select="if (starts-with($token, '𝜎')) then string($eo:constants($token)) else $token"/>
   </xsl:function>
   <!--
   The condition a joined symbol depends on. phino names it by the meta its

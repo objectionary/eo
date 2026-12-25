@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Both sides of the if are the number 8, so whichever side the condition takes,
+# the joined symbol is 8. The atom neither asks the condition nor has a method
+# for that symbol, and compares two doubles, since the constant is one.
+locator: Φ.pick
+number: 1
+terse: true
+eo:
+  pick.eo: |
+    [x] > pick
+      eq. > @
+        x.plus 1
+        if.
+          x.gt 0
+          8
+          8
+  number.eo: |
+    [@] > number
+      [] > eq /Q.bool
+        ? > ^
+        ? > b
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+  app.eo: |
+    [] > app
+      pick 5 > used
+voids:
+  - "𝜎1\t1\tv🌵x\tnumber"
+answers: |
+  <answers>
+    <o loc="Φ.pick.φ"><is loc="Φ.bool"/></o>
+  </answers>
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <evaluate λ="L_number_gt" by="morph" at="Φ.a🌵1">
+        <minted symbol="𝜎2">𝜎1 00-00-00-00-00-00-00-00</minted>
+      </evaluate>
+      <symbolized symbol="𝜎3" number="8.0">40-20-00-00-00-00-00-00</symbolized>
+      <symbolized symbol="𝜎4" number="8.0">40-20-00-00-00-00-00-00</symbolized>
+      <evaluate λ="L_fork" by="morph" at="Φ.a🌵2">
+        <joined symbol="𝜎5" on="𝜎2" left="𝜎3" right="𝜎4"/>
+      </evaluate>
+      <evaluate λ="L_number_plus" by="morph" at="Φ.a🌵4">
+        <minted symbol="𝜎7">𝜎1 3F-F0-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_number_eq" by="morph" at="Φ.a🌵5">
+        <minted symbol="𝜎8">𝜎7 𝜎5</minted>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎8</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>1</firings>
+    <fps>1000</fps>
+  </protocol>
+file: org/eolang/EOpick$EOφ.java
+java: |
+  package org.eolang;
+  import org.eolang.*;
+  @XmirObject(oname = "pick.φ")
+  public final class EOpick$EOφ extends PhDefault implements Atom {
+    public EOpick$EOφ() {
+      super(new Attrs(new Attr(Phi.RHO, new AtRho())));
+    }
+    @Override
+    public Phi lambda() {
+      return new Data.ToPhi(new BytesOf(this.𝜎1()).asNumber() + Double.longBitsToDouble(0x3FF0000000000000L) == 8.0d);
+    }
+    private byte[] 𝜎1;
+    private byte[] 𝜎1() {
+      if (this.𝜎1 != null) {
+        return this.𝜎1;
+      }
+      return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵x")).take();
+    }
+  }

@@ -288,7 +288,7 @@
   <!--
   A copy and any join containing one keep the selected object. A root
   join whose sides the protocol took to objects the bytes of which lose
-  the kind of, as "eo:answer" finds them, keeps those objects. Operations
+  the kind of, as "eo:telling" finds them, keeps those objects. Operations
   keep their primitive results. A join keeps a boolean if all returning
   arms are booleans or their exact FF- and 00- encodings. A double join
   needs at least one computed double and accepts eight-byte constants.
@@ -305,7 +305,7 @@
       <xsl:when test="exists($joined) and $sides[not(eo:constant(.))] ! eo:type(.) = 'Phi'">
         <xsl:sequence select="'Phi'"/>
       </xsl:when>
-      <xsl:when test="exists($joined) and $joined/@symbol = (map:keys($eo:leaves) ! eo:rooted($eo:leaves(.))[self::manufactured] ! string(.)) and exists($sides) and (every $side in $sides satisfies exists(eo:answer(string($side)))) and exists($sides ! eo:answer(string(.))/@of[not(. = ('Φ.number', 'Φ.bool', 'Φ.true', 'Φ.false', 'Φ.bytes'))])">
+      <xsl:when test="exists($joined) and eo:telling($joined)">
         <xsl:sequence select="'Phi'"/>
       </xsl:when>
       <xsl:when test="exists($joined) and exists($sides[not(eo:constant(.))]) and (every $side in $sides satisfies (if (eo:constant($side)) then matches(eo:bytes($side), '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$') else eo:type($side) = 'double'))">

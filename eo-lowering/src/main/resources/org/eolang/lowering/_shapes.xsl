@@ -32,7 +32,7 @@
   -->
   <xsl:function name="eo:node" as="element(node)?" cache="yes">
     <xsl:param name="symbol" as="xs:string"/>
-    <xsl:variable name="joined" select="key('eo:joined', $symbol, $eo:doc)[1][empty(@terminator)]"/>
+    <xsl:variable name="joined" select="key('eo:joined', $symbol, $eo:doc)[1][empty(@terminator)][not(eo:constant($symbol))]"/>
     <xsl:variable name="op" select="if (eo:constant($symbol) or exists($joined) or empty(key('eo:minted', $symbol, $eo:doc)) or map:contains($eo:voids, $symbol)) then () else eo:op($symbol)[matches(@λ, '^L_(number|bool|bytes)_')]"/>
     <xsl:variable name="args" select="if (exists($joined)) then (eo:condition($joined), eo:branch($joined, 'left'), eo:branch($joined, 'right')) else if (exists($op)) then eo:operands($symbol) else ()"/>
     <xsl:if test="eo:constant($symbol) or exists($joined) or exists($op[empty(@fallback) or eo:bound-fallback($symbol, string(@fallback)) = ''])">
