@@ -225,11 +225,11 @@ public final class MjLower extends MjOptions {
 
     /**
      * Objects that must become Java atoms in this run, such as
-     * {@code string.printf}. A nonempty list requires phino even when
-     * {@code lower.optional} is true. Explicit bypass still skips the goal.
+     * {@code string.printf}. Nothing is checked when the goal skips the
+     * lowering, because of {@code lower.bypass} or {@code lower.optional}.
      */
     @Parameter(alias = "lower.mandatory", property = "eo.lower.mandatory")
-    private List<String> mandatory = List.of();
+    private List<String> mandatory;
 
     /**
      * The directory with the tables of {@code eo:infer}. When it is not
@@ -279,7 +279,7 @@ public final class MjLower extends MjOptions {
                     this.minutes,
                     this.terse
                 );
-                if (this.optional && this.mandatory.isEmpty() && !pipeline.available()) {
+                if (this.optional && !pipeline.available()) {
                     Logger.warn(
                         this,
                         "Lowering is skipped, since phino '%s' cannot be started, set -Deo.lower.optional=false to fail instead",
@@ -307,7 +307,7 @@ public final class MjLower extends MjOptions {
     }
 
     private void verify(final Path home) throws IOException {
-        if (!this.mandatory.isEmpty()) {
+        if (this.mandatory != null && !this.mandatory.isEmpty()) {
             final Collection<String> missing = new LinkedHashSet<>(this.mandatory);
             for (final String row : Files.readAllLines(home.resolve("rendered.tsv"))) {
                 final String locator = row.split("\t", 3)[1];

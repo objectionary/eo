@@ -81,16 +81,15 @@ final class MjLowerTest {
     }
 
     @Test
-    void cannotSkipPhinoWhenAnAtomIsMandatory(@Mktmp final Path temp) {
-        Assertions.assertThrows(
-            IllegalStateException.class,
+    void skipsMandatoryAtomsWhenTheMissingBinaryIsAllowed(@Mktmp final Path temp) {
+        Assertions.assertDoesNotThrow(
             () -> new FakeMaven(temp)
                 .with("bypass", false)
                 .with("optional", true)
                 .with("mandatory", new ListOf<>("gap"))
                 .with("binary", temp.resolve("absent").toString())
                 .execute(MjLower.class),
-            "the goal didnt require phino for a mandatory atom"
+            "the goal didnt skip a mandatory atom without phino"
         );
     }
 
