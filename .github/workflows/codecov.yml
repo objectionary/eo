@@ -20,8 +20,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
-          distribution: 'temurin'
-          java-version: 21.0.13+9.0.LTS
+          distribution: 'zulu'
+          java-version: 21.0.13
       - uses: actions/cache@v6
         with:
           path: ~/.m2/repository
