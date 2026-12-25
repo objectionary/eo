@@ -43,10 +43,12 @@
     -->
     <eo.maxmem>1G</eo.maxmem>
     <!--
-    The time budget per 'eo:lower' entry and the memory and nested step
-    limits for each Phino run. An entry with an exact primitive result
-    type gets a second run with a stricter loop limit, when the first one
-    fires more atoms than 'eo.lower.firings' allows. An entry without a renderable trace stays in EO as written. These
+    The time budget and the memory and nested step limits for each Phino
+    run of 'eo:lower'. An entry with an exact primitive result type gets a
+    second run with a stricter loop limit, when the first one fires more
+    atoms than 'eo.lower.firings' allows. Time never decides on the second
+    run, so the budget is a few times larger than what the slowest first run
+    needs. An entry without a renderable trace stays in EO as written. These
     properties can be raised on the command line, for example with
     -Deo.lower.budget=60.
     -->
