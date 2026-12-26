@@ -149,30 +149,6 @@ final class PlantingTest {
     }
 
     @Test
-    void plantsOneTerminatorForEveryNameOfAnUnsetVoid(@Mktmp final Path temp)
-        throws IOException {
-        MatcherAssert.assertThat(
-            "every name of an unset void must get one formation with the λ of the throw, but it doesnt",
-            PlantingTest.unset(temp).xpath(
-                "//o[@name='l🌵']/o[@name='unset']/o[o[@base='∅' and @name='x']][o[@name='λ' and .='L_throw']]/@name"
-            ),
-            Matchers.contains("v🌵cant", "v🌵key")
-        );
-    }
-
-    @Test
-    void returnsTheFormationOfABodyWithoutTheTerminators(@Mktmp final Path temp)
-        throws IOException {
-        MatcherAssert.assertThat(
-            "an entry whose body is a formation must return it with no terminator in it, but it doesnt",
-            PlantingTest.unset(temp).nodes(
-                "//o[@name='l🌵']/o[o[@name='φ' and @base='ξ.open' and not(o)]][o[@name='open']/o[@name='λ']]"
-            ),
-            Matchers.hasSize(1)
-        );
-    }
-
-    @Test
     void writesTheTableOfOperationsBesideTheWorld(@Mktmp final Path temp) throws IOException {
         MatcherAssert.assertThat(
             "the table must name the operations phino may write down, but it doesnt",
@@ -272,36 +248,6 @@ final class PlantingTest {
         }
         new Planting(new Inferred(temp.resolve("engine"), program).value()).exec(temp);
         return temp;
-    }
-
-    private static XML unset(final Path temp) throws IOException {
-        final Map<String, String> program = new MapOf<String, String>(
-            new MapEntry<>(
-                "door.eo",
-                String.format(
-                    String.join(
-                        "%n",
-                        "[path] > door",
-                        "  open > @",
-                        "  [^ key cant] > open",
-                        "    key.if path (cant 7) > @",
-                        ""
-                    )
-                )
-            ),
-            new MapEntry<>("app.eo", String.format("[] > app%n  door 42 > used%n"))
-        );
-        final Collection<Path> sources = new ArrayList<>(program.size());
-        for (final Map.Entry<String, String> source : program.entrySet()) {
-            sources.add(
-                PlantingTest.parsed(
-                    temp.resolve(source.getKey().replace(".eo", ".xmir")), source.getValue()
-                )
-            );
-        }
-        new Pruning(sources).exec(temp);
-        new Planting(new Inferred(temp.resolve("engine"), program).value()).exec(temp);
-        return new XMLDocument(temp.resolve("entries.xmir"));
     }
 
     private static Path parsed(final Path file, final String program) throws IOException {

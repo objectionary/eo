@@ -35,8 +35,7 @@ import org.cactoos.text.UncheckedText;
  * another by its full locator, so this class follows such references from
  * the entry through the copies until nothing new is found. The hash is made
  * of the entry, the objects that wrap it, the {@code throw} that every
- * {@code T} of the copies became, the {@code unset} that every void nobody
- * fills got, the hash of every copy reached, and every
+ * {@code T} of the copies became, the hash of every copy reached, and every
  * reference no copy holds, since a copy that holds it later must change the
  * hash too. {@link Morphing} keeps every protocol in the cache
  * under this hash.</p>
@@ -113,7 +112,7 @@ final class Uses {
         try {
             for (final XML node : this.entries.value().nodes(
                 String.format(
-                    "/object/o/o[@name='e%d' or @name='throw' or @name='unset']",
+                    "/object/o/o[@name='e%d' or @name='throw']",
                     number
                 )
             )) {

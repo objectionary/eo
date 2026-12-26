@@ -52,11 +52,6 @@ import org.cactoos.list.ListOf;
  * The stylesheet {@code pruning.xsl} cuts the tests, and the stylesheet
  * {@code throwing.xsl} turns every {@code T} into such a copy.</p>
  *
- * <p>A void nobody ever fills is an error of EO too, once it is read. When
- * the body of an object is another object with such a void, the stylesheet
- * {@code unsetting.xsl} puts a terminator into the void, and phino keeps
- * its message for the same reason.</p>
- *
  * <p>When phino can't work out the condition of an {@code if}, it fires
  * the fork of {@code bool} and works out both sides. All forks look the
  * same to phino, so a loop on an unknown condition, which runs one
@@ -105,9 +100,7 @@ final class Pruning implements Proc<Path> {
                 new Mapped<XSL>(
                     name -> new XSLDocument(Pruning.class.getResource(name), name),
                     new ListOf<>(
-                        "/org/eolang/lowering/pruning.xsl",
-                        "/org/eolang/lowering/throwing.xsl",
-                        "/org/eolang/lowering/unsetting.xsl"
+                        "/org/eolang/lowering/pruning.xsl", "/org/eolang/lowering/throwing.xsl"
                     )
                 )
             )

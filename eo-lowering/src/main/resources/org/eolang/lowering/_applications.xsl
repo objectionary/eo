@@ -542,14 +542,11 @@
   An object of the world, as a chain of takes off the root of the universe.
   The "throw" the lowering keeps in "Φ.l🌵" lives only in the world phino
   reads, while the program knows every "T" it came from as the
-  terminator, which keeps its argument as the message. A formation of
-  "unset" is the terminator an empty void gives, which names that void
-  until it gets an argument.
+  terminator, which keeps its argument as the message.
   -->
   <xsl:function name="eo:global" as="element()">
     <xsl:param name="object" as="xs:string"/>
-    <xsl:variable name="void" select="substring-after($object, 'Φ.l🌵.unset.')"/>
-    <xsl:sequence select="if ($object = 'Φ.l🌵.throw') then eo:calling('new PhTerminator', ()) else if ($void != '') then eo:calling('new PhTerminator', eo:quoted('the attribute &quot;' || $void || '&quot; is not set')) else fold-left(tokenize(substring-after($object, 'Φ.'), '\.') ! eo:spelled(.), eo:raw('Phi.Φ'), eo:take#2)"/>
+    <xsl:sequence select="if ($object = 'Φ.l🌵.throw') then eo:calling('new PhTerminator', ()) else fold-left(tokenize(substring-after($object, 'Φ.'), '\.') ! eo:spelled(.), eo:raw('Phi.Φ'), eo:take#2)"/>
   </xsl:function>
   <!--
   The tree of a symbol as an object a copy takes: a void and a copy as they
