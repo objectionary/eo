@@ -21,6 +21,11 @@
   [] > plus /Q.number
     ? > ^
     ? > b /Q.number
+  [] > simpson /Q.number
+    ? > ^
+    ? > a /Q.number
+    ? > b /Q.number
+    ? > c /Q.number
   [] > times /Q.number
     ? > ^
     ? > b /Q.number
@@ -360,6 +365,20 @@
   eq. ++> can-multiply-positive-infinity-by-positive-infinity
     pinf.times pinf
     pinf
+
+  eq. ++> can-simpson-with-a-product-that-overflows-binary64
+    2.simpson
+      1.0e308
+      1.0e307
+      1.0e307
+    5.0e307
+
+  eq. ++> can-simpson-with-a-zero-middle-sample
+    1.0e308.simpson
+      1
+      0
+      1
+    3.333333333333333e307
 
   eq. ++> can-tell-it-is-not-greater-than-a-float-when-negative-infinity
     ninf.gt 42.5
