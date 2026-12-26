@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry hands the callback "cant" it takes over to another object, and
+# never calls it, so the record "𝑒·3·1" of the callback keeps its void. The
+# atom passes the callback on as it is.
+locator: Φ.joined
+number: 54
+eo:
+  joined.eo: |
+    [items flag cant] > joined
+      if. > @
+        flag
+        items.tail
+        with-delimiter cant items.tail
+      [acc tup] > with-delimiter
+        tuple > @
+          acc:prior
+          tup:last
+          acc:count
+  number.eo: |
+    [@] > number
+      [] > eq /Q.bool
+        ? > ^
+        ? > b
+  tuple.eo: |
+    [prior last count] > tuple
+      last > head
+      count > length
+      prior > tail
+  app.eo: |
+    [] > app
+      joined (tuple (tuple 0 0 0) 01- 1) true (42 > [x]) > used
+voids:
+  - "𝜎55\t54\tv🌵items.tail\ttuple"
+  - "𝜎56\t54\tv🌵flag\tbool"
+  - "L_lowering_apply_58\t54\tv🌵cant\tcallable\tv🌵x:0"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e54">
+      <formed meta="𝑒·2·1" λ="L_fork"><void attr="v🌵left"/><void attr="v🌵right"/><void attr="site🌵"/><symbol attr="on🌵">𝜎56</symbol><ref attr="left🌵">v🌵left</ref><ref attr="right🌵">v🌵right</ref></formed>
+      <applied meta="𝑛·0·21" of="Φ.bool"><meta attr="v🌵fork">𝑒·2·1</meta></applied>
+      <formed meta="𝑒·3·1" λ="L_lowering_apply_58"><void attr="v🌵x"/></formed>
+      <formed meta="𝑒·3·2" of="Φ.joined.with-delimiter"><meta attr="v🌵acc">𝑒·3·1</meta><symbol attr="v🌵tup">𝜎55</symbol></formed>
+      <looped symbol="𝜎134" by="dataize" at="𝑛·0·35" of="𝑛·0·29" object="𝑛·0·21.v🌵fork" dispatch="φ"><with><symbol attr="v🌵left">𝜎55</symbol><meta attr="v🌵right">𝑒·3·2</meta><datum attr="site🌵">07-A4-93-A5-4B-F5-78-5A</datum></with></looped>
+      <manufactured meta="𝛿·0·1">𝜎134</manufactured>
+    </dataize>
+    <msec>400</msec>
+    <firings>6</firings>
+    <fps>17</fps>
+  </protocol>
+file: org/eolang/EOjoined$EOφ.java
+fragment: >-
+  new Bind("acc", this.take("ρ").take("v🌵cant"))

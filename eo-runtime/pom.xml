@@ -331,6 +331,7 @@
             <object>number.lt</object>
             <object>number.lte</object>
             <object>number.minus</object>
+            <object>number.mod</object>
             <object>number.neg</object>
             <object>number.power</object>
             <object>number.radians</object>
@@ -344,12 +345,16 @@
             <object>string.index-of</object>
             <object>string.last-index-of</object>
             <object>string.length</object>
+            <object>string.nsplit</object>
             <object>string.printf</object>
             <object>string.regex</object>
+            <object>string.split</object>
             <object>string.starts-with</object>
             <object>string.truncated</object>
             <object>string.turkish</object>
+            <object>tuple.front</object>
             <object>tuple.is-empty</object>
+            <object>tuple.shifted</object>
             <!--
             These objects do not lower yet. A change that makes one of them lower
             must move its line from this comment to the list above.
@@ -357,7 +362,6 @@
             <object>number.as-i64</object>
             <object>number.as-scientific</object>
             <object>number.as-u64</object>
-            <object>number.mod</object>
             <object>string.as-number</object>
             <object>string.at</object>
             <object>string.chained</object>
@@ -369,7 +373,6 @@
             <object>string.is-digit</object>
             <object>string.joined</object>
             <object>string.lower</object>
-            <object>string.nsplit</object>
             <object>string.padded-left</object>
             <object>string.padded-right</object>
             <object>string.padded-zeros</object>
@@ -378,7 +381,6 @@
             <object>string.replaced</object>
             <object>string.scanf</object>
             <object>string.slice</object>
-            <object>string.split</object>
             <object>string.trimmed</object>
             <object>string.trimmed-left</object>
             <object>string.trimmed-right</object>
@@ -390,13 +392,11 @@
             <object>tuple.eachi</object>
             <object>tuple.filtered</object>
             <object>tuple.filteredi</object>
-            <object>tuple.front</object>
             <object>tuple.mapped</object>
             <object>tuple.mappedi</object>
             <object>tuple.reduced</object>
             <object>tuple.reducedi</object>
             <object>tuple.reversed</object>
-            <object>tuple.shifted</object>
             <object>tuple.slice</object>
             <object>tuple.with</object>
             <object>tuple.withi</object>

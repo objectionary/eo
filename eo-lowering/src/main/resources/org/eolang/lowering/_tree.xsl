@@ -149,7 +149,10 @@
   terminator whose side holds a loop phino cut is no ⊥ of the object at
   all, since phino reduces the part it cut to ⊥ only to mark where it
   stopped looking, while the object goes on through the loop, so its entry
-  is a taint. A side of a joined symbol the atom returns, as
+  is a taint. So is one with a bare ⊥ on a side of a join that is an
+  object, since phino asks every side for its data and comes to the same ⊥
+  where the side is an object that has none, such as a tuple, which the
+  atom must return instead of throwing. A side of a joined symbol the atom returns, as
   "eo:returning" finds it, that is data and not an object is wrapped into
   the carrier the tables of "eo:infer" give the body, the way a data root
   is, since bytes alone do not say what they are. When the join is an
@@ -167,11 +170,14 @@
       <xsl:when test="not($symbol = $joined/@terminator)">
         <return>
           <xsl:variable name="answer" select="if ($type = 'Phi') then eo:answer($symbol) else ()"/>
-          <xsl:sequence select="if ($joined/@symbol = eo:returning() and eo:type($symbol) != 'Phi') then (if (exists($answer)) then eo:application(string($answer/@meta)) else eo:calling('new Data.ToPhi', eo:value($symbol, eo:carrier($symbol)))) else eo:value($symbol, $type)"/>
+          <xsl:sequence select="if ($type = 'Phi' and eo:whole($symbol)) then eo:object($symbol) else if ($joined/@symbol = eo:returning() and eo:type($symbol) != 'Phi') then (if (exists($answer)) then eo:application(string($answer/@meta)) else eo:calling('new Data.ToPhi', eo:value($symbol, eo:carrier($symbol)))) else eo:value($symbol, $type)"/>
         </return>
       </xsl:when>
       <xsl:when test="exists($looped)">
         <xsl:sequence select="eo:taint(concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of ', $joined/@symbol, ', because phino cut a loop at ', $looped/@of, ' there'))"/>
+      </xsl:when>
+      <xsl:when test="empty($joined/@raised) and $type = 'Phi'">
+        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of the object ', $joined/@symbol, ', which may only mean that the object there has no data'))"/>
       </xsl:when>
       <xsl:when test="empty($joined/@raised)">
         <throw>
