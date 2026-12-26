@@ -46,6 +46,11 @@
     "1e".as-number
       42 > [x]
 
+  eq. ++> can-recover-from-an-empty-text
+    42
+    "".as-number
+      42 > [x]
+
   eq. ++> can-recover-from-an-exponent-without-a-mantissa
     42
     "e3".as-number
@@ -54,6 +59,11 @@
   eq. ++> can-recover-from-currency-prefixed-text
     42
     "$100".as-number
+      42 > [x]
+
+  eq. ++> can-recover-from-non-ascii-digits
+    42
+    "٣".as-number
       42 > [x]
 
   eq. ++> can-recover-from-non-numeric-text

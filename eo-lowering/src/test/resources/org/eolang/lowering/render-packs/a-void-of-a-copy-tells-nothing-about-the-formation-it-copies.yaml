@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The record "𝑒·0·2" spells out a copy of "box", which only its nested "lid"
+# tells, since the path to a nested formation goes through the one around it.
+# The path the void "key" holds ends in the name of that void too, but what
+# somebody puts into a void is written elsewhere, so it tells nothing.
+locator: Φ.app
+number: 7
+eo:
+  app.eo: |
+    [] > app
+      (keep (box 42)).inner > @
+      [v] > keep
+        [] > inner
+          v > @
+  box.eo: |
+    [x key] > box
+      [] > lid
+        x > @
+      key > @
+  door.eo: |
+    [key] > door
+      key > @
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <formed meta="𝑒·0·2"><ref attr="lid">Φ.box.lid</ref><datum attr="v🌵x">2A-</datum><ref attr="v🌵key">Φ.door.v🌵key</ref></formed>
+      <applied meta="𝑒·0·4" of="Φ.app.keep"><meta attr="v🌵v">𝑒·0·2</meta></applied>
+      <formed meta="𝑛·0·5" of="𝑒·0·4.inner"/>
+      <looped symbol="𝜎54" by="dataize" at="𝑛·0·6" of="𝑛·0·2" object="𝑛·0·5"><with/></looped>
+      <manufactured meta="𝛿·0·1">𝜎54</manufactured>
+    </dataize>
+    <msec>100</msec>
+    <firings>3</firings>
+    <fps>30</fps>
+  </protocol>
+file: org/eolang/EOapp$EOφ.java
+fragment: |-
+  new PhApplication(Phi.Φ.take("box"), new Bind("x"

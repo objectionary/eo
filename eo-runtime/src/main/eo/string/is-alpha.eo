@@ -17,6 +17,8 @@
 
   "".is-alpha?.not ++> can-tell-it-is-not-alphabetic-when-empty
 
+  "aéb".is-alpha?.not ++> can-tell-it-is-not-alphabetic-with-a-non-ascii-letter
+
   "ab3d".is-alpha?.not ++> can-tell-it-is-not-alphabetic-with-a-number
 
   "-w-".is-alpha?.not ++> can-tell-it-is-not-alphabetic-with-dashes
