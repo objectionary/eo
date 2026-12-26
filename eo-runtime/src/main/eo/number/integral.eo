@@ -40,18 +40,13 @@
             sum
           number ((mem.b.minus mem.a).div mem.n)! >> step
     T "the number of partitions must be a finite positive integer smaller than 2^53"
-  times. > [^calc low high] > subsection
-    div.
-      high.minus low
-      6
-    plus.
-      calc.fun low
-      plus.
-        4.times
-          calc.fun
-            0.5.times
-              low.plus high
-        calc.fun high
+  simpson. > [^calc low high] > subsection
+    high.minus low
+    calc.fun low
+    calc.fun
+      0.5.times
+        low.plus high
+    calc.fun high
 
   ++> can-integrate-a-cubic-function
     close-to > @
@@ -65,6 +60,40 @@
           100
       2499.75
       1.0e-7
+    lte?. > [value operand err] > close-to
+      minus?.
+        abs?.
+          value?.minus operand
+        err
+      0
+
+  ++> can-integrate-a-huge-constant-on-a-subnormal-interval-without-underflow
+    close-to > @
+      as-number.
+        0.integral
+          1.0e307 > [x]
+          0
+          4.9e-324
+          1
+      4.9406564584124654e-17
+      1.0e-33
+    lte?. > [value operand err] > close-to
+      minus?.
+        abs?.
+          value?.minus operand
+        err
+      0
+
+  ++> can-integrate-a-huge-constant-on-a-unit-interval-without-overflow
+    close-to > @
+      as-number.
+        0.integral
+          1.0e308 > [x]
+          0
+          1
+          1
+      1.0e308
+      1.0e294
     lte?. > [value operand err] > close-to
       minus?.
         abs?.
@@ -116,6 +145,15 @@
         1
       0
       3
+
+  eq. ++> can-integrate-a-unit-constant-on-a-subnormal-interval-without-underflow
+    4.9e-324
+    as-number.
+      0.integral
+        1 > [x]
+        0
+        4.9e-324
+        1
 
   ++> can-integrate-with-a-single-partition
     close-to > @
