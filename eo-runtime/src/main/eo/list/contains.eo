@@ -28,6 +28,21 @@
       "qwerty"
     "qwerty"
 
+  ++> can-find-an-item-with-only-as-bytes
+    contains. > @
+      list *
+        []
+          2A- > as-bytes
+      "*"
+
+  ++> can-reject-an-item-with-different-bytes
+    not. > @
+      contains.
+        list *
+          []
+            2A- > as-bytes
+        "+"
+
   not. ++> can-tell-it-does-not-contain-an-absent-item
     contains.
       list *
