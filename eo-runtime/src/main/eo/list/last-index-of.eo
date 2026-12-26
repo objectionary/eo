@@ -13,7 +13,7 @@
     t.length?.eq 0
     -1
     if?.
-      t.head?.eq search.wanted
+      t.head?.as-bytes?.eq search.wanted.as-bytes
       t.length?.minus 1
       search.rec t.tail
   | items > @
@@ -73,3 +73,13 @@
         40
         20
       20
+
+  ++> can-find-the-last-item-with-only-as-bytes
+    1.eq > @
+      last-index-of.
+        list *
+          []
+            2A- > as-bytes
+          []
+            2A- > as-bytes
+        "*"
