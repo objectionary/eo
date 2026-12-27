@@ -127,7 +127,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.number.sine.factor}.
    */
   @XmirObject(oname = "number.sine.factor.φ")
-  public final class EOnumber$EOsine$EOfactor$EOφ extends PhDefault implements Atom {
+  public final class EOnumber$EOsine$EOfactor$EOφ extends PhDefault implements Atom, Lowered {
       public EOnumber$EOsine$EOfactor$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

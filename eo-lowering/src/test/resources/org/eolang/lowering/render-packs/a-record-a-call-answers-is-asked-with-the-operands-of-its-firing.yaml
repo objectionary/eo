@@ -64,7 +64,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.env}.
    */
   @XmirObject(oname = "env.φ")
-  public final class EOenv$EOφ extends PhDefault implements Atom {
+  public final class EOenv$EOφ extends PhDefault implements Atom, Lowered {
       public EOenv$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

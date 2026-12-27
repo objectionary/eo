@@ -91,7 +91,7 @@ java: |
   package org.eolang.EO_probe;
   import org.eolang.*;
   @XmirObject(oname = "probe-kinds.φ")
-  public final class EOprobe_kinds$EOφ extends PhDefault implements Atom {
+  public final class EOprobe_kinds$EOφ extends PhDefault implements Atom, Lowered {
     public EOprobe_kinds$EOφ() {
       super(new Attrs(new Attr(Phi.RHO, new AtRho())));
     }

@@ -54,7 +54,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.number.width}.
    */
   @XmirObject(oname = "number.width.φ")
-  public final class EOnumber$EOwidth$EOφ extends PhDefault implements Atom {
+  public final class EOnumber$EOwidth$EOφ extends PhDefault implements Atom, Lowered {
       public EOnumber$EOwidth$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

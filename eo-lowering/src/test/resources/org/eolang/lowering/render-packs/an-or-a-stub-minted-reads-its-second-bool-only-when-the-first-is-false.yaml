@@ -68,7 +68,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.bool.either}.
    */
   @XmirObject(oname = "bool.either.φ")
-  public final class EObool$EOeither$EOφ extends PhDefault implements Atom {
+  public final class EObool$EOeither$EOφ extends PhDefault implements Atom, Lowered {
       public EObool$EOeither$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

@@ -50,7 +50,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.blob}.
    */
   @XmirObject(oname = "blob.φ")
-  public final class EOblob$EOφ extends PhDefault implements Atom {
+  public final class EOblob$EOφ extends PhDefault implements Atom, Lowered {
       public EOblob$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

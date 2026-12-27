@@ -156,7 +156,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.twolen}.
    */
   @XmirObject(oname = "twolen.φ")
-  public final class EOtwolen$EOφ extends PhDefault implements Atom {
+  public final class EOtwolen$EOφ extends PhDefault implements Atom, Lowered {
       public EOtwolen$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

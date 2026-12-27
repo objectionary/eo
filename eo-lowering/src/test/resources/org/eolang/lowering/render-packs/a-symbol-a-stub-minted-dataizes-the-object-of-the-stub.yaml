@@ -181,7 +181,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.number.both}.
    */
   @XmirObject(oname = "number.both.φ")
-  public final class EOnumber$EOboth$EOφ extends PhDefault implements Atom {
+  public final class EOnumber$EOboth$EOφ extends PhDefault implements Atom, Lowered {
       public EOnumber$EOboth$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

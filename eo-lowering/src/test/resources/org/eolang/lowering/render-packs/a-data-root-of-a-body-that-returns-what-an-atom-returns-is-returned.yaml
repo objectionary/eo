@@ -71,7 +71,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.sum}.
    */
   @XmirObject(oname = "sum.φ")
-  public final class EOsum$EOφ extends PhDefault implements Atom {
+  public final class EOsum$EOφ extends PhDefault implements Atom, Lowered {
       public EOsum$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

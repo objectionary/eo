@@ -133,7 +133,7 @@ java: |
   package org.eolang;
   import org.eolang.*;
   @XmirObject(oname = "number.sine.factor.φ")
-  public final class EOnumber$EOsine$EOfactor$EOφ extends PhDefault implements Atom {
+  public final class EOnumber$EOsine$EOfactor$EOφ extends PhDefault implements Atom, Lowered {
     public EOnumber$EOsine$EOfactor$EOφ() {
       super(new Attrs(new Attr(Phi.RHO, new AtRho())));
     }

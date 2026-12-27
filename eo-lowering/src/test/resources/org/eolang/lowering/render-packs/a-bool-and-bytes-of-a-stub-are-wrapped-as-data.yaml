@@ -66,7 +66,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.bool.flag}.
    */
   @XmirObject(oname = "bool.flag.φ")
-  public final class EObool$EOflag$EOφ extends PhDefault implements Atom {
+  public final class EObool$EOflag$EOφ extends PhDefault implements Atom, Lowered {
       public EObool$EOflag$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

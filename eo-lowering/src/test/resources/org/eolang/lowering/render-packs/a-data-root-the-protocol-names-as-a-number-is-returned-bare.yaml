@@ -62,7 +62,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.neg}.
    */
   @XmirObject(oname = "neg.φ")
-  public final class EOneg$EOφ extends PhDefault implements Atom {
+  public final class EOneg$EOφ extends PhDefault implements Atom, Lowered {
       public EOneg$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

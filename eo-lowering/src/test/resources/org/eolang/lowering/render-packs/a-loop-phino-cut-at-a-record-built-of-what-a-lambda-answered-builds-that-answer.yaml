@@ -76,7 +76,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.joined}.
    */
   @XmirObject(oname = "joined.φ")
-  public final class EOjoined$EOφ extends PhDefault implements Atom {
+  public final class EOjoined$EOφ extends PhDefault implements Atom, Lowered {
       public EOjoined$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

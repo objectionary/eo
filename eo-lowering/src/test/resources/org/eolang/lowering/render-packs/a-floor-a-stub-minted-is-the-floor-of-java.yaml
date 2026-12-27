@@ -62,7 +62,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.number.whole}.
    */
   @XmirObject(oname = "number.whole.φ")
-  public final class EOnumber$EOwhole$EOφ extends PhDefault implements Atom {
+  public final class EOnumber$EOwhole$EOφ extends PhDefault implements Atom, Lowered {
       public EOnumber$EOwhole$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

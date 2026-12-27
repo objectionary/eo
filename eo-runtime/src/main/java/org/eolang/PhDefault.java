@@ -244,11 +244,7 @@ public class PhDefault implements Phi, Cloneable {
             if (attr != null) {
                 resolved = attr.get();
             } else if (name.equals(Phi.LAMBDA) && this instanceof Atom) {
-                final String forma = this.forma();
-                Tally.count(forma);
-                resolved = new AtomTyped(
-                    this, PhDefault.ATOMS.declared(forma)
-                ).lambda();
+                resolved = this.lambda();
             } else {
                 resolved = this.absent(name);
             }
@@ -402,6 +398,38 @@ public class PhDefault implements Phi, Cloneable {
     protected final Expect<Phi> expected(final String name) {
         final Phi phi = this.free(name);
         return new Expect<>(String.format("the '%s' attribute", name), () -> phi);
+    }
+
+    private Phi lambda() {
+        final Phi answer;
+        if (this instanceof Lowered) {
+            final Attribute kept;
+            this.lock.lock();
+            try {
+                Attribute attr = this.loaded().get(Phi.LAMBDA);
+                if (attr == null) {
+                    attr = CopiedAttrs.kept(
+                        this, phi -> ((PhDefault) phi).computed()
+                    );
+                    this.loaded().put(Phi.LAMBDA, attr);
+                }
+                kept = attr;
+            } finally {
+                this.lock.unlock();
+            }
+            answer = kept.get();
+        } else {
+            answer = this.computed();
+        }
+        return answer;
+    }
+
+    private Phi computed() {
+        final String forma = this.forma();
+        Tally.count(forma);
+        return new AtomTyped(
+            this, PhDefault.ATOMS.declared(forma)
+        ).lambda();
     }
 
     private String derived() {
@@ -573,7 +601,7 @@ public class PhDefault implements Phi, Cloneable {
             list.add(String.format("D> %s", PhDefault.termBytes(this.data.bytes())));
         }
         for (final Map.Entry<String, Attribute> ent : this.loaded().entrySet().stream().filter(
-            e -> !e.getKey().equals(Phi.RHO)
+            e -> !e.getKey().equals(Phi.RHO) && !e.getKey().equals(Phi.LAMBDA)
         ).collect(Collectors.toList())) {
             list.add(String.format("%s->%s", ent.getKey(), ent.getValue().φTerm()));
         }

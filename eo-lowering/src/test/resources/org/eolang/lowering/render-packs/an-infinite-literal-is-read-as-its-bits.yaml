@@ -55,7 +55,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.number.grown}.
    */
   @XmirObject(oname = "number.grown.φ")
-  public final class EOnumber$EOgrown$EOφ extends PhDefault implements Atom {
+  public final class EOnumber$EOgrown$EOφ extends PhDefault implements Atom, Lowered {
       public EOnumber$EOgrown$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

@@ -97,7 +97,7 @@ java: |
   package org.eolang;
   import org.eolang.*;
   @XmirObject(oname = "number.down.φ")
-  public final class EOnumber$EOdown$EOφ extends PhDefault implements Atom {
+  public final class EOnumber$EOdown$EOφ extends PhDefault implements Atom, Lowered {
     public EOnumber$EOdown$EOφ() {
       super(new Attrs(new Attr(Phi.RHO, new AtRho())));
     }
