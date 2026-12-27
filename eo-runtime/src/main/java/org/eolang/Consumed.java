@@ -12,6 +12,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 import javax.management.JMException;
 import javax.management.ObjectName;
 
@@ -169,11 +171,40 @@ final class Consumed {
                 mine.add(thread.getId());
             }
             final long[] ids = Consumed.BEAN.get().getAllThreadIds();
-            final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
-            whole = Consumed.whole();
-            this.store(ids, taken, mine);
+            whole = this.sample(
+                ids, mine, () -> Consumed.BEAN.get().getThreadAllocatedBytes(ids),
+                Consumed::whole, () -> Consumed.BEAN.get().getCurrentThreadAllocatedBytes()
+            );
         }
         return whole;
+    }
+
+    /**
+     * Read live threads before the total, then account for the observer's
+     * own allocations during the JMX call.
+     * @param ids Live thread identifiers
+     * @param mine Identifiers in this group
+     * @param live Per-thread counters
+     * @param total JVM counter
+     * @param observer Current thread counter
+     * @return Total excluding sampling overhead
+     */
+    long sample(
+        final long[] ids, final Collection<Long> mine, final Supplier<long[]> live,
+        final LongSupplier total, final LongSupplier observer
+    ) {
+        final long[] taken = live.get();
+        final long whole = total.getAsLong();
+        final long current = observer.getAsLong();
+        long overhead = 0L;
+        for (int idx = 0; idx < ids.length; ++idx) {
+            if (ids[idx] == Thread.currentThread().getId() && taken[idx] >= 0L) {
+                overhead = Math.max(0L, current - taken[idx]);
+                break;
+            }
+        }
+        this.store(ids, taken, mine);
+        return Math.max(0L, whole - overhead);
     }
 
     private void store(final long[] ids, final long[] taken, final Collection<Long> mine) {
@@ -195,14 +226,15 @@ final class Consumed {
         long gone = 0L;
         final Map<Long, Long> seen = new ConcurrentHashMap<>(0);
         if (Consumed.counting()) {
-            final long whole = Consumed.whole();
             final long[] ids = Consumed.BEAN.get().getAllThreadIds();
             final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
+            final long whole = Consumed.whole();
+            final long current = Consumed.BEAN.get().getCurrentThreadAllocatedBytes();
             long live = 0L;
             for (int idx = 0; idx < ids.length; ++idx) {
                 if (taken[idx] >= 0L) {
                     seen.put(ids[idx], taken[idx]);
-                    live += taken[idx];
+                    live += ids[idx] == Thread.currentThread().getId() ? current : taken[idx];
                 }
             }
             gone = Math.max(0L, whole - live);

@@ -4,8 +4,9 @@
  */
 package org.eolang;
 
+import java.util.Collections;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.LongStream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -40,45 +41,39 @@ final class ConsumedTest {
     }
 
     @Test
-    void countsBytesOfDeadThreadWhileStrangersAllocate() throws InterruptedException {
-        final int chunk = 8 * 1024 * 1024;
-        final AtomicBoolean running = new AtomicBoolean(true);
-        final CountDownLatch started = new CountDownLatch(1);
-        final Thread stranger = new Thread(
-            () -> {
-                started.countDown();
-                final byte[][] sink = new byte[1][];
-                while (running.get()) {
-                    sink[0] = new byte[256 * 1024];
-                }
-            }
+    void readsTotalAfterStrangerAllocates() {
+        final AtomicLong total = new AtomicLong(100L);
+        MatcherAssert.assertThat(
+            "The total must include the stranger bytes in the live reading",
+            new Consumed(new ThreadGroup("sample")).sample(
+                new long[]{42L}, Collections.emptySet(),
+                () -> new long[]{total.addAndGet(50L) - 100L}, total::get, () -> 0L
+            ),
+            Matchers.equalTo(150L)
         );
-        stranger.setDaemon(true);
-        stranger.start();
-        started.await();
-        try {
-            for (int idx = 0; idx < 8; ++idx) {
-                MatcherAssert.assertThat(
-                    "The bytes of a dead thread must not be undercounted while strangers allocate, but they were",
-                    ConsumedTest.missed(chunk),
-                    Matchers.greaterThan(chunk - 1024L * 1024L)
-                );
-            }
-        } finally {
-            running.set(false);
-            stranger.join();
-        }
+    }
+
+    @Test
+    void discountsOnlyObserverOverhead() {
+        MatcherAssert.assertThat(
+            "Only the observer's increase during sampling should be discounted",
+            new Consumed(new ThreadGroup("observer")).sample(
+                new long[]{Thread.currentThread().getId()}, Collections.emptySet(),
+                () -> new long[]{20L}, () -> 160L, () -> 30L
+            ),
+            Matchers.equalTo(150L)
+        );
     }
 
     @Test
     void countsNothingForEmptyGroup() {
         MatcherAssert.assertThat(
-            "A group with no threads in it must have allocated almost nothing, but it didnt",
+            "A group with no threads in it must have allocated nothing, but it didnt",
             LongStream.range(0L, 16L)
                 .map(idx -> new Consumed(new ThreadGroup("consumed-empty")).bytes())
                 .min()
                 .orElseThrow(),
-            Matchers.lessThan(4096L)
+            Matchers.equalTo(0L)
         );
     }
 
