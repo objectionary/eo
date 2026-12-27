@@ -380,6 +380,27 @@
       1
     3.333333333333333e307
 
+  eq. ++> can-simpson-with-all-zero-products
+    0.simpson
+      1.0e308
+      1.0e308
+      1.0e308
+    0
+
+  eq. ++> can-simpson-with-zero-product-near-underflow
+    2.409919865102884e-181.simpson
+      0
+      1.921999771375777e-143
+      0
+    4.9e-324
+
+  eq. ++> can-simpson-without-losing-cancellation-precision
+    0.3333333333333333.simpson
+      1.0000000000009095
+      0
+      -1
+    5.0527483431829344e-14
+
   eq. ++> can-tell-it-is-not-greater-than-a-float-when-negative-infinity
     ninf.gt 42.5
     false

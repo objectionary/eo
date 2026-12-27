@@ -52,39 +52,91 @@ public final class EOnumber$EOsimpson extends PhDefault implements Atom {
 
     private static double simpson(final double width, final double first,
         final double central, final double last) {
-        final double contribution;
-        if (EOnumber$EOsimpson.scaled(width, first, central, last)) {
-            final double[] left = EOnumber$EOsimpson.product(width, first);
-            final double[] mid = EOnumber$EOsimpson.product(width, central);
-            final double[] right = EOnumber$EOsimpson.product(width, last);
-            final int peak = Math.max(
-                (int) left[1],
-                Math.max((int) mid[1], (int) right[1])
-            );
-            contribution = Math.scalb(
-                (left[0] * Math.scalb(1.0, (int) (left[1] - peak))
-                    + EOnumber$EOsimpson.MIDDLE_WEIGHT * mid[0]
-                    * Math.scalb(1.0, (int) (mid[1] - peak))
-                    + right[0] * Math.scalb(1.0, (int) (right[1] - peak)))
-                    / EOnumber$EOsimpson.DIVISOR,
-                peak
-            );
+        final double result;
+        if (EOnumber$EOsimpson.finite(width)
+            && EOnumber$EOsimpson.finite(first)
+            && EOnumber$EOsimpson.finite(central)
+            && EOnumber$EOsimpson.finite(last)) {
+            result = EOnumber$EOsimpson.summed(width, first, central, last);
         } else {
-            contribution = width * (first + EOnumber$EOsimpson.MIDDLE_WEIGHT * central + last)
+            result = width * (first + (EOnumber$EOsimpson.MIDDLE_WEIGHT * central + last))
                 / EOnumber$EOsimpson.DIVISOR;
         }
-        return contribution;
+        return result;
     }
 
-    private static boolean scaled(final double width, final double first,
+    private static double summed(final double width, final double first,
         final double central, final double last) {
-        return EOnumber$EOsimpson.pair(width, first)
-            && EOnumber$EOsimpson.pair(central, last);
+        final double sum = first + (EOnumber$EOsimpson.MIDDLE_WEIGHT * central + last);
+        final double result;
+        if (Double.isFinite(sum)) {
+            result = EOnumber$EOsimpson.plain(width, sum);
+        } else {
+            result = EOnumber$EOsimpson.scaled(width, first, central, last);
+        }
+        return result;
     }
 
-    private static boolean pair(final double left, final double right) {
-        return EOnumber$EOsimpson.finite(left)
-            && EOnumber$EOsimpson.finite(right);
+    private static double plain(final double width, final double sum) {
+        final double direct = sum * width / EOnumber$EOsimpson.DIVISOR;
+        final double result;
+        if (Double.isFinite(direct) && Math.abs(direct) >= Double.MIN_NORMAL) {
+            result = direct;
+        } else {
+            result = EOnumber$EOsimpson.normalized(width, sum);
+        }
+        return result;
+    }
+
+    private static double normalized(final double width, final double sum) {
+        final double result;
+        if (width == 0.0 || sum == 0.0) {
+            result = width * sum / EOnumber$EOsimpson.DIVISOR;
+        } else {
+            final int expw = Math.getExponent(width);
+            final int exps = Math.getExponent(sum);
+            result = Math.scalb(
+                Math.scalb(width, -expw) * Math.scalb(sum, -exps)
+                    / EOnumber$EOsimpson.DIVISOR,
+                expw + exps
+            );
+        }
+        return result;
+    }
+
+    private static double scaled(final double width, final double first,
+        final double central, final double last) {
+        final double[] left = EOnumber$EOsimpson.product(width, first);
+        final double[] mid = EOnumber$EOsimpson.product(width, central);
+        final double[] right = EOnumber$EOsimpson.product(width, last);
+        int peak = Integer.MIN_VALUE;
+        if (left[0] != 0.0) {
+            peak = Math.max(peak, (int) left[1]);
+        }
+        if (mid[0] != 0.0) {
+            peak = Math.max(peak, (int) mid[1]);
+        }
+        if (right[0] != 0.0) {
+            peak = Math.max(peak, (int) right[1]);
+        }
+        final double result;
+        if (peak == Integer.MIN_VALUE) {
+            result = 0.0;
+        } else {
+            double total = 0.0;
+            if (left[0] != 0.0) {
+                total += left[0] * Math.scalb(1.0, (int) (left[1] - peak));
+            }
+            if (mid[0] != 0.0) {
+                total += EOnumber$EOsimpson.MIDDLE_WEIGHT * mid[0]
+                    * Math.scalb(1.0, (int) (mid[1] - peak));
+            }
+            if (right[0] != 0.0) {
+                total += right[0] * Math.scalb(1.0, (int) (right[1] - peak));
+            }
+            result = Math.scalb(total / EOnumber$EOsimpson.DIVISOR, peak);
+        }
+        return result;
     }
 
     private static boolean finite(final double value) {
