@@ -169,14 +169,14 @@ final class Consumed {
      *
      * @param live Per-thread counters
      * @param total JVM counter
-     * @param record Store readings and report observer overhead
+     * @param recorder Store readings and report observer overhead
      * @return Total excluding sampling overhead
      */
     static long sample(
         final Supplier<long[]> live, final LongSupplier total,
-        final ToLongFunction<long[]> record
+        final ToLongFunction<long[]> recorder
     ) {
-        return Consumed.adjusted(live.get(), total.getAsLong(), record);
+        return Consumed.adjusted(live.get(), total.getAsLong(), recorder);
     }
 
     /**
@@ -222,9 +222,9 @@ final class Consumed {
     }
 
     private static long adjusted(
-        final long[] taken, final long whole, final ToLongFunction<long[]> record
+        final long[] taken, final long whole, final ToLongFunction<long[]> recorder
     ) {
-        return Math.max(0L, whole - record.applyAsLong(taken));
+        return Math.max(0L, whole - recorder.applyAsLong(taken));
     }
 
     private void store(final long[] ids, final long[] taken, final Collection<Long> mine) {
