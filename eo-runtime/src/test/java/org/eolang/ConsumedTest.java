@@ -4,7 +4,6 @@
  */
 package org.eolang;
 
-import java.util.Collections;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.LongStream;
@@ -45,9 +44,8 @@ final class ConsumedTest {
         final AtomicLong total = new AtomicLong(100L);
         MatcherAssert.assertThat(
             "The total must include the stranger bytes in the live reading",
-            new Consumed(new ThreadGroup("sample")).sample(
-                new long[]{42L}, Collections.emptySet(),
-                () -> new long[]{total.addAndGet(50L) - 100L}, total::get, () -> 0L
+            Consumed.sample(
+                () -> new long[]{total.addAndGet(50L) - 100L}, total::get, taken -> 0L
             ),
             Matchers.equalTo(150L)
         );
@@ -57,9 +55,9 @@ final class ConsumedTest {
     void discountsOnlyObserverOverhead() {
         MatcherAssert.assertThat(
             "Only the observer's increase during sampling should be discounted",
-            new Consumed(new ThreadGroup("observer")).sample(
-                new long[]{Thread.currentThread().getId()}, Collections.emptySet(),
-                () -> new long[]{20L}, () -> 160L, () -> 30L
+            Consumed.sample(
+                () -> new long[]{20L}, () -> 160L,
+                taken -> Consumed.overhead(new long[]{Thread.currentThread().getId()}, taken, 30L)
             ),
             Matchers.equalTo(150L)
         );

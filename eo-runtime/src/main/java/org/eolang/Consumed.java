@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
+import java.util.function.ToLongFunction;
 import javax.management.JMException;
 import javax.management.ObjectName;
 
@@ -163,6 +164,42 @@ final class Consumed {
         this.sample();
     }
 
+    /**
+     * Read live threads before the total and discount sampling overhead.
+     *
+     * @param live Per-thread counters
+     * @param total JVM counter
+     * @param record Store readings and report observer overhead
+     * @return Total excluding sampling overhead
+     */
+    static long sample(
+        final Supplier<long[]> live, final LongSupplier total,
+        final ToLongFunction<long[]> record
+    ) {
+        final long[] taken = live.get();
+        final long whole = total.getAsLong();
+        return Math.max(0L, whole - record.applyAsLong(taken));
+    }
+
+    /**
+     * Find bytes allocated by the observer since its live reading.
+     *
+     * @param ids Thread identifiers
+     * @param taken Live readings
+     * @param current Observer counter after sampling
+     * @return Sampling cost in bytes
+     */
+    static long overhead(final long[] ids, final long[] taken, final long current) {
+        long cost = 0L;
+        for (int idx = 0; idx < ids.length; ++idx) {
+            if (ids[idx] == Thread.currentThread().getId() && taken[idx] >= 0L) {
+                cost = Math.max(0L, current - taken[idx]);
+                break;
+            }
+        }
+        return cost;
+    }
+
     private long sample() {
         long whole = 0L;
         if (Consumed.counting()) {
@@ -171,40 +208,18 @@ final class Consumed {
                 mine.add(thread.getId());
             }
             final long[] ids = Consumed.BEAN.get().getAllThreadIds();
-            whole = this.sample(
-                ids, mine, () -> Consumed.BEAN.get().getThreadAllocatedBytes(ids),
-                Consumed::whole, () -> Consumed.BEAN.get().getCurrentThreadAllocatedBytes()
+            whole = Consumed.sample(
+                () -> Consumed.BEAN.get().getThreadAllocatedBytes(ids),
+                Consumed::whole,
+                taken -> {
+                    final long current = Consumed.BEAN.get().getCurrentThreadAllocatedBytes();
+                    final long overhead = Consumed.overhead(ids, taken, current);
+                    this.store(ids, taken, mine);
+                    return overhead;
+                }
             );
         }
         return whole;
-    }
-
-    /**
-     * Read live threads before the total, then account for the observer's
-     * own allocations during the JMX call.
-     * @param ids Live thread identifiers
-     * @param mine Identifiers in this group
-     * @param live Per-thread counters
-     * @param total JVM counter
-     * @param observer Current thread counter
-     * @return Total excluding sampling overhead
-     */
-    long sample(
-        final long[] ids, final Collection<Long> mine, final Supplier<long[]> live,
-        final LongSupplier total, final LongSupplier observer
-    ) {
-        final long[] taken = live.get();
-        final long whole = total.getAsLong();
-        final long current = observer.getAsLong();
-        long overhead = 0L;
-        for (int idx = 0; idx < ids.length; ++idx) {
-            if (ids[idx] == Thread.currentThread().getId() && taken[idx] >= 0L) {
-                overhead = Math.max(0L, current - taken[idx]);
-                break;
-            }
-        }
-        this.store(ids, taken, mine);
-        return Math.max(0L, whole - overhead);
     }
 
     private void store(final long[] ids, final long[] taken, final Collection<Long> mine) {
@@ -234,7 +249,11 @@ final class Consumed {
             for (int idx = 0; idx < ids.length; ++idx) {
                 if (taken[idx] >= 0L) {
                     seen.put(ids[idx], taken[idx]);
-                    live += ids[idx] == Thread.currentThread().getId() ? current : taken[idx];
+                    if (ids[idx] == Thread.currentThread().getId()) {
+                        live += current;
+                    } else {
+                        live += taken[idx];
+                    }
                 }
             }
             gone = Math.max(0L, whole - live);
