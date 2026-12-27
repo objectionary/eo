@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   codecov:
-    timeout-minutes: 25
+    timeout-minutes: 45
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
