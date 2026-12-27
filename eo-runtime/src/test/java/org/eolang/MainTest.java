@@ -147,7 +147,7 @@ final class MainTest {
         );
         final Path jar = temp.resolve("eo runtime.jar");
         new Jaxec(
-            new Jhome().java().toString(), "--module", "jdk.jartool",
+            new Jhome().java().toString(), "--module", "jdk.jartool/sun.tools.jar.Main",
             "--create", "--file", jar.toString(), "-C", classes.toString(), "."
         ).exec();
         MatcherAssert.assertThat(
