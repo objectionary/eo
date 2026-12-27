@@ -145,7 +145,7 @@ final class Consumed {
      * @return Bytes allocated, or zero if this JVM does not count them
      */
     long bytes() {
-        final long whole = this.sample();
+        final long whole = this.measure();
         long mine = 0L;
         for (final long taken : this.readings.values()) {
             mine += taken;
@@ -161,7 +161,7 @@ final class Consumed {
      * Take a fresh reading from every thread of this machine.
      */
     void refresh() {
-        this.sample();
+        this.measure();
     }
 
     /**
@@ -176,9 +176,7 @@ final class Consumed {
         final Supplier<long[]> live, final LongSupplier total,
         final ToLongFunction<long[]> record
     ) {
-        final long[] taken = live.get();
-        final long whole = total.getAsLong();
-        return Math.max(0L, whole - record.applyAsLong(taken));
+        return Consumed.adjusted(live.get(), total.getAsLong(), record);
     }
 
     /**
@@ -200,7 +198,7 @@ final class Consumed {
         return cost;
     }
 
-    private long sample() {
+    private long measure() {
         long whole = 0L;
         if (Consumed.counting()) {
             final Collection<Long> mine = new HashSet<>(0);
@@ -212,14 +210,21 @@ final class Consumed {
                 () -> Consumed.BEAN.get().getThreadAllocatedBytes(ids),
                 Consumed::whole,
                 taken -> {
-                    final long current = Consumed.BEAN.get().getCurrentThreadAllocatedBytes();
-                    final long overhead = Consumed.overhead(ids, taken, current);
+                    final long overhead = Consumed.overhead(
+                        ids, taken, Consumed.BEAN.get().getCurrentThreadAllocatedBytes()
+                    );
                     this.store(ids, taken, mine);
                     return overhead;
                 }
             );
         }
         return whole;
+    }
+
+    private static long adjusted(
+        final long[] taken, final long whole, final ToLongFunction<long[]> record
+    ) {
+        return Math.max(0L, whole - record.applyAsLong(taken));
     }
 
     private void store(final long[] ids, final long[] taken, final Collection<Long> mine) {
@@ -244,16 +249,13 @@ final class Consumed {
             final long[] ids = Consumed.BEAN.get().getAllThreadIds();
             final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
             final long whole = Consumed.whole();
-            final long current = Consumed.BEAN.get().getCurrentThreadAllocatedBytes();
-            long live = 0L;
+            long live = Consumed.overhead(
+                ids, taken, Consumed.BEAN.get().getCurrentThreadAllocatedBytes()
+            );
             for (int idx = 0; idx < ids.length; ++idx) {
                 if (taken[idx] >= 0L) {
                     seen.put(ids[idx], taken[idx]);
-                    if (ids[idx] == Thread.currentThread().getId()) {
-                        live += current;
-                    } else {
-                        live += taken[idx];
-                    }
+                    live += taken[idx];
                 }
             }
             gone = Math.max(0L, whole - live);
