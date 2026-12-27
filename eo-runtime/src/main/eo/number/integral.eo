@@ -67,39 +67,23 @@
         err
       0
 
-  ++> can-integrate-a-huge-constant-on-a-subnormal-interval-without-underflow
-    close-to > @
-      as-number.
-        0.integral
-          1.0e307 > [x]
-          0
-          4.9e-324
-          1
-      4.9406564584124654e-17
-      1.0e-33
-    lte?. > [value operand err] > close-to
-      minus?.
-        abs?.
-          value?.minus operand
-        err
-      0
+  eq. ++> can-integrate-a-huge-constant-on-a-subnormal-interval-without-underflow
+    4.9406564584124654e-17
+    as-number.
+      0.integral
+        1.0e307 > [x]
+        0
+        4.9e-324
+        1
 
-  ++> can-integrate-a-huge-constant-on-a-unit-interval-without-overflow
-    close-to > @
-      as-number.
-        0.integral
-          1.0e308 > [x]
-          0
-          1
-          1
-      1.0e308
-      1.0e294
-    lte?. > [value operand err] > close-to
-      minus?.
-        abs?.
-          value?.minus operand
-        err
-      0
+  eq. ++> can-integrate-a-huge-constant-on-a-unit-interval-without-overflow
+    1.0e308
+    as-number.
+      0.integral
+        1.0e308 > [x]
+        0
+        1
+        1
 
   ++> can-integrate-a-linear-function
     close-to > @
