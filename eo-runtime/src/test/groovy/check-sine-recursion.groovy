@@ -10,6 +10,9 @@ if (!lowering) {
     return
 }
 File atoms = lowering.listFiles().find { File dir -> dir.name.endsWith('-atoms') }
+if (!atoms) {
+    return
+}
 List<File> helpers = new File(atoms, 'org/eolang').listFiles().findAll { File file ->
     file.name.startsWith('EOnumber$EOsine$EOa$') && file.name.endsWith('$EOφ.java')
 }
