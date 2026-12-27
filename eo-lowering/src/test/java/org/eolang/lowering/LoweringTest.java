@@ -89,11 +89,11 @@ final class LoweringTest {
         final Path home = temp.resolve("lowering");
         final Lowering lowering = new Lowering(
             sources, new Inferred(temp.resolve("engine"), programs).value(), home,
-            "phino", "0.0.183", new GlobalCache.GcFresh(), new Scope(".*", "(?!)"), 32, 2,
+            "phino", "0.0.184", new GlobalCache.GcFresh(), new Scope(".*", "(?!)"), 32, 2,
             Duration.ofMinutes(1L), false
         );
         Assumptions.assumeTrue(
-            lowering.available() && "0.0.183".equals(new Phino("phino", "0.0.183").version()),
+            lowering.available() && "0.0.184".equals(new Phino("phino", "0.0.184").version()),
             "the pinned phino is not available"
         );
         lowering.exec();

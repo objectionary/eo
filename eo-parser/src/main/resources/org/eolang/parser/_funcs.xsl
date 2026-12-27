@@ -79,8 +79,7 @@
   -->
   <xsl:function name="eo:own-name" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:variable name="segments" select="tokenize(string($o/@base), '\.')"/>
-    <xsl:sequence select="if ($segments[1] = $eo:xi) then string($segments[eo:climbed(reverse($o/ancestor::o[eo:abstract(.)]), $segments, 1) + 1]) else string($segments[. != $eo:rho][2])"/>
+    <xsl:sequence select="string(tokenize(string($o/@base), '\.')[. != $eo:rho][2])"/>
   </xsl:function>
   <!-- A "ρ", or a receiver handle that is not also an attribute here. -->
   <xsl:function name="eo:hop" as="xs:boolean">

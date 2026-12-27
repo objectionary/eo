@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The body of "greet" answers "bang", which stands behind no guard, while
+# "hello" and the argument stand behind the one on "cond". An atom with the
+# guard around the entire copy would stop where the protocol answers.
+locator: Φ.joined
+number: 54
+eo:
+  joined.eo: |
+    [flag cond other who] > joined
+      if. > @
+        flag
+        who
+        greet who
+      [name] > greet
+        pair "hello" "bang" > @
+  pair.eo: |
+    [x y] > pair
+      y > @
+  number.eo: |
+    [@] > number
+      [] > eq /Q.bool
+        ? > ^
+        ? > b
+  app.eo: |
+    [] > app
+      joined true true true "Jeff" > used
+voids:
+  - "𝜎54\t54\tv🌵who\tobject"
+  - "𝜎56\t54\tv🌵flag\tbool"
+  - "𝜎57\t54\tv🌵cond\tbool"
+  - "𝜎58\t54\tv🌵other\tbool"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e54">
+      <formed meta="𝑒·2·1" λ="L_fork"><void attr="v🌵left"/><void attr="v🌵right"/><void attr="site🌵"/><symbol attr="on🌵">𝜎56</symbol><ref attr="left🌵">v🌵left</ref><ref attr="right🌵">v🌵right</ref></formed>
+      <applied meta="𝑛·0·21" of="Φ.bool"><meta attr="v🌵fork">𝑒·2·1</meta></applied>
+      <applied meta="𝑒·1·1" of="Φ.bytes"><datum attr="φ">62-6F-6F-6D</datum></applied>
+      <applied meta="𝑒·1·2" of="Φ.string"><meta attr="φ">𝑒·1·1</meta></applied>
+      <formed meta="𝑛·1·19" of="Φ.l🌵.throw"><meta attr="x">𝑒·1·2</meta></formed>
+      <symbolized symbol="𝜎141">68-65-6C-6C-6F</symbolized>
+      <symbolized symbol="𝜎241">62-61-6E-67</symbolized>
+      <joined symbol="𝜎140" on="𝜎57" left="𝜎141" right="𝜎142" terminator="𝜎142" raised="𝑛·1·19"/>
+      <joined symbol="𝜎143" on="𝜎57" left="𝜎54" right="𝜎142" terminator="𝜎142" raised="𝑛·1·19"/>
+      <applied meta="𝑒·3·0" of="Φ.bytes"><symbol attr="α0">𝜎140</symbol></applied>
+      <applied meta="𝑒·3·1" of="Φ.string"><meta attr="α0">𝑒·3·0</meta></applied>
+      <applied meta="𝑒·3·6" of="Φ.bytes"><symbol attr="α0">𝜎241</symbol></applied>
+      <applied meta="𝑒·3·7" of="Φ.string"><meta attr="α0">𝑒·3·6</meta></applied>
+      <applied meta="𝑒·3·9" of="Φ.pair"><meta attr="α0">𝑒·3·1</meta><meta attr="α1">𝑒·3·7</meta></applied>
+      <formed meta="𝑒·3·2" of="Φ.joined.greet"><symbol attr="v🌵name">𝜎143</symbol><meta attr="φ">𝑒·3·9</meta></formed>
+      <looped symbol="𝜎134" by="dataize" at="𝑛·0·35" of="𝑛·0·29" object="𝑛·0·21.v🌵fork" dispatch="φ"><with><symbol attr="v🌵left">𝜎54</symbol><meta attr="v🌵right">𝑒·3·2</meta><datum attr="site🌵">07-A4-93-A5-4B-F5-78-5A</datum></with></looped>
+      <manufactured meta="𝛿·0·1">𝜎134</manufactured>
+    </dataize>
+    <msec>400</msec>
+    <firings>6</firings>
+    <fps>17</fps>
+  </protocol>

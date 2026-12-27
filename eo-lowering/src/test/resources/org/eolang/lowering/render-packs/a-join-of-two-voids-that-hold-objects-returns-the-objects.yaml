@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Each side of the join is a void that holds an object, one of any kind and
+# one tuple. Their bytes would lose what they are, and a tuple has none, so
+# the atom returns the object of the side the condition takes.
+locator: Φ.joined
+number: 54
+eo:
+  joined.eo: |
+    [items flag] > joined
+      if. > @
+        flag
+        items.head
+        items.tail
+  number.eo: |
+    [@] > number
+      [] > eq /Q.bool
+        ? > ^
+        ? > b
+  tuple.eo: |
+    [prior last count] > tuple
+      last > head
+      count > length
+      prior > tail
+  app.eo: |
+    [] > app
+      joined (tuple (tuple 0 0 0) 01- 1) true > used
+voids:
+  - "𝜎54\t54\tv🌵items.head\tobject"
+  - "𝜎55\t54\tv🌵items.tail\ttuple"
+  - "𝜎56\t54\tv🌵flag\tbool"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e54">
+      <evaluate λ="L_fork" by="dataize" at="Φ.a🌵4">
+        <dataize at="ξ.on🌵">
+          <manufactured meta="𝛿·3·1">𝜎56</manufactured>
+        </dataize>
+        <bound meta="𝛿1·3">𝛿·3·1</bound>
+        <joined symbol="𝜎134" on="𝛿1·3" left="𝜎54" right="𝜎55"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎134</manufactured>
+    </dataize>
+    <msec>400</msec>
+    <firings>6</firings>
+    <fps>17</fps>
+  </protocol>
+file: org/eolang/EOjoined$EOφ.java
+fragment: >-
+  return this.𝜎134 = this.take("ρ").take("v🌵items").take("tail");

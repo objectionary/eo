@@ -173,13 +173,18 @@
   "fork", which phino spells out as a record with that λ. The fork has a
   condition, "on🌵", and two sides, "left🌵" and "right🌵", which name its
   voids "v🌵left" and "v🌵right", as the fork that "true" and "false" give
-  "bool" does. A record that applies a fork binds those voids.
+  "bool" does. A record that applies a fork binds those voids. A fork
+  whose sides open with a name of the formation around them, as
+  "eo:scoped" tells, is one phino lifted an attribute over, such as the
+  "if" of a bool, and the atom cannot reach its sides, so the path names
+  no such fork either, and the attribute is taken off the fork itself.
   -->
   <xsl:function name="eo:sides" as="element()*" cache="yes">
     <xsl:param name="path" as="xs:string"/>
     <xsl:variable name="member" select="eo:member($path)"/>
     <xsl:variable name="record" select="if ($member = '') then () else eo:record($member)"/>
     <xsl:choose>
+      <xsl:when test="$record/@λ = 'L_fork' and exists($record/*[@attr = $eo:fork-sides][self::meta][eo:scoped(normalize-space(.))])"/>
       <xsl:when test="$record/@λ = 'L_fork'">
         <xsl:sequence select="($record, $record/*)"/>
       </xsl:when>
@@ -259,6 +264,25 @@
   <xsl:function name="eo:alias" as="xs:string">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:sequence select="normalize-space(key('eo:aliased', $meta, $eo:doc)[1] ! (if (self::remembered) then @as else .))"/>
+  </xsl:function>
+  <!--
+  The object phino fired a λ of to get the one a meta names, or nothing.
+  The atom builds that object instead, when what the λ answered is a
+  formation phino made up, such as the one it makes of the two sides of a
+  fork, since no object of the world declares it.
+  -->
+  <xsl:function name="eo:fired" as="xs:string">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="aliased" select="key('eo:aliased', $meta, $eo:doc)[1]"/>
+    <xsl:variable name="alias" select="eo:alias($meta)"/>
+    <xsl:sequence select="if ($aliased/self::evaluated/@of) then string($aliased/@of) else if (exists(key('eo:recorded', $meta, $eo:doc)) or $alias = '' or contains($alias, '.')) then '' else eo:fired($alias)"/>
+  </xsl:function>
+  <!-- Whether the object a path names opens with a name only the formation around it knows. -->
+  <xsl:function name="eo:scoped" as="xs:boolean">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:variable name="head" select="tokenize($path, '\.')[1]"/>
+    <xsl:variable name="of" select="key('eo:recorded', $head, $eo:doc)[1]/@of"/>
+    <xsl:sequence select="matches($head, '^(ρ|[va]🌵.*)$') or (exists($of) and eo:scoped(string($of)))"/>
   </xsl:function>
   <!-- The firing that gives an application of an input its result. -->
   <xsl:function name="eo:callable-firing" as="element(evaluate)?" cache="yes">

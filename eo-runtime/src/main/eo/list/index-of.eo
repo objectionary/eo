@@ -19,7 +19,7 @@
           search.recidx rest.tail next
       as-number?. > next
         if?.
-          rest.head?.eq search.wanted
+          rest.head?.as-bytes?.eq search.wanted?.as-bytes
           rest.length?.minus 1
           found
     | items -1
@@ -32,6 +32,18 @@
         2
         3
       7
+
+  ++> can-find-the-first-item-with-only-as-bytes
+    1.eq > @
+      index-of.
+        list *
+          []
+            2B- > as-bytes
+          []
+            2A- > as-bytes
+          []
+            2A- > as-bytes
+        "*"
 
   eq. ++> can-find-the-index-of-a-non-symmetric-match
     1

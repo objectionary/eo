@@ -40,7 +40,7 @@ jobs:
       - if: ${{ matrix.os == 'ubuntu-24.04' }}
         uses: objectionary/phino@a0df00d27d21d173dffd916d9bc7b184fc5f8b6f  # 0.0.184
         with:
-          version: 0.0.183
+          version: 0.0.184
       - if: ${{ matrix.os != 'ubuntu-24.04' }}
         shell: bash
         run: echo "LOWERING='-Deo.lower.bypass=true'" >> "$GITHUB_ENV"

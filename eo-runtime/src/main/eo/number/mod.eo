@@ -144,12 +144,20 @@
     1000000000000000.mod 0.1
     0.04448884876874218
 
+  eq?. ++> can-take-a-modulo-of-a-large-dividend-by-a-negative-fractional-divisor
+    1000000000000000.mod -0.1
+    0.04448884876874218
+
   eq?. ++> can-take-a-modulo-of-a-negative-by-positive-infinity
     -5.mod pinf
     -5
 
   eq?. ++> can-take-a-modulo-of-a-negative-large-dividend-by-a-fractional-divisor
     -1000000000000000.mod 0.1
+    -0.04448884876874218
+
+  eq?. ++> can-take-a-modulo-of-a-negative-large-dividend-by-a-negative-fractional-divisor
+    -1000000000000000.mod -0.1
     -0.04448884876874218
 
   eq?. ++> can-take-a-modulo-of-a-positive-by-negative-infinity

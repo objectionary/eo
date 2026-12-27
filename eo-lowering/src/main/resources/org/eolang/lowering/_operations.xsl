@@ -286,8 +286,16 @@
     <xsl:sequence select="$op"/>
   </xsl:function>
   <!--
-  A copy and any join containing one keep the selected object. A root
-  join whose sides the protocol took to objects the bytes of which lose
+  Whether a symbol stands for a void that holds an object and not data, so
+  that the bytes of the void would lose the object.
+  -->
+  <xsl:function name="eo:whole" as="xs:boolean">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:sequence select="map:contains($eo:voids, $symbol) and $eo:voids($symbol)[2] = ('object', 'tuple', 'attribute')"/>
+  </xsl:function>
+  <!--
+  A copy, and any join of one or of a void that holds an object, keep the
+  selected object. A root join whose sides the protocol took to objects the bytes of which lose
   the kind of, as "eo:telling" finds them, keeps those objects. Operations
   keep their primitive results. A join keeps a boolean if all returning
   arms are booleans or their exact FF- and 00- encodings. A double join
@@ -306,6 +314,9 @@
         <xsl:sequence select="'Phi'"/>
       </xsl:when>
       <xsl:when test="exists($joined) and eo:telling($joined)">
+        <xsl:sequence select="'Phi'"/>
+      </xsl:when>
+      <xsl:when test="exists($joined) and $sides ! eo:whole(.) = true()">
         <xsl:sequence select="'Phi'"/>
       </xsl:when>
       <xsl:when test="exists($joined) and exists($sides[not(eo:constant(.))]) and (every $side in $sides satisfies (if (eo:constant($side)) then matches(eo:bytes($side), '^([0-9A-Fa-f]{2}-){7}[0-9A-Fa-f]{2}$') else eo:type($side) = 'double'))">
