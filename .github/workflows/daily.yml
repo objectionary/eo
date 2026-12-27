@@ -29,6 +29,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-jdk-21-maven-
       - run: .github/daily.sh ${{ github.workspace }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   telegram:
     needs: daily
     runs-on: ubuntu-26.04
