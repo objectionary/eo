@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.outer.inner
+number: 7
+eo:
+  outer.eo: |
+    [] > outer
+      [^ x] > inner
+        inner x > @
+voids:
+  - "𝜎1\t7\tv🌵x\tobject"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <deferred symbol="𝜎2" by="morph" at="𝑛·1·8.φ" of="Φ.outer.inner">
+        <with><symbol attr="v🌵x">𝜎1</symbol></with>
+      </deferred>
+      <manufactured meta="𝛿·0·1">𝜎2</manufactured>
+    </dataize>
+  </protocol>

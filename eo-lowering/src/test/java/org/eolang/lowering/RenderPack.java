@@ -4,10 +4,12 @@
  */
 package org.eolang.lowering;
 
+import com.yegor256.Jaxec;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -15,7 +17,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.cactoos.io.ResourceOf;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.TextOf;
 import org.eolang.xax.Xtory;
 
 /**
@@ -94,6 +98,30 @@ final class RenderPack {
             failed.add(String.format("no file, while %s and %s", RenderPack.files(atoms), listed));
         }
         return failed;
+    }
+
+    /**
+     * Run the generated methods in a small Java fixture.
+     *
+     * @param fixture Name of the fixture
+     * @return Lines printed by the program
+     * @throws Exception If the program cannot be rendered or run
+     */
+    List<String> run(final String fixture) throws Exception {
+        final String atom = Files.readString(
+            this.rendered().resolve(this.story.map().get("file").toString())
+        );
+        final Path source = this.temp.resolve(String.format("%s.java", fixture));
+        Files.writeString(
+            source,
+            new TextOf(
+                new ResourceOf(String.format("org/eolang/lowering/%s.java.txt", fixture))
+            ).asString().formatted(
+                atom.substring(atom.indexOf("public Phi lambda()"), atom.lastIndexOf('}'))
+            )
+        );
+        return new Jaxec("java", source.toString()).withTimeout(Duration.ofSeconds(30L))
+            .exec().stdout().lines().collect(Collectors.toList());
     }
 
     private Collection<String> missing(final Path atoms) throws IOException {

@@ -360,6 +360,9 @@
   <xsl:function name="eo:value" as="element()">
     <xsl:param name="token" as="xs:string"/>
     <xsl:param name="want" as="xs:string"/>
+    <xsl:if test="$want = ('boolean', 'double') and $eo:voids($token)[2] = 'object'">
+      <xsl:sequence select="eo:taint('opaque', 'The entry ' || $number || ' uses the object ' || $eo:voids($token)[1] || ' as ' || $want)"/>
+    </xsl:if>
     <xsl:sequence select="if (eo:constant($token)) then eo:literal-of(eo:bytes($token), $want) else eo:cast(eo:call($token), eo:type($token), $want)"/>
   </xsl:function>
   <!--

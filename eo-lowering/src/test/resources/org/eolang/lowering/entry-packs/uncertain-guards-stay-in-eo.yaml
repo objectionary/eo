@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  unknown.eo: |
+    [x] > unknown
+      if?. x?.ready true false > @
+  mixed.eo: |
+    [x] > mixed
+      if?. x?.ready true false > @
+facts: |
+  <facts>
+    <reads>
+      <read id="Φ.unknown.φ.ρ" name="ready"/>
+      <read id="Φ.mixed.φ.ρ" name="ready"/>
+    </reads>
+  </facts>
+answers: |
+  <answers>
+    <o loc="Φ.unknown.φ.ρ">
+      <set><is loc="Φ.bool"/></set>
+      <set><unknown kind="java"/><terminator/></set>
+    </o>
+    <o loc="Φ.mixed.φ.ρ">
+      <set><is loc="Φ.bool"/></set>
+      <set><is loc="Φ.number"/><terminator/></set>
+    </o>
+  </answers>
+xmir:
+  - "/object/o[@name='l🌵'][not(o[starts-with(@name, 'e')])]"

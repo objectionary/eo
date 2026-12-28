@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  nothing.eo: |
+    [] > nothing
+      true > is-empty
+  element.eo: |
+    [] > element
+      false > is-empty
+      73 > sum
+  total.eo: |
+    [list] > total
+      list.sum > @
+  guarded.eo: |
+    [x] > guarded
+      if?. > @
+        x?.is-empty
+        0
+        total x
+  app.eo: |
+    [] > app
+      guarded nothing > @
+      guarded element > other
+dealpha:
+  Φ.guarded.φ.α1.α0: v🌵list
+xmir:
+  - "//o[@name='e2']/o[@name='φ']//o[@base='Φ.total']/o[@base='ξ.v🌵x.whole🌵']"
+  - "//o[@name='e2']/o[@name='v🌵x']/o[@name='whole🌵']/o[@name='λ' and .='𝜎2']"
+voids:
+  - "𝜎1\t2\tv🌵x.is-empty\tbool"
+  - "𝜎2\t2\tv🌵x\tobject"

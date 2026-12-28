@@ -169,6 +169,19 @@
       </xsl:try>
     </xsl:if>
   </xsl:function>
+  <xsl:function name="eo:forwarded" as="xs:boolean">
+    <xsl:param name="of" as="xs:string"/>
+    <xsl:param name="bindings" as="element()*"/>
+    <xsl:variable name="calls" select="$eo:entry-formation/o[@name = 'φ']/descendant-or-self::o[@base = $of][count(o) = count($bindings)][ancestor::o[not(@base)][1] is $eo:entry-formation]"/>
+    <xsl:sequence select="some $call in $calls satisfies (every $arg in $bindings satisfies $eo:voids(normalize-space($arg))[2] = 'object' and $call/o[@as = $arg/@attr][empty(o)]/@base = ('ξ.' || $eo:voids(normalize-space($arg))[1]))"/>
+  </xsl:function>
+  <xsl:function name="eo:fresh" as="xs:boolean">
+    <xsl:param name="of" as="xs:string"/>
+    <xsl:param name="bindings" as="element()*"/>
+    <xsl:variable name="target" select="if ($of = $locator) then $eo:entry-formation else eo:formation($of)"/>
+    <xsl:variable name="names" select="$target[empty(ancestor::o)]/o[@base = '∅']/@name"/>
+    <xsl:sequence select="exists($bindings) and (every $arg in $bindings satisfies starts-with($arg/@attr, 'v🌵')) and deep-equal(sort($bindings/@attr ! string(.)), sort($names ! string(.))) and ($of = $locator or eo:forwarded($of, $bindings))"/>
+  </xsl:function>
   <!--
   The tree of a copy phino deferred or cut, as "eo:copied" explains,
   when it stands for no copy "eo:entered" names. An "opaque" record
@@ -185,7 +198,13 @@
     <xsl:variable name="subject" select="concat('The ', name($deferred), ' symbol ', $deferred/@symbol, ' of the entry ', $number)"/>
     <xsl:variable name="meta" select="tokenize($raw, '\.')[1] != 'Φ'"/>
     <xsl:variable name="sides" select="if ($meta) then eo:sides($raw) else ()"/>
-    <xsl:variable name="args" select="if (exists($sides)) then () else eo:arguments($deferred) ! eo:calling('new Bind', (eo:quoted(eo:unveiled(@attr)), eo:bound(., 'The argument ' || @attr || ' of the ' || name($deferred) || ' symbol ' || $deferred/@symbol || ' of the entry ' || $number)))"/>
+    <xsl:variable name="bindings" select="if (exists($sides)) then () else eo:arguments($deferred)"/>
+    <xsl:variable name="args" as="element()*">
+      <xsl:for-each select="$bindings">
+        <xsl:variable name="value" select="eo:bound(., 'The argument ' || @attr || ' of the ' || name($deferred) || ' symbol ' || $deferred/@symbol || ' of the entry ' || $number)"/>
+        <xsl:sequence select="eo:calling('new Bind', (eo:quoted(eo:unveiled(@attr)), if (self::symbol and $eo:voids(normalize-space(.))[2] = 'object') then eo:lazily($value) else $value))"/>
+      </xsl:for-each>
+    </xsl:variable>
     <xsl:variable name="object" as="element()">
       <xsl:choose>
         <xsl:when test="exists($sides)">
@@ -196,6 +215,9 @@
         </xsl:when>
         <xsl:when test="$meta">
           <xsl:sequence select="eo:dispatched($raw, $subject)"/>
+        </xsl:when>
+        <xsl:when test="$deferred/self::deferred and empty($names) and eo:fresh($of, $bindings)">
+          <xsl:sequence select="eo:global($of)"/>
         </xsl:when>
         <xsl:when test="empty($names)">
           <xsl:sequence select="eo:taint('copy', concat($subject, ' copies ', $of, ', which is not inside ', $locator))"/>

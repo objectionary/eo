@@ -175,7 +175,7 @@
   -->
   <xsl:function name="eo:reason" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (empty(eo:direct($o)) and (some $v in eo:voids($o) satisfies not(eo:plantable(eo:holds(string($o/@loc), string($v/@name)), string($v/@name)) or exists(eo:callable($v)) or exists(eo:members($v)) or eo:unused-argument($v) or ($v/@name = 'ρ' and exists(eo:unused($o))) or exists(eo:partial($v))))) then 'opaque' else ''"/>
+    <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (empty(eo:direct($o)) and (some $v in eo:voids($o) satisfies not(eo:plantable(eo:holds(string($o/@loc), string($v/@name)), string($v/@name)) or exists(eo:callable($v)) or exists(eo:members($v)) or eo:unused-argument($v) or ($v/@name = 'ρ' and exists(eo:unused($o))) or exists(eo:partial($v)) or exists(eo:fallback($v))))) then 'opaque' else ''"/>
   </xsl:function>
   <!--
   The voids of a formation that its entry fills: all of them but the "ρ"
@@ -307,6 +307,11 @@
   For a parent reached through two ρ attributes, read both from the
   real object before asking it for any member.
   -->
+  <xsl:mode name="eo:whole" on-no-match="shallow-copy"/>
+  <xsl:template match="o[@as]/@base" mode="eo:whole">
+    <xsl:param name="names" as="xs:string+" tunnel="yes"/>
+    <xsl:attribute name="base" select="if (. = ($names ! ('ξ.' || .))) then . || '.whole🌵' else ."/>
+  </xsl:template>
   <xsl:mode name="eo:project" on-no-match="shallow-copy"/>
   <xsl:template match="o[o[@as]]/@base[matches(., '^ξ\.[^.]+$')]" mode="eo:project">
     <xsl:attribute name="base" select="concat('ξ.self🌵.', substring-after(., 'ξ.'))"/>
@@ -373,8 +378,8 @@
                 <xsl:when test="exists($plant)">
                   <xsl:sequence select="$plant"/>
                 </xsl:when>
-                <xsl:when test="not(eo:unused-argument(.)) and empty(eo:callable(.)) and exists(eo:partial(.))">
-                  <xsl:sequence select="eo:partial(.)"/>
+                <xsl:when test="not(eo:unused-argument(.)) and empty(eo:callable(.))">
+                  <xsl:sequence select="(eo:partial(.), eo:fallback(.))[1]"/>
                 </xsl:when>
                 <xsl:when test="empty(eo:callable(.))">
                   <plant carrier="unused">
@@ -393,6 +398,12 @@
             <xsl:when test="exists($returned)">
               <o name="φ" base="ξ.result🌵"/>
               <sym name="result🌵" carrier="attribute" path="{$returned}"/>
+            </xsl:when>
+            <xsl:when test="$args/plant/@mixed">
+              <xsl:apply-templates select="$body" mode="eo:whole">
+                <xsl:with-param name="names" select="$args[plant/@mixed]/@name ! string(.)" tunnel="yes"/>
+              </xsl:apply-templates>
+              <xsl:sequence select="$args"/>
             </xsl:when>
             <xsl:when test="empty(($unused, $partial, $args/plant[@carrier = ('callable', 'structure')], $args//plant[@carrier = 'unused'])) and not(eo:stubbed(.)) and eo:projected($body, $held)">
               <xsl:variable name="project" as="element(o)">
@@ -502,9 +513,10 @@
   <xsl:template match="entry" mode="eo:xmir">
     <xsl:choose>
       <!-- Only the entry gets the symbols. Every caller still sees the original formation. -->
-      <xsl:when test="sym">
+      <xsl:when test="o">
         <o name="e{@n}">
           <xsl:sequence select="o"/>
+          <xsl:apply-templates select="arg" mode="eo:field"/>
           <xsl:for-each select="sym">
             <o name="{@name}">
               <o name="λ">
@@ -579,8 +591,11 @@
     </o>
   </xsl:template>
   <xsl:template match="plant[@carrier = 'callable']" mode="eo:xmir">
-    <xsl:param name="as" as="xs:string"/>
-    <o as="{$as}">
+    <xsl:param name="as" as="xs:string" select="''"/>
+    <o>
+      <xsl:if test="$as != ''">
+        <xsl:attribute name="as" select="$as"/>
+      </xsl:if>
       <xsl:for-each select="parameter">
         <o name="{@name}" base="∅"/>
       </xsl:for-each>
@@ -590,8 +605,11 @@
     </o>
   </xsl:template>
   <xsl:template match="plant[@carrier = ('object', 'unused')]" mode="eo:xmir">
-    <xsl:param name="as" as="xs:string"/>
-    <o as="{$as}">
+    <xsl:param name="as" as="xs:string" select="''"/>
+    <o>
+      <xsl:if test="$as != ''">
+        <xsl:attribute name="as" select="$as"/>
+      </xsl:if>
       <o name="λ">
         <xsl:value-of select="concat('𝜎', index-of($eo:symbols, generate-id(sym)))"/>
       </o>
@@ -603,14 +621,15 @@
       <xsl:if test="$as != ''">
         <xsl:attribute name="as" select="$as"/>
       </xsl:if>
-      <xsl:for-each select="field">
-        <xsl:variable name="value" as="element(o)">
-          <xsl:apply-templates select="plant" mode="eo:xmir"/>
-        </xsl:variable>
-        <o name="{@name}">
-          <xsl:sequence select="$value/@*, $value/node()"/>
-        </o>
-      </xsl:for-each>
+      <xsl:apply-templates select="field" mode="eo:field"/>
+    </o>
+  </xsl:template>
+  <xsl:template match="field | arg" mode="eo:field">
+    <xsl:variable name="value" as="element(o)">
+      <xsl:apply-templates select="plant" mode="eo:xmir"/>
+    </xsl:variable>
+    <o name="{@name}">
+      <xsl:sequence select="$value/@*, $value/node()"/>
     </o>
   </xsl:template>
   <!-- A number and a string carry their symbol where the bytes of a literal are. -->
