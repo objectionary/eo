@@ -6,6 +6,7 @@ package org.eolang.maven;
 
 import java.net.InetSocketAddress;
 import java.net.Proxy;
+import java.util.List;
 import org.apache.maven.settings.Settings;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -27,19 +28,9 @@ final class ProxiesTest {
         final Proxy proxy = ProxiesTest.only(ProxiesTest.settings(host, 8431, true)).address();
         final InetSocketAddress address = (InetSocketAddress) proxy.address();
         MatcherAssert.assertThat(
-            "Active proxy of settings must keep its type",
-            proxy.type(),
-            Matchers.equalTo(Proxy.Type.HTTP)
-        );
-        MatcherAssert.assertThat(
-            "Active proxy of settings must keep its host",
-            address.getHostString(),
-            Matchers.equalTo(host)
-        );
-        MatcherAssert.assertThat(
-            "Active proxy of settings must keep its port",
-            address.getPort(),
-            Matchers.equalTo(8431)
+            "Active proxy of settings must keep its type, host, and port",
+            List.of(proxy.type(), address.getHostString(), address.getPort()),
+            Matchers.equalTo(List.of(Proxy.Type.HTTP, host, 8431))
         );
     }
 
