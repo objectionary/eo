@@ -95,25 +95,32 @@ final class MjLowerTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void reportsEveryMissingMandatoryAtom(@Mktmp final Path temp) {
+    void withholdsTheSummaryWhenMandatoryAtomsAreMissing(@Mktmp final Path temp)
+        throws IOException {
         MatcherAssert.assertThat(
-            "the goal didnt report exactly the missing atoms",
-            Assertions.assertThrows(
-                IllegalStateException.class,
-                () -> MjLowerTest.inferred(temp)
-                    .with("bypass", false)
-                    .with("mandatory", new ListOf<>("first", "gap", "last"))
-                    .with("binary", MjLowerTest.binary(temp, 0, MjLowerTest.rooted()))
-                    .execute(MjLower.class),
-                "the goal didnt reject missing mandatory atoms"
-            ).getCause().getCause().getMessage(),
-            Matchers.endsWith("first, last")
+            "the goal must report the missing atoms and withhold the summary, but it didnt",
+            new ListOf<>(
+                Assertions.assertThrows(
+                    IllegalStateException.class,
+                    () -> MjLowerTest.inferred(temp)
+                        .with("bypass", false)
+                        .with("mandatory", new ListOf<>("first", "gap", "last"))
+                        .with("binary", MjLowerTest.binary(temp, 0, MjLowerTest.rooted()))
+                        .execute(MjLower.class),
+                    "the goal didnt reject missing mandatory atoms"
+                ).getCause().getCause().getMessage().endsWith("first, last"),
+                Files.exists(
+                    new Seqdir(temp.resolve("target"), 2).dirs().once("lowering")
+                        .resolve("summary.xml")
+                )
+            ),
+            Matchers.contains(true, false)
         );
     }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void createsItsFolderWhenPhinoReportsThePinnedVersion(@Mktmp final Path temp)
+    void publishesTheSummaryOnSuccess(@Mktmp final Path temp)
         throws IOException {
         final Path home = new Seqdir(temp.resolve("target"), 2).dirs().once("lowering");
         MjLowerTest.inferred(temp)
@@ -121,9 +128,9 @@ final class MjLowerTest {
             .with("binary", MjLowerTest.binary(temp))
             .execute(MjLower.class);
         MatcherAssert.assertThat(
-            "the goal must make the folder it was given, but it didnt",
-            home.toFile(),
-            FileMatchers.anExistingDirectory()
+            "the goal must publish a summary on success, but it didnt",
+            Files.exists(home.resolve("summary.xml")),
+            Matchers.is(true)
         );
     }
 

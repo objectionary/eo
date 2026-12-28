@@ -144,7 +144,14 @@
   -->
   <xsl:variable name="eo:formations" as="element(o)*" select="for $s in $eo:sources return document($s)//o[eo:formation(.)][eo:reason(.) = '']"/>
   <!-- The reason why each of the other formations of the build is left out. -->
-  <xsl:variable name="eo:reasons" as="xs:string*" select="for $s in $eo:sources return document($s)//o[eo:formation(.)]/eo:reason(.)[. != '']"/>
+  <xsl:variable name="eo:skipped" as="element(formation)*">
+    <xsl:for-each select="for $s in $eo:sources return document($s)//o[eo:formation(.)]">
+      <xsl:variable name="reason" select="eo:reason(.)"/>
+      <xsl:if test="$reason != ''">
+        <formation loc="{@loc}" reason="{$reason}"/>
+      </xsl:if>
+    </xsl:for-each>
+  </xsl:variable>
   <!-- The λ of every formation that may have a stub, so that a λ two of them ask for is given to neither. -->
   <xsl:variable name="eo:lambdas" as="xs:string*" select="$eo:formations ! eo:lambda(.)"/>
   <xsl:variable name="eo:declared-lambdas" as="xs:string*" select="distinct-values(($eo:lambdas, $eo:sources ! document(.)//o[@name = 'λ']/normalize-space(.)))"/>
@@ -432,7 +439,8 @@
   it, under the URI the manifest gave it.
   -->
   <xsl:template match="/">
-    <planted entries="{count($eo:plan/entry)}" symbols="{count($eo:plan//sym)}" stubs="{count($eo:plan/entry[@λ != ''])}" atom="{count($eo:reasons[. = 'atom'])}" bodiless="{count($eo:reasons[. = 'bodiless'])}" placed="{count($eo:reasons[. = 'placed'])}" opaque="{count($eo:reasons[. = 'opaque'])}">
+    <planted entries="{count($eo:plan/entry)}" symbols="{count($eo:plan//sym)}" stubs="{count($eo:plan/entry[@λ != ''])}" atom="{count($eo:skipped[@reason = 'atom'])}" bodiless="{count($eo:skipped[@reason = 'bodiless'])}" placed="{count($eo:skipped[@reason = 'placed'])}" opaque="{count($eo:skipped[@reason = 'opaque'])}">
+      <xsl:sequence select="$eo:skipped"/>
       <object author="eo-lowering">
         <o name="l🌵">
           <o name="throw">

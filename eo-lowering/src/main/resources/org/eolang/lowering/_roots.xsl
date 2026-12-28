@@ -31,7 +31,7 @@
           <xsl:sequence select="eo:bare($symbol)"/>
         </xsl:if>
         <xsl:if test="exists($eo:applied) and empty($eo:around) and eo:type($symbol) = 'Phi'">
-          <xsl:sequence select="eo:taint(concat('The root ', $symbol, ' of the entry ', $number, ' is what a copy of ', $eo:applied/@of, ' decorates, and returning it alone would lose that copy'))"/>
+          <xsl:sequence select="eo:taint('result', concat('The root ', $symbol, ' of the entry ', $number, ' is what a copy of ', $eo:applied/@of, ' decorates, and returning it alone would lose that copy'))"/>
         </xsl:if>
         <xsl:sequence select="$symbol"/>
       </xsl:when>
@@ -86,10 +86,10 @@
     <xsl:variable name="others" as="xs:string*" select="$types[not(. = ('Φ.number', 'Φ.bool', 'Φ.true', 'Φ.false', 'Φ.bytes'))]"/>
     <xsl:choose>
       <xsl:when test="empty($types)">
-        <xsl:sequence select="eo:taint(concat('The root ', $root, ' of the entry ', $number, ' is bare data, while inference does not say what ', $locator, ' returns'))"/>
+        <xsl:sequence select="eo:taint('untyped', concat('The root ', $root, ' of the entry ', $number, ' is bare data, while inference does not say what ', $locator, ' returns'))"/>
       </xsl:when>
       <xsl:when test="exists($others)">
-        <xsl:sequence select="eo:taint(concat('The root ', $root, ' of the entry ', $number, ' is bare data, while inference says ', $locator, ' returns ', string-join($others, ' and '), ', and bare data would lose the object around it'))"/>
+        <xsl:sequence select="eo:taint('result', concat('The root ', $root, ' of the entry ', $number, ' is bare data, while inference says ', $locator, ' returns ', string-join($others, ' and '), ', and bare data would lose the object around it'))"/>
       </xsl:when>
     </xsl:choose>
   </xsl:function>
@@ -113,7 +113,7 @@
         <xsl:sequence select="'byte[]'"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat('The root ', $bytes, ' of the entry ', $number, ' is bare data, while inference says ', $locator, ' returns ', string-join($types, ' or '), ', and bare data is one of them only'))"/>
+        <xsl:sequence select="eo:taint('result', concat('The root ', $bytes, ' of the entry ', $number, ' is bare data, while inference says ', $locator, ' returns ', string-join($types, ' or '), ', and bare data is one of them only'))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
@@ -152,10 +152,10 @@
     <xsl:if test="$eo:wrapper/*/@attr != 'φ'">
       <xsl:variable name="reached" select="eo:reached()"/>
       <xsl:for-each select="($reached ! eo:recorded(.))[1]">
-        <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on a live record from ', @λ, ' that must be shared across reads'))"/>
+        <xsl:sequence select="eo:taint('captured', concat('The result of the entry ', $number, ' depends on a live record from ', @λ, ' that must be shared across reads'))"/>
       </xsl:for-each>
       <xsl:for-each select="($eo:doc//looped[@symbol = $reached])[1]">
-        <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on a loop phino cut at ', @of, ' for ', @symbol))"/>
+        <xsl:sequence select="eo:taint('loop', concat('The result of the entry ', $number, ' depends on a loop phino cut at ', @of, ' for ', @symbol))"/>
       </xsl:for-each>
     </xsl:if>
     <xsl:sequence select="eo:calling('new PhApplication', (eo:global($eo:around), eo:quoted(eo:unveiled($eo:wrapper/*/@attr)), $data))"/>

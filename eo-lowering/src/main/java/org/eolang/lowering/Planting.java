@@ -111,6 +111,17 @@ final class Planting implements Proc<Path> {
 
     @Override
     public void exec(final Path home) throws IOException {
+        this.plant(home);
+    }
+
+    /**
+     * Plant the entries and describe the formations that were skipped.
+     *
+     * @param home The lowering directory
+     * @return The skipped counts and formations for the summary
+     * @throws IOException If a planting output cannot be written
+     */
+    Directives plant(final Path home) throws IOException {
         for (final String table : new ListOf<>("facts.xml", "answers.xml")) {
             if (!Files.exists(this.tables.resolve(table))) {
                 throw new IllegalStateException(
@@ -178,6 +189,21 @@ final class Planting implements Proc<Path> {
             planted.xpath("/planted/@placed").get(0),
             planted.xpath("/planted/@opaque").get(0)
         );
+        final Directives report = new Directives().add("skipped");
+        for (final String reason : new ListOf<>(
+            "atom", "bodiless", "placed", "opaque", "canonical"
+        )) {
+            report.attr(
+                reason, planted.nodes(String.format("/planted/formation[@reason='%s']", reason))
+                    .size()
+            );
+        }
+        report.up();
+        for (final XML formation : planted.nodes("/planted/formation")) {
+            report.add("formation").attr("loc", formation.xpath("@loc").get(0))
+                .attr("status", "skipped").attr("reason", formation.xpath("@reason").get(0)).up();
+        }
+        return report;
     }
 
     private static XML manifest(final Collection<Path> sources) {

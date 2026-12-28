@@ -61,7 +61,7 @@
     <xsl:variable name="on" select="normalize-space($sides[@attr = 'on🌵'][last()])"/>
     <xsl:variable name="taken" select="eo:taken($sides)"/>
     <xsl:if test="empty($taken)">
-      <xsl:sequence select="eo:taint(concat($prefix, ' forks on ', $on, ' in the fork ', $sides[1]/@meta, ', which is neither a bool nor a symbol'))"/>
+      <xsl:sequence select="eo:taint('fork', concat($prefix, ' forks on ', $on, ' in the fork ', $sides[1]/@meta, ', which is neither a bool nor a symbol'))"/>
     </xsl:if>
     <xsl:variable name="java" select="$taken ! eo:branched($sides, ., $prefix)"/>
     <xsl:sequence select="if (count($java) = 1) then $java else eo:lazily(eo:picking(if (map:contains($eo:voids, $on) and not($on = eo:reached())) then eo:cast(eo:cast(eo:object($on), 'Phi', 'byte[]'), 'byte[]', 'boolean') else eo:value($on, 'boolean'), $java[1], $java[2]))"/>
@@ -73,7 +73,7 @@
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:variable name="bind" select="eo:picked($sides, $side)"/>
     <xsl:if test="empty($bind)">
-      <xsl:sequence select="eo:taint(concat($prefix, ' takes ', normalize-space($sides[@attr = $side || $eo:cactoos][last()]), ' on the ', $side, ' side of the fork ', $sides[1]/@meta, ', which names no argument bound to the fork'))"/>
+      <xsl:sequence select="eo:taint('fork', concat($prefix, ' takes ', normalize-space($sides[@attr = $side || $eo:cactoos][last()]), ' on the ', $side, ' side of the fork ', $sides[1]/@meta, ', which names no argument bound to the fork'))"/>
     </xsl:if>
     <xsl:sequence select="eo:bound($bind, $prefix)"/>
   </xsl:function>

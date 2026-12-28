@@ -156,7 +156,7 @@
       <xsl:when test="exists(key('eo:minted', $token, $eo:doc)) and empty(eo:recorded($token)) and exists(eo:op($token)) and count(eo:operands($token)) = count(eo:wants($token))">
         <xsl:variable name="op" select="eo:op($token)"/>
         <xsl:if test="exists($op/@fallback) and eo:bound-fallback($token, string($op/@fallback)) != ''">
-          <xsl:sequence select="eo:taint(concat('The symbol ', $token, ' of the entry ', $number, ' cannot fold the ', string($op/@fallback), ' its caller binds'))"/>
+          <xsl:sequence select="eo:taint('operation', concat('The symbol ', $token, ' of the entry ', $number, ' cannot fold the ', string($op/@fallback), ' its caller binds'))"/>
         </xsl:if>
         <xsl:variable name="wants" select="eo:wants($token)"/>
         <xsl:variable name="parts" as="element()*" select="for $i in 1 to count($wants) return eo:spelled-out(eo:operands($token)[$i], $wants[$i], $operands)"/>
@@ -240,7 +240,7 @@
     <xsl:variable name="bound" as="xs:string" select="if (exists($op/@fallback)) then eo:bound-fallback($symbol, string($op/@fallback)) else ''"/>
     <xsl:variable name="bytes" as="xs:string" select="if ($bound = '') then '' else eo:bytes-of($bound)"/>
     <xsl:if test="$bound != '' and not(matches($bytes, '^(--|[0-9A-F]{2}-|[0-9A-F]{2}(-[0-9A-F]{2})+)$'))">
-      <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' cannot take the ', string($op/@fallback), ' its caller binds, since no record of the protocol gives the bytes it gives'))"/>
+      <xsl:sequence select="eo:taint('operation', concat('The symbol ', $symbol, ' of the entry ', $number, ' cannot take the ', string($op/@fallback), ' its caller binds, since no record of the protocol gives the bytes it gives'))"/>
     </xsl:if>
     <xsl:variable name="wants" select="eo:wants($symbol), 'byte[]'[$bound != '']"/>
     <xsl:variable name="tokens" select="eo:operands($symbol), $bytes[$bound != '']"/>
@@ -281,7 +281,7 @@
     <xsl:variable name="lambda" select="eo:lambda($symbol)"/>
     <xsl:variable name="op" select="eo:op($symbol)"/>
     <xsl:if test="empty($op)">
-      <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' is minted by ', $lambda, ', which has no Java'))"/>
+      <xsl:sequence select="eo:taint('operation', concat('The symbol ', $symbol, ' of the entry ', $number, ' is minted by ', $lambda, ', which has no Java'))"/>
     </xsl:if>
     <xsl:sequence select="$op"/>
   </xsl:function>
@@ -373,7 +373,7 @@
     <xsl:variable name="wants" select="if (eo:handed($symbol)) then 'double' else tokenize($op/@args, ' ')"/>
     <xsl:variable name="operands" select="eo:operands($symbol)"/>
     <xsl:if test="count($operands) != count($wants)">
-      <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' has ', count($operands), ' operands, while ', $op/@λ, ' takes ', count($wants)))"/>
+      <xsl:sequence select="eo:taint('operation', concat('The symbol ', $symbol, ' of the entry ', $number, ' has ', count($operands), ' operands, while ', $op/@λ, ' takes ', count($wants)))"/>
     </xsl:if>
     <xsl:sequence select="$wants"/>
   </xsl:function>
