@@ -18,4 +18,6 @@
 
   "".is-ascii?.not ++> can-tell-it-is-not-ascii-when-empty
 
+  "aé".is-ascii?.not ++> can-tell-it-is-not-ascii-with-a-non-ascii-letter
+
   "🌵".is-ascii?.not ++> can-tell-it-is-not-ascii-with-an-emoji
