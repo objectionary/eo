@@ -161,7 +161,7 @@
         <xsl:when test="count($parts) = 2 and empty($use/@as) and $use/../@base = '.if' and eo:exact(string($read/@id)) = 'Φ.bool'">
           <member path="{$path}" type="Φ.bool"/>
         </xsl:when>
-        <xsl:when test="starts-with($use/../@base, 'Φ.') and starts-with(eo:binding($use), 'v🌵') and exists($labels) and empty($row/(unknown | set/unknown)) and (every $label in $labels satisfies $label/self::is and eo:carrier(string($label/@loc)) = '')">
+        <xsl:when test="(starts-with($use/../@base, 'Φ.') or (count($parts) = 1 and $use/../@base = '.if' and $use/@as = ('v🌵left', 'v🌵right'))) and starts-with(eo:binding($use), 'v🌵') and exists($labels) and empty($row/(unknown | set/unknown)) and (every $label in $labels satisfies $label/self::is and eo:carrier(string($label/@loc)) = '')">
           <member path="{$path}"/>
         </xsl:when>
       </xsl:choose>

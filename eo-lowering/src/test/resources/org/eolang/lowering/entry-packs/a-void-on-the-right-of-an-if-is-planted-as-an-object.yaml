@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  nothing.eo: |
+    [] > nothing
+      true > is-empty
+  element.eo: |
+    [rest] > element
+      false > is-empty
+      rest > next
+  shorter.eo: |
+    [x y] > shorter
+      if?. > @
+        y?.is-empty
+        false
+        if?.
+          x?.is-empty
+          true
+          shorter x?.next y?.next
+  rotated.eo: |
+    [x y] > rotated
+      if?. > @
+        shorter y x
+        rotated x?.next y
+        y
+  app.eo: |
+    [] > app
+      rotated nothing (element nothing) > @
+      rotated (element nothing) nothing > reverse
+      rotated (element nothing) (element nothing) > equal
+dealpha:
+  Φ.shorter.φ.α1.α1.α0: v🌵x
+  Φ.shorter.φ.α1.α1.α1: v🌵y
+  Φ.rotated.φ.ρ.α0: v🌵x
+  Φ.rotated.φ.ρ.α1: v🌵y
+  Φ.rotated.φ.α0: v🌵left
+  Φ.rotated.φ.α1: v🌵right
+  Φ.rotated.φ.α0.α0: v🌵x
+  Φ.rotated.φ.α0.α1: v🌵y
+xmir:
+  - "//o[@name='e2']/o[@name='φ' and @base='.if']/o[@as='v🌵right' and @base='ξ.v🌵y']"
+entries:
+  - "2\tΦ.rotated"
+voids:
+  - "𝜎1\t2\tv🌵x.next\tobject"
+  - "𝜎2\t2\tv🌵x\tobject"
+  - "𝜎3\t2\tv🌵y\tobject"
