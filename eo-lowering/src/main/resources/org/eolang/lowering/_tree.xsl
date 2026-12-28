@@ -204,13 +204,14 @@
     <xsl:param name="leaf" as="element()"/>
     <xsl:variable name="thrown" select="eo:thrown($leaf)"/>
     <xsl:variable name="root" select="eo:root($leaf)"/>
+    <xsl:variable name="object" select="eo:object-root($leaf)"/>
     <xsl:choose>
       <xsl:when test="exists($thrown)">
         <xsl:sequence select="eo:throwing($thrown)"/>
       </xsl:when>
       <xsl:otherwise>
         <return>
-          <xsl:sequence select="if (empty($root)) then eo:constant-returned(eo:fixed($leaf)) else if (eo:constant($root)) then eo:constant-returned(eo:bytes($root)) else eo:returned($root)"/>
+          <xsl:sequence select="if (exists($object)) then eo:forked($object, concat('The root of the entry ', $number)) else if (empty($root)) then eo:constant-returned(eo:fixed($leaf)) else if (eo:constant($root)) then eo:constant-returned(eo:bytes($root)) else eo:returned($root)"/>
         </return>
       </xsl:otherwise>
     </xsl:choose>

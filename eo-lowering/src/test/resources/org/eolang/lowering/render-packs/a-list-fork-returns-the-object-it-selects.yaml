@@ -1,0 +1,185 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+locator: Φ.made
+number: 184
+eo:
+  nothing.eo: |
+    [] > nothing
+      true > is-empty
+      0 > length
+      0 > sum
+  element.eo: |
+    [val rest] > element
+      false > is-empty
+      rest.length.plus 1 > length
+      rest > next
+      rest.sum.plus val > sum
+  made.eo: |
+    [n] > made
+      if. > @
+        n.eq 0
+        nothing
+        element
+          n
+          made
+            n.minus 1
+voids:
+  - "𝜎557\t184\tv🌵n\tnumber"
+file: org/eolang/EOmade$EOφ.java
+stubs:
+  - "L_number_eq\tΦ.number.eq\tΦ.number.eq\tρ:number\tv🌵b:bytes"
+fragment: 'return new PhLazy(() -> this.𝜎2376()[0] == -1 ? Phi.Φ.take("nothing") : this.𝑒_0_15());'
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e184">
+      <morph at="Φ.l🌵.e184">
+        <remembered meta="𝑛·0·1" as="Φ.made"/>
+        <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎557</symbol></applied>
+        <applied meta="𝑒·0·2" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></applied>
+        <applied meta="𝑛·0·2" by="morph" at="Φ.l🌵.e184" of="Φ.made"><meta attr="v🌵n">𝑒·0·2</meta></applied>
+        <formed meta="𝑛·0·3" of="Φ.made"><meta attr="v🌵n">𝑒·0·2</meta></formed>
+        <applied meta="𝑒·0·3" of="𝑛·0·1"><meta attr="v🌵n">𝑒·0·2</meta></applied>
+        <remembered of="𝑛·0·3" as="𝑒·0·3"/>
+        <morphed meta="𝑛·0·4">𝑛·0·3</morphed>
+      </morph>
+      <boxed meta="𝑛·0·5">𝑛·0·4.φ</boxed>
+      <applied meta="𝑒·0·4" of="Φ.bytes"><datum attr="φ">00-00-00-00-00-00-00-00</datum></applied>
+      <applied meta="𝑒·0·5" of="Φ.number"><meta attr="φ">𝑒·0·4</meta></applied>
+      <applied meta="𝑒·0·6" of="𝑒·0·2.eq"><meta attr="v🌵b">𝑒·0·5</meta></applied>
+      <applied meta="𝑒·0·7" of="Φ.bytes"><datum attr="φ">3F-F0-00-00-00-00-00-00</datum></applied>
+      <applied meta="𝑒·0·8" of="Φ.number"><meta attr="φ">𝑒·0·7</meta></applied>
+      <applied meta="𝑒·0·9" of="𝑒·0·2.minus"><meta attr="v🌵b">𝑒·0·8</meta></applied>
+      <applied meta="𝑒·0·10" of="Φ.made"><meta attr="v🌵n">𝑒·0·9</meta></applied>
+      <applied meta="𝑒·0·11" of="Φ.element"><meta attr="v🌵val">𝑒·0·2</meta><meta attr="v🌵rest">𝑒·0·10</meta></applied>
+      <applied meta="𝑒·0·12" of="𝑒·0·6.if"><ref attr="v🌵left">Φ.nothing</ref><meta attr="v🌵right">𝑒·0·11</meta><datum attr="site🌵">F5-E9-64-1F-FB-D7-28-BC</datum></applied>
+      <normalized meta="𝑛·0·6" of="𝑛·0·5">𝑒·0·12</normalized>
+      <morph at="𝑛·0·5">
+        <normalized meta="𝑛·0·7" of="Φ.number">Φ.number</normalized>
+        <applied meta="𝑛·0·8" by="morph" at="𝑛·0·5" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></applied>
+        <formed meta="𝑛·0·9" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></formed>
+        <normalized meta="𝑛·0·10" of="𝑛·0·9.eq">𝑛·0·8.eq</normalized>
+        <applied meta="𝑛·0·11" by="morph" at="𝑛·0·5" of="𝑛·0·8.eq"><meta attr="v🌵b">𝑒·0·5</meta></applied>
+        <formed meta="𝑛·0·12" of="𝑛·0·8.eq"><meta attr="v🌵b">𝑒·0·5</meta></formed>
+        <evaluate λ="L_number_eq" by="morph" at="𝑛·0·5">
+          <dataize at="ξ.ρ">
+            <morph at="ξ.ρ">
+              <applied meta="𝑛·1·1" by="morph" at="ξ.ρ" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></applied>
+              <formed meta="𝑛·1·2" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></formed>
+              <morphed meta="𝑛·1·3">𝑛·1·2</morphed>
+            </morph>
+            <boxed meta="𝑛·1·4">𝑛·1·3.φ</boxed>
+            <normalized meta="𝑛·1·5" of="𝑛·1·4">𝑒·0·1</normalized>
+            <morph at="𝑛·1·4">
+              <normalized meta="𝑛·1·6" of="Φ.bytes">Φ.bytes</normalized>
+              <applied meta="𝑛·1·7" by="morph" at="𝑛·1·4" of="Φ.bytes"><symbol attr="φ">𝜎557</symbol></applied>
+              <formed meta="𝑛·1·8" of="Φ.bytes"><symbol attr="φ">𝜎557</symbol></formed>
+              <morphed meta="𝑛·1·9">𝑛·1·8</morphed>
+            </morph>
+            <boxed meta="𝑛·1·10">𝑛·1·9.φ</boxed>
+            <normalized meta="𝑛·1·11" of="𝑛·1·10">𝜎557</normalized>
+            <manufactured meta="𝛿·1·1">𝜎557</manufactured>
+          </dataize>
+          <bound meta="𝛿1·1">𝛿·1·1</bound>
+          <dataize at="ξ.v🌵b">
+            <morph at="ξ.v🌵b">
+              <applied meta="𝑛·1·12" by="morph" at="ξ.v🌵b" of="Φ.number"><meta attr="φ">𝑒·0·4</meta></applied>
+              <formed meta="𝑛·1·13" of="Φ.number"><meta attr="φ">𝑒·0·4</meta></formed>
+              <morphed meta="𝑛·1·14">𝑛·1·13</morphed>
+            </morph>
+            <boxed meta="𝑛·1·15">𝑛·1·14.φ</boxed>
+            <normalized meta="𝑛·1·16" of="𝑛·1·15">𝑒·0·4</normalized>
+            <morph at="𝑛·1·15">
+              <applied meta="𝑛·1·17" by="morph" at="𝑛·1·15" of="Φ.bytes"><datum attr="φ">00-00-00-00-00-00-00-00</datum></applied>
+              <formed meta="𝑛·1·18" of="Φ.bytes"><datum attr="φ">00-00-00-00-00-00-00-00</datum></formed>
+              <morphed meta="𝑛·1·19">𝑛·1·18</morphed>
+            </morph>
+            <boxed meta="𝑛·1·20">𝑛·1·19.φ</boxed>
+            <normalized meta="𝑛·1·21" of="𝑛·1·20">00-00-00-00-00-00-00-00</normalized>
+            <dataized meta="𝛿·1·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+          </dataize>
+          <bound meta="𝛿2·1">𝛿·1·2</bound>
+          <minted symbol="𝜎2376">𝜎557 00-00-00-00-00-00-00-00</minted>
+          <formed meta="𝑒·1·1" λ="L_fork"><void attr="v🌵left"/><void attr="v🌵right"/><void attr="site🌵"/><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">v🌵left</ref><ref attr="right🌵">v🌵right</ref></formed>
+          <applied meta="𝑒·1·2" of="Φ.bool"><meta attr="v🌵fork">𝑒·1·1</meta></applied>
+          <formed meta="𝑒·1·3"><meta attr="φ">𝑒·1·2</meta></formed>
+          <built meta="𝑛·1·22">𝑒·1·3</built>
+          <morph at="𝑛·1·22">
+            <morphed meta="𝑛·1·23">𝑒·1·3</morphed>
+          </morph>
+          <answered meta="𝑛·1·24">𝑛·1·23</answered>
+          <memoized of="𝑛·0·12" as="𝑛·1·24"/>
+          <evaluated meta="𝑛·1·25" of="𝑛·0·12">𝑛·1·24</evaluated>
+        </evaluate>
+        <normalized meta="𝑛·0·13" of="𝑛·1·25.φ.if">𝑒·1·2.if</normalized>
+        <remembered meta="𝑛·0·14" as="Φ.bool"/>
+        <applied meta="𝑛·0·15" by="morph" at="𝑛·0·5" of="Φ.bool"><meta attr="v🌵fork">𝑒·1·1</meta></applied>
+        <formed meta="𝑛·0·16" of="Φ.bool"><meta attr="v🌵fork">𝑒·1·1</meta></formed>
+        <applied meta="𝑒·0·13" of="𝑛·0·14"><meta attr="v🌵fork">𝑒·1·1</meta></applied>
+        <remembered of="𝑛·0·16" as="𝑒·0·13"/>
+        <remembered of="𝑒·1·1" as="𝑛·0·16.v🌵fork"/>
+        <normalized meta="𝑛·0·17" of="𝑛·0·16.if">𝑒·1·1</normalized>
+        <applied meta="𝑛·0·18" by="morph" at="𝑛·0·5" of="𝑒·1·1"><ref attr="v🌵left">Φ.nothing</ref></applied>
+        <formed meta="𝑛·0·19" λ="L_fork"><void attr="v🌵right"/><void attr="site🌵"/><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">v🌵left</ref><ref attr="right🌵">v🌵right</ref><ref attr="v🌵left">Φ.nothing</ref></formed>
+        <remembered of="𝑛·0·19" as="𝑛·0·18"/>
+        <shared meta="𝑛·1">𝑒·0·9</shared>
+        <applied meta="𝑒·0·14" of="Φ.made"><meta attr="v🌵n">𝑛·1</meta></applied>
+        <shared meta="𝑛·2">𝑒·0·14</shared>
+        <applied meta="𝑒·0·15" of="Φ.element"><meta attr="v🌵val">𝑛·1·1</meta><meta attr="v🌵rest">𝑛·2</meta></applied>
+        <shared meta="𝑛·3">𝑒·0·15</shared>
+        <applied meta="𝑛·0·20" by="morph" at="𝑛·0·5" of="𝑛·0·19"><meta attr="v🌵right">𝑛·3</meta></applied>
+        <formed meta="𝑛·0·21" λ="L_fork"><void attr="site🌵"/><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">v🌵left</ref><ref attr="right🌵">v🌵right</ref><ref attr="v🌵left">Φ.nothing</ref><meta attr="v🌵right">𝑛·3</meta></formed>
+        <remembered of="𝑛·0·21" as="𝑛·0·20"/>
+        <applied meta="𝑛·0·22" by="morph" at="𝑛·0·5" of="𝑛·0·21"><datum attr="site🌵">F5-E9-64-1F-FB-D7-28-BC</datum></applied>
+        <formed meta="𝑛·0·23" λ="L_fork"><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">v🌵left</ref><ref attr="right🌵">v🌵right</ref><ref attr="v🌵left">Φ.nothing</ref><meta attr="v🌵right">𝑛·3</meta><datum attr="site🌵">F5-E9-64-1F-FB-D7-28-BC</datum></formed>
+        <remembered of="𝑛·0·23" as="𝑛·0·22"/>
+        <morphed meta="𝑛·0·24">𝑛·0·23</morphed>
+      </morph>
+      <evaluate λ="L_fork" by="dataize" at="𝑛·0·5">
+        <dataize at="ξ.on🌵">
+          <manufactured meta="𝛿·2·1">𝜎2376</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <morph at="ξ.left🌵">
+          <normalized meta="𝑛·2·1" of="Φ.nothing">Φ.nothing</normalized>
+          <morphed meta="𝑛·2·2">𝑛·2·1</morphed>
+        </morph>
+        <bound meta="𝑛1·2">𝑛·2·2</bound>
+        <morph at="ξ.right🌵">
+          <normalized meta="𝑛·2·3" of="Φ.element">Φ.element</normalized>
+          <applied meta="𝑛·2·4" by="morph" at="ξ.right🌵" of="Φ.element"><meta attr="v🌵val">𝑛·1·1</meta></applied>
+          <formed meta="𝑛·2·5" of="Φ.element"><meta attr="v🌵val">𝑛·1·1</meta></formed>
+          <applied meta="𝑛·2·6" by="morph" at="ξ.right🌵" of="𝑛·2·4"><meta attr="v🌵rest">𝑛·2</meta></applied>
+          <formed meta="𝑛·2·7" of="Φ.element"><meta attr="v🌵rest">𝑛·2</meta><meta attr="v🌵val">𝑛·1·1</meta></formed>
+          <morphed meta="𝑛·2·8">𝑛·2·7</morphed>
+        </morph>
+        <bound meta="𝑛2·2">𝑛·2·8</bound>
+        <shared meta="𝑛·7">𝑛·2·2</shared>
+        <shared meta="𝑛·8">𝑛·2·8</shared>
+        <formed meta="𝑒·2·1" λ="L_fork"><void attr="ρ"/><datum attr="site🌵">F5-E9-64-1F-FB-D7-28-BC</datum><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">ρ.left🌵.is-empty</ref><ref attr="right🌵">ρ.right🌵.is-empty</ref></formed>
+        <formed meta="𝑒·2·2" λ="L_fork"><void attr="ρ"/><datum attr="site🌵">F5-E9-64-1F-FB-D7-28-BC</datum><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">ρ.left🌵.length</ref><ref attr="right🌵">ρ.right🌵.length</ref></formed>
+        <formed meta="𝑒·2·3" λ="L_fork"><void attr="ρ"/><datum attr="site🌵">F5-E9-64-1F-FB-D7-28-BC</datum><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">ρ.left🌵.sum</ref><ref attr="right🌵">ρ.right🌵.sum</ref></formed>
+        <formed meta="𝑒·2·4" λ="L_fork"><void attr="ρ"/><datum attr="site🌵">F5-E9-64-1F-FB-D7-28-BC</datum><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">ρ.left🌵.next</ref><ref attr="right🌵">ρ.right🌵.next</ref></formed>
+        <formed meta="𝑒·2·5" λ="L_fork"><void attr="ρ"/><datum attr="site🌵">F5-E9-64-1F-FB-D7-28-BC</datum><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">ρ.left🌵.v🌵val</ref><ref attr="right🌵">ρ.right🌵.v🌵val</ref></formed>
+        <formed meta="𝑒·2·6" λ="L_fork"><void attr="ρ"/><datum attr="site🌵">F5-E9-64-1F-FB-D7-28-BC</datum><symbol attr="on🌵">𝜎2376</symbol><ref attr="left🌵">ρ.left🌵.v🌵rest</ref><ref attr="right🌵">ρ.right🌵.v🌵rest</ref></formed>
+        <formed meta="𝑒·2·7"><meta attr="left🌵">𝑛·2·2</meta><meta attr="right🌵">𝑛·2·8</meta><meta attr="is-empty">𝑒·2·1</meta><meta attr="length">𝑒·2·2</meta><meta attr="sum">𝑒·2·3</meta><meta attr="next">𝑒·2·4</meta><meta attr="v🌵val">𝑒·2·5</meta><meta attr="v🌵rest">𝑒·2·6</meta></formed>
+        <fabricated meta="𝑛·2·9" left="𝑛·2·2" right="𝑛·2·8">𝑒·2·7</fabricated>
+        <remembered meta="𝑛·2·10" as="𝑛·0·23"/>
+        <memoized of="𝑛·0·23" as="𝑛·2·10"/>
+        <evaluated meta="𝑛·2·11" of="𝑛·0·23">𝑛·2·10</evaluated>
+      </evaluate>
+      <unanswered λ="⊥" by="dataize">⊥</unanswered>
+    </dataize>
+    <msec>290</msec>
+    <firings>2</firings>
+    <fps>7</fps>
+    <statistics>
+      <lambda λ="L_fork" firings="1"/>
+      <lambda λ="L_number_eq" firings="1"/>
+      <formations>14</formations>
+      <applications>13</applications>
+      <dispatches>26</dispatches>
+      <loops>0</loops>
+    </statistics>
+  </protocol>

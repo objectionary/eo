@@ -12,8 +12,8 @@
   return as the same object stops the rendering here, as a taint.
   -->
   <!--
-  The symbol the root of a flow dataizes, or nothing when the flow throws
-  or came down to a constant. A flow that did none of these is a taint.
+  The symbol the root of a flow dataizes, or nothing when the flow throws,
+  came down to a constant, or returned an object. Other flows are taints.
   A symbol planted for a local attribute stands for the entire object,
   so returning it preserves every attribute that bare data would lose.
   When the body is a copy of an object the world declares, the root is only
@@ -35,11 +35,41 @@
         </xsl:if>
         <xsl:sequence select="$symbol"/>
       </xsl:when>
-      <xsl:when test="exists(eo:stop($leaf)) or exists(eo:fixed($leaf))"/>
+      <xsl:when test="exists(eo:stop($leaf)) or exists(eo:fixed($leaf)) or exists(eo:object-root($leaf))"/>
       <xsl:otherwise>
         <xsl:sequence select="eo:rootless($leaf)"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!--
+  The original fork bindings when the outer dataization fires the entry's
+  body and stops at the data-free formation that firing fabricated. The
+  dataization rule for firing sends its answer straight to dataization.
+  The rule for a formation with no φ, Δ or λ then sends it to ⊥.
+  -->
+  <xsl:function name="eo:object-root" as="element()*" cache="yes">
+    <xsl:param name="leaf" as="element()"/>
+    <xsl:variable name="stop" select="$leaf/*[last()][self::unanswered][@by = 'dataize'][@λ = '⊥'][normalize-space(.) = '⊥']"/>
+    <xsl:variable name="fork" select="$stop/preceding-sibling::*[1][self::evaluate][@λ = 'L_fork'][@by = 'dataize'][@at = $leaf/boxed[1]/@meta]"/>
+    <xsl:variable name="answer" select="$fork/*[last()][self::evaluated]"/>
+    <xsl:variable name="fabric" select="$fork/fabricated[not(following-sibling::*[not(self::remembered or self::memoized or self::evaluated)])]"/>
+    <xsl:if test="$leaf is $eo:run and count($leaf/boxed) = 1 and empty((eo:rooted($leaf), $eo:around)) and count($fabric) = 1 and $answer/@of = normalize-space($eo:answer)">
+      <xsl:variable name="formed" select="$fork/formed[@meta = normalize-space($fabric)][. &lt;&lt; $fabric]"/>
+      <xsl:if test="count($formed) = 1 and empty($formed/(@of | @λ | @Δ | *[@attr = 'φ'])) and eo:data-free($fork/morph[@at = 'ξ.left🌵'], string($fabric/@left)) and eo:data-free($fork/morph[@at = 'ξ.right🌵'], string($fabric/@right))">
+        <xsl:sequence select="eo:sides(string($answer/@of))"/>
+      </xsl:if>
+    </xsl:if>
+  </xsl:function>
+  <!-- A side that morphed to a formation with no decoration, data or atom. -->
+  <xsl:function name="eo:data-free" as="xs:boolean">
+    <xsl:param name="morph" as="element()*"/>
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="result" select="$morph/*[last()][self::morphed][@meta = $meta]"/>
+    <xsl:variable name="value" select="$result ! normalize-space(.)"/>
+    <xsl:variable name="record" select="$value ! eo:spelling(.)[self::formed][. &lt;&lt; $result[1]]"/>
+    <xsl:variable name="path" select="($record/@of, $morph/normalized[@meta = $value][starts-with(normalize-space(.), 'Φ.')] ! normalize-space(.), $value[starts-with(., 'Φ.')])[1]"/>
+    <xsl:variable name="source" select="$path ! eo:formation(.)"/>
+    <xsl:sequence select="count($result) = 1 and empty($record/(@λ | @Δ | *[@attr = 'φ'])) and (if (exists($path)) then exists($source) and empty($source/o[@name = ('φ', 'Δ', 'λ')]) else exists($record))"/>
   </xsl:function>
   <!--
   The record of what the root of a flow came down to, a symbol or its
