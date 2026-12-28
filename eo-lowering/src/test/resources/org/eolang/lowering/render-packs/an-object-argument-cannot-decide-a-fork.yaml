@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.guard
+number: 7
+eo:
+  guard.eo: |
+    [list] > guard
+      if?. list?.next true false > @
+answers: |
+  <answers><o loc="Φ.guard.φ"><is loc="Φ.bool"/></o></answers>
+voids:
+  - "𝜎1\t7\tv🌵list.next\tobject"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <evaluate λ="L_fork" by="dataize">
+        <forked on="𝜎1">
+          <left><dataized meta="𝛿·2·1">FF-</dataized></left>
+          <right><dataized meta="𝛿·3·1">00-</dataized></right>
+        </forked>
+      </evaluate>
+    </dataize>
+  </protocol>

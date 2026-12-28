@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.guarded
+number: 3
+eo:
+  guarded.xmir: |
+    <object>
+      <o name="guarded" loc="Φ.guarded">
+        <o name="v🌵x" base="∅"/>
+        <o name="φ" base=".if">
+          <o base="ξ.v🌵x.is-empty"/>
+          <o base="Φ.number" as="v🌵left"/>
+          <o base="Φ.total" as="v🌵right">
+            <o base="ξ.v🌵x" as="v🌵list"/>
+          </o>
+        </o>
+      </o>
+    </object>
+  total.eo: |
+    [list] > total
+      list.sum > @
+answers: |
+  <answers><o loc="Φ.guarded.φ"><is loc="Φ.number"/></o></answers>
+voids:
+  - "𝜎2\t3\tv🌵x.is-empty\tbool"
+  - "𝜎3\t3\tv🌵x\tobject"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e3">
+      <deferred symbol="𝜎8" by="morph" at="𝑛·1·8.φ" of="Φ.total">
+        <with><symbol attr="v🌵list">𝜎3</symbol></with>
+      </deferred>
+      <joined symbol="𝜎9" on="𝜎2" left="00-00-00-00-00-00-00-00" right="𝜎8"/>
+      <manufactured meta="𝛿·0·1">𝜎9</manufactured>
+    </dataize>
+  </protocol>
+file: org/eolang/EOguarded$EOφ.java
+fragment: >-
+  new PhApplication(Phi.Φ.take("total"), new Bind("list",
+  new PhLazy(() -> this.take("ρ").take("v🌵x"))))

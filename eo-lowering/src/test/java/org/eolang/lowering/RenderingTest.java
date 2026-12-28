@@ -59,6 +59,19 @@ final class RenderingTest {
     }
 
     @ParameterizedTest
+    @ClasspathSource(
+        value = "org/eolang/lowering/render-packs/",
+        glob = "a-deferred-self-call-reads-list-tails-lazily.yaml"
+    )
+    void readsAListTailOnlyWhenTheNextComparisonNeedsIt(final String yaml) throws Exception {
+        MatcherAssert.assertThat(
+            "the comparison read a skipped attribute or lost the required failure",
+            new RenderPack(new XtSticky(new XtYaml(yaml)), this.dir).run("Lists"),
+            Matchers.contains("false", "false", "next")
+        );
+    }
+
+    @ParameterizedTest
     @CsvSource(
         delimiter = '|',
         value = {

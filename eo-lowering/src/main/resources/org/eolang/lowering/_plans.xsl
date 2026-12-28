@@ -121,11 +121,62 @@
       <member path="{$target}" type="{$type}"/>
     </xsl:if>
   </xsl:function>
+  <xsl:function name="eo:fallback" as="element(plant)?" cache="yes">
+    <xsl:param name="void" as="element(o)"/>
+    <xsl:variable name="name" select="string($void/@name)"/>
+    <xsl:variable name="body" select="$void/../o[@name = 'φ']"/>
+    <xsl:variable name="uses" select="$void/..//o[starts-with(@base, 'ξ.')][tokenize(@base, '\.') = $name]"/>
+    <xsl:if test="$name != 'ρ' and exists($uses) and empty($body/descendant-or-self::o[@base = 'ξ'])">
+      <xsl:variable name="members" select="$uses[ancestor-or-self::o intersect $body][ancestor::o[eo:formation(.)][1] is $void/..][tokenize(@base, '\.')[2] = $name] ! eo:leaf(.)"/>
+      <xsl:variable name="paths" select="distinct-values($members/@path)"/>
+      <xsl:variable name="mixed" select="$paths = $name and count($paths) gt 1"/>
+      <xsl:variable name="locals" select="$body/descendant-or-self::o[starts-with(@base, 'ξ.')][not(tokenize(@base, '\.')[2] = eo:voids($void/..)/@name)]"/>
+      <xsl:variable name="isolated" select="empty(($void/../o[@name = 'ρ'], $body//o[eo:formation(.)], $locals))"/>
+      <xsl:if test="count($members) = count($uses) and count($members[@path != $name]) = count($paths[. != $name]) and (not($mixed) or $isolated)">
+        <xsl:choose>
+          <xsl:when test="$mixed">
+            <plant carrier="structure" mixed="">
+              <xsl:sequence select="eo:structure($members[@path != $name], $name)/field"/>
+              <field name="whole🌵">
+                <xsl:sequence select="eo:structure($members[@path = $name], $name)"/>
+              </field>
+            </plant>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:sequence select="eo:structure($members, $name)"/>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:if>
+    </xsl:if>
+  </xsl:function>
+  <xsl:function name="eo:leaf" as="element(member)?">
+    <xsl:param name="use" as="element(o)"/>
+    <xsl:variable name="path" select="substring-after($use/@base, 'ξ.')"/>
+    <xsl:variable name="parts" select="tokenize($path, '\.')"/>
+    <xsl:variable name="read" select="key('eo:read', $use/@loc, $eo:facts)[@name = $parts[last()]]"/>
+    <xsl:variable name="row" select="key('eo:row', $read/@id, $eo:answers)"/>
+    <xsl:variable name="labels" select="eo:labels($row)"/>
+    <xsl:if test="empty($use/o) and count($parts) le 2 and empty($parts[. = ('ρ', 'φ', 'λ')])">
+      <xsl:choose>
+        <xsl:when test="count($parts) = 2 and empty($use/@as) and $use/../@base = '.if' and eo:exact(string($read/@id)) = 'Φ.bool'">
+          <member path="{$path}" type="Φ.bool"/>
+        </xsl:when>
+        <xsl:when test="starts-with($use/../@base, 'Φ.') and starts-with(eo:binding($use), 'v🌵') and exists($labels) and empty($row/(unknown | set/unknown)) and (every $label in $labels satisfies $label/self::is and eo:carrier(string($label/@loc)) = '')">
+          <member path="{$path}"/>
+        </xsl:when>
+      </xsl:choose>
+    </xsl:if>
+  </xsl:function>
   <xsl:function name="eo:structure" as="element(plant)">
     <xsl:param name="members" as="element(member)+"/>
     <xsl:param name="path" as="xs:string"/>
     <xsl:variable name="leaf" select="$members[@path = $path]"/>
     <xsl:choose>
+      <xsl:when test="exists($leaf[not(@type)])">
+        <plant carrier="object">
+          <sym path="{$path}" carrier="object"/>
+        </plant>
+      </xsl:when>
       <xsl:when test="exists($leaf/@type)">
         <xsl:sequence select="eo:plant(string($leaf/@type), $path)"/>
       </xsl:when>

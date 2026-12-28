@@ -189,6 +189,9 @@ final class Planting implements Proc<Path> {
             planted.xpath("/planted/@placed").get(0),
             planted.xpath("/planted/@opaque").get(0)
         );
+        for (final String locator : planted.xpath("/planted/formation[@reason='opaque']/@loc")) {
+            Logger.info(this, "Skipped %s because a void cannot be planted", locator);
+        }
         final Directives report = new Directives().add("skipped");
         for (final String reason : new ListOf<>(
             "atom", "bodiless", "placed", "opaque", "canonical"

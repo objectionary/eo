@@ -82,7 +82,7 @@ java: |
           if (this.𝜎134 != null) {
               return this.𝜎134;
           }
-          return this.𝜎134 = new PhApplication(this.take("ρ").take("first"), new Bind("x", this.take("ρ").take("v🌵items").take("head")));
+          return this.𝜎134 = new PhApplication(this.take("ρ").take("first"), new Bind("x", new PhLazy(() -> this.take("ρ").take("v🌵items").take("head"))));
       }
 
       private double 𝜎135;
