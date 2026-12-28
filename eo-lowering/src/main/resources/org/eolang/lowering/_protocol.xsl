@@ -103,7 +103,7 @@
         <xsl:sequence select="$record/../../.."/>
       </xsl:when>
       <xsl:when test="$closed &gt; count(eo:open($record/..))">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' closes a dataization on ', eo:flow($record/..), ' that it never opened'))"/>
+        <xsl:sequence select="eo:taint('protocol', concat('The entry ', $number, ' closes a dataization on ', eo:flow($record/..), ' that it never opened'))"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="eo:firing(eo:open($record/..)[$closed])"/>
@@ -296,7 +296,7 @@
     <xsl:variable name="objects" select="($at, $firing/preceding-sibling::morph[@at = $at][1]/morphed[last()]/@meta) ! eo:record(string(.))"/>
     <xsl:variable name="record" select="$objects[@λ = $firing/@λ][1]"/>
     <xsl:if test="empty($record)">
-      <xsl:sequence select="eo:taint('The application for ' || $symbol || ' of the entry ' || $number || ' has no recorded application at ' || $at)"/>
+      <xsl:sequence select="eo:taint('protocol', 'The application for ' || $symbol || ' of the entry ' || $number || ' has no recorded application at ' || $at)"/>
     </xsl:if>
     <xsl:sequence select="$record"/>
   </xsl:function>
@@ -325,7 +325,7 @@
     <xsl:variable name="fields" select="tokenize($eo:operations[@λ = $firing/@λ]/@fields, ' ')"/>
     <xsl:variable name="symbols" select="$firing/minted/@symbol ! string(.)"/>
     <xsl:if test="count($symbols) != count($fields) or not($symbol = $symbols)">
-      <xsl:sequence select="eo:taint(concat('The firing of ', $firing/@λ, ' in the entry ', $number, ' mints ', string-join($symbols, ' and '), ' for the record of ', count($fields), ' fields, while it must mint ', $symbol, ' among one symbol for each field'))"/>
+      <xsl:sequence select="eo:taint('protocol', concat('The firing of ', $firing/@λ, ' in the entry ', $number, ' mints ', string-join($symbols, ' and '), ' for the record of ', count($fields), ' fields, while it must mint ', $symbol, ' among one symbol for each field'))"/>
     </xsl:if>
     <xsl:sequence select="$fields[index-of($symbols, $symbol)]"/>
   </xsl:function>
@@ -333,7 +333,7 @@
   <xsl:function name="eo:serial" as="xs:integer">
     <xsl:param name="symbol" as="xs:string"/>
     <xsl:if test="not(matches($symbol, '^𝜎\d+$'))">
-      <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' has no number'))"/>
+      <xsl:sequence select="eo:taint('protocol', concat('The symbol ', $symbol, ' of the entry ', $number, ' has no number'))"/>
     </xsl:if>
     <xsl:sequence select="xs:integer(substring($symbol, 2))"/>
   </xsl:function>

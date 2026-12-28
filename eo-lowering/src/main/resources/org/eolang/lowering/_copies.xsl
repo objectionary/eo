@@ -21,7 +21,7 @@
   <xsl:function name="eo:arguments" as="element()*">
     <xsl:param name="copy" as="element()"/>
     <xsl:for-each select="$copy[self::deferred]/with/*[not(@attr = 'site🌵')][not(self::symbol)][1]">
-      <xsl:sequence select="eo:taint(concat('The deferred symbol ', $copy/@symbol, ' of the entry ', $number, ' has the argument ', @attr, ', which is no symbol'))"/>
+      <xsl:sequence select="eo:taint('copy', concat('The deferred symbol ', $copy/@symbol, ' of the entry ', $number, ' has the argument ', @attr, ', which is no symbol'))"/>
     </xsl:for-each>
     <xsl:sequence select="$copy/with/*[not(@attr = 'site🌵')]"/>
   </xsl:function>
@@ -177,7 +177,7 @@
   <xsl:function name="eo:stopped" as="element()">
     <xsl:param name="deferred" as="element()"/>
     <xsl:if test="$deferred[self::looped][empty(@object)]">
-      <xsl:sequence select="eo:taint(concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number, ' stands for a cut phino names no object of'))"/>
+      <xsl:sequence select="eo:taint('loop', concat('The looped symbol ', $deferred/@symbol, ' of the entry ', $number, ' stands for a cut phino names no object of'))"/>
     </xsl:if>
     <xsl:variable name="raw" select="string(($deferred/@object, $deferred[not(self::looped)]/@of)[1])"/>
     <xsl:variable name="of" select="eo:unstubbed($raw)"/>
@@ -192,16 +192,16 @@
           <xsl:sequence select="eo:forked(($sides, eo:arguments($deferred)), $subject)"/>
         </xsl:when>
         <xsl:when test="$meta and not(contains($raw, '.')) and eo:path($raw) = '' and exists(eo:record($raw)) and empty(eo:record($raw)/(@of | @λ)) and empty(eo:prototype(eo:record($raw)))">
-          <xsl:sequence select="eo:taint(concat($subject, ' copies the formation ', $of, ', which no object of the world declares'))"/>
+          <xsl:sequence select="eo:taint('copy', concat($subject, ' copies the formation ', $of, ', which no object of the world declares'))"/>
         </xsl:when>
         <xsl:when test="$meta">
           <xsl:sequence select="eo:dispatched($raw, $subject)"/>
         </xsl:when>
         <xsl:when test="empty($names)">
-          <xsl:sequence select="eo:taint(concat($subject, ' copies ', $of, ', which is not inside ', $locator))"/>
+          <xsl:sequence select="eo:taint('copy', concat($subject, ' copies ', $of, ', which is not inside ', $locator))"/>
         </xsl:when>
         <xsl:when test="$names[1] = ('φ', 'body🌵')">
-          <xsl:sequence select="eo:taint(concat($subject, ' copies ', $of, ', which the atom replaces'))"/>
+          <xsl:sequence select="eo:taint('copy', concat($subject, ' copies ', $of, ', which the atom replaces'))"/>
         </xsl:when>
         <xsl:otherwise>
           <xsl:sequence select="fold-left($names ! eo:spelled(.), $eo:self, eo:take#2)"/>

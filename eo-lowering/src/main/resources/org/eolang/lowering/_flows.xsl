@@ -24,7 +24,7 @@
       <xsl:variable name="pattern" select="concat('(^|[^\p{L}\d])', $symbol, '([^\d]|$)')"/>
       <xsl:variable name="values" select="$eo:run//@* | $eo:run//text()[not(parent::symbol[@attr = $binding][parent::applied or parent::formed][normalize-space(.) = $symbol])]"/>
       <xsl:if test="exists($values[matches(., $pattern)])">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' observes the opaque input ', $path))"/>
+        <xsl:sequence select="eo:taint('opaque', concat('The entry ', $number, ' observes the opaque input ', $path))"/>
       </xsl:if>
     </xsl:for-each>
   </xsl:function>
@@ -41,8 +41,8 @@
   </xsl:function>
   <!--
   Stop the rendering of an entry whose protocol is no tree of ifs: one that
-  ran out of time, reached the limit of rewriting cycles, of nodes, or of
-  memory, holds no run, defines a symbol twice, joins two sides by assuming
+  reached the limit of rewriting cycles, nodes, or memory, holds no run,
+  defines a symbol twice, joins two sides by assuming
   that a symbol phino minted off an object nobody knows is the other side,
   which only a loop phino cut gives ground for, forks on two conditions at
   one place, forks afresh on a condition the flow decided before, forks on
@@ -61,24 +61,20 @@
   an atom would throw where the object goes on.
   -->
   <xsl:function name="eo:checked">
-    <xsl:variable name="timeout" select="($eo:doc//timeout)[1]"/>
-    <xsl:if test="exists($timeout)">
-      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' ran out of ', $timeout/@limit, ' seconds at ', $timeout/@at))"/>
-    </xsl:if>
     <xsl:variable name="exceeded" select="($eo:doc//exceeded)[1]"/>
     <xsl:if test="exists($exceeded)">
-      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' reached the limit of ', $exceeded/@limit, ' rewriting cycles at ', $exceeded/@at))"/>
+      <xsl:sequence select="eo:taint('cycles', concat('The entry ', $number, ' reached the limit of ', $exceeded/@limit, ' rewriting cycles at ', $exceeded/@at))"/>
     </xsl:if>
     <xsl:variable name="oversized" select="($eo:doc//oversized)[1]"/>
     <xsl:if test="exists($oversized)">
-      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' grew over the limit of ', $oversized/@limit, ' nodes at ', $oversized/@at))"/>
+      <xsl:sequence select="eo:taint('nodes', concat('The entry ', $number, ' grew over the limit of ', $oversized/@limit, ' nodes at ', $oversized/@at))"/>
     </xsl:if>
     <xsl:variable name="blown" select="($eo:doc//blown)[1]"/>
     <xsl:if test="exists($blown)">
-      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' grew over the limit of ', $blown/@limit, ' of memory at ', $blown/@at))"/>
+      <xsl:sequence select="eo:taint('memory', concat('The entry ', $number, ' grew over the limit of ', $blown/@limit, ' of memory at ', $blown/@at))"/>
     </xsl:if>
     <xsl:if test="empty($eo:run)">
-      <xsl:sequence select="eo:taint(concat('The protocol of the entry ', $number, ' holds no run, while phino writes the dataization of every run'))"/>
+      <xsl:sequence select="eo:taint('rootless', concat('The protocol of the entry ', $number, ' holds no run, while phino writes the dataization of every run'))"/>
     </xsl:if>
     <xsl:variable name="recalls" select="$eo:doc//recalled[contains(@of, '.')]/@of ! tokenize(., '\.')[last()]"/>
     <xsl:if test="exists($recalls)">
@@ -86,39 +82,39 @@
       <xsl:variable name="applications" select="$eo:entry-formation/o[@base][o[@as]]/@name"/>
       <xsl:for-each-group select="eo:bindings($body, $body)/descendant-or-self::o[ancestor::o[not(@base)][1] is $eo:entry-formation][matches(@base, '^ξ\.[^.]+\..+$')][tokenize(@base, '\.')[2] = $applications]" group-by="for $length in 3 to (count(tokenize(@base, '\.')) - (if (o[@as]) then 1 else 0)) return string-join(subsequence(tokenize(@base, '\.'), 1, $length), '.')">
         <xsl:if test="count(current-group()) &gt; 1 and tokenize(current-grouping-key(), '\.')[last()] = $recalls">
-          <xsl:sequence select="eo:taint(concat('The entry ', $number, ' has independent dispatches of ', current-grouping-key(), ' which phino may have recalled as one'))"/>
+          <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' has independent dispatches of ', current-grouping-key(), ' which phino may have recalled as one'))"/>
         </xsl:if>
       </xsl:for-each-group>
     </xsl:if>
     <xsl:for-each-group select="$eo:doc//(minted | joined | symbolized | deferred | looped | fed | opaque[@of])/@symbol" group-by=".">
       <xsl:if test="count(current-group()) &gt; 1">
-        <xsl:sequence select="eo:taint(concat('The symbol ', current-grouping-key(), ' of the entry ', $number, ' is defined ', count(current-group()), ' times, while phino mints every symbol once'))"/>
+        <xsl:sequence select="eo:taint('flow', concat('The symbol ', current-grouping-key(), ' of the entry ', $number, ' is defined ', count(current-group()), ' times, while phino mints every symbol once'))"/>
       </xsl:if>
     </xsl:for-each-group>
     <xsl:for-each select="($eo:doc//opaque[not(@of)])[1]">
-      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' got stuck evaluating ', @symbol, ', which stands for an object nobody knows, so phino never worked out what comes after it'))"/>
+      <xsl:sequence select="eo:taint('stuck', concat('The entry ', $number, ' got stuck evaluating ', @symbol, ', which stands for an object nobody knows, so phino never worked out what comes after it'))"/>
     </xsl:for-each>
     <xsl:for-each select="$eo:doc//renamed[@of = @from]">
       <xsl:variable name="renamed" select="."/>
       <xsl:if test="exists($eo:doc//recalled[@of = $renamed/@of][@as = $renamed/@as][. &gt;&gt; $renamed][empty(preceding-sibling::*)][not(following-sibling::*[1][self::memoized])])">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' recalls ', @of, ' as ', @as, ', which is the answer of another call, because phino renamed ', @of, ' under its own name'))"/>
+        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' recalls ', @of, ' as ', @as, ', which is the answer of another call, because phino renamed ', @of, ' under its own name'))"/>
       </xsl:if>
     </xsl:for-each>
     <xsl:for-each select="$eo:doc//assumed[@symbol = $eo:doc//(opaque | fed)/@symbol or exists(eo:callable-firing(string(@symbol)))]">
-      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' assumed ', @symbol, ' is ', @as, ', while phino minted ', @symbol, ' off an object nobody knows'))"/>
+      <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' assumed ', @symbol, ' is ', @as, ', while phino minted ', @symbol, ' off an object nobody knows'))"/>
     </xsl:for-each>
     <xsl:for-each-group select="$eo:doc//forked[@on]" group-by="eo:place(eo:where(.))">
       <xsl:if test="count(current-group()) &gt; 1">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' forks on ', string-join(current-group()/@on, ' and on '), ' ', eo:at(current-grouping-key()), ', while every run forks on one condition there'))"/>
+        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' forks on ', string-join(current-group()/@on, ' and on '), ' ', eo:at(current-grouping-key()), ', while every run forks on one condition there'))"/>
       </xsl:if>
     </xsl:for-each-group>
     <xsl:for-each select="$eo:doc//forked[@on]">
       <xsl:variable name="place" select="eo:place(eo:where(.))"/>
       <xsl:if test="@on = ancestor::*[self::left or self::right]/../@on">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' forks on ', @on, ' ', eo:at($place), ' afresh, while a fork above decided it'))"/>
+        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' forks on ', @on, ' ', eo:at($place), ' afresh, while a fork above decided it'))"/>
       </xsl:if>
       <xsl:if test="empty(left) or empty(right)">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' forks on ', @on, ' ', eo:at($place), ', while phino never ran its ', if (empty(left)) then 'left' else 'right', ' side, as it does when the flows are cut'))"/>
+        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' forks on ', @on, ' ', eo:at($place), ', while phino never ran its ', if (empty(left)) then 'left' else 'right', ' side, as it does when the flows are cut'))"/>
       </xsl:if>
     </xsl:for-each>
     <xsl:for-each select="$eo:doc//forked[@side]">
@@ -127,13 +123,13 @@
       <xsl:variable name="decision" select="eo:where(.)[substring(., 1, string-length(.) - 1) = $condition]"/>
       <xsl:choose>
         <xsl:when test="not(map:contains($eo:signs, @side))">
-          <xsl:sequence select="eo:taint(concat('The entry ', $number, ' takes the ', @side, ' side of ', $condition, ' ', eo:at($place), ', while a fork has a left and a right side'))"/>
+          <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' takes the ', @side, ' side of ', $condition, ' ', eo:at($place), ', while a fork has a left and a right side'))"/>
         </xsl:when>
         <xsl:when test="empty($decision)">
-          <xsl:sequence select="eo:taint(concat('The entry ', $number, ' takes the ', @side, ' side of ', $condition, ' ', eo:at($place), ', while no fork above decided ', $condition, ', as when phino cuts the flows it runs'))"/>
+          <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' takes the ', @side, ' side of ', $condition, ' ', eo:at($place), ', while no fork above decided ', $condition, ', as when phino cuts the flows it runs'))"/>
         </xsl:when>
         <xsl:when test="$decision != concat($condition, $eo:signs(@side))">
-          <xsl:sequence select="eo:taint(concat('The entry ', $number, ' takes the ', @side, ' side of ', $condition, ' ', eo:at($place), ', while a fork above took the other side of it'))"/>
+          <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' takes the ', @side, ' side of ', $condition, ' ', eo:at($place), ', while a fork above took the other side of it'))"/>
         </xsl:when>
       </xsl:choose>
     </xsl:for-each>
@@ -160,22 +156,22 @@
     <xsl:variable name="prefix" select="concat('The entry ', $number, ' came to no root on ', eo:flow($leaf), ', because ')"/>
     <xsl:choose>
       <xsl:when test="normalize-space($eo:answer) = '⊥' or exists($eo:run/boxed[1]/following-sibling::*[1][self::unanswered][@λ = '⊥'])">
-        <xsl:sequence select="eo:taint(concat('The body of the entry ', $number, ' reduced to ⊥ before phino computed anything, so its root was never dataized'))"/>
+        <xsl:sequence select="eo:taint('rootless', concat('The body of the entry ', $number, ' reduced to ⊥ before phino computed anything, so its root was never dataized'))"/>
       </xsl:when>
       <xsl:when test="$unanswered = '⊥'">
-        <xsl:sequence select="eo:taint(concat($prefix, 'phino came to a step that reduced to ⊥ and could not go on'))"/>
+        <xsl:sequence select="eo:taint('rootless', concat($prefix, 'phino came to a step that reduced to ⊥ and could not go on'))"/>
       </xsl:when>
       <xsl:when test="$unanswered != ''">
-        <xsl:sequence select="eo:taint(concat($prefix, 'phino got no answer for ', $unanswered))"/>
+        <xsl:sequence select="eo:taint('stuck', concat($prefix, 'phino got no answer for ', $unanswered))"/>
       </xsl:when>
       <xsl:when test="exists($looped)">
-        <xsl:sequence select="eo:taint(concat($prefix, 'phino cut a loop at ', $looped/@of, $stuck/@λ ! (' and got stuck at ' || .)))"/>
+        <xsl:sequence select="eo:taint('loop', concat($prefix, 'phino cut a loop at ', $looped/@of, $stuck/@λ ! (' and got stuck at ' || .)))"/>
       </xsl:when>
       <xsl:when test="exists($stuck)">
-        <xsl:sequence select="eo:taint(concat($prefix, 'phino got stuck at ', $stuck/@λ))"/>
+        <xsl:sequence select="eo:taint('stuck', concat($prefix, 'phino got stuck at ', $stuck/@λ))"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat($prefix, 'its protocol says nothing about why'))"/>
+        <xsl:sequence select="eo:taint('rootless', concat($prefix, 'its protocol says nothing about why'))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
@@ -229,7 +225,7 @@
     <xsl:variable name="bytes" select="eo:octets($message)"/>
     <xsl:choose>
       <xsl:when test="$message = ''">
-        <xsl:sequence select="eo:taint(concat($prefix, 'phino stopped at L_throw for ', $copy, ', while no record of its protocol gives the message'))"/>
+        <xsl:sequence select="eo:taint('flow', concat($prefix, 'phino stopped at L_throw for ', $copy, ', while no record of its protocol gives the message'))"/>
       </xsl:when>
       <xsl:when test="exists($bytes) and not(eo:text($bytes) = -1)">
         <xsl:sequence select="eo:raw('&quot;' || eo:message($bytes) || '&quot;')"/>
@@ -316,10 +312,10 @@
     <xsl:variable name="seeds" as="xs:string*" select="distinct-values((map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
     <xsl:variable name="reached" select="map:keys(eo:closure(map:merge($seeds ! map:entry(string(.), true())), $seeds ! string(.), map:merge($all ! map:entry(string(.), true()))))"/>
     <xsl:for-each select="$reached[not(. = $all)][1]">
-      <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' is read, while nothing defines it'))"/>
+      <xsl:sequence select="eo:taint('flow', concat('The symbol ', ., ' of the entry ', $number, ' is read, while nothing defines it'))"/>
     </xsl:for-each>
     <xsl:for-each select="sort(eo:circular(map:merge($reached ! map:entry(string(.), true()))), (), eo:serial#1)[1]">
-      <xsl:sequence select="eo:taint(concat('The symbol ', ., ' of the entry ', $number, ' reads itself, through the symbols it reads'))"/>
+      <xsl:sequence select="eo:taint('loop', concat('The symbol ', ., ' of the entry ', $number, ' reads itself, through the symbols it reads'))"/>
     </xsl:for-each>
     <xsl:sequence select="sort($reached, (), eo:serial#1)"/>
   </xsl:function>

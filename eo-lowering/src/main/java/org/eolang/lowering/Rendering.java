@@ -29,6 +29,7 @@ import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Split;
 import org.cactoos.text.TextOf;
+import org.xembly.Directives;
 
 /**
  * The stage that writes a Java atom for every entry that phino computed.
@@ -177,6 +178,18 @@ final class Rendering implements Proc<Path> {
 
     @Override
     public void exec(final Path home) throws IOException {
+        this.render(home, Map.of());
+    }
+
+    /**
+     * Render the atoms and describe the final outcome of each entry.
+     *
+     * @param home The lowering directory
+     * @param elapsed Time spent obtaining protocols by entry locator
+     * @return The entry counts and outcomes for the summary
+     * @throws IOException If the rendering files cannot be read or written
+     */
+    Directives render(final Path home, final Map<String, Long> elapsed) throws IOException {
         final long start = System.currentTimeMillis();
         this.validate(home);
         final Path entries = home.resolve("entries.tsv");
@@ -209,7 +222,7 @@ final class Rendering implements Proc<Path> {
         Rendering.clean(atoms);
         final Map<String, String> rendered = new LinkedHashMap<>(0);
         final Map<String, Collection<String>> claims = new HashMap<>(0);
-        final Collection<String> tainted = new ArrayList<>(0);
+        final Map<String, Map.Entry<String, String>> tainted = new LinkedHashMap<>(0);
         final Collection<String> lines = Rendering.lines(entries);
         final Collection<String> folds = new ArrayList<>(0);
         final Map<String, XSL> sheets = new HashMap<>(0);
@@ -227,21 +240,18 @@ final class Rendering implements Proc<Path> {
                     .with("source", tops.get(top).toUri().toString());
                 final XML out = entry.transform(new XMLDocument(protocol));
                 if (out.nodes("/rendered/atom").isEmpty()) {
-                    tainted.add(cells[1].replaceFirst("^Φ\\.", ""));
+                    final Map.Entry<String, String> taint = Map.entry(
+                        out.xpath("/rendered/taint/@reason").get(0),
+                        out.xpath("/rendered/taint/text()").get(0)
+                    );
+                    tainted.put(cells[1], taint);
                     Logger.info(
                         this,
                         "The entry %s at %s gets no Java atom and stays in EO as written, because: %s",
-                        cells[0], cells[1], out.xpath("/rendered/taint/text()").get(0)
+                        cells[0], cells[1], taint.getValue()
                     );
                 } else {
-                    final Path file = atoms.resolve(
-                        out.xpath("/rendered/atom/@file").get(0)
-                    );
-                    Files.createDirectories(file.getParent());
-                    Files.write(
-                        file,
-                        out.xpath("/rendered/atom/text()").get(0).getBytes(StandardCharsets.UTF_8)
-                    );
+                    final String file = this.save(atoms, out, cells[0], cells[1]);
                     rendered.put(String.format("%s%n", row), Rendering.marker(out));
                     folds.addAll(Rendering.folds(out));
                     sheets.put(cells[1], entry);
@@ -249,30 +259,57 @@ final class Rendering implements Proc<Path> {
                         cells[1], out.nodes("/rendered/closure").stream()
                             .map(XML::toString).collect(Collectors.toList())
                     );
-                    claims.computeIfAbsent(
-                        out.xpath("/rendered/atom/@file").get(0), key -> new ArrayList<>(1)
-                    ).add(String.format("%s%n", row));
-                    Logger.debug(
-                        this,
-                        "Rendered the entry %s at %s into %[file]s (%[size]s), with voids read: %s, statements: %s, ifs: %s",
-                        cells[0], cells[1], file, Files.size(file),
-                        out.xpath("/rendered/atom/@voids").get(0),
-                        out.xpath("/rendered/atom/@statements").get(0),
-                        out.xpath("/rendered/atom/@branches").get(0)
-                    );
+                    claims.computeIfAbsent(file, key -> new ArrayList<>(1))
+                        .add(String.format("%s%n", row));
                 }
             } else {
-                Logger.info(
-                    this,
-                    "The entry %s at %s gets no Java atom and stays in EO as written, because it has no protocol at %[file]s, since phino did not run it",
-                    cells[0], cells[1], protocol
-                );
+                tainted.put(cells[1], this.missing(protocol, cells, elapsed.containsKey(cells[1])));
             }
         }
-        tainted.addAll(this.unshared(atoms, claims, rendered.keySet()));
+        this.unshared(atoms, claims, rendered.keySet(), tainted);
         Rendering.link(atoms, protocols, rendered, sheets, closures);
         Rendering.rows(home, lines, rendered);
-        this.summarize(atoms, rendered.keySet(), tainted, System.currentTimeMillis() - start);
+        final Outcomes outcomes = new Outcomes(lines, rendered.keySet(), tainted, elapsed);
+        outcomes.log(atoms, System.currentTimeMillis() - start);
+        return outcomes.directives();
+    }
+
+    private String save(
+        final Path atoms, final XML out, final String number, final String locator
+    ) throws IOException {
+        final String name = out.xpath("/rendered/atom/@file").get(0);
+        final Path file = atoms.resolve(name);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, out.xpath("/rendered/atom/text()").get(0), StandardCharsets.UTF_8);
+        Logger.debug(
+            this,
+            "Rendered the entry %s at %s into %[file]s (%[size]s), with voids read: %s, statements: %s, ifs: %s",
+            number, locator, file, Files.size(file),
+            out.xpath("/rendered/atom/@voids").get(0),
+            out.xpath("/rendered/atom/@statements").get(0),
+            out.xpath("/rendered/atom/@branches").get(0)
+        );
+        return name;
+    }
+
+    private Map.Entry<String, String> missing(
+        final Path protocol, final String[] cells, final boolean ran
+    ) {
+        final String reason;
+        final String message;
+        if (ran) {
+            reason = "missing";
+            message = String.format("Phino produced no protocol at %s", protocol);
+        } else {
+            reason = "out-of-scope";
+            message = "The entry is outside the configured lowering scope";
+        }
+        Logger.info(
+            this,
+            "The entry %s at %s gets no Java atom and stays in EO as written, because: %s",
+            cells[0], cells[1], message
+        );
+        return Map.entry(reason, message);
     }
 
     private static String marker(final XML out) {
@@ -387,25 +424,6 @@ final class Rendering implements Proc<Path> {
         return out;
     }
 
-    private void summarize(
-        final Path atoms, final Collection<String> rendered,
-        final Collection<String> tainted, final long msec
-    ) {
-        if (tainted.isEmpty()) {
-            Logger.info(
-                this,
-                "Rendered %d atoms into %[file]s in %[ms]s, while no entries were taints",
-                rendered.size(), atoms, msec
-            );
-        } else {
-            Logger.info(
-                this,
-                "Rendered %d atoms into %[file]s in %[ms]s, while %d entries were taints: %s",
-                rendered.size(), atoms, msec, tainted.size(), new Shortlist(tainted, 6).asString()
-            );
-        }
-    }
-
     private static void clean(final Path atoms) throws IOException {
         try (Stream<Path> inside = Files.walk(atoms)) {
             for (final Path stale : new ListOf<>(
@@ -418,17 +436,22 @@ final class Rendering implements Proc<Path> {
         }
     }
 
-    private Collection<String> unshared(
+    private void unshared(
         final Path atoms, final Map<String, Collection<String>> claims,
-        final Collection<String> rendered
+        final Collection<String> rendered, final Map<String, Map.Entry<String, String>> tainted
     ) throws IOException {
-        final Collection<String> dropped = new ArrayList<>(0);
         for (final Map.Entry<String, Collection<String>> claim : claims.entrySet()) {
             if (claim.getValue().size() > 1) {
                 rendered.removeAll(claim.getValue());
                 Files.delete(atoms.resolve(claim.getKey()));
                 for (final String row : claim.getValue()) {
-                    dropped.add(row.split("\t", -1)[1].trim().replaceFirst("^Φ\\.", ""));
+                    tainted.put(
+                        row.stripTrailing().split("\t", -1)[1],
+                        Map.entry(
+                            "collision",
+                            String.format("Multiple entries ask for %s", claim.getKey())
+                        )
+                    );
                 }
                 Logger.info(
                     this,
@@ -437,7 +460,6 @@ final class Rendering implements Proc<Path> {
                 );
             }
         }
-        return dropped;
     }
 
     private static Collection<String> folds(final XML out) {

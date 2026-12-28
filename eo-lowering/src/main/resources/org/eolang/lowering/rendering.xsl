@@ -207,17 +207,21 @@
   <xsl:template match="/">
     <rendered>
       <xsl:try>
+        <xsl:variable name="timeout" select="($eo:doc//timeout)[1]"/>
+        <xsl:if test="exists($timeout)">
+          <xsl:sequence select="eo:taint('timeout', concat('The entry ', $number, ' ran out of ', $timeout/@limit, ' seconds at ', $timeout/@at))"/>
+        </xsl:if>
         <xsl:sequence select="eo:unobserved()"/>
         <xsl:sequence select="eo:checked()"/>
         <xsl:if test="exists($eo:payload) and empty($eo:wrapper)">
-          <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' dataizes ', $eo:applied/@of, ' without preserving its input ', $eo:payload))"/>
+          <xsl:sequence select="eo:taint('result', concat('The result of the entry ', $number, ' dataizes ', $eo:applied/@of, ' without preserving its input ', $eo:payload))"/>
         </xsl:if>
         <xsl:variable name="reached" select="eo:reached()"/>
         <xsl:for-each select="($eo:doc//evaluate[@λ = $eo:callables]/minted[not(@symbol = $reached)])[1]">
-          <xsl:sequence select="eo:taint('The entry ' || $number || ' lost the result of the application that minted ' || @symbol)"/>
+          <xsl:sequence select="eo:taint('result', 'The entry ' || $number || ' lost the result of the application that minted ' || @symbol)"/>
         </xsl:for-each>
         <xsl:for-each select="$eo:doc//opaque[@symbol = $reached][$eo:voids(substring-before(@of, '.'))[2] = 'tuple'][exists(eo:returning())]">
-          <xsl:sequence select="eo:taint(concat('The result of the entry ', $number, ' depends on an unresolved branch on the tuple tail at ', @of))"/>
+          <xsl:sequence select="eo:taint('fork', concat('The result of the entry ', $number, ' depends on an unresolved branch on the tuple tail at ', @of))"/>
         </xsl:for-each>
         <xsl:variable name="tree" select="eo:named(eo:linked(eo:tree($reached)))"/>
         <xsl:variable name="java" select="eo:leveling($tree)"/>
@@ -231,7 +235,7 @@
         </xsl:for-each>
         <xsl:sequence select="eo:fold()"/>
         <xsl:catch errors="eo:taint">
-          <taint>
+          <taint reason="{$err:value}">
             <xsl:value-of select="$err:description"/>
           </taint>
         </xsl:catch>
@@ -240,8 +244,9 @@
   </xsl:template>
   <!-- Stop the rendering, saying why the entry is a taint. -->
   <xsl:function name="eo:taint">
+    <xsl:param name="reason" as="xs:string"/>
     <xsl:param name="why" as="xs:string"/>
-    <xsl:sequence select="error(QName('https://www.eolang.org', 'eo:taint'), $why)"/>
+    <xsl:sequence select="error(QName('https://www.eolang.org', 'eo:taint'), $why, $reason)"/>
   </xsl:function>
   <!-- The Java package of the atom. -->
   <xsl:function name="eo:package" as="xs:string">
@@ -255,7 +260,7 @@
   -->
   <xsl:function name="eo:names" as="xs:string*">
     <xsl:if test="empty($eo:entry-formation)">
-      <xsl:sequence select="eo:taint(concat('The formation ', $locator, ' is not inside ', $top))"/>
+      <xsl:sequence select="eo:taint('copy', concat('The formation ', $locator, ' is not inside ', $top))"/>
     </xsl:if>
     <xsl:variable name="argument" select="$eo:entry-formation/ancestor-or-self::o[not(@name)][1]"/>
     <xsl:variable name="named" select="$eo:entry-formation/ancestor-or-self::o[empty($argument) or ancestor::o[. is $argument]]"/>

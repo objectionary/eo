@@ -174,10 +174,10 @@
         </return>
       </xsl:when>
       <xsl:when test="exists($looped)">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of ', $joined/@symbol, ', because phino cut a loop at ', $looped/@of, ' there'))"/>
+        <xsl:sequence select="eo:taint('loop', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of ', $joined/@symbol, ', because phino cut a loop at ', $looped/@of, ' there'))"/>
       </xsl:when>
       <xsl:when test="empty($joined/@raised) and $type = 'Phi'">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of the object ', $joined/@symbol, ', which may only mean that the object there has no data'))"/>
+        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of the object ', $joined/@symbol, ', which may only mean that the object there has no data'))"/>
       </xsl:when>
       <xsl:when test="empty($joined/@raised)">
         <throw>
@@ -256,7 +256,7 @@
         <xsl:sequence select="eo:ending($eo:leaves($key))"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' has no flow that ends ', eo:at($key), ' and no fork there'))"/>
+        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' has no flow that ends ', eo:at($key), ' and no fork there'))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
