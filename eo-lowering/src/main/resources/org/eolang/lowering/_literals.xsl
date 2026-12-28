@@ -114,7 +114,7 @@
     <xsl:variable name="octets" select="tokenize($bytes, '-')[. != '']"/>
     <xsl:choose>
       <xsl:when test="not(matches($bytes, '^(--|([0-9A-Fa-f]{2}-)+|[0-9A-Fa-f]{2}(-[0-9A-Fa-f]{2})+)$'))">
-        <xsl:sequence select="eo:taint(concat('The constant ', $bytes, ' of the entry ', $number, ' is not bytes'))"/>
+        <xsl:sequence select="eo:taint('literal', concat('The constant ', $bytes, ' of the entry ', $number, ' is not bytes'))"/>
       </xsl:when>
       <xsl:when test="$want = 'Phi'">
         <xsl:sequence select="eo:calling('new Data.ToPhi', eo:literal-of($bytes, 'byte[]'))"/>
@@ -136,7 +136,7 @@
         <xsl:sequence select="eo:const($want, $bytes, 'new byte[] {' || string-join($octets ! ('(byte) 0x' || upper-case(.)), ', ') || '}')"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat('The constant ', $bytes, ' of the entry ', $number, ' is no ', $want))"/>
+        <xsl:sequence select="eo:taint('literal', concat('The constant ', $bytes, ' of the entry ', $number, ' is no ', $want))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
@@ -174,7 +174,7 @@
         </cast>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat('The ', $from, ' ', eo:printed($value), ' of the entry ', $number, ' is read as a ', $to))"/>
+        <xsl:sequence select="eo:taint('literal', concat('The ', $from, ' ', eo:printed($value), ' of the entry ', $number, ' is read as a ', $to))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>

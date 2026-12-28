@@ -61,6 +61,12 @@ import org.eolang.lowering.Scope;
  * from build to build, so only a copy listed in {@code patched.tsv}, one
  * patched in this very build, is handed to the transpiler.</p>
  *
+ * <p>After a successful run, {@code summary.xml} beside {@code entries.tsv}
+ * lists atoms, taints and skipped formations. The {@code reason} codes are
+ * independent of the diagnostic text. The budget is in seconds.
+ * Each entry's {@code msec} measures time spent obtaining its protocol,
+ * including retries and cache access, and is zero for entries outside the scope.</p>
+ *
  * <p>With {@code -Deo.lower.minutes=true} the lowering also keeps the
  * protocol of every entry as indented text, called its "minutes", in the
  * numbered {@code minutes} directory, beside {@code 2-protocols}, so a person
@@ -262,48 +268,57 @@ public final class MjLower extends MjOptions {
             } else {
                 inference = this.tables.toPath();
             }
+            Files.deleteIfExists(home.resolve("summary.xml"));
+            final Collection<Path> sources;
             try (TjsForeign tojos = this.tojos()) {
-                final Lowering pipeline = new Lowering(
-                    new ListOf<>(new Mapped<>(TjForeign::xmir, tojos.standalone())),
-                    inference,
-                    home,
-                    this.binary,
-                    this.pin,
-                    this.memory,
-                    this.caching("lowered"),
-                    new Scope(this.only, this.never),
-                    this.steps,
-                    this.loops,
-                    this.firings,
-                    Duration.ofSeconds(this.budget),
-                    this.minutes,
-                    this.terse
+                sources = new ListOf<>(new Mapped<>(TjForeign::xmir, tojos.standalone()));
+            }
+            final Lowering pipeline = new Lowering(
+                sources,
+                inference,
+                home,
+                this.binary,
+                this.pin,
+                this.memory,
+                this.caching("lowered"),
+                new Scope(this.only, this.never),
+                this.steps,
+                this.loops,
+                this.firings,
+                Duration.ofSeconds(this.budget),
+                this.minutes,
+                this.terse
+            );
+            if (this.optional && !pipeline.available()) {
+                Logger.warn(
+                    this,
+                    "Lowering is skipped, since phino '%s' cannot be started, set -Deo.lower.optional=false to fail instead",
+                    this.binary
                 );
-                if (this.optional && !pipeline.available()) {
-                    Logger.warn(
-                        this,
-                        "Lowering is skipped, since phino '%s' cannot be started, set -Deo.lower.optional=false to fail instead",
-                        this.binary
-                    );
-                } else {
-                    pipeline.exec();
-                    this.verify(home);
-                    final Path atoms = new Seqdir(home, 1).dirs().find("atoms").orElseThrow(
-                        () -> new IllegalStateException(
-                            String.format(
-                                "There are no atoms in '%s', while the lowering always makes them",
-                                home
-                            )
-                        )
-                    );
-                    MjLower.repoint(tojos, home);
-                    this.project.addCompileSourceRoot(atoms.toString());
-                    Logger.info(
-                        this, "The directory added to Maven 'compile-source-root': %[file]s", atoms
-                    );
-                }
+            } else {
+                pipeline.exec(this::finish);
             }
         }
+    }
+
+    private void finish(final Path home) throws IOException {
+        this.verify(home);
+        final Path atoms = new Seqdir(home, 1).dirs().find("atoms").orElseThrow(
+            () -> new IllegalStateException(
+                String.format(
+                    "There are no atoms in '%s', while the lowering always makes them",
+                    home
+                )
+            )
+        );
+        try (TjsForeign tojos = this.tojos()) {
+            MjLower.repoint(tojos, home);
+        }
+        this.project.addCompileSourceRoot(atoms.toString());
+        Logger.info(
+            this,
+            "The directory added to Maven 'compile-source-root': %[file]s", atoms
+        );
     }
 
     private void verify(final Path home) throws IOException {

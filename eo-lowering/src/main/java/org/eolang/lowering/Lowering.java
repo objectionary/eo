@@ -6,12 +6,17 @@ package org.eolang.lowering;
 
 import com.jcabi.log.Logger;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.concurrent.TimeUnit;
+import org.cactoos.Proc;
 import org.cactoos.proc.IoCheckedProc;
-import org.cactoos.proc.Procs;
 import org.eolang.cache.GlobalCache;
+import org.xembly.Directives;
+import org.xembly.Xembler;
 
 /**
  * All the work of this module, from the sources of a build to Java atoms.
@@ -259,6 +264,19 @@ public final class Lowering {
      *  written
      */
     public void exec() throws IOException {
+        this.exec(path -> { });
+    }
+
+    /**
+     * Run all stages and publish the summary after the caller finishes processing the results.
+     *
+     * @param finish The caller's final operation on the lowering directory
+     * @throws IOException If a stage, the caller, or summary publication fails
+     */
+    public void exec(final Proc<Path> finish) throws IOException {
+        final long start = System.nanoTime();
+        final Path summary = this.home.resolve("summary.xml");
+        Files.deleteIfExists(summary);
         final String pinned = this.phino.pin();
         final String found;
         try {
@@ -290,18 +308,28 @@ public final class Lowering {
             this.phino,
             this.sources.size()
         );
-        new IoCheckedProc<>(
-            new Procs<>(
-                new Pruning(this.sources),
-                new Planting(this.tables),
-                new Merging(this.phino),
-                new Morphing(
-                    this.phino, this.cache, this.scope, this.steps, this.loops, this.firings,
-                    this.budget, this.minutes
-                ),
-                new Rendering(this.tables, this.terse),
-                new Patching(this.sources, this.tables)
-            )
-        ).exec(this.home);
+        new Pruning(this.sources).exec(this.home);
+        final Directives skipped = new Planting(this.tables).plant(this.home);
+        new Merging(this.phino).exec(this.home);
+        final Directives entries = new Rendering(this.tables, this.terse).render(
+            this.home,
+            new Morphing(
+                this.phino, this.cache, this.scope, this.steps, this.loops, this.firings,
+                this.budget, this.minutes
+            ).measure(this.home)
+        );
+        new Patching(this.sources, this.tables).exec(this.home);
+        new IoCheckedProc<>(finish).exec(this.home);
+        final Directives report = new Directives().add("summary").attr("phino", found)
+            .attr("msec", TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
+        report.attr("budget", Math.max(1L, this.budget.plusNanos(999_999_999L).toSeconds()))
+            .append(entries).append(skipped);
+        final Path draft = Files.createTempFile(this.home, "summary-", ".xml");
+        try {
+            Files.writeString(draft, new Xembler(report).xmlQuietly());
+            Files.move(draft, summary, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(draft);
+        }
     }
 }

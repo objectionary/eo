@@ -67,13 +67,13 @@
         <xsl:sequence select="eo:callable-application($record, $prefix)"/>
       </xsl:when>
       <xsl:when test="empty($record)">
-        <xsl:sequence select="eo:taint(concat($prefix, ' is built of ', $meta, ', which no record of the protocol spells out, so the atom cannot build it'))"/>
+        <xsl:sequence select="eo:taint('application', concat($prefix, ' is built of ', $meta, ', which no record of the protocol spells out, so the atom cannot build it'))"/>
       </xsl:when>
       <xsl:when test="empty($record/@of) and empty(eo:prototype($record)) and eo:fired($meta) != ''">
         <xsl:sequence select="eo:computed(eo:fired($meta), $prefix)"/>
       </xsl:when>
       <xsl:when test="empty($record/@of) and empty(eo:prototype($record))">
-        <xsl:sequence select="eo:taint(concat($prefix, ' is built of the formation ', $meta, ', which no object of the world declares, so the atom cannot build it'))"/>
+        <xsl:sequence select="eo:taint('copy', concat($prefix, ' is built of the formation ', $meta, ', which no object of the world declares, so the atom cannot build it'))"/>
       </xsl:when>
       <xsl:when test="empty($record/@of)">
         <xsl:sequence select="eo:stored(string($record/@meta))"/>
@@ -127,16 +127,19 @@
   is what the guard raises, so the atom builds that if. A formation never
   lets a copy replace the body it declares, so a record with any other
   body is a taint.
+  A returned list can hold a fresh copy of the entry as its unevaluated
+  tail.
   -->
   <xsl:function name="eo:application" as="element()">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
-    <xsl:variable name="object" select="if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared($record, $prefix)"/>
+    <xsl:variable name="fresh" select="$record/@of = $locator and $locator = $top and exists(eo:object-root($eo:run))"/>
+    <xsl:variable name="object" select="if ($fresh) then eo:global($locator) else if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared($record, $prefix)"/>
     <xsl:variable name="body" select="eo:body($record)"/>
     <xsl:variable name="shell" select="if (empty($body) or eo:bodied($record, ())) then () else eo:shell($record)"/>
     <xsl:if test="exists($body) and empty($shell) and not(eo:bodied($record, ()))">
-      <xsl:sequence select="eo:taint(concat($prefix, ' has another body than ', $record/@of, ' declares, and no copy can replace the declared one'))"/>
+      <xsl:sequence select="eo:taint('application', concat($prefix, ' has another body than ', $record/@of, ' declares, and no copy can replace the declared one'))"/>
     </xsl:if>
     <xsl:variable name="args" select="eo:binds($record)[exists($record/@of) or starts-with(@attr, 'v🌵')][not(@attr = 'φ' and exists($body))]"/>
     <xsl:variable name="copy" select="if (empty($args)) then $object else if (count($args) = 1) then eo:calling('new PhApplication', ($object, eo:quoted(eo:unveiled($args/@attr)), eo:bound($args, $prefix))) else eo:calling('new PhApplication', ($object, $args ! eo:calling('new Bind', (eo:quoted(eo:unveiled(@attr)), eo:bound(., $prefix)))))"/>
@@ -306,10 +309,10 @@
     <xsl:variable name="bindings" select="subsequence($eo:inputs($input), 3)"/>
     <xsl:variable name="args" select="eo:binds($record)"/>
     <xsl:if test="empty($bindings) or not(deep-equal(sort($args/@attr ! string(.)), sort($bindings ! substring-before(., ':')))) or exists($args[self::void])">
-      <xsl:sequence select="eo:taint($prefix || ' has no complete application of the void')"/>
+      <xsl:sequence select="eo:taint('application', $prefix || ' has no complete application of the void')"/>
     </xsl:if>
     <xsl:if test="exists(eo:origins($args)[not(eo:constant(.))] ! eo:params(.))">
-      <xsl:sequence select="eo:taint($prefix || ' has an argument that depends on a captured record')"/>
+      <xsl:sequence select="eo:taint('application', $prefix || ' has an argument that depends on a captured record')"/>
     </xsl:if>
     <xsl:variable name="applied" as="element()*">
       <xsl:for-each select="$bindings">
@@ -356,7 +359,7 @@
         <xsl:sequence select="eo:take(eo:bound($parent, $prefix), eo:spelled(tokenize($path, '\.')[last()]))"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat($prefix, ' copies the formation ', $path, ' with no ρ, so the atom cannot build it'))"/>
+        <xsl:sequence select="eo:taint('copy', concat($prefix, ' copies the formation ', $path, ' with no ρ, so the atom cannot build it'))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
@@ -376,7 +379,7 @@
     <xsl:param name="prefix" as="xs:string"/>
     <xsl:variable name="names" select="tokenize(substring-after($path, concat($locator, '.')), '\.')"/>
     <xsl:if test="empty($names) or $names[1] = ('φ', 'body🌵')">
-      <xsl:sequence select="eo:taint(concat($prefix, ' reaches ', $path, ', which is inside ', $locator))"/>
+      <xsl:sequence select="eo:taint('application', concat($prefix, ' reaches ', $path, ', which is inside ', $locator))"/>
     </xsl:if>
     <xsl:sequence select="fold-left($names, $eo:self, eo:take#2)"/>
   </xsl:function>
@@ -448,7 +451,7 @@
         <xsl:sequence select="eo:passed(normalize-space($bind))"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat($prefix, ' binds ', $bind/@attr, ' to a ', name($bind), ', which the atom cannot build'))"/>
+        <xsl:sequence select="eo:taint('application', concat($prefix, ' binds ', $bind/@attr, ' to a ', name($bind), ', which the atom cannot build'))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
@@ -522,7 +525,7 @@
     <xsl:param name="object" as="element()"/>
     <xsl:param name="name" as="xs:string"/>
     <xsl:if test="$name = $eo:fork-sides">
-      <xsl:sequence select="eo:taint(concat('The entry ', $number, ' cannot take the symbolic fork side ', $name, ' at runtime'))"/>
+      <xsl:sequence select="eo:taint('application', concat('The entry ', $number, ' cannot take the symbolic fork side ', $name, ' at runtime'))"/>
     </xsl:if>
     <xsl:sequence select="eo:taking($object, $name)"/>
   </xsl:function>
@@ -582,7 +585,7 @@
     <xsl:variable name="takes" select="$stub[position() gt 1]"/>
     <xsl:variable name="operands" select="eo:operands($symbol)"/>
     <xsl:if test="count($operands) != count($takes)">
-      <xsl:sequence select="eo:taint(concat('The symbol ', $symbol, ' of the entry ', $number, ' has ', count($operands), ' operands, while ', eo:lambda($symbol), ' takes ', count($takes)))"/>
+      <xsl:sequence select="eo:taint('application', concat('The symbol ', $symbol, ' of the entry ', $number, ' has ', count($operands), ' operands, while ', eo:lambda($symbol), ' takes ', count($takes)))"/>
     </xsl:if>
     <xsl:variable name="held" select="starts-with($takes[1], 'ρ:')"/>
     <xsl:variable name="object" select="if ($held) then eo:taking(eo:wrapped($operands[1], substring-after($takes[1], ':')), tokenize($stub[1], '\.')[last()]) else eo:global($stub[1])"/>
@@ -618,7 +621,7 @@
         <xsl:sequence select="eo:calling('new PhApplication', (eo:global('Φ.string'), eo:quoted('φ'), eo:value($token, 'Phi')))"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat('The operand ', $token, ' of the entry ', $number, ' is wrapped as a ', $carrier, ', which is no carrier'))"/>
+        <xsl:sequence select="eo:taint('application', concat('The operand ', $token, ' of the entry ', $number, ' is wrapped as a ', $carrier, ', which is no carrier'))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>

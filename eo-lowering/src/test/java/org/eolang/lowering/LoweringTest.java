@@ -4,6 +4,7 @@
  */
 package org.eolang.lowering;
 
+import com.jcabi.xml.XMLDocument;
 import com.yegor256.Mktmp;
 import com.yegor256.MktmpResolver;
 import java.io.IOException;
@@ -186,11 +187,98 @@ final class LoweringTest {
                 made.map(Path::getFileName).map(Path::toString).collect(Collectors.toList()),
                 Matchers.containsInAnyOrder(
                     "entries.xmir", "voids.tsv", "entries.tsv", "stubs.tsv",
-                    "world.phi", "atoms.yaml", "rendered.tsv", "patched.tsv",
+                    "world.phi", "atoms.yaml", "rendered.tsv", "patched.tsv", "summary.xml",
                     "1-planting", "2-protocols", "3-atoms", "4-patched", ".seqdir.lock"
                 )
             );
         }
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void reportsAtomsTimeoutsAndSkippedFormations(@Mktmp final Path temp) throws IOException {
+        final Map<String, String> programs = new MapOf<>(
+            new MapEntry<>("quick.eo", String.format("[] > quick%n  42 > @%n")),
+            new MapEntry<>("slow.eo", String.format("[] > slow%n  7 > @%n")),
+            new MapEntry<>("empty.eo", String.format("[] > empty%n")),
+            new MapEntry<>("stuck.eo", String.format("[] > stuck%n  8 > @%n")),
+            new MapEntry<>("outside.eo", String.format("[] > outside%n  11 > @%n")),
+            new MapEntry<>(
+                "opaque.eo", String.format("[sample] > opaque%n  sample.metrics.load.plus 17 > @%n")
+            )
+        );
+        final Path home = temp.resolve("home");
+        final Collection<Path> sources = new ArrayList<>(programs.size());
+        for (final Map.Entry<String, String> program : programs.entrySet()) {
+            sources.add(
+                Files.writeString(
+                    temp.resolve(program.getKey().replace(".eo", ".xmir")),
+                    new FixtureSyntax(program.getValue()).parsed().toString()
+                )
+            );
+        }
+        new Lowering(
+            sources, new Inferred(temp.resolve("engine"), programs).value(),
+            home, LoweringTest.binary(
+                temp,
+                """
+                for a; do case $a in --protocol=*) file="${a#--protocol=}";; esac; done
+                case $file in
+                *slow*) echo '<protocol><timeout limit="13" at="Φ.slow"/></protocol>';;
+                *stuck*) echo '<protocol><dataize><opaque symbol="𝜎7"/></dataize></protocol>';;
+                *)
+                    echo '<protocol><dataize>'
+                    echo '<dataized>40-45-00-00-00-00-00-00</dataized></dataize></protocol>';;
+                esac > "$file"
+                """
+            ),
+            "7.2.19", new GlobalCache.GcFresh(), new Scope(".*", "Φ\\.outside"), 19, 3,
+            Duration.ofSeconds(13L), false
+        ).exec();
+        final XMLDocument summary = new XMLDocument(home.resolve("summary.xml"));
+        MatcherAssert.assertThat(
+            String.format(
+                "the lowering report must describe every outcome, but it doesnt:%n%s", summary
+            ),
+            summary.xpath(
+                """
+                count(/summary[@phino='7.2.19'][@budget='13'][@msec>=0]
+                    [entries[@total='4'][@atoms='1'][@taints='3']]
+                    [skipped[@bodiless='1'][@opaque='1']]
+                    [entry[@number][@loc='Φ.quick'][@status='atom'][@msec>=0]]
+                    [entry[@number][@loc='Φ.slow'][@status='taint'][@reason='timeout']
+                        [@msec>=0][contains(.,'ran out')]]
+                    [entry[@loc='Φ.stuck'][@status='taint'][@reason='stuck']]
+                    [entry[@loc='Φ.outside'][@status='taint'][@reason='out-of-scope'][@msec=0]]
+                    [formation[@loc='Φ.opaque'][@status='skipped'][@reason='opaque']]
+                    [formation[@loc='Φ.empty'][@status='skipped'][@reason='bodiless']])
+                """
+            ),
+            Matchers.contains("1")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void removesStaleReportsOnFailure(@Mktmp final Path temp) throws IOException {
+        final Path home = Files.createDirectory(temp.resolve("home"));
+        Files.writeString(home.resolve("summary.xml"), "<summary/>");
+        MatcherAssert.assertThat(
+            "a failed lowering must remove the stale summary, but it didnt",
+            new ListOf<>(
+                Assertions.assertThrows(
+                    IllegalStateException.class,
+                    () -> new Lowering(
+                        new ListOf<>(), LoweringTest.tables(temp), home, LoweringTest.binary(temp),
+                        "7.2.20", new GlobalCache.GcFresh(), new Scope(".*", "(?!)"), 17, 3,
+                        Duration.ofSeconds(11L), false
+                    ).exec(),
+                    "a mismatched phino version must fail the lowering"
+                ).getMessage().contains("7.2.20"),
+                Files.exists(home.resolve("summary.xml"))
+            ),
+            Matchers.contains(true, false)
+        );
     }
 
     @Test
@@ -276,6 +364,10 @@ final class LoweringTest {
     }
 
     private static String binary(final Path temp) throws IOException {
+        return LoweringTest.binary(temp, ":");
+    }
+
+    private static String binary(final Path temp, final String morph) throws IOException {
         final Path made = temp.resolve("phino");
         Files.write(
             made,
@@ -285,7 +377,9 @@ final class LoweringTest {
                 "case $1 in",
                 "--version) echo 7.2.19;;",
                 "merge) while [ $# -gt 0 ]; do [ \"$1\" = --target ] && : > \"$2\"; shift; done;;",
-                "morph) for a; do case $a in --protocol=*) : > \"${a#--protocol=}\";; esac; done;;",
+                "dataize)",
+                morph,
+                ";;",
                 "esac"
             )
         );

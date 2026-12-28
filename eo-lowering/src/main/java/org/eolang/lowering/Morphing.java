@@ -14,8 +14,10 @@ import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 import org.cactoos.Proc;
@@ -28,7 +30,6 @@ import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.scalar.IoChecked;
-import org.cactoos.scalar.LengthOf;
 import org.cactoos.text.HexOf;
 import org.cactoos.text.Split;
 import org.cactoos.text.TextOf;
@@ -210,6 +211,17 @@ final class Morphing implements Proc<Path> {
 
     @Override
     public void exec(final Path home) throws IOException {
+        this.measure(home);
+    }
+
+    /**
+     * Obtain protocols and measure the time spent on each entry.
+     *
+     * @param home The lowering directory
+     * @return Elapsed milliseconds by locator, including retries and cache access
+     * @throws IOException If the morphing files cannot be read or written
+     */
+    Map<String, Long> measure(final Path home) throws IOException {
         final Path world = home.resolve("world.phi");
         if (!Files.exists(world)) {
             throw new IllegalStateException(
@@ -264,6 +276,7 @@ final class Morphing implements Proc<Path> {
             notes = numbered;
         }
         final Progress progress = new Progress(rows.size());
+        final Map<String, Long> elapsed = new ConcurrentHashMap<>(rows.size());
         final Timer ticker = new Timer("morphing-progress", true);
         ticker.scheduleAtFixedRate(
             new TimerTask() {
@@ -280,17 +293,25 @@ final class Morphing implements Proc<Path> {
                 this,
                 "Ran %d entries of %[file]s covered by %s, up to %d nested steps each, into %[file]s: %s",
                 new IoChecked<>(
-                    new LengthOf(
+                    () -> new ListOf<>(
                         new Threads<>(
                             Runtime.getRuntime().availableProcessors(),
                             new Mapped<Scalar<Path>>(
-                                row -> () -> this.morph(
-                                    world, atoms, protocols, notes, row, progress, store, uses
-                                ),
+                                row -> () -> {
+                                    final long start = System.nanoTime();
+                                    final Path trace = this.morph(
+                                        world, atoms, protocols, notes, row, progress, store, uses
+                                    );
+                                    elapsed.put(
+                                        row.split("\t", 3)[1],
+                                        Duration.ofNanos(System.nanoTime() - start).toMillis()
+                                    );
+                                    return trace;
+                                },
                                 rows
                             )
                         )
-                    )
+                    ).size()
                 ).value(),
                 world,
                 this.scope,
@@ -301,6 +322,7 @@ final class Morphing implements Proc<Path> {
         } finally {
             ticker.cancel();
         }
+        return elapsed;
     }
 
     private static void clean(final Path dir) throws IOException {

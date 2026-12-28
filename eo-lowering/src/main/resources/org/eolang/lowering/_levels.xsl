@@ -198,7 +198,7 @@
     <xsl:variable name="supplied" select="eo:placed(eo:capturing($level, $capture, true()), $common[. != $capture])"/>
     <xsl:variable name="given" select="eo:placed(eo:capturing($level, $capture, false()), $common[. != $capture])"/>
     <xsl:if test="exists(($supplied, $given)/tree/slot)">
-      <xsl:sequence select="eo:taint('The recursion of the entry ' || $number || ' reads ' || ($supplied, $given)/tree/slot[1]/@name[1] || ' of the atom from a static method')"/>
+      <xsl:sequence select="eo:taint('recursion', 'The recursion of the entry ' || $number || ' reads ' || ($supplied, $given)/tree/slot[1]/@name[1] || ' of the atom from a static method')"/>
     </xsl:if>
     <xsl:variable name="home" select="eo:placed(eo:indebted($level, $capture, $signature), $common)"/>
     <xsl:variable name="once" select="$home/tree/slot[@name = $capture][eo:asked-once(., $supplied)]"/>

@@ -174,10 +174,10 @@
         </return>
       </xsl:when>
       <xsl:when test="exists($looped)">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of ', $joined/@symbol, ', because phino cut a loop at ', $looped/@of, ' there'))"/>
+        <xsl:sequence select="eo:taint('loop', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of ', $joined/@symbol, ', because phino cut a loop at ', $looped/@of, ' there'))"/>
       </xsl:when>
       <xsl:when test="empty($joined/@raised) and $type = 'Phi'">
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of the object ', $joined/@symbol, ', which may only mean that the object there has no data'))"/>
+        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of the object ', $joined/@symbol, ', which may only mean that the object there has no data'))"/>
       </xsl:when>
       <xsl:when test="empty($joined/@raised)">
         <throw>
@@ -204,13 +204,14 @@
     <xsl:param name="leaf" as="element()"/>
     <xsl:variable name="thrown" select="eo:thrown($leaf)"/>
     <xsl:variable name="root" select="eo:root($leaf)"/>
+    <xsl:variable name="object" select="eo:object-root($leaf)"/>
     <xsl:choose>
       <xsl:when test="exists($thrown)">
         <xsl:sequence select="eo:throwing($thrown)"/>
       </xsl:when>
       <xsl:otherwise>
         <return>
-          <xsl:sequence select="if (empty($root)) then eo:constant-returned(eo:fixed($leaf)) else if (eo:constant($root)) then eo:constant-returned(eo:bytes($root)) else eo:returned($root)"/>
+          <xsl:sequence select="if (exists($object)) then eo:forked($object, concat('The root of the entry ', $number)) else if (empty($root)) then eo:constant-returned(eo:fixed($leaf)) else if (eo:constant($root)) then eo:constant-returned(eo:bytes($root)) else eo:returned($root)"/>
         </return>
       </xsl:otherwise>
     </xsl:choose>
@@ -256,7 +257,7 @@
         <xsl:sequence select="eo:ending($eo:leaves($key))"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:taint(concat('The entry ', $number, ' has no flow that ends ', eo:at($key), ' and no fork there'))"/>
+        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' has no flow that ends ', eo:at($key), ' and no fork there'))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
