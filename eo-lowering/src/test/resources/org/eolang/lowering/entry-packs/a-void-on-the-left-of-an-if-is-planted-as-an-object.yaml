@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  nothing.eo: |
+    [] > nothing
+      true > is-empty
+  element.eo: |
+    [rest] > element
+      false > is-empty
+      rest > next
+  shorter.eo: |
+    [x y] > shorter
+      if?. > @
+        y?.is-empty
+        false
+        if?.
+          x?.is-empty
+          true
+          shorter x?.next y?.next
+  drained.eo: |
+    [x y] > drained
+      if?. > @
+        shorter x y
+        y
+        drained x?.next y
+  app.eo: |
+    [] > app
+      drained nothing (element nothing) > @
+      drained (element nothing) nothing > reverse
+      drained (element nothing) (element nothing) > equal
+dealpha:
+  Φ.shorter.φ.α1.α1.α0: v🌵x
+  Φ.shorter.φ.α1.α1.α1: v🌵y
+  Φ.drained.φ.ρ.α0: v🌵x
+  Φ.drained.φ.ρ.α1: v🌵y
+  Φ.drained.φ.α0: v🌵left
+  Φ.drained.φ.α1: v🌵right
+  Φ.drained.φ.α1.α0: v🌵x
+  Φ.drained.φ.α1.α1: v🌵y
+xmir:
+  - "//o[@name='e2']/o[@name='φ' and @base='.if']\
+    /o[@as='v🌵left' and @base='ξ.v🌵y']"
+entries:
+  - "2\tΦ.drained"
+voids:
+  - "𝜎1\t2\tv🌵x.next\tobject"
+  - "𝜎2\t2\tv🌵x\tobject"
+  - "𝜎3\t2\tv🌵y\tobject"

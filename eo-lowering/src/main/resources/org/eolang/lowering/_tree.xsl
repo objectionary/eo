@@ -205,16 +205,28 @@
     <xsl:variable name="thrown" select="eo:thrown($leaf)"/>
     <xsl:variable name="root" select="eo:root($leaf)"/>
     <xsl:variable name="object" select="eo:object-root($leaf)"/>
+    <xsl:variable name="choice" select="eo:choice-root($leaf)"/>
     <xsl:choose>
       <xsl:when test="exists($thrown)">
         <xsl:sequence select="eo:throwing($thrown)"/>
       </xsl:when>
       <xsl:otherwise>
         <return>
-          <xsl:sequence select="if (exists($object)) then eo:forked($object, concat('The root of the entry ', $number)) else if (empty($root)) then eo:constant-returned(eo:fixed($leaf)) else if (eo:constant($root)) then eo:constant-returned(eo:bytes($root)) else eo:returned($root)"/>
+          <xsl:sequence select="if (exists($choice)) then eo:chosen($choice) else if (exists($object)) then eo:forked($object, concat('The root of the entry ', $number)) else if (empty($root)) then eo:constant-returned(eo:fixed($leaf)) else if (eo:constant($root)) then eo:constant-returned(eo:bytes($root)) else eo:returned($root)"/>
         </return>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:function>
+  <!--
+  The lazy choice an application of "if" makes. The condition is dataized
+  when a reader first asks for the result, and only the side it takes is
+  built then.
+  -->
+  <xsl:function name="eo:chosen" as="element(lazy)">
+    <xsl:param name="record" as="element(applied)"/>
+    <xsl:variable name="prefix" select="concat('The root of the entry ', $number)"/>
+    <xsl:variable name="sides" select="for $side in ('v🌵left', 'v🌵right') return eo:bound($record/*[@attr = $side], $prefix)"/>
+    <xsl:sequence select="eo:lazily(eo:picking(eo:cast(eo:computed(replace($record/@of, '\.if$', ''), $prefix), 'Phi', 'boolean'), $sides[1], $sides[2]))"/>
   </xsl:function>
   <!--
   The locals the lambda opens with: one for every record a reached symbol

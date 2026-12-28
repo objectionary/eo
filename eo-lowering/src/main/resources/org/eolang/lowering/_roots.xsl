@@ -22,7 +22,7 @@
   -->
   <xsl:function name="eo:root" as="xs:string?">
     <xsl:param name="leaf" as="element()"/>
-    <xsl:variable name="root" select="eo:rooted($leaf)[self::manufactured]"/>
+    <xsl:variable name="root" select="eo:rooted($leaf)[self::manufactured][empty(eo:choice-root($leaf))]"/>
     <xsl:choose>
       <xsl:when test="exists($root)">
         <xsl:variable name="symbol" select="string($root)"/>
@@ -35,7 +35,7 @@
         </xsl:if>
         <xsl:sequence select="$symbol"/>
       </xsl:when>
-      <xsl:when test="exists(eo:stop($leaf)) or exists(eo:fixed($leaf)) or exists(eo:object-root($leaf))"/>
+      <xsl:when test="exists(eo:stop($leaf)) or exists(eo:fixed($leaf)) or exists((eo:object-root($leaf), eo:choice-root($leaf)))"/>
       <xsl:otherwise>
         <xsl:sequence select="eo:rootless($leaf)"/>
       </xsl:otherwise>
@@ -59,6 +59,70 @@
         <xsl:sequence select="eo:sides(string($answer/@of))"/>
       </xsl:if>
     </xsl:if>
+  </xsl:function>
+  <!--
+  The application of "if" the body of the entry is, when one side of it is
+  a void and the other one calls the entry again, or nothing. Phino cannot
+  go inside a list nobody knows, so it feeds the sides to a symbol and
+  stops there. The protocol still holds the original application, which
+  phino wrote before it got stuck, and the atom makes the same choice. The
+  condition must be a call that inference says is a bool, and everything
+  the application binds must repeat the source, down to the voids. The
+  symbol phino stopped at must be fed by this very application, since the
+  condition has ifs of its own.
+  -->
+  <xsl:function name="eo:choice-root" as="element(applied)?" cache="yes">
+    <xsl:param name="leaf" as="element()"/>
+    <xsl:variable name="body" select="$eo:entry-formation/o[@name = 'φ'][@base = '.if']"/>
+    <xsl:variable name="normalized" select="$leaf/normalized[@of = $leaf/boxed/@meta]"/>
+    <xsl:variable name="record" select="$normalized[last() = 1] ! key('eo:recorded', normalize-space(.), $eo:doc)[self::applied][last() = 1][ends-with(@of, '.if')]"/>
+    <xsl:variable name="guard" select="$record ! key('eo:recorded', replace(@of, '\.if$', ''), $eo:doc)[self::applied][last() = 1]"/>
+    <xsl:variable name="call" select="$body/o[not(@as)]"/>
+    <xsl:variable name="sides" select="$record/*[@attr = ('v🌵left', 'v🌵right')]"/>
+    <xsl:if test="$leaf is $eo:run and $locator = $top and count($leaf/boxed) = 1 and empty($eo:around) and count($call) = 1 and count($sides) = 2 and count(eo:binds($record)) = 2 and exists($sides[self::symbol]) and starts-with($guard/@of, 'Φ.') and not(eo:inside(string($guard/@of)))">
+      <xsl:if test="eo:exact(string($call/@loc)) = 'Φ.bool' and eo:repeats($guard, $call) and (every $side in $sides satisfies eo:sourced($side, $body/o[@as = $side/@attr])) and eo:feeding(normalize-space(eo:rooted($leaf)[self::manufactured]), $record/*)">
+        <xsl:sequence select="$record"/>
+      </xsl:if>
+    </xsl:if>
+  </xsl:function>
+  <!-- Whether a record applies the same object as a call in the source, to the same arguments. -->
+  <xsl:function name="eo:repeats" as="xs:boolean">
+    <xsl:param name="record" as="element()"/>
+    <xsl:param name="call" as="element(o)"/>
+    <xsl:sequence select="$record/@of = $call/@base and exists($record/*) and count($record/*) = count($call/o) and (every $bind in $record/* satisfies eo:sourced($bind, $call/o[@as = $bind/@attr]))"/>
+  </xsl:function>
+  <!--
+  Whether an argument in the protocol is the one the source has in its
+  place: a void planted as an entire object, or a fresh copy of the entry
+  whose arguments are such arguments again.
+  -->
+  <xsl:function name="eo:sourced" as="xs:boolean">
+    <xsl:param name="bind" as="element()"/>
+    <xsl:param name="source" as="element(o)*"/>
+    <xsl:variable name="value" select="normalize-space($bind)"/>
+    <xsl:variable name="copy" select="$bind[self::meta] ! key('eo:recorded', $value, $eo:doc)[self::applied][last() = 1][@of = $locator]"/>
+    <xsl:choose>
+      <xsl:when test="count($source) != 1">
+        <xsl:sequence select="false()"/>
+      </xsl:when>
+      <xsl:when test="$bind[self::symbol]">
+        <xsl:sequence select="$eo:voids($value)[2] = 'object' and empty($source/o) and $source/@base = concat('ξ.', $eo:voids($value)[1])"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="exists($copy) and eo:repeats($copy, $source)"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+  <!--
+  Whether phino got a symbol when it fed these arguments, one after
+  another, to the "if" of an object nobody knows.
+  -->
+  <xsl:function name="eo:feeding" as="xs:boolean">
+    <xsl:param name="symbol" as="xs:string"/>
+    <xsl:param name="binds" as="element()*"/>
+    <xsl:variable name="defined" select="key('eo:deferred', $symbol, $eo:doc)[last() = 1]"/>
+    <xsl:variable name="record" select="$defined[self::fed] ! key('eo:recorded', @of, $eo:doc)[last() = 1]"/>
+    <xsl:sequence select="if (empty($binds)) then exists($defined[self::opaque][matches(@of, '^𝜎\d+\.if$')]) else count($record/*) = 1 and deep-equal($record/*, $binds[last()]) and eo:feeding(string($record/@of), $binds[position() lt last()])"/>
   </xsl:function>
   <!-- A side that morphed to a formation with no decoration, data or atom. -->
   <xsl:function name="eo:data-free" as="xs:boolean">
