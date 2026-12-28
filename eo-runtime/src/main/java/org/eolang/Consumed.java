@@ -13,9 +13,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
+import java.util.function.LongUnaryOperator;
 import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
 import javax.management.JMException;
+import javax.management.MBeanServer;
 import javax.management.ObjectName;
 
 /**
@@ -75,6 +77,11 @@ final class Consumed {
      * it was before, with the threads nobody sampled unaccounted for.</p>
      */
     private static final Optional<ObjectName> THREADING = Consumed.threading();
+
+    /**
+     * Initialize JMX before measuring the observer to exclude server startup allocations.
+     */
+    private static final MBeanServer SERVER = ManagementFactory.getPlatformMBeanServer();
 
     /**
      * Snapshot shared between {@link #departed()} and {@link #alive()} during construction.
@@ -198,6 +205,21 @@ final class Consumed {
         return cost;
     }
 
+    /**
+     * Capture the initial total before sampling live threads so that new
+     * allocations cannot also be counted as bytes of departed threads.
+     *
+     * @param observer Observer counter before the JVM query
+     * @param total JVM counter
+     * @param live Live bytes adjusted for observer allocations
+     * @return Bytes attributed to previously departed threads
+     */
+    static long initial(
+        final LongSupplier observer, final LongSupplier total, final LongUnaryOperator live
+    ) {
+        return Consumed.difference(observer.getAsLong(), total.getAsLong(), live);
+    }
+
     private long measure() {
         long whole = 0L;
         if (Consumed.counting()) {
@@ -219,6 +241,12 @@ final class Consumed {
             );
         }
         return whole;
+    }
+
+    private static long difference(
+        final long before, final long whole, final LongUnaryOperator live
+    ) {
+        return Math.max(0L, whole - live.applyAsLong(before));
     }
 
     private static long adjusted(
@@ -246,22 +274,30 @@ final class Consumed {
         long gone = 0L;
         final Map<Long, Long> seen = new ConcurrentHashMap<>(0);
         if (Consumed.counting()) {
-            final long[] ids = Consumed.BEAN.get().getAllThreadIds();
-            final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
-            final long whole = Consumed.whole();
-            long live = Consumed.overhead(
-                ids, taken, Consumed.BEAN.get().getCurrentThreadAllocatedBytes()
+            gone = Consumed.initial(
+                () -> Consumed.BEAN.get().getCurrentThreadAllocatedBytes(),
+                Consumed::whole, before -> Consumed.capture(seen, before)
             );
-            for (int idx = 0; idx < ids.length; ++idx) {
-                if (taken[idx] >= 0L) {
-                    seen.put(ids[idx], taken[idx]);
-                    live += taken[idx];
-                }
-            }
-            gone = Math.max(0L, whole - live);
         }
         Consumed.SNAPSHOT.set(seen);
         return gone;
+    }
+
+    private static long capture(final Map<Long, Long> seen, final long before) {
+        final long[] ids = Consumed.BEAN.get().getAllThreadIds();
+        final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
+        long live = 0L;
+        for (int idx = 0; idx < ids.length; ++idx) {
+            if (taken[idx] < 0L) {
+                continue;
+            }
+            seen.put(ids[idx], taken[idx]);
+            live += taken[idx];
+            if (ids[idx] == Thread.currentThread().getId() && before >= 0L) {
+                live -= Math.max(0L, taken[idx] - before);
+            }
+        }
+        return live;
     }
 
     private static Map<Long, Long> alive() {
@@ -286,7 +322,7 @@ final class Consumed {
         long bytes = 0L;
         if (Consumed.counting() && Consumed.THREADING.isPresent()) {
             try {
-                bytes = ((Number) ManagementFactory.getPlatformMBeanServer().getAttribute(
+                bytes = ((Number) Consumed.SERVER.getAttribute(
                     Consumed.THREADING.get(), "TotalThreadAllocatedBytes"
                 )).longValue();
             } catch (final JMException ex) {

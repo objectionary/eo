@@ -40,6 +40,19 @@ final class ConsumedTest {
     }
 
     @Test
+    void excludesStrangerGrowthFromDepartedBytes() {
+        final AtomicLong stranger = new AtomicLong(40L);
+        MatcherAssert.assertThat(
+            "Stranger growth between readings must not inflate the initial departed count",
+            Consumed.initial(
+                () -> 20L, () -> 80L + stranger.getAndAdd(50L),
+                before -> before + stranger.getAndAdd(50L)
+            ),
+            Matchers.equalTo(10L)
+        );
+    }
+
+    @Test
     void readsTotalAfterStrangerAllocates() {
         final AtomicLong total = new AtomicLong(100L);
         MatcherAssert.assertThat(
