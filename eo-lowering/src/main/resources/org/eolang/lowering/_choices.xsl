@@ -23,7 +23,7 @@
     <xsl:param name="tree" as="document-node()"/>
     <xsl:variable name="sides" select="$tree/tree/main[count(*) = 1]/return/lazy/pick/*[position() gt 1]"/>
     <xsl:variable name="slots" select="key('eo:slots', eo:touching($tree, $sides/descendant-or-self::read/@of ! string(.), ()), $tree)"/>
-    <xsl:sequence select="exists($sides) and exists(eo:object-root($eo:run)) and (every $slot in $slots satisfies $slot[@params = ''][count(*) = 1]/return) and (every $node in ($sides/descendant-or-self::*, $slots/return/descendant::*) satisfies eo:building($node))"/>
+    <xsl:sequence select="exists($sides) and exists(eo:object-root($eo:run)) and (every $slot in $slots satisfies $slot[@params = ''][count(*) = 1]/return) and (every $node in ($sides, $slots/return/*)/descendant-or-self::* satisfies eo:building($node))"/>
   </xsl:function>
   <!-- Whether a node of a value only builds an object, and reads no data for it. -->
   <xsl:function name="eo:building" as="xs:boolean">
