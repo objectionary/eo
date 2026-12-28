@@ -134,7 +134,7 @@
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
-    <xsl:variable name="fresh" select="$record/@of = $locator and $locator = $top and exists(eo:object-root($eo:run))"/>
+    <xsl:variable name="fresh" select="$record/@of = $locator and $locator = $top and exists((eo:object-root($eo:run), eo:choice-root($eo:run)))"/>
     <xsl:variable name="object" select="if ($fresh) then eo:global($locator) else if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared($record, $prefix)"/>
     <xsl:variable name="body" select="eo:body($record)"/>
     <xsl:variable name="shell" select="if (empty($body) or eo:bodied($record, ())) then () else eo:shell($record)"/>
