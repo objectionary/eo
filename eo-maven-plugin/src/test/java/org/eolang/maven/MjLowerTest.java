@@ -97,7 +97,6 @@ final class MjLowerTest {
     @DisabledOnOs(OS.WINDOWS)
     void withholdsTheSummaryWhenMandatoryAtomsAreMissing(@Mktmp final Path temp)
         throws IOException {
-        final Path home = new Seqdir(temp.resolve("target"), 2).dirs().once("lowering");
         MatcherAssert.assertThat(
             "the goal must report the missing atoms and withhold the summary, but it didnt",
             new ListOf<>(
@@ -110,7 +109,10 @@ final class MjLowerTest {
                         .execute(MjLower.class),
                     "the goal didnt reject missing mandatory atoms"
                 ).getCause().getCause().getMessage().endsWith("first, last"),
-                Files.exists(home.resolve("summary.xml"))
+                Files.exists(
+                    new Seqdir(temp.resolve("target"), 2).dirs().once("lowering")
+                        .resolve("summary.xml")
+                )
             ),
             Matchers.contains(true, false)
         );
