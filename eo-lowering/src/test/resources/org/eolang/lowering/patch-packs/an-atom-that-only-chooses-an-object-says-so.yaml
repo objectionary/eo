@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  pair.eo: |
+    [n] > pair
+      n > @
+      [m] > other
+        m > @
+rendered:
+  - "1\tΦ.pair\tchoice"
+  - "2\tΦ.pair.other"
+patched:
+  pair.xmir:
+    - "//o[@name='pair']/o[@name='φ' and @choice]/o[@name='λ']"
+    - "//o[@name='other']/o[@name='φ' and not(@choice)]/o[@name='λ']"

@@ -447,6 +447,10 @@
     attribute must reach for that class, the way the test body already
     reaches for every other main-side class. A lowered anonymous atom
     carries the locator the renderer used before the argument was lifted.
+    An atom marked with @choice only makes a lazy object that chooses one of
+    two others. That object goes into AtOnce instead of the atom, so all
+    readers share it. The atom itself would be copied for every reader,
+    since its "ρ" is vacant, and each copy would choose again (see #10488).
     -->
     <xsl:variable name="class" select="if ($argument/@lowered) then eo:lowered-atom(string($argument/@lowered)) else string-join((eo:class-name(ancestor::class[1]/@name), for $a in ancestor::abstract return eo:class-name(eo:attr-name($a/@name, false())), eo:class-name($name)), '$')"/>
     <xsl:variable name="variable">
@@ -470,6 +474,12 @@
     <xsl:text> = new </xsl:text>
     <xsl:value-of select="$class"/>
     <xsl:text>();</xsl:text>
+    <xsl:if test="$argument/@choice">
+      <xsl:value-of select="eo:eol($indent + 2)"/>
+      <xsl:value-of select="concat($variable, '.put(&quot;', $eo:rho, '&quot;, ', eo:rho($context), ');')"/>
+      <xsl:value-of select="eo:eol($indent + 2)"/>
+      <xsl:value-of select="concat($variable, ' = ', $variable, '.take(&quot;', $eo:lambda, '&quot;);')"/>
+    </xsl:if>
     <xsl:apply-templates select="$argument" mode="located">
       <xsl:with-param name="indent" select="$indent + 2"/>
       <xsl:with-param name="name" select="$variable"/>

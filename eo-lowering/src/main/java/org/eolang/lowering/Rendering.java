@@ -314,7 +314,14 @@ final class Rendering implements Proc<Path> {
 
     private static String marker(final XML out) {
         return String.join(
-            "", new Mapped<>(flag -> "\tnumeric", out.xpath("/rendered/atom/@numeric"))
+            "",
+            new Mapped<>(
+                mark -> String.format("\t%s", mark),
+                new Filtered<>(
+                    mark -> !out.nodes(String.format("/rendered/atom/@%s", mark)).isEmpty(),
+                    new ListOf<>("numeric", "choice")
+                )
+            )
         );
     }
 

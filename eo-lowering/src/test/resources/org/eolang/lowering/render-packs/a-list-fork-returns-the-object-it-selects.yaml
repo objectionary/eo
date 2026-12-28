@@ -28,6 +28,7 @@ eo:
 voids:
   - "𝜎557\t184\tv🌵n\tnumber"
 file: org/eolang/EOmade$EOφ.java
+choice: true
 stubs:
   - "L_number_eq\tΦ.number.eq\tΦ.number.eq\tρ:number\tv🌵b:bytes"
 fragment: 'return new PhLazy(() -> this.𝜎2376()[0] == -1 ? Phi.Φ.take("nothing") : this.𝑒_0_15());'

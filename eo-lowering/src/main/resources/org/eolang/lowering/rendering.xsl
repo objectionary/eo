@@ -74,7 +74,8 @@
   the parent computes already, "_shapes.xsl" finds the work of a nameless
   helper in the atom of another entry and calls the helper there, "_placing.xsl" decides which slot is a local variable,
   which is a private method, and which stands right where it is read,
-  "_signs.xsl" spells what is multiplied by minus one as a difference or a negation, and
+  "_signs.xsl" spells what is multiplied by minus one as a difference or a negation,
+  "_choices.xsl" finds an atom whose readers may share the object it chooses, and
   "_printing.xsl" writes the Java, once. Nobody reads that Java back.
   A taint is raised as an error and caught once, at the top, since there is
   no half of an atom worth writing.
@@ -102,6 +103,7 @@
   <xsl:include href="/org/eolang/lowering/_helpers.xsl"/>
   <xsl:include href="/org/eolang/lowering/_lending.xsl"/>
   <xsl:include href="/org/eolang/lowering/_shapes.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_choices.xsl"/>
   <xsl:include href="/org/eolang/lowering/_printing.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
   <!-- The number of the entry, the one "entries.tsv" gives it. -->
@@ -236,7 +238,7 @@
         <xsl:variable name="tree" select="eo:named(eo:linked(eo:tree($reached)))"/>
         <xsl:variable name="java" select="eo:leveling($tree)"/>
         <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
-          <xsl:sequence select="$java[1]/@numeric"/>
+          <xsl:sequence select="$java[1]/(@numeric | @choice)"/>
           <xsl:value-of select="$java[1]"/>
         </atom>
         <xsl:sequence select="$java/(self::closure | self::lent)"/>
@@ -306,12 +308,17 @@
   The atom that computes everything in its lambda and in the methods of
   its slots. The program runs the lambda again for every attribute it
   takes off the atom, so a slot that dataizes an object, or calls a
-  helper, has a method, which keeps what it computed.
+  helper, has a method, which keeps what it computed. An atom that only
+  chooses an object, as "eo:choosing-only" tells, says so.
   -->
   <xsl:function name="eo:plain" as="element(java)">
     <xsl:param name="tree" as="document-node()"/>
-    <xsl:variable name="placed" select="eo:placed($tree, eo:costly($tree))"/>
+    <xsl:variable name="choice" select="eo:choosing-only($tree)"/>
+    <xsl:variable name="placed" select="eo:placed(if ($choice) then eo:dispatching($tree) else $tree, eo:costly($tree))"/>
     <java>
+      <xsl:if test="$choice">
+        <xsl:attribute name="choice" select="true()"/>
+      </xsl:if>
       <xsl:value-of select="eo:java(eo:stated($placed/tree/main/*, '        '), string-join($placed/tree/slot ! eo:method(., '    '), ''))"/>
     </java>
   </xsl:function>
