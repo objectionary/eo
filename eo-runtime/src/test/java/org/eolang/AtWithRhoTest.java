@@ -53,6 +53,26 @@ final class AtWithRhoTest {
     }
 
     @Test
+    void sharesALazyObjectAmongItsReaders() {
+        final Attribute attr = this.choice(new PhDefault());
+        MatcherAssert.assertThat(
+            "AtWithRho must give the same lazy object to every reader, but it didnt",
+            attr.get(),
+            Matchers.sameInstance(attr.get())
+        );
+    }
+
+    @Test
+    void makesAnotherLazyObjectForACopyOfTheOwner() {
+        final Attribute attr = this.choice(new PhDefault());
+        MatcherAssert.assertThat(
+            "AtWithRho must make a new lazy object for a copy of its owner, but it didnt",
+            attr.copy(new PhDefault()).get(),
+            Matchers.not(Matchers.sameInstance(attr.get()))
+        );
+    }
+
+    @Test
     void putsObjectToOriginalAttribute() {
         final Attribute attr = new AtVoid("void");
         final Phi obj = new PhDefault();
@@ -194,6 +214,12 @@ final class AtWithRhoTest {
             "the second call took the copy the first one took, but each call must take its own",
             attr.get(),
             Matchers.not(Matchers.sameInstance(attr.get()))
+        );
+    }
+
+    private Attribute choice(final Phi rho) {
+        return new AtWithRho(
+            new AtOnce(new AtComposite(rho, phi -> new PhLazy(PhDefault::new))), rho
         );
     }
 

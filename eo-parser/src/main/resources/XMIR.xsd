@@ -234,6 +234,16 @@
         </xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="choice" type="empty">
+      <xs:annotation>
+        <xs:appinfo>A lowered atom that only chooses one of two objects</xs:appinfo>
+        <xs:documentation>
+          Marks the generated atom that computes no data for its result and
+          only makes a lazy object, which chooses one of two objects when it
+          is read for the first time. All readers may share that lazy object.
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attribute name="atom" type="signature">
       <xs:annotation>
         <xs:appinfo>The return-type signature of an atom</xs:appinfo>

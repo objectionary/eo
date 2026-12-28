@@ -36,7 +36,9 @@ import org.eolang.xax.Xtory;
  * atom may be written. The key {@code helpers} lists other entries that are
  * rendered in the same run, each with its own locator, number, protocol
  * and, when its atom is a numeric one, the key {@code numeric}, since the
- * atoms of an object and of its child may call the methods of each other.</p>
+ * atoms of an object and of its child may call the methods of each other.
+ * The key {@code choice} says that the atom only chooses one of two objects,
+ * so that all readers of the body may share what it has chosen.</p>
  *
  * @since 0.64.0
  */
@@ -74,7 +76,8 @@ final class RenderPack {
         for (final Object key : this.story.map().keySet()) {
             if (!Arrays.asList(
                 "locator", "number", "eo", "voids", "stubs", "facts", "answers",
-                "protocol", "file", "java", "fragment", "numeric", "helpers", "terse"
+                "protocol", "file", "java", "fragment", "numeric", "choice", "helpers",
+                "terse"
             ).contains(key)) {
                 failed.add(String.format("unknown key: %s", key));
             }
@@ -201,11 +204,13 @@ final class RenderPack {
     }
 
     private static String row(final Map<?, ?> entry) {
-        String suffix = "";
-        if (entry.containsKey("numeric")) {
-            suffix = "\tnumeric";
-        }
-        return String.format("%s\t%s%s%n", entry.get("number"), entry.get("locator"), suffix);
+        return String.format(
+            "%s\t%s%s%n", entry.get("number"), entry.get("locator"),
+            Stream.of("numeric", "choice")
+                .filter(entry::containsKey)
+                .map(marker -> String.format("\t%s", marker))
+                .collect(Collectors.joining())
+        );
     }
 
     private static List<Path> files(final Path atoms) throws IOException {
