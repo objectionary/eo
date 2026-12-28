@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+locator: Φ.broken
+number: 21
+eo:
+  broken.eo: |
+    [flag] > broken
+      missing. > @
+        flag.if
+          []
+            true > left-only
+          []
+            false > right-only
+voids:
+  - "𝜎1\t21\tv🌵flag\tbool"
+protocol: |
+  <protocol>
+    <dataize at="Φ.broken">
+      <boxed meta="𝑛·0·1">Φ.broken.φ</boxed>
+      <normalized meta="𝑛·0·2" of="𝑛·0·1">Φ.result.missing</normalized>
+      <morph at="𝑛·0·1">
+        <remembered meta="𝑛·0·3" as="Φ.result"/>
+        <remembered meta="𝑛·0·4" as="𝑛·0·3.φ"/>
+        <normalized meta="𝑛·0·5" of="𝑛·0·3.φ.missing">𝑛·0·4.missing</normalized>
+        <evaluate λ="L_fork" by="morph" at="𝑛·0·1">
+          <dataize at="ξ.on🌵">
+            <manufactured meta="𝛿·1·1">𝜎1</manufactured>
+          </dataize>
+          <bound meta="𝛿1·1">𝛿·1·1</bound>
+          <morph at="ξ.left🌵">
+            <morphed meta="𝑛·1·1">Φ.result.φ.left🌵</morphed>
+          </morph>
+          <bound meta="𝑛1·1">𝑛·1·1</bound>
+          <morph at="ξ.right🌵">
+            <morphed meta="𝑛·1·2">Φ.result.φ.right🌵</morphed>
+          </morph>
+          <bound meta="𝑛2·1">𝑛·1·2</bound>
+          <shared meta="𝑛·1">𝑛·1·1</shared>
+          <shared meta="𝑛·2">𝑛·1·2</shared>
+          <formed meta="𝑒·1·1" λ="L_fork"><void attr="ρ"/><symbol attr="on🌵">𝜎1</symbol><ref attr="left🌵">ξ.ρ.left🌵.left-only</ref><ref attr="right🌵">ξ.ρ.right🌵.left-only</ref></formed>
+          <formed meta="𝑒·1·2" λ="L_fork"><void attr="ρ"/><symbol attr="on🌵">𝜎1</symbol><ref attr="left🌵">ξ.ρ.left🌵.right-only</ref><ref attr="right🌵">ξ.ρ.right🌵.right-only</ref></formed>
+          <formed meta="𝑒·1·3"><meta attr="left🌵">𝑛·1·1</meta><meta attr="right🌵">𝑛·1·2</meta><meta attr="left-only">𝑒·1·1</meta><meta attr="right-only">𝑒·1·2</meta></formed>
+          <fabricated meta="𝑛·1·3" left="𝑛·1·1" right="𝑛·1·2">𝑒·1·3</fabricated>
+          <remembered meta="𝑛·1·4" as="𝑛·0·4"/>
+          <memoized of="𝑛·0·4" as="𝑛·1·4"/>
+          <evaluated meta="𝑛·1·5" of="𝑛·0·4">𝑛·1·4</evaluated>
+        </evaluate>
+        <normalized meta="𝑛·0·6" of="𝑛·1·5.missing">⊥</normalized>
+        <morphed meta="𝑛·0·7">⊥</morphed>
+      </morph>
+      <unanswered λ="⊥" by="dataize">⊥</unanswered>
+    </dataize>
+    <msec>2</msec>
+    <firings>1</firings>
+    <fps>500</fps>
+    <statistics>
+      <lambda λ="L_fork" firings="1"/>
+      <formations>0</formations>
+      <applications>0</applications>
+      <dispatches>6</dispatches>
+      <loops>0</loops>
+    </statistics>
+  </protocol>
