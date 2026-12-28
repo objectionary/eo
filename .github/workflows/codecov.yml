@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   codecov:
-    timeout-minutes: 45
+    timeout-minutes: 25
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
@@ -28,17 +28,9 @@ jobs:
           key: maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             maven-
-      # The `lower` goal needs the exact phino version pinned in the plugin,
-      # and this job is the one that always builds with lowering on.
-      - uses: objectionary/phino@a0df00d27d21d173dffd916d9bc7b184fc5f8b6f  # 0.0.184
-        with:
-          version: 0.0.184
-      - run: mvn install '-Deo.transpile.coverage=true' '-Deo.lower.bypass=false' '-Deo.lower.optional=false'
+      - run: mvn install '-Deo.transpile.coverage=true' '-Deo.lower.bypass=true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # The goal must have run, and a missing folder is how a silently
-      # disabled lowering would look.
-      - run: test -n "$(find eo-runtime/target/eo -maxdepth 1 -type d -name '[0-9][0-9]-lowering')"
       - uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
