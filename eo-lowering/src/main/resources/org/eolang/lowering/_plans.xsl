@@ -29,7 +29,7 @@
     <xsl:param name="seen" as="element(o)*"/>
     <xsl:variable name="carrier" select="eo:carrier($holds)"/>
     <xsl:variable name="formation" select="eo:held($holds, $path) except $seen"/>
-    <xsl:sequence select="if ($carrier = 'tuple') then exists(eo:tuple()) else $carrier != '' or exists($formation) and (every $void in eo:voids($formation) satisfies eo:plantable(eo:holds($holds, string($void/@name)), $path || '.' || $void/@name, ($seen, $formation)))"/>
+    <xsl:sequence select="if ($carrier = 'tuple') then exists(eo:tuple()) else $holds = '[]' or $carrier != '' or exists($formation) and (every $void in eo:voids($formation) satisfies eo:plantable(eo:holds($holds, string($void/@name)), $path || '.' || $void/@name, ($seen, $formation)))"/>
   </xsl:function>
   <!-- The tuple interface exposes each stored field through one direct alias. -->
   <xsl:function name="eo:tuple" as="element(field)*" cache="yes">
@@ -248,6 +248,11 @@
             </xsl:for-each>
           </plant>
         </xsl:if>
+      </xsl:when>
+      <xsl:when test="$holds = '[]'">
+        <plant carrier="empty">
+          <sym path="{$path}" carrier="empty"/>
+        </plant>
       </xsl:when>
       <xsl:when test="$carrier = ('number', 'string', 'bytes', 'bool')">
         <plant carrier="{$carrier}">

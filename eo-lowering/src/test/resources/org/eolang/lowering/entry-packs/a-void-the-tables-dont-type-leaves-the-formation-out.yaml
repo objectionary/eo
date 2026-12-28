@@ -10,11 +10,11 @@
 # number for `b` once, a string once and a `dot` the third time, so the
 # engine names three objects for `b`. Since `dot` decorates nothing, they
 # have no least object, and the two carriers among them are bound by one
-# copy each.
+# copy each. Calling plus on b rules out [] as well.
 eo:
   gap.eo: |
     [a b] > gap
-      a.plus b > @
+      b.plus a > @
   dot.eo: |
     [] > dot
   app.eo: |

@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# Two callers bind a number to b, but gap never touches it. The least
+# is [], so the symbol of b must have no number or bytes around it.
+eo:
+  gap.eo: |
+    [a b] > gap
+      a.plus 17 > @
+  dot.eo: |
+    [] > dot
+  app.eo: |
+    [] > app
+      gap 1 2 > first
+      gap 3 4 > second
+      gap 5 dot > third
+xmir:
+  - "//o[@name='e1']/o[@as='v🌵b' and not(@base)]/o[@name='λ' and text()='𝜎2']"
+voids:
+  - "𝜎1\t1\tv🌵a\tnumber"
+  - "𝜎2\t1\tv🌵b\tempty"
