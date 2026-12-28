@@ -176,7 +176,17 @@
       </xsl:for-each>
     </xsl:map>
   </xsl:variable>
-  <xsl:variable name="eo:doc" select="/"/>
+  <!--
+  The protocol, copied into a tree of the processor itself, since the
+  input may be a DOM, where every step and every comparison of the order
+  of two nodes is many times slower. The function "copy-of" is no help
+  here, since what it gives may still read that DOM.
+  -->
+  <xsl:variable name="eo:doc" as="document-node()">
+    <xsl:document>
+      <xsl:copy-of select="/"/>
+    </xsl:document>
+  </xsl:variable>
   <!--
   The dataization of the entry, which is the whole run: phino morphs the
   entry, takes its "φ", morphs that, which is the body, and goes on until it

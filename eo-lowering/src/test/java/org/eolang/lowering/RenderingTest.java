@@ -16,11 +16,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.stream.Collectors;
 import javax.tools.ToolProvider;
 import org.cactoos.list.ListOf;
-import org.cactoos.map.MapEntry;
-import org.cactoos.map.MapOf;
 import org.eolang.jucs.ClasspathSource;
 import org.eolang.xax.XtSticky;
 import org.eolang.xax.XtYaml;
@@ -819,6 +818,36 @@ final class RenderingTest {
     }
 
     @Test
+    @Timeout(value = 60L, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void triesToFoldASharedSymbolOnlyOnce(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a symbol many others share must not keep its entry from being rendered, but it did",
+            Files.readString(
+                RenderingTest.folded(
+                    temp, new SharedSymbols(new SecureRandom().nextInt(10) + 40).xml()
+                ).resolve("rendered.tsv"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString("Φ.number.minus")
+        );
+    }
+
+    @Test
+    @Timeout(value = 60L, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void rendersAnEntryWithManyJoinedSymbolsInTime(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "an entry with many joined symbols must not stay in EO, but it did",
+            Files.readString(
+                RenderingTest.folded(
+                    temp, new JoinedSymbols(new SecureRandom().nextInt(100) + 3000).xml()
+                ).resolve("rendered.tsv"),
+                StandardCharsets.UTF_8
+            ),
+            Matchers.containsString("Φ.number.minus")
+        );
+    }
+
+    @Test
     void failsNamingTheHomeWithoutProtocols(@Mktmp final Path temp) throws IOException {
         Files.write(
             Files.createDirectories(temp).resolve("entries.tsv"),
@@ -875,7 +904,7 @@ final class RenderingTest {
         );
         return new Inferred(
             temp.resolve("engine"),
-            new MapOf<String, String>(new MapEntry<>(String.format("%s.eo", name), program))
+            Map.of(String.format("%s.eo", name), program)
         ).value();
     }
 

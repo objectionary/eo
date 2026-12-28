@@ -139,9 +139,11 @@
   condition when they are false and true, and a choice otherwise, which
   Java computes as a ternary, so only on the side its condition takes, as
   the fork in EO does. A joined symbol with a terminator on a side is not
-  folded, since that side throws.
+  folded, since that side throws. The node of a token is found only once,
+  since many operations may share one symbol, and the number of the paths
+  to it doubles with every operation that reads another one twice.
   -->
-  <xsl:function name="eo:spelled-out" as="element()?">
+  <xsl:function name="eo:spelled-out" as="element()?" cache="yes">
     <xsl:param name="token" as="xs:string"/>
     <xsl:param name="want" as="xs:string"/>
     <xsl:param name="operands" as="xs:string*"/>
