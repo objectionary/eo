@@ -4,6 +4,7 @@
  */
 package org.eolang;
 
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.LongStream;
@@ -58,7 +59,7 @@ final class ConsumedTest {
         MatcherAssert.assertThat(
             "The total must include the stranger bytes in the live reading",
             Consumed.sample(
-                () -> new long[]{total.addAndGet(50L) - 100L}, total::get, taken -> 0L
+                () -> Map.of(1L, total.addAndGet(50L) - 100L), total::get, taken -> 0L
             ),
             Matchers.equalTo(150L)
         );
@@ -69,8 +70,8 @@ final class ConsumedTest {
         MatcherAssert.assertThat(
             "Only the observer's increase during sampling should be discounted",
             Consumed.sample(
-                () -> new long[]{20L}, () -> 160L,
-                taken -> Consumed.overhead(new long[]{Thread.currentThread().getId()}, taken, 30L)
+                () -> Map.of(Thread.currentThread().getId(), 20L), () -> 160L,
+                taken -> Consumed.overhead(taken, 30L)
             ),
             Matchers.equalTo(150L)
         );
