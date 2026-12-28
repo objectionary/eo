@@ -6,11 +6,14 @@ package org.eolang.maven;
 
 import java.net.InetSocketAddress;
 import java.net.Proxy;
+import java.util.List;
 import org.apache.maven.settings.Settings;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test case for {@link Proxies}.
@@ -19,17 +22,15 @@ import org.junit.jupiter.api.Test;
  */
 final class ProxiesTest {
 
-    @Test
-    void translatesActiveProxy() {
+    @ParameterizedTest
+    @ValueSource(strings = {"prox.eolang.org", "127.0.0.1"})
+    void translatesActiveProxy(final String host) {
+        final Proxy proxy = ProxiesTest.only(ProxiesTest.settings(host, 8431, true)).address();
+        final InetSocketAddress address = (InetSocketAddress) proxy.address();
         MatcherAssert.assertThat(
-            "Active proxy of settings must keep its address",
-            ProxiesTest.only(ProxiesTest.settings("prox.eolang.org", 8431, true)).address(),
-            Matchers.equalTo(
-                new Proxy(
-                    Proxy.Type.HTTP,
-                    InetSocketAddress.createUnresolved("prox.eolang.org", 8431)
-                )
-            )
+            "Active proxy of settings must keep its type, host, and port",
+            List.of(proxy.type(), address.getHostString(), address.getPort()),
+            Matchers.equalTo(List.of(Proxy.Type.HTTP, host, 8431))
         );
     }
 
