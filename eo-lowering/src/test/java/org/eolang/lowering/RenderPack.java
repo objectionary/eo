@@ -20,6 +20,9 @@ import java.util.stream.Stream;
 import org.cactoos.io.ResourceOf;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.TextOf;
+import org.cactoos.text.UncheckedText;
+import org.eolang.xax.XtSticky;
+import org.eolang.xax.XtYaml;
 import org.eolang.xax.Xtory;
 
 /**
@@ -53,6 +56,29 @@ final class RenderPack {
      * The temporary directory of the test.
      */
     private final Path temp;
+
+    /**
+     * Ctor.
+     *
+     * @param name The name of the YAML file, without its extension
+     * @param home The temporary directory of the test
+     */
+    RenderPack(final String name, final Path home) {
+        this(
+            new XtSticky(
+                new XtYaml(
+                    new UncheckedText(
+                        new TextOf(
+                            new ResourceOf(
+                                String.format("org/eolang/lowering/render-packs/%s.yaml", name)
+                            )
+                        )
+                    ).asString()
+                )
+            ),
+            home
+        );
+    }
 
     /**
      * Ctor.
