@@ -6,6 +6,7 @@ package org.eolang.maven;
 
 import com.sun.net.httpserver.HttpServer;
 import com.yegor256.WeAreOnline;
+import java.io.ByteArrayInputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -506,6 +507,14 @@ final class OyRemoteTest {
         }
     }
 
+    private static InputStream marked(final byte[] body, final AtomicBoolean closed) {
+        return new OyRemoteTest.Marked(OyRemoteTest.input(body), closed);
+    }
+
+    private static InputStream input(final byte[] body) {
+        return new ByteArrayInputStream(body);
+    }
+
     /**
      * Body handler that reports whether the stream it hands over was closed.
      *
@@ -533,16 +542,13 @@ final class OyRemoteTest {
             this.closed = shut;
         }
 
-        // The stream is handed to OyRemote, which closes it; nothing opens it
-        // here, so try-with-resources would close it before the body is read.
         @Override
-        @SuppressWarnings("PMD.CloseInlineResourceRule")
         public HttpResponse.BodySubscriber<InputStream> apply(
             final HttpResponse.ResponseInfo info
         ) {
             return HttpResponse.BodySubscribers.mapping(
-                HttpResponse.BodySubscribers.ofInputStream(),
-                stream -> new OyRemoteTest.Marked(stream, this.closed)
+                HttpResponse.BodySubscribers.ofByteArray(),
+                bytes -> OyRemoteTest.marked(bytes, this.closed)
             );
         }
     }
@@ -562,7 +568,7 @@ final class OyRemoteTest {
         /**
          * Ctor.
          *
-         * @param origin The stream to read from
+         * @param origin The body bytes to read from
          * @param shut Whether the stream was closed
          */
         Marked(final InputStream origin, final AtomicBoolean shut) {
