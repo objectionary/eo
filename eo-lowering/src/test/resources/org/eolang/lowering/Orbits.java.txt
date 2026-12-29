@@ -1,0 +1,82 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+ * SPDX-License-Identifier: MIT
+ */
+
+import java.nio.ByteBuffer;
+
+final class Orbits {
+    public static void main(String[] args) {
+        Phi broken = () -> { throw new IllegalStateException("broken"); };
+        System.out.println(orbit(broken, broken, () -> 4.0d));
+        System.out.println(orbit(broken, () -> 0.0d, () -> 3.0d));
+        System.out.println(orbit(broken, () -> 5.0d, () -> 3.0d));
+        System.out.println(orbit(() -> 2.5d, () -> 0.0d, () -> 1.0d));
+        System.out.println(orbit(() -> 1.0d, () -> 0.0d, () -> 0.0d));
+        System.out.println(orbit(broken, () -> 0.0d, () -> 2.0d));
+        System.out.println(orbit(() -> 1.0d, broken, () -> 3.0d));
+    }
+
+    private static String orbit(Phi c, Phi x, Phi n) {
+        try {
+            return Double.toString(new Orbits(new Orbit(c, x, n)).lambda().number());
+        } catch (IllegalStateException failure) {
+            return failure.getMessage();
+        }
+    }
+
+    interface Phi {
+        double number();
+
+        default Phi take(String name) {
+            throw new IllegalStateException(name);
+        }
+    }
+
+    record Orbit(Phi c, Phi x, Phi n) implements Phi {
+        public double number() {
+            throw new IllegalStateException("orbit");
+        }
+
+        public Phi take(String name) {
+            return switch (name) {
+                case "v🌵c" -> this.c;
+                case "v🌵x" -> this.x;
+                case "v🌵n" -> this.n;
+                default -> throw new IllegalStateException(name);
+            };
+        }
+    }
+
+    record Dataized(Phi object) {
+        double asNumber() {
+            return this.object.number();
+        }
+
+        byte[] take() {
+            return ByteBuffer.allocate(8).putDouble(this.asNumber()).array();
+        }
+    }
+
+    record BytesOf(byte[] bytes) {
+        double asNumber() {
+            return ByteBuffer.wrap(this.bytes).getDouble();
+        }
+    }
+
+    interface Data {
+        record ToPhi(double number) implements Phi { }
+    }
+
+    private final Phi self;
+
+    Orbits(Phi self) {
+        this.self = self;
+    }
+
+    Phi take(String name) {
+        return this.self;
+    }
+
+    %s
+}

@@ -59,15 +59,18 @@ final class RenderingTest {
     }
 
     @ParameterizedTest
-    @ClasspathSource(
-        value = "org/eolang/lowering/render-packs/",
-        glob = "a-deferred-self-call-reads-list-tails-lazily.yaml"
-    )
-    void readsAListTailOnlyWhenTheNextComparisonNeedsIt(final String yaml) throws Exception {
+    @CsvSource({
+        "a-deferred-self-call-reads-list-tails-lazily, Lists, false false next",
+        "an-exit-is-asked-before-every-call, Orbits, 0.0 0.0 1.0 1.0 0.0 broken broken",
+        "an-exit-may-read-an-unchanged-input, Orbits, 0.0 broken 1.0 0.0 0.0 broken broken"
+    })
+    void readsAnInputOnlyWhenTheRunNeedsIt(
+        final String pack, final String fixture, final String lines
+    ) throws Exception {
         MatcherAssert.assertThat(
-            "the comparison read a skipped attribute or lost the required failure",
-            new RenderPack(new XtSticky(new XtYaml(yaml)), this.dir).run("Lists"),
-            Matchers.contains("false", "false", "next")
+            "the atom read an input the object skips, or lost the failure of one it needs",
+            new RenderPack(pack, this.dir).run(fixture),
+            Matchers.contains(lines.split(" ", -1))
         );
     }
 
