@@ -48,7 +48,8 @@ public final class EOnumber$EOsimpson extends PhDefault implements Atom {
         final double central, final double last) {
         final double sum = first + (EOnumber$EOsimpson.MIDDLE_WEIGHT * central + last);
         final double result;
-        if (Double.isFinite(first) && Double.isFinite(central) && Double.isFinite(last)) {
+        if (Double.isFinite(width) && Double.isFinite(first)
+            && Double.isFinite(central) && Double.isFinite(last)) {
             result = EOnumber$EOsimpson.plain(width, sum, first, central, last);
         } else {
             result = width * sum / EOnumber$EOsimpson.DIVISOR;
@@ -103,15 +104,8 @@ public final class EOnumber$EOsimpson extends PhDefault implements Atom {
         } else {
             final int expw = Math.getExponent(width);
             final int exps = Math.getExponent(sample);
-            final double raw = Math.scalb(width, -expw) * Math.scalb(sample, -exps);
-            final int pow = expw + exps;
-            if (Math.abs(raw) >= 2.0) {
-                sig = raw / 2.0;
-                exp = pow + 1;
-            } else {
-                sig = raw;
-                exp = pow;
-            }
+            sig = Math.scalb(width, -expw) * Math.scalb(sample, -exps);
+            exp = expw + exps;
         }
         return new double[]{sig, exp};
     }
