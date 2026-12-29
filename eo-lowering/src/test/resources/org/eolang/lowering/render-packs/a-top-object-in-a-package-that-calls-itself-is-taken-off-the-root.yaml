@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry is the top object of its source, but in a package, and it calls
+# itself on a side of a fork. The atom takes a fresh copy of it off the
+# root of the universe, through the package.
+locator: Φ.math.climb
+number: 7
+eo:
+  number.eo: |
+    [@] > number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b
+  climb.eo: |
+    +package math
+
+    [x] > climb
+      if. > @
+        x.gt 10
+        1
+        math.climb next
+      x.times x > next
+  app.eo: |
+    [] > app
+      math.climb 2 > used
+answers: |
+  <answers>
+    <o loc="Φ.math.climb.φ"><is loc="Φ.number"/></o>
+  </answers>
+voids:
+  - "𝜎1\t7\tv🌵x\tnumber"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <morph at="Φ.l🌵.e7">
+        <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎1</symbol></applied>
+        <applied meta="𝑒·0·2" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></applied>
+        <applied meta="𝑛·0·1" by="morph" at="Φ.l🌵.e7" of="Φ.math.climb"><meta attr="v🌵x">𝑒·0·2</meta></applied>
+        <formed meta="𝑛·0·2" of="Φ.math.climb"><meta attr="v🌵x">𝑒·0·2</meta></formed>
+        <morphed meta="𝑛·0·3">𝑛·0·2</morphed>
+      </morph>
+      <boxed meta="𝑛·0·4">𝑛·0·3.φ</boxed>
+      <evaluate λ="L_number_gt" by="morph" at="𝑛·0·4">
+        <dataize at="𝑛·1·1">
+          <manufactured meta="𝛿·1·1">𝜎1</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <dataize at="𝑛·1·2">
+          <dataized meta="𝛿·1·2" number="10.0">40-24-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·1·2</bound>
+        <minted symbol="𝜎2">𝜎1 40-24-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="dataize" at="𝑛·0·4">
+        <dataize at="𝑛·2·1">
+          <manufactured meta="𝛿·2·1">𝜎2</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <symbolized symbol="𝜎3" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+        <applied meta="𝑒·2·1" of="𝑒·0·2.times"><meta attr="v🌵b">𝑒·0·2</meta></applied>
+        <morph at="ξ.right🌵">
+          <applied meta="𝑛·2·1" by="morph" at="ξ.right🌵" of="Φ.math.climb"><meta attr="v🌵x">𝑒·2·1</meta></applied>
+          <formed meta="𝑛·2·2" of="Φ.math.climb"><meta attr="v🌵x">𝑒·2·1</meta></formed>
+          <morphed meta="𝑛·2·3">𝑛·2·2</morphed>
+        </morph>
+        <looped symbol="𝜎4" by="evaluate" at="𝑛·2·4" of="𝑛·0·4" object="𝑛·2·1"/>
+        <joined symbol="𝜎5" on="𝛿1·2" left="𝜎3" right="𝜎4"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎5</manufactured>
+    </dataize>
+    <msec>10</msec>
+    <firings>2</firings>
+    <fps>200</fps>
+  </protocol>
+file: org/eolang/EO_math/EOclimb$EOφ.java
+fragment: |2
+        return this.𝑛_2_1 = new PhApplication(Phi.Φ.take("math").take("climb"), "x", this.𝑒_2_1());
