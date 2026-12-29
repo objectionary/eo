@@ -309,8 +309,9 @@
   <xsl:function name="eo:other-attribute" as="xs:boolean">
     <xsl:param name="read" as="element(read)"/>
     <xsl:param name="owner" as="xs:string"/>
-    <xsl:variable name="receiver" select="eo:exact(string($read/@of))"/>
-    <xsl:sequence select="$receiver != $owner and exists(key('eo:type', $receiver, $eo:facts)/attr[@name = $read/@name])"/>
+    <xsl:variable name="row" select="key('eo:row', string($read/@of), $eo:answers)"/>
+    <xsl:variable name="labels" select="eo:labels($row)"/>
+    <xsl:sequence select="exists($labels) and empty($row/(unknown | set/unknown)) and (every $label in $labels satisfies ($label/self::is/@loc != $owner and exists(key('eo:type', $label/@loc, $eo:facts)/attr[@name = $read/@name])))"/>
   </xsl:function>
   <!-- The spelling of an attribute in a copy used by phino. -->
   <xsl:function name="eo:stub-name" as="xs:string">
