@@ -36,14 +36,14 @@
   <!--
   The types the body of the object with this locator may be, as the tables
   of "eo:infer" say, or none where they say nothing. They are the
-  objects the row of the "φ" of the object names, while a datum and an
-  unknown name no object. An atom among them counts as the type it
+  objects the row of the "φ" names, except for the formation itself.
+  A datum and an unknown name no object. An atom counts as the type it
   "returns" in "facts.xml", and a formation counts as what the "reduced" of
   its own row names other than itself, when it names anything else.
   -->
   <xsl:function name="eo:returns" as="xs:string*">
     <xsl:param name="loc" as="xs:string"/>
-    <xsl:sequence select="distinct-values(for $name in distinct-values(eo:labels(key('eo:row', concat($loc, '.φ'), $eo:answers))/self::is/@loc) return eo:behaves($name))"/>
+    <xsl:sequence select="distinct-values(for $name in distinct-values(eo:labels(key('eo:row', concat($loc, '.φ'), $eo:answers))/self::is/@loc[. != $loc]) return eo:behaves($name))"/>
   </xsl:function>
   <!--
   What the object with this locator counts as when a body is it: the type
