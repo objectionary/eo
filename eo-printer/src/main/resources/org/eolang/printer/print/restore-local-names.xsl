@@ -342,32 +342,6 @@
   <xsl:key name="kept-handle" match="o[@local and (eo:recursive(., @name/string()) or @pipe)]" use="@name"/>
   <xsl:key name="cactus-declaration" match="o[starts-with(@name, $auto)]" use="@name"/>
   <!--
-  Whether some formation of this file names its parent, "[^s …]"
-  (R-3.4.13, #8227). Most files name none, so "eo:parent-handled" below
-  hands their references back untouched without climbing their ancestors.
-  -->
-  <xsl:variable name="eo:parents" as="xs:boolean" select="exists(//o[@name=$eo:rho and @base=$eo:empty and @local])"/>
-  <!--
-  The segments of a reference with the parent handle put back (#8227). A
-  parent written as "^s" is the void "ρ" carrying the handle "s" in
-  "@local", and it keeps the name "ρ", so the head still declares the
-  parent. A reference reaches it through a run of "ρ" hops: "ξ.ρ" from the
-  formation that declares it, one "ρ" more from each formation nested inside
-  that one. The hop that leaves such a formation becomes its handle, so
-  "ξ.ρ.ρ.bar" reads "ξ.s.ρ.bar" where it is declared and "ξ.ρ.s.bar" one
-  formation further in, the way a nested reference to any other handle keeps
-  its "ρ" hops in front of the handle. When the run leaves several formations
-  that name their parents, each of them takes its own handle, so
-  "ξ.ρ.ρ.bar" reads "ξ.t.s.bar" from a formation "[^t]" inside "[^s]": the
-  parser reads a chain of handles back one formation per handle (#9245).
-  -->
-  <xsl:function name="eo:parent-handled" as="xs:string*">
-    <xsl:param name="ref" as="element()"/>
-    <xsl:param name="segments" as="xs:string*"/>
-    <xsl:variable name="scopes" as="element()*" select="if ($eo:parents and $segments[1] = $eo:xi and $segments[2] = $eo:rho) then reverse($ref/ancestor::o[not(@base)]) else ()"/>
-    <xsl:sequence select="if (empty($scopes)) then $segments else for $at in 1 to count($segments) return if ($at gt 1 and $at le count($scopes) + 1 and (every $seg in subsequence($segments, 2, $at - 1) satisfies $seg = $eo:rho) and exists($scopes[$at - 1]/o[@name=$eo:rho and @base=$eo:empty and @local])) then string($scopes[$at - 1]/o[@name=$eo:rho and @base=$eo:empty and @local][1]/@local) else $segments[$at]"/>
-  </xsl:function>
-  <!--
   References: rewrite each cactus segment that names a recursive formation or
   a pipe-application handle (`| args &gt;&gt; name`, §3.14 / #6015) back into
   the readable handle. A pipe object carries the "@pipe" marker, so neither
@@ -384,16 +358,16 @@
   "DOMNodeWrapper cannot be cast to AtomicValue". Wrapping the node in
   "string()" leaves nothing mixed to type, as in "eo:signature".
 
-  A "ρ" hop onto a parent that carries a handle is put back first (see
-  "eo:parent-handled"); the handle it leaves is no cactus name, so the
-  segment rewrite after it passes the handle through unchanged.
+  A "ρ" hop onto a parent that carries a handle stays a "ρ" here, since the
+  passes below may still move the reference to another formation. The handle
+  is put back at the end, by "restore-parent-names" (#10496).
 
   When a cactus name is shared, only its first occurrence can be an own read.
   Use the actual declaration there and leave later dispatches of that name alone.
   -->
   <xsl:template match="@base">
     <xsl:variable name="name" select="eo:own-name(..)"/>
-    <xsl:variable name="parts" select="eo:parent-handled(.., tokenize(., '\.'))"/>
+    <xsl:variable name="parts" select="tokenize(., '\.')"/>
     <xsl:variable name="binding" select="if (exists(key('cactus-declaration', $name)[2])) then eo:own-formation(..)/o[@name=$name] else ()"/>
     <xsl:variable name="doc" select="root(.)"/>
     <xsl:variable name="restored" as="xs:string*">

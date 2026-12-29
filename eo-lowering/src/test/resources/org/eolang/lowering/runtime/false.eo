@@ -3,7 +3,4 @@
 
 [^] > false
   bool > @
-    [^]
-      ? > left
-      ? > right
-      right > @
+    right > [left right]

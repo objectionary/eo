@@ -232,19 +232,18 @@ final class CopiesTest {
     }
 
     @Test
-    void givesFormationFillingCopyJavaMadeAsItsRho(@Mktmp final Path temp)
+    void bearsFormationFillingInsideCopyJavaMade(@Mktmp final Path temp)
         throws IOException {
-        final State state = new State(
-            CopiesTest.called(
-                temp, "[] > report", "  os.status > @", "    7", "    [^]", "      \"in\" > @"
-            )
+        final World world = CopiesTest.called(
+            temp, "[] > report", "  os.status > @", "    7", "    []", "      \"in\" > @"
         );
+        final State state = new State(world);
         state.seed();
         final int copy = state.java(new Annotation("Φ.os.status"));
         MatcherAssert.assertThat(
-            "a formation EO code puts into a void must take the copy Java made as its ρ, but it didnt",
-            state.row(state.row(copy, "v🌵note").get(0), "ρ").frozen(),
-            Matchers.hasToString(new Ints(copy).frozen().toString())
+            "a formation EO code puts into a void must be born inside the copy Java made, but it wasnt",
+            world.value(state.row(copy, "v🌵note").get(0)).birth(),
+            Matchers.equalTo(String.format("in:%s", world.full(copy)))
         );
     }
 

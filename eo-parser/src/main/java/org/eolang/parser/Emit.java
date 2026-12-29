@@ -531,6 +531,23 @@ final class Emit {
     }
 
     /**
+     * Report a void of a nameless formation if it is the parent
+     * {@code ^}, since only a formation with a name has one (R-3.4.14).
+     * The formation is intact, so the error is not thrown: a throw would
+     * drop its body and leave the {@code .method} line that continues it
+     * with nothing to attach to.
+     *
+     * @param raw The void, as the source wrote it
+     * @param line Source line of the void
+     * @param pos Source column of the void
+     */
+    void orphan(final String raw, final int line, final int pos) {
+        if (raw.startsWith("^")) {
+            this.error(line, pos, "a formation that declares ^ must have a name");
+        }
+    }
+
+    /**
      * Emit the atom marker child for a formation declared with
      * {@code /sig} — {@code <o name='λ' atom='<sig>'/>} per §9.4. The
      * cursor is expected to be inside the parent atom's {@code <o>}.

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A handle read once, from a nested formation, is written where it is read.
+# There its "^" is the nested formation, so the path to "x" gets one more
+# "^" and still ends at the void of "bar" (#10496).
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > bar
+    [y] > baz
+      stdout ^.shifted > @
+    ^.x > [^] >> shifted
+
+printed: |
+  [x] > bar
+    [y] > baz
+      stdout > @
+        ^.^.x > [^] >>

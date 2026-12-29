@@ -490,6 +490,7 @@ final class Emissions {
         int pcol = column + bracket + 1;
         for (final String param : Emissions.splitParams(params, line, pcol)) {
             Emissions.validPhiParam(param, line, pcol);
+            emit.orphan(param, line, pcol);
             emit.voidParam(
                 new VoidName(param).asString(), new VoidHandle(param).asString(), line, pcol
             );

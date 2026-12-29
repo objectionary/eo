@@ -14,14 +14,14 @@ sources:
   yes.eo: |
     [^] > yes
       pick > @
-        [^]
+        []
           ? > left
           ? > right
           left > @
   no.eo: |
     [^] > no
       pick > @
-        [^]
+        []
           ? > left
           ? > right
           right > @

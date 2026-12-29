@@ -5,7 +5,8 @@
 sheets: []
 asserts:
   - /object[not(errors)]
-  - //o[o[@name='ρ' and @base='∅' and @local='s']]/o[@name='φ' and @base='ξ.ρ.g']
+  - /object/o[@name='app']/o[@name='a🌵3-4']/o[@name='ρ' and @base='∅']
 input: |
-  [] > foo
-    q.f (s.g > [^s x]) > z
+  [] > app
+    foo > z
+      5 > [^ x] >>

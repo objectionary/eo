@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The formation that reads the handle names its own parent "owner". Once the
+# handle is written there, the path to "x" leaves that formation too, and it
+# must leave it by the name: the parser refuses "^.^.x" here (#10496).
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > bar
+    [^owner y] > baz
+      stdout owner.shifted > @
+    ^.x > [^] >> shifted
+
+printed: |
+  [x] > bar
+    [^owner y] > baz
+      stdout > @
+        ^.owner.x > [^] >>

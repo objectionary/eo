@@ -36,9 +36,8 @@ import org.w3c.dom.Node;
  * {@code D}, {@code <terminator/>} into {@code T},
  * {@code <unknown kind="study"/>} into {@code ?unknown-study}, the same for
  * each of the four kinds, {@code empty}, {@code study}, {@code java} and
- * {@code loop}. A missing attribute is T, and the {@code ^} of a formation
- * handed to an atom is that atom, so the engine writes no failure, and a
- * {@code <fails>} stops the report. The {@code study} of the row of a
+ * {@code loop}. A missing attribute is T, so the engine writes no failure,
+ * and a {@code <fails>} stops the report. The {@code study} of the row of a
  * formation says how many of its copies are study copies, and a row with
  * none has no {@code study}.</p>
  *

@@ -26,7 +26,7 @@ final class FillingsTest {
         MatcherAssert.assertThat(
             "a formation written as an argument must fill its void, but it didnt",
             FillingsTest.fillings(
-                temp, "[] > report", "  os.status > @", "    5", "    [^]", "      \"z\" > @"
+                temp, "[] > report", "  os.status > @", "    5", "    []", "      \"z\" > @"
             ).of("Φ.os.status", "v🌵note"),
             Matchers.contains(new Filling('O', "Φ.report.φ.α1"))
         );

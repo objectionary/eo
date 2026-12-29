@@ -37,7 +37,8 @@ package org.eolang.parser;
  * position — so it obeys the same R-3.4.9 ordering as every other void:
  * it may not stand below an attribute the formation has already bound.
  * It carries a type annotation like any other void, which is to say
- * inside an atom only.</p>
+ * inside an atom only. The formation that declares it must have a name
+ * (R-3.4.14).</p>
  *
  * <p>Inside an atom, whose bracket head stays empty (R-3.4.10), the name
  * may instead be {@code @}, the only spelling left for a φ void there;
@@ -101,6 +102,12 @@ final class LnVoid implements Line {
         );
         this.checkPlaced(level);
         this.checkTyped(level, slash);
+        if (!stack.below().named()) {
+            emit.orphan(
+                suffix.named(), this.span.line(),
+                this.span.indent() + this.span.body().indexOf(suffix.named())
+            );
+        }
         globals.clearBlanks();
         globals.markEmitted();
         emit.object(this.name(suffix), "∅", this.span.line(), this.span.indent());

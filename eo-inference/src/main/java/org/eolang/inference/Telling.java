@@ -41,17 +41,16 @@ import java.util.TreeSet;
  * it is T; {@code ?unknown-study}, a void nobody fills in a copy that stands
  * for a caller who is not there; {@code ?unknown-java}, a void only Java
  * fills; and {@code ?unknown-loop}, a read nothing ever answers. A
- * {@code ^} no object went into, of a formation with no name of its own
- * whose call made no copy, is told as a void nobody fills. Two rows are
- * exceptions to the naming of a decorator copy: the row of a {@code ^},
- * and the row of the object a name is read off, for each copy the name is
- * an attribute of, a void or a bound attribute of its formation. Such a
- * row names the formation of the copy, and a {@code reduced} next to the
- * names says what those copies reduce to, when that is something other
- * than the names (#9655). A name a copy lacks is read off what its
- * {@code @} gives, so the row names what that {@code @} gives, as anywhere
- * else. A bound void that gives no label at all once the walk is
- * over is a defect of the walk, and so is an unknown of no kind, and
+ * {@code ^} that holds nothing is told as an unknown of one of the first
+ * three kinds. Two rows are exceptions to the naming of a decorator copy:
+ * the row of a {@code ^}, and the row of the object a name is read off, for
+ * each copy the name is an attribute of, a void or a bound attribute of its
+ * formation. Such a row names the formation of the copy, and a
+ * {@code reduced} next to the names says what those copies reduce to, when
+ * that is something other than the names (#9655). A name a copy lacks is
+ * read off what its {@code @} gives, so the row names what that {@code @}
+ * gives, as anywhere else. A bound void that gives no label at all once the
+ * walk is over is a defect of the walk, and so is an unknown of no kind, and
  * telling stops on either.</p>
  *
  * @since 0.76.0

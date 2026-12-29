@@ -46,8 +46,7 @@
   that is left to the EO code that binds them. A declared "ρ" holds the formation it is written
   in, the "rho" of the void in "facts.xml", which comes from the locators
   alone and is there even where no copy of the formation counts; its row
-  names the same formation. The "ρ" of a formation written as an argument,
-  the object it goes into, is never planted (see "eo:voids"). Nothing else
+  names the same formation. Nothing else
   is read: chasing anything from here would be
   a second, worse copy of a job another module does. A formation gets an
   entry only when every void of it holds a number, a string, a bool, bytes,
@@ -178,8 +177,9 @@
     <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (empty(eo:direct($o)) and (some $v in eo:voids($o) satisfies not(eo:plantable(eo:holds(string($o/@loc), string($v/@name)), string($v/@name)) or exists(eo:callable($v)) or exists(eo:members($v)) or eo:unused-argument($v) or ($v/@name = 'ρ' and exists(eo:unused($o))) or exists(eo:partial($v)) or exists(eo:fallback($v))))) then 'opaque' else ''"/>
   </xsl:function>
   <!--
-  The voids of a formation that its entry fills: all of them but the "ρ"
-  of an argument, which the path binds on the way to the formation.
+  The voids of a formation that its entry fills. The "ρ" of a formation
+  written as an argument is left out, but the parser refuses such a
+  formation since #10496, so for every legal source these are all its voids.
   -->
   <xsl:function name="eo:voids" as="element(o)*">
     <xsl:param name="o" as="element(o)"/>

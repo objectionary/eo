@@ -2,7 +2,7 @@
 # Here's how you can use it:
 # ```
 # while > last
-#   i.lt 5 > [^ i]
+#   i.lt 5 > [i]
 #   [i]
 #     "Iteration %d\n".printf > @
 #       * i

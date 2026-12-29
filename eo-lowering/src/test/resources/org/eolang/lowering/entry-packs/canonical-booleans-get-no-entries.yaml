@@ -11,11 +11,11 @@ eo:
   true.eo: |
     [] > true
       bool > @
-        left > [^pick left right]
+        left > [left right]
   false.eo: |
     [] > false
       bool > @
-        right > [^state left right]
+        right > [left right]
   sample-true.eo: |
     +package sample
 
