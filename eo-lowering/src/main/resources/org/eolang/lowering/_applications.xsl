@@ -127,15 +127,12 @@
   is what the guard raises, so the atom builds that if. A formation never
   lets a copy replace the body it declares, so a record with any other
   body is a taint.
-  A returned list can hold a fresh copy of the entry as its unevaluated
-  tail.
   -->
   <xsl:function name="eo:application" as="element()">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:variable name="prefix" select="concat('The object ', $meta, ' of the entry ', $number)"/>
-    <xsl:variable name="fresh" select="$record/@of = $locator and $locator = $top and exists((eo:object-root($eo:run), eo:choice-root($eo:run)))"/>
-    <xsl:variable name="object" select="if ($fresh) then eo:global($locator) else if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared($record, $prefix)"/>
+    <xsl:variable name="object" select="if (exists($record/@of)) then eo:dispatched(string($record/@of), $prefix) else eo:declared($record, $prefix)"/>
     <xsl:variable name="body" select="eo:body($record)"/>
     <xsl:variable name="shell" select="if (empty($body) or eo:bodied($record, ())) then () else eo:shell($record)"/>
     <xsl:if test="exists($body) and empty($shell) and not(eo:bodied($record, ()))">
@@ -373,8 +370,8 @@
   <!--
   The tree of an object inside the formation of the entry, as a chain of
   takes off the "ρ" of the atom, since the atom is the "φ" of that
-  formation. The formation itself, and anything inside its "φ", which
-  the patching drops, the atom cannot reach.
+  formation. The formation itself, when it is nested in another one, and
+  anything inside its "φ", which the patching drops, the atom cannot reach.
   -->
   <xsl:function name="eo:inner" as="element()">
     <xsl:param name="path" as="xs:string"/>
@@ -460,6 +457,9 @@
   <!--
   The tree of a path the protocol writes: an object of the world, outside
   the entry, or a record, with the attributes taken off it one by one.
+  The formation of the entry itself, when it is the top object of its
+  source, is a fresh copy taken off the root of the universe, since such a
+  formation needs no "ρ" of any other object.
   A path that names the fork of an atom, through the attributes records
   bind, is that fork, and the attributes after it are taken off the side
   the fork takes. A path that takes "left🌵" or "right🌵" off such a fork,
@@ -487,6 +487,9 @@
       </xsl:when>
       <xsl:when test="ends-with($raw, '.ρ') and eo:member($raw) != '' and exists(eo:record(eo:member(replace($raw, '\.ρ$', '')))[empty(@of)])">
         <xsl:sequence select="eo:computed(eo:member($raw), $prefix)"/>
+      </xsl:when>
+      <xsl:when test="$path = $locator and $locator = $top">
+        <xsl:sequence select="eo:global($path)"/>
       </xsl:when>
       <xsl:when test="$head = 'Φ' and eo:inside($path)">
         <xsl:sequence select="eo:inner($path, $prefix)"/>
