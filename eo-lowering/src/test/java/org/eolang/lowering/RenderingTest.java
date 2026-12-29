@@ -61,7 +61,8 @@ final class RenderingTest {
     @ParameterizedTest
     @CsvSource({
         "a-deferred-self-call-reads-list-tails-lazily, Lists, false false next",
-        "an-exit-is-asked-before-every-call, Orbits, 0.0 0.0 1.0 1.0 0.0 broken broken"
+        "an-exit-is-asked-before-every-call, Orbits, 0.0 0.0 1.0 1.0 0.0 broken broken",
+        "an-exit-may-read-an-unchanged-input, Orbits, 0.0 broken 1.0 0.0 0.0 broken broken"
     })
     void readsAnInputOnlyWhenTheRunNeedsIt(
         final String pack, final String fixture, final String lines

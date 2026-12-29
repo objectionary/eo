@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry is `orbit`, whose own λ fires inside its body with another `x` and
+# another `n`. The next `n` reads `c`, which no level has read before. EO reads
+# it there too, since the next level starts with the test of its `n`. So the
+# test before the call may read `c`, while the test of the first level, in the
+# lambda, reads nothing but `n`.
+locator: Φ.orbit
+number: 2
+terse: true
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+  orbit.eo: |
+    [c x n] > orbit
+      if. > @
+        n.gt 3
+        0
+        if.
+          x.gt 4
+          1
+          orbit
+            c
+            x.plus c
+            n.plus c
+  app.eo: |
+    [] > app
+      orbit 1 0 0 > used
+voids:
+  - "𝜎1\t2\tv🌵c\tnumber"
+  - "𝜎2\t2\tv🌵x\tnumber"
+  - "𝜎3\t2\tv🌵n\tnumber"
+stubs:
+  - "L_orbit\tΦ.orbit\tΦ.orbit\tv🌵c:number\tv🌵x:number\tv🌵n:number"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e2">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e2.φ</boxed>
+      <evaluate λ="L_number_gt" by="dataize" at="𝑛·0·1">
+        <dataize at="𝑛·1·1">
+          <manufactured meta="𝛿·1·1">𝜎3</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <dataize at="𝑛·1·2">
+          <dataized meta="𝛿·1·2" number="3.0">40-08-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·1·2</bound>
+        <minted symbol="𝜎4">𝜎3 40-08-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="dataize" at="𝑛·0·2">
+        <dataize at="𝑛·2·1">
+          <manufactured meta="𝛿·2·1">𝜎4</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <evaluate λ="L_number_gt" by="dataize" at="𝑛·0·3">
+          <dataize at="𝑛·3·1">
+            <manufactured meta="𝛿·3·1">𝜎2</manufactured>
+          </dataize>
+          <bound meta="𝛿1·3">𝛿·3·1</bound>
+          <dataize at="𝑛·3·2">
+            <dataized meta="𝛿·3·2" number="4.0">40-10-00-00-00-00-00-00</dataized>
+          </dataize>
+          <bound meta="𝛿2·3">𝛿·3·2</bound>
+          <minted symbol="𝜎5">𝜎2 40-10-00-00-00-00-00-00</minted>
+        </evaluate>
+        <evaluate λ="L_fork" by="dataize" at="𝑛·0·4">
+          <dataize at="𝑛·4·1">
+            <manufactured meta="𝛿·4·1">𝜎5</manufactured>
+          </dataize>
+          <bound meta="𝛿1·4">𝛿·4·1</bound>
+          <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·5">
+            <dataize at="𝑛·5·1">
+              <manufactured meta="𝛿·5·1">𝜎2</manufactured>
+            </dataize>
+            <bound meta="𝛿1·5">𝛿·5·1</bound>
+            <dataize at="𝑛·5·2">
+              <manufactured meta="𝛿·5·2">𝜎1</manufactured>
+            </dataize>
+            <bound meta="𝛿2·5">𝛿·5·2</bound>
+            <minted symbol="𝜎6">𝜎2 𝜎1</minted>
+          </evaluate>
+          <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·6">
+            <dataize at="𝑛·6·1">
+              <manufactured meta="𝛿·6·1">𝜎3</manufactured>
+            </dataize>
+            <bound meta="𝛿1·6">𝛿·6·1</bound>
+            <dataize at="𝑛·6·2">
+              <manufactured meta="𝛿·6·2">𝜎1</manufactured>
+            </dataize>
+            <bound meta="𝛿2·6">𝛿·6·2</bound>
+            <minted symbol="𝜎7">𝜎3 𝜎1</minted>
+          </evaluate>
+          <evaluate λ="L_orbit" by="dataize" at="𝑛·0·7">
+            <dataize at="𝑛·7·1">
+              <manufactured meta="𝛿·7·1">𝜎1</manufactured>
+            </dataize>
+            <bound meta="𝛿1·7">𝛿·7·1</bound>
+            <dataize at="𝑛·7·2">
+              <manufactured meta="𝛿·7·2">𝜎6</manufactured>
+            </dataize>
+            <bound meta="𝛿2·7">𝛿·7·2</bound>
+            <dataize at="𝑛·7·3">
+              <manufactured meta="𝛿·7·3">𝜎7</manufactured>
+            </dataize>
+            <bound meta="𝛿3·7">𝛿·7·3</bound>
+            <minted symbol="𝜎8">𝜎1 𝜎6 𝜎7</minted>
+          </evaluate>
+          <symbolized symbol="𝜎9" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+          <joined symbol="𝜎10" on="𝛿1·4" left="𝜎9" right="𝜎8"/>
+        </evaluate>
+        <symbolized symbol="𝜎11" number="0.0">00-00-00-00-00-00-00-00</symbolized>
+        <joined symbol="𝜎12" on="𝛿1·2" left="𝜎11" right="𝜎10"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎12</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>1</firings>
+    <fps>1000</fps>
+  </protocol>
+file: org/eolang/EOorbit$EOφ.java
+java: |
+  package org.eolang;
+  import org.eolang.*;
+  @XmirObject(oname = "orbit.φ")
+  public final class EOorbit$EOφ extends PhDefault implements Atom {
+    public EOorbit$EOφ() {
+      super(new Attrs(new Attr(Phi.RHO, new AtRho())));
+    }
+    @Override
+    public Phi lambda() {
+      final double 𝜎3$0 = new Dataized(this.take("ρ").take("v🌵n")).asNumber();
+      return new Data.ToPhi(𝜎3$0 > 3.0d ? 0.0d : number(new Dataized(this.take("ρ").take("v🌵x")).asNumber(), 𝜎3$0));
+    }
+    private double number(final double 𝜎2, final double 𝜎3) {
+      if (𝜎2 > 4.0d) {
+        return 1.0d;
+      }
+      final double 𝜎7 = 𝜎3 + new BytesOf(this.𝜎1()).asNumber();
+      if (𝜎7 > 3.0d) {
+        return 0.0d;
+      }
+      return number(𝜎2 + new BytesOf(this.𝜎1()).asNumber(), 𝜎7);
+    }
+    private byte[] 𝜎1;
+    private byte[] 𝜎1() {
+      if (this.𝜎1 != null) {
+        return this.𝜎1;
+      }
+      return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵c")).take();
+    }
+  }
