@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  countdown.eo: |
+    [n] > countdown
+      (n.gt 0).if (countdown remaining) 7 > @
+      n.minus 1 > remaining
+  start.eo: |
+    [] > start
+      countdown 5 > @
+      wrap.remaining > taken
+  wrap.eo: |
+    [] > wrap
+      block > @
+      17 > other
+      [] > block
+        countdown 3 > @
+        19 > another
+  number.eo: |
+    [@] > number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+      [] > minus /Q.number
+        ? > ^
+        ? > b /Q.number
+copies:
+  - "//o[@loc='Φ.countdown'][not(o[@name='λ'])]/o[@name='φ']"
