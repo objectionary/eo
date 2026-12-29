@@ -362,6 +362,18 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
+  <!--
+  Whether a path names the formation of the entry, and the atom may take a
+  fresh copy of it off the root of the universe. Only the top object of a
+  source needs no "ρ" of any other object. When phino feeds the sides of a
+  choice to an object nobody knows, the atom would build both sides at
+  once, with arguments that EO may never read. So such a protocol is good
+  only when "eo:object-root" or "eo:choice-root" finds the choice in it.
+  -->
+  <xsl:function name="eo:renewed" as="xs:boolean">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:sequence select="$path = $locator and $locator = $top and (empty($eo:doc//fed) or exists((eo:object-root($eo:run), eo:choice-root($eo:run))))"/>
+  </xsl:function>
   <!-- Whether a path names the formation of the entry or an object inside it. -->
   <xsl:function name="eo:inside" as="xs:boolean">
     <xsl:param name="path" as="xs:string"/>
@@ -370,8 +382,9 @@
   <!--
   The tree of an object inside the formation of the entry, as a chain of
   takes off the "ρ" of the atom, since the atom is the "φ" of that
-  formation. The formation itself, when it is nested in another one, and
-  anything inside its "φ", which the patching drops, the atom cannot reach.
+  formation. The formation itself, unless "eo:renewed" allows a fresh copy
+  of it, and anything inside its "φ", which the patching drops, the atom
+  cannot reach.
   -->
   <xsl:function name="eo:inner" as="element()">
     <xsl:param name="path" as="xs:string"/>
@@ -457,9 +470,8 @@
   <!--
   The tree of a path the protocol writes: an object of the world, outside
   the entry, or a record, with the attributes taken off it one by one.
-  The formation of the entry itself, when it is the top object of its
-  source, is a fresh copy taken off the root of the universe, since such a
-  formation needs no "ρ" of any other object.
+  The formation of the entry itself is a fresh copy taken off the root of
+  the universe, when "eo:renewed" allows it.
   A path that names the fork of an atom, through the attributes records
   bind, is that fork, and the attributes after it are taken off the side
   the fork takes. A path that takes "left🌵" or "right🌵" off such a fork,
@@ -488,7 +500,7 @@
       <xsl:when test="ends-with($raw, '.ρ') and eo:member($raw) != '' and exists(eo:record(eo:member(replace($raw, '\.ρ$', '')))[empty(@of)])">
         <xsl:sequence select="eo:computed(eo:member($raw), $prefix)"/>
       </xsl:when>
-      <xsl:when test="$path = $locator and $locator = $top">
+      <xsl:when test="eo:renewed($path)">
         <xsl:sequence select="eo:global($path)"/>
       </xsl:when>
       <xsl:when test="$head = 'Φ' and eo:inside($path)">
