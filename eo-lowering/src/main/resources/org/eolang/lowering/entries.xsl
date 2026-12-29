@@ -94,10 +94,9 @@
   tables say the body returns. Only a formation whose body the tables say
   is a number, a string, a bool or bytes gets a stub, since a stub answers
   data and nothing else, and only one whose voids all hold such data, since
-  a tuple is three voids no one dataization carries. Nor does a formation
-  that holds an attribute of its own beside its voids, its body, its
-  helpers and its tests get a stub, since its answer would stand where the
-  copy stood and know nothing of that attribute. The formation
+  a tuple is three voids no one dataization carries. A recursive formation
+  may also hold named values used in its own body. An outside read prevents
+  stubbing, since the answer knows nothing of such a value. The formation
   must stand right inside formations, so that the atom of a caller reaches
   it by its names at run time, and its λ must be spelled with letters,
   digits and underscores only, and by no other formation. The entry of a
@@ -129,6 +128,7 @@
   <xsl:key name="eo:written" match="o[@loc]" use="@loc"/>
   <xsl:key name="eo:argument" match="calls/call/arg" use="@loc"/>
   <xsl:key name="eo:read" match="reads/read" use="@id"/>
+  <xsl:key name="eo:read-name" match="reads/read" use="@name"/>
   <xsl:include href="/org/eolang/lowering/_returns.xsl"/>
   <xsl:include href="/org/eolang/lowering/_branching.xsl"/>
   <xsl:include href="/org/eolang/lowering/_parents.xsl"/>
@@ -205,7 +205,7 @@
   -->
   <xsl:function name="eo:walk" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:sequence select="if ($o/parent::o) then concat(eo:walk($o/parent::o), '.', (if ($o/@as) then string($o/@as) else if ($o/@name = 'φ' and eo:stubbed($o/parent::o)) then 'body🌵' else if (starts-with($o/@name, 'a🌵') and eo:formation($o/parent::o) and eo:stubbed($o/parent::o)) then $o/@name || '🌵' else if ($o/@name) then string($o/@name) else 'ρ')) else string($o/@loc)"/>
+    <xsl:sequence select="if ($o/parent::o) then concat(eo:walk($o/parent::o), '.', (if ($o/@as) then string($o/@as) else if ($o/@name = 'φ' and eo:stubbed($o/parent::o)) then 'body🌵' else if ($o/@name and eo:formation($o/parent::o) and eo:stubbed($o/parent::o)) then eo:stub-name($o) else if ($o/@name) then string($o/@name) else 'ρ')) else string($o/@loc)"/>
   </xsl:function>
   <!-- Whether every step of a path is a name, with no place left in it. -->
   <xsl:function name="eo:walkable" as="xs:boolean">
@@ -277,18 +277,46 @@
   string when the formation can have no stub: its path with every dot and
   dash turned into an underscore, since a λ is spelled with a capital
   letter first and lowercase letters, digits and underscores after it.
-  A formation that holds an attribute of its own beside its voids, its
-  body, the helpers the parser lifted out and its tests can have no stub,
-  since firing the stub puts its answer where the copy stood, and that
-  answer is data that knows nothing of such an attribute: "i16" holds
-  "as-number", and "as-number" taken off a fired "i16" would be taken off
-  its bytes.
+  Reads from outside the formation, including reads with unknown
+  receivers, prevent stubbing. For example, "as-number" taken off a fired
+  "i16" would be taken off its bytes.
   -->
   <xsl:function name="eo:lambda" as="xs:string">
     <xsl:param name="o" as="element(o)"/>
     <xsl:variable name="loc" as="xs:string" select="string($o/@loc)"/>
     <xsl:variable name="lambda" as="xs:string" select="concat('L_', replace(substring-after(eo:path($o), 'Φ.'), '[.\-]', '_'))"/>
-    <xsl:sequence select="if (matches($lambda, '^L_[a-z0-9_]+$') and empty($o/ancestor-or-self::o[@base or @name = 'φ']) and empty($o/o[@name][not(@base = '∅' or @name = 'φ' or starts-with(@name, 'a🌵') or starts-with(@name, 'p🌵'))]) and eo:answer($loc) != '' and (every $v in eo:voids($o) satisfies eo:carrier(eo:holds($loc, string($v/@name))) = ('number', 'string', 'bytes', 'bool'))) then $lambda else ''"/>
+    <xsl:variable name="values" select="$o/o[@name][not(@base = '∅' or @name = 'φ' or starts-with(@name, 'a🌵') or starts-with(@name, 'p🌵'))]"/>
+    <xsl:sequence select="if (matches($lambda, '^L_[a-z0-9_]+$') and empty($o/ancestor-or-self::o[@base or @name = 'φ']) and eo:answer($loc) != '' and (every $v in eo:voids($o) satisfies eo:carrier(eo:holds($loc, string($v/@name))) = ('number', 'string', 'bytes', 'bool')) and (empty($values) or (eo:self-call($o) and (every $attr in $values satisfies eo:local-value($attr))))) then $lambda else ''"/>
+  </xsl:function>
+  <!-- The body calls its own formation by its absolute or lexical name. -->
+  <xsl:function name="eo:self-call" as="xs:boolean">
+    <xsl:param name="form" as="element(o)"/>
+    <xsl:sequence select="exists($form/o[@name = 'φ']/descendant-or-self::o[o[@as]][@base = $form/@loc or eo:definition(.) is $form])"/>
+  </xsl:function>
+  <!--
+  A value can be hidden when its reads are lexical or resolve directly to
+  another formation's own attribute. Inference splits a rolled base into
+  dispatches, placing each earlier hop under a receiver's "ρ" locator.
+  -->
+  <xsl:function name="eo:local-value" as="xs:boolean" cache="yes">
+    <xsl:param name="attr" as="element(o)"/>
+    <xsl:variable name="owner" select="$attr/.."/>
+    <xsl:variable name="name" select="string($attr/@name)"/>
+    <xsl:variable name="local" as="xs:string*" select="for $use in $owner//o[@base][eo:definition(.) is $attr] return if (starts-with($use/@base, 'ξ.')) then concat($use/@loc, string-join(tokenize(replace($use/@base, '^ξ(\.ρ)*\.', ''), '\.')[position() gt 1] ! '.ρ', '')) else string($use/@loc)"/>
+    <xsl:variable name="reads" select="key('eo:read-name', $name, $eo:facts)"/>
+    <xsl:sequence select="exists($attr/@base[. != '∅']) and exists($reads[@id = $local]) and (every $read in $reads[not(@id = $local)] satisfies eo:other-attribute($read, string($owner/@loc)))"/>
+  </xsl:function>
+  <xsl:function name="eo:other-attribute" as="xs:boolean">
+    <xsl:param name="read" as="element(read)"/>
+    <xsl:param name="owner" as="xs:string"/>
+    <xsl:variable name="receiver" select="eo:exact(string($read/@of))"/>
+    <xsl:sequence select="$receiver != $owner and exists(key('eo:type', $receiver, $eo:facts)/attr[@name = $read/@name])"/>
+  </xsl:function>
+  <!-- The spelling of an attribute in a copy used by phino. -->
+  <xsl:function name="eo:stub-name" as="xs:string">
+    <xsl:param name="attr" as="element(o)"/>
+    <xsl:variable name="name" select="string($attr/@name)"/>
+    <xsl:sequence select="if (starts-with($name, 'a🌵')) then $name || '🌵' else if ($name != 'φ' and not(starts-with($name, 'p🌵')) and exists($attr/@loc) and eo:local-value($attr)) then $name || '🌵🌵' else $name"/>
   </xsl:function>
   <!-- Whether this formation has a stub: it may have one, and no other formation asks for its λ. -->
   <xsl:function name="eo:stubbed" as="xs:boolean">
@@ -551,16 +579,15 @@
       </o>
     </xsl:copy>
   </xsl:template>
-  <!-- A helper of a formation with a stub ends in a 🌵 in the copy. -->
-  <xsl:template match="o[eo:formation(.)][eo:stubbed(.)]/o/@name[starts-with(., 'a🌵')]" mode="eo:stubbing">
-    <xsl:attribute name="name" select="concat(., '🌵')"/>
+  <!-- Hide local values and helpers from phino when it fires a stub. -->
+  <xsl:template match="o[eo:formation(.)][eo:stubbed(.)]/o/@name" mode="eo:stubbing">
+    <xsl:attribute name="name" select="eo:stub-name(..)"/>
   </xsl:template>
-  <!-- A reference to a helper of a formation with a stub ends in a 🌵 too. -->
+  <!-- Rewrite the lexical reads to use the same spelling. -->
   <xsl:template match="o[ancestor::o[eo:formation(.)][eo:stubbed(.)]]/@base" mode="eo:stubbing">
-    <xsl:variable name="owner" select="eo:own-formation(..)"/>
-    <xsl:variable name="helper" select="let $name := eo:own-name(..) return string($owner[eo:stubbed(.)]/o[@name=$name][starts-with(@name, 'a🌵')]/@name)"/>
+    <xsl:variable name="attr" select="eo:definition(..)[eo:stubbed(..)]"/>
     <xsl:variable name="parts" select="tokenize(., '\.')"/>
-    <xsl:attribute name="base" select="string-join(for $pos in 1 to count($parts) return if ($helper != '' and $pos = index-of($parts, $helper)[1]) then concat($parts[$pos], '🌵') else $parts[$pos], '.')"/>
+    <xsl:attribute name="base" select="string-join(for $pos in 1 to count($parts) return if (exists($attr) and $pos = index-of($parts, $attr/@name)[1]) then eo:stub-name($attr) else $parts[$pos], '.')"/>
   </xsl:template>
   <xsl:template match="o[eo:formation(.)][eo:stubbed(.)]/o[@name = 'φ']" mode="eo:stubbing">
     <xsl:copy>

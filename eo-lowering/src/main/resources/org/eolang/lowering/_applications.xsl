@@ -531,12 +531,12 @@
   <!--
   The name of an attribute the way the program that runs knows it. The
   planting gives a helper the parser lifted out of the body of a formation
-  with a stub a trailing 🌵 in the copy phino reads, which the program never
-  sees, so that 🌵 comes off.
+  with a stub a trailing 🌵 in the copy phino reads. A named local value
+  gets two. Both spellings are confined to the copy.
   -->
   <xsl:function name="eo:spelled" as="xs:string">
     <xsl:param name="name" as="xs:string"/>
-    <xsl:sequence select="replace($name, '^(a🌵.+)🌵$', '$1')"/>
+    <xsl:sequence select="replace(replace($name, '^(a🌵.+)🌵$', '$1'), '🌵🌵$', '')"/>
   </xsl:function>
   <!--
   A runtime lookup in Java. Only the protocol names the sides of a fork.
