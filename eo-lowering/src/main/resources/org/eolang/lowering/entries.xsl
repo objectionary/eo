@@ -294,9 +294,10 @@
     <xsl:sequence select="exists($form/o[@name = 'φ']/descendant-or-self::o[o[@as]][@base = $form/@loc or eo:definition(.) is $form])"/>
   </xsl:function>
   <!--
-  A value can be hidden when its reads are lexical or resolve directly to
-  another formation's own attribute. Inference splits a rolled base into
-  dispatches, placing each earlier hop under a receiver's "ρ" locator.
+  A value can be hidden when its reads are lexical or take the name off
+  other objects, which have it themselves or find it in what they decorate.
+  Inference splits a rolled base into dispatches, placing each earlier hop
+  under a receiver's "ρ" locator.
   -->
   <xsl:function name="eo:local-value" as="xs:boolean" cache="yes">
     <xsl:param name="attr" as="element(o)"/>
@@ -306,12 +307,42 @@
     <xsl:variable name="reads" select="key('eo:read-name', $name, $eo:facts)"/>
     <xsl:sequence select="exists($attr/@base[. != '∅']) and exists($reads[@id = $local]) and (every $read in $reads[not(@id = $local)] satisfies eo:other-attribute($read, string($owner/@loc)))"/>
   </xsl:function>
+  <!--
+  Whether this read takes its name off objects that have nothing to do
+  with the owner.
+  -->
   <xsl:function name="eo:other-attribute" as="xs:boolean">
     <xsl:param name="read" as="element(read)"/>
     <xsl:param name="owner" as="xs:string"/>
-    <xsl:variable name="row" select="key('eo:row', string($read/@of), $eo:answers)"/>
+    <xsl:sequence select="eo:apart(eo:receivers(string($read/@of)), string($read/@name), $owner, ())"/>
+  </xsl:function>
+  <!--
+  The objects that may stand at a place, or an empty string, which is the
+  name of no object, when the tables cannot tell all of them. A datum is
+  left out, since no name can be taken off it.
+  -->
+  <xsl:function name="eo:receivers" as="xs:string*">
+    <xsl:param name="place" as="xs:string"/>
+    <xsl:variable name="row" select="key('eo:row', $place, $eo:answers)"/>
     <xsl:variable name="labels" select="eo:labels($row)"/>
-    <xsl:sequence select="exists($labels) and empty($row/(unknown | set/unknown)) and (every $label in $labels satisfies ($label/self::is/@loc != $owner and exists(key('eo:type', $label/@loc, $eo:facts)/attr[@name = $read/@name])))"/>
+    <xsl:sequence select="if (empty($labels) or exists($row/(unknown | set/unknown))) then '' else distinct-values($labels/self::is/@loc ! string(.))"/>
+  </xsl:function>
+  <!--
+  Whether a name taken off any of these objects is found without the owner.
+  An object that lacks the name takes it from its "φ", so the search goes
+  there, one step for all the objects at a time, and never twice through
+  the same one. It fails at the owner, at an object the tables do not
+  describe, and at one that lacks the name and may still have it, such as
+  an atom.
+  -->
+  <xsl:function name="eo:apart" as="xs:boolean">
+    <xsl:param name="locs" as="xs:string*"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:param name="owner" as="xs:string"/>
+    <xsl:param name="seen" as="xs:string*"/>
+    <xsl:variable name="types" select="$locs ! key('eo:type', ., $eo:facts)[1]"/>
+    <xsl:variable name="next" as="xs:string*" select="$types[not(attr/@name = $name)] ! (if (attr/@name = 'φ') then eo:receivers(concat(@id, '.φ')) else if (@complete = 'true') then () else '')"/>
+    <xsl:sequence select="empty($locs) or (not($locs = $owner) and count($types) = count($locs) and eo:apart(distinct-values($next)[not(. = ($seen, $locs))], $name, $owner, ($seen, $locs)))"/>
   </xsl:function>
   <!-- The spelling of an attribute in a copy used by phino. -->
   <xsl:function name="eo:stub-name" as="xs:string">
