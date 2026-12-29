@@ -3,9 +3,11 @@
 ---
 # yamllint disable rule:line-length
 # The entry is `power`, whose own λ fires inside its body with another `x`.
-# The path where `n` is not positive never reads `x`, so a level that takes
-# `x` as a double would compute what EO never does. So the symbol stays a
-# copy of `power`, which computes `x` only when it reads it.
+# No level ever reads `x`, but only hands it on changed, so the last level,
+# where `n` is not positive, ends the run without it. A level that takes `x`
+# as a double would compute what EO never does, even after the test of `n`.
+# So the symbol stays a copy of `power`, which computes `x` only when it
+# reads it.
 locator: Φ.power
 number: 2
 terse: true
@@ -25,10 +27,9 @@ eo:
     [x n] > power
       if. > @
         n.gt 0
-        x.times
-          power
-            x.plus 1
-            n.plus -1
+        power
+          x.plus 1
+          n.plus -1
         1
   app.eo: |
     [] > app
@@ -91,21 +92,10 @@ protocol: |
           <bound meta="𝛿2·5">𝛿·5·2</bound>
           <minted symbol="𝜎6">𝜎4 𝜎5</minted>
         </evaluate>
-        <evaluate λ="L_number_times" by="dataize" at="𝑛·0·6">
-          <dataize at="𝑛·6·1">
-            <manufactured meta="𝛿·6·1">𝜎1</manufactured>
-          </dataize>
-          <bound meta="𝛿1·6">𝛿·6·1</bound>
-          <dataize at="𝑛·6·2">
-            <manufactured meta="𝛿·6·2">𝜎6</manufactured>
-          </dataize>
-          <bound meta="𝛿2·6">𝛿·6·2</bound>
-          <minted symbol="𝜎7">𝜎1 𝜎6</minted>
-        </evaluate>
-        <symbolized symbol="𝜎8" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
-        <joined symbol="𝜎9" on="𝛿1·2" left="𝜎7" right="𝜎8"/>
+        <symbolized symbol="𝜎7" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+        <joined symbol="𝜎8" on="𝛿1·2" left="𝜎6" right="𝜎7"/>
       </evaluate>
-      <manufactured meta="𝛿·0·1">𝜎9</manufactured>
+      <manufactured meta="𝛿·0·1">𝜎8</manufactured>
     </dataize>
     <msec>1</msec>
     <firings>1</firings>
@@ -122,7 +112,7 @@ java: |
     }
     @Override
     public Phi lambda() {
-      return new Data.ToPhi(new BytesOf(this.𝜎2()).asNumber() > 0.0d ? new BytesOf(this.𝜎1()).asNumber() * new BytesOf(this.𝜎6()).asNumber() : 1.0d);
+      return new Data.ToPhi(new BytesOf(this.𝜎8()).asNumber());
     }
     private byte[] 𝜎1;
     private byte[] 𝜎1() {
@@ -164,5 +154,15 @@ java: |
         return this.𝜎6;
       }
       return this.𝜎6 = new Dataized(new PhApplication(Phi.Φ.take("power"), new Bind("x", new PhLazy(() -> new Data.ToPhi(this.𝜎4()))), new Bind("n", new PhLazy(() -> new Data.ToPhi(this.𝜎5()))))).take();
+    }
+    private byte[] 𝜎8;
+    private byte[] 𝜎8() {
+      if (this.𝜎8 != null) {
+        return this.𝜎8;
+      }
+      if (new BytesOf(this.𝜎2()).asNumber() > 0.0d) {
+        return this.𝜎8 = this.𝜎6();
+      }
+      return this.𝜎8 = new byte[] {(byte) 0x3F, (byte) 0xF0, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00};
     }
   }

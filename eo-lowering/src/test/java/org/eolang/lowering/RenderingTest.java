@@ -72,6 +72,19 @@ final class RenderingTest {
     }
 
     @ParameterizedTest
+    @ClasspathSource(
+        value = "org/eolang/lowering/render-packs/",
+        glob = "a-stub-that-fires-inside-its-own-formation-asks-its-exit-before-it-computes-the-next-level.yaml"
+    )
+    void readsAnInputOnlyWhenTheExitLetsTheRunGoOn(final String yaml) throws Exception {
+        MatcherAssert.assertThat(
+            "a level read an input its exit skips, or lost the failure of an input it needs",
+            new RenderPack(new XtSticky(new XtYaml(yaml)), this.dir).run("Orbits"),
+            Matchers.contains("0.0", "0.0", "1.0", "1.0", "0.0", "broken", "broken")
+        );
+    }
+
+    @ParameterizedTest
     @CsvSource(
         delimiter = '|',
         value = {
