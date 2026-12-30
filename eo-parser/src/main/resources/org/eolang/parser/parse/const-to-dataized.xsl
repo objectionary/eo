@@ -108,7 +108,7 @@
             -->
             <xsl:variable name="hidden" select="if ($cname = $eo:phi) then concat('a', $eo:cactoos, @line, '-', @pos) else $cname"/>
             <xsl:attribute name="name">
-              <xsl:value-of select="eo:unique-name($hidden, ./parent::o, 0)"/>
+              <xsl:value-of select="eo:unique-name($hidden, ./parent::o, if (@name and @name != '') then 0 else 1)"/>
             </xsl:attribute>
           </xsl:if>
           <xsl:for-each select="o">
