@@ -456,15 +456,21 @@ final class Emissions {
         }
         final String lhs = inner.substring(0, phi).stripTrailing();
         final String params = inner.substring(bracket + 1, close);
-        final boolean suffixed = new Suffix(
+        final Suffix suffix = new Suffix(
             inner.substring(close + 1),
             new Span(" ".repeat(column).concat(inner), line),
             column + close + 1
-        ).present();
-        if (suffixed) {
+        );
+        if (suffix.present()) {
             throw new ParseError(
                 line, column + close + 1,
                 "inline-phi inside parentheses must be anonymous"
+            );
+        }
+        if (suffix.constant()) {
+            throw new ParseError(
+                line, column + inner.indexOf('!', close + 1),
+                "unexpected content inside a parenthesised expression"
             );
         }
         final Span sub = new Span(" ".repeat(column).concat(lhs), line);
