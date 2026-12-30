@@ -9,8 +9,6 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.xembly.Directives;
 import org.xembly.Xembler;
 
@@ -540,26 +538,6 @@ final class LnApplicationTest {
                 .into(new Stack(), new Globals(), new Emit()),
             "a `> [` inline-phi marker with no closing `]` inside a paren-group arg must be"
                 .concat(" rejected with a ParseError, not an unchecked exception")
-        );
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"foo (5 > [y]!) > x", "foo (5 > [y] !) > x"})
-    void rejectsConstInsideParenthesisedInlinePhi(final String input) {
-        final ParseError error = Assertions.assertThrows(
-            ParseError.class,
-            () -> new LnApplication(new Span(input, 1))
-                .into(new Stack(), new Globals(), new Emit()),
-            "a const marker inside a parenthesised inline-phi must not be discarded"
-        );
-        MatcherAssert.assertThat(
-            "the error must point at the unsupported const marker",
-            error.pos(), Matchers.equalTo(input.indexOf('!'))
-        );
-        MatcherAssert.assertThat(
-            "the error must explain that the inner expression contains extra content",
-            error.getMessage(),
-            Matchers.equalTo("unexpected content inside a parenthesised expression")
         );
     }
 

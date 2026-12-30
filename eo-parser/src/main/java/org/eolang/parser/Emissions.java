@@ -435,6 +435,28 @@ final class Emissions {
         return mapped;
     }
 
+    private static void checkInlinePhiSuffix(
+        final String inner, final int close, final int column, final int line
+    ) {
+        final Suffix suffix = new Suffix(
+            inner.substring(close + 1),
+            new Span(" ".repeat(column).concat(inner), line),
+            column + close + 1
+        );
+        if (suffix.present()) {
+            throw new ParseError(
+                line, column + close + 1,
+                "inline-phi inside parentheses must be anonymous"
+            );
+        }
+        if (suffix.constant()) {
+            throw new ParseError(
+                line, column + inner.indexOf('!', close + 1),
+                "unexpected content inside a parenthesised expression"
+            );
+        }
+    }
+
     private static void inlinePhi(
         final Emit emit, final String name, final String inner,
         final int phi, final int column, final int line
@@ -456,23 +478,7 @@ final class Emissions {
         }
         final String lhs = inner.substring(0, phi).stripTrailing();
         final String params = inner.substring(bracket + 1, close);
-        final Suffix suffix = new Suffix(
-            inner.substring(close + 1),
-            new Span(" ".repeat(column).concat(inner), line),
-            column + close + 1
-        );
-        if (suffix.present()) {
-            throw new ParseError(
-                line, column + close + 1,
-                "inline-phi inside parentheses must be anonymous"
-            );
-        }
-        if (suffix.constant()) {
-            throw new ParseError(
-                line, column + inner.indexOf('!', close + 1),
-                "unexpected content inside a parenthesised expression"
-            );
-        }
+        Emissions.checkInlinePhiSuffix(inner, close, column, line);
         final Span sub = new Span(" ".repeat(column).concat(lhs), line);
         final Lhs slot = new Lhs(sub);
         if (slot.stars() >= 0) {
