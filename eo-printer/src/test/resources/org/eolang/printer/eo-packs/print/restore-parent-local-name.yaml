@@ -22,6 +22,7 @@ sheets:
   - /org/eolang/parser/parse/add-default-package.xsl
   - /org/eolang/parser/parse/roll-bases.xsl
   - /org/eolang/printer/print/restore-local-names.xsl
+  - /org/eolang/printer/print/restore-parent-names.xsl
 asserts:
   - /object/o[@name='printf']/o[1][@name='ρ' and @base='∅' and @local='s']
   - /object/o[@name='printf']/o[@name='φ' and @base='ξ.s.ρ.bar']

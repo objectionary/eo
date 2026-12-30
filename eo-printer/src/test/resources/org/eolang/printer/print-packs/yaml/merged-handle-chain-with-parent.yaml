@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One handle reads another one, both through a dispatch, and the inner one
+# declares "^". Both land in the argument, the inner one with its ">>", and
+# its "^" is still "bar" (#10496).
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > bar
+    stdout > @
+      total.size
+    x.plus >> total
+      shifted.size
+    ^.x > [^] >> shifted
+
+printed: |
+  [x] > bar
+    stdout > @
+      size.
+        x.plus
+          size.
+            ^.x > [^] >>

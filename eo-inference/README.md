@@ -55,10 +55,9 @@ number. The first, `facts.xml`, has four parts:
 
 Every object is named by its locator, a path from `Φ` down: `φ` is the `@`,
 `ρ` is `^`, and `α0`, `α1` are the first and the second argument of a call.
-The `^` of a named formation is the formation around it, or `Φ` at the top.
-A formation with no name, written as an argument, takes as its `^` the object
-it goes into, an atom too, and one that goes into no object has a `^` nobody
-fills.
+The `^` of a formation is the formation around it, or `Φ` at the top, also
+when a call hands the formation to another object or to an atom. Only a
+formation with a name, `> name` or `>>`, may declare `^`.
 
 The second, `answers.xml`, is what the engine (`Walk`) works out from
 `facts.xml` alone. For every place it has the sets of objects the copies of
@@ -128,9 +127,9 @@ what that `@` gives, as anywhere else. When the copies a row names reduce to
 something else, a `<reduced>` next to the names says what:
 
 ```xml
-<o loc="Φ.app.φ.α0.ρ" copies="1">
-  <is loc="Φ.foo"/>
-  <reduced copies="1">
+<o loc="Φ.app.a🌵3-4.ρ" copies="2">
+  <is loc="Φ.app"/>
+  <reduced copies="2">
     <is loc="Φ.number"/>
   </reduced>
 </o>

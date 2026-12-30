@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A handle read once through a dispatch, whose formation names its parent
+# "me". The merged formation keeps the ">>", as it does with a bare "^", since
+# the parser refuses "[^me]" without a name (#10496).
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > bar
+    stdout > @
+      shifted.size
+    me.x > [^me] >> shifted
+
+printed: |
+  [x] > bar
+    stdout > @
+      size.
+        me.x > [^me] >>

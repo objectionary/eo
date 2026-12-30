@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# A formation written as an argument needs a name to declare `^`, here the
+# `>>`. The parser moves a formation with such a name out of the call and into
+# the formation around the call, here `yes`. So its `ρ` holds `yes` and is
+# planted as `yes`, like the `ρ` of any other helper, and nothing of the call
+# is in the way to it. `app` hands the `if` of `yes` two numbers, so the
+# engine says that `left` and `right` hold numbers.
+eo:
+  yes.eo: |
+    [] > yes
+      choice > @
+        [^ left right] >>
+          left > @
+  choice.eo: |
+    [fork] > choice
+      fork > if
+  app.eo: |
+    [] > app
+      yes.if 1 2 > used
+xmir:
+  - "//o[@name='e2' and @base='.a🌵3-4']/o[1][@base='Φ.yes' and not(@as)]"

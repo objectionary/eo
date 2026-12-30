@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A named ">>" handle over a formation that declares its parent "^", read
+# once through a dispatch, so "merge-monikers" folds it onto that single
+# reference and its readable name is gone. The ">>" stays: a formation that
+# declares "^" must have a name, or the parser refuses it (#10496).
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  +package foo
+
+  [] > bar
+    Q.stdout > @
+      as-bytes.
+        42.plus 1 > [^] >> shifted
+
+printed: |
+  +package foo
+
+  [] > bar
+    stdout > @
+      as-bytes.
+        42.plus 1 > [^] >>

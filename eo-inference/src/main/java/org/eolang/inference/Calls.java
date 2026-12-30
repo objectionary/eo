@@ -29,10 +29,7 @@ import java.util.Set;
  * voids, once the call fills the last of its empty voids; a call that
  * leaves some empty makes a plain copy, and a later call fills the rest.
  * Every argument of an atom is dataized, and a void its atom calls back gets
- * its copies made. A
- * formation with no name of its own, written as an argument, gets the copy
- * the call makes as its {@code ^}, an atom's copy too: that is the object
- * it goes into, and nothing else is.</p>
+ * its copies made.</p>
  *
  * <p>For each head the call also notes where each argument lands: the
  * void of a copy made in EO code, or no void.</p>
@@ -264,7 +261,6 @@ final class Calls {
                 this.rows(head, value, voids, call.sets())
             );
             this.state.enclose(copy, call.ctx());
-            this.applied(copy, call);
             this.bind(copy, voids, call);
             this.state.remember(copy);
             if (!narrowed) {
@@ -272,25 +268,6 @@ final class Calls {
             }
         }
         return out;
-    }
-
-    private void applied(final int copy, final Call call) {
-        final List<String> args = this.world.args(call.site().place());
-        for (int arg = 0; arg < call.raw().size(); ++arg) {
-            for (final int val : call.raw().get(arg)) {
-                final int inside = this.world.bare(val);
-                final Value value = this.world.value(inside);
-                if (Calls.handed(value, args.get(arg))
-                    && this.world.form(value.form()).applied()) {
-                    this.state.gather(inside, "ρ", copy);
-                }
-            }
-        }
-    }
-
-    private static boolean handed(final Value value, final String arg) {
-        return value.kind() == 'O' && value.form().equals(arg)
-            && (value.bound() & Formation.RHO) != 0;
     }
 
     private void bind(final int copy, final List<String> voids, final Call call) {

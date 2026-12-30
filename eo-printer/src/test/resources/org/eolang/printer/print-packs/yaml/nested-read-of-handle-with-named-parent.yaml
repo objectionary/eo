@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The handle names its parent "me" and is read once, from a nested formation.
+# Written there, its "me" is "baz", so "x" of "bar" is one "^" further away.
+# Printed as "me.x" it would be a missing attribute of "baz" (#10496).
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > bar
+    [y] > baz
+      stdout ^.shifted > @
+    me.x > [^me] >> shifted
+
+printed: |
+  [x] > bar
+    [y] > baz
+      stdout > @
+        me.^.x > [^me] >>

@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A handle read once through a dispatch, whose formation declares "^" on a
+# line of its own. The "^" moves to the head and the ">>" stays next to it
+# (#10496).
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > bar
+    stdout > @
+      shifted.size
+    [] >> shifted
+      ? > ^
+      ? > y
+      ^.x > size
+
+printed: |
+  [x] > bar
+    stdout > @
+      size.
+        [^ y] >>
+          ^.x > size

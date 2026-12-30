@@ -727,11 +727,12 @@
   canonical and lint-clean (#8655). A const handle (`42 &gt;&gt;!`) keeps its
   name even with no readable one: the cactus name is what the `&gt;&gt;!` marker
   is printed from, and that marker means dataize-once rather than a way to refer
-  to the object.
+  to the object. A formation that declares its parent "^" keeps its name too,
+  since the parser refuses such a formation without one (#10496).
   -->
   <xsl:function name="eo:spent-name" as="xs:boolean">
     <xsl:param name="attr" as="attribute()"/>
-    <xsl:sequence select="name($attr) = 'name' and starts-with($attr, $eo:cactus-name) and empty($attr/../@local) and empty($attr/../@const)"/>
+    <xsl:sequence select="name($attr) = 'name' and starts-with($attr, $eo:cactus-name) and empty($attr/../@local) and empty($attr/../@const) and empty($attr/../o[@name = $eo:rho and eo:void(.)])"/>
   </xsl:function>
   <!--
   Host an applied formation handle (see `eo:applied-handle`): emit the inlined

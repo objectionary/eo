@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The formation app hands to the atom run has an automatic name, so its ^ is
+# app, where it is written, and never the copy of run the call makes. The size
+# of app is a string, so the ^.size the atom dataizes is a string, though run
+# itself gives a number.
+sources:
+  jobs.eo: |
+    [] > jobs
+      [] > run /Q.number
+        ? > job
+  app.eo: |
+    [] > app
+      "big" > size
+      jobs.run > @
+        [^] >>
+          ^.size > @
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+answers:
+  - /answers/o[@loc='Φ.app.φ.α0' and @lands='v🌵job']
+  - /answers/o[@loc='Φ.app.a🌵4-4.ρ' and count(is)=1]/is[@loc='Φ.app']
+  - /answers[not(o[@loc='Φ.app.a🌵4-4.ρ']/is[@loc='Φ.jobs.run'])]
+  - /answers/o[@loc='Φ.app.a🌵4-4.φ' and count(*)=1]/is[@loc='Φ.string']
+  - /answers/o[@loc='Φ.app.φ' and count(*)=1]/is[@loc='Φ.number']

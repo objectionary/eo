@@ -344,16 +344,22 @@
               wrapper also carries whether the value is a formation, so its
               children are counted one level deeper, the way any nested
               formation is (see `eo:dropped-base`).
+
+              A formation folded into a nested formation leaves its `@local`
+              behind. Its only reader was the reference it replaces, and the
+              next print would drop the handle anyway, since it would find it
+              read once and right where it is written (#10496).
               -->
+              <xsl:variable name="drop" as="xs:integer" select="eo:host-drop($target, .)"/>
               <xsl:variable name="folded" as="element()">
                 <o>
-                  <xsl:apply-templates select="$value/@*[$keep-name or (name() != 'name' and name() != 'local')]"/>
+                  <xsl:apply-templates select="$value/@*[($keep-name and ($drop = 0 or name() != 'local')) or (name() != 'name' and name() != 'local')]"/>
                   <xsl:apply-templates select="$value/node()"/>
                 </o>
               </xsl:variable>
               <xsl:variable name="rebased" as="element()">
                 <xsl:apply-templates select="$folded" mode="dropped">
-                  <xsl:with-param name="drop" select="eo:host-drop($target, .)" tunnel="yes"/>
+                  <xsl:with-param name="drop" select="$drop" tunnel="yes"/>
                 </xsl:apply-templates>
               </xsl:variable>
               <xsl:copy-of select="$rebased/@*"/>

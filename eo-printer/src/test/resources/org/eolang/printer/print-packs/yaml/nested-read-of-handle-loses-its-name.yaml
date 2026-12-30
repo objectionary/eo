@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A handle read once, from a nested formation, is written where it is read and
+# its name goes away in the same print. With the name kept, the next print
+# would drop it and the text would change again (#10496).
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > bar
+    [y] > baz
+      stdout ^.shifted > @
+    z.plus 1 > [z] >> shifted
+
+printed: |
+  [x] > bar
+    [y] > baz
+      stdout > @
+        z.plus 1 > [z] >>

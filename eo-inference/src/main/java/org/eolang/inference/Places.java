@@ -10,15 +10,14 @@ import java.util.BitSet;
  * The answer at a place in a copy ({@code evaluate()}).
  *
  * <p>A formation written at the place is a fresh copy born there, with no
- * {@code ρ}: the {@code ^} it declares stays empty until it is read off a
- * holder, a call puts it into a void, or Java fills it, and one that
- * declares no {@code ^} has none, so the copy around never becomes its
- * {@code ρ} (#9785, #9655). A chain starts
- * from a datum, T, {@code Φ}, or the copy of the formation it names, found
- * by walking up the {@code ρ} rows from the copy around. A read reads its
- * name off every value of what it reads it off, and uses each of them, as
- * code reading from outside does (3.3), unless it is the copy's own code. A
- * call then applies what the place gives to its arguments.</p>
+ * {@code ρ}: it has no name, and only a formation with a name may declare
+ * {@code ^} (#10496). One with a name is an attribute, and a read off its
+ * holder makes its copy ({@link Reads}). A chain starts from a datum, T,
+ * {@code Φ}, or the copy of the formation it names, found by walking up the
+ * {@code ρ} rows from the copy around. A read reads its name off every value
+ * of what it reads it off, and uses each of them, as code reading from
+ * outside does (3.3), unless it is the copy's own code. A call then applies
+ * what the place gives to its arguments.</p>
  *
  * @since 0.76.0
  */

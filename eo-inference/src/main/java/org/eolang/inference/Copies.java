@@ -27,8 +27,7 @@ import java.util.Map;
  * type in turn, and a void the brackets leave out stays empty. A type with
  * no brackets leaves the voids to the EO code that fills them
  * ({@link Fillings}): each void holds what the calls put there, a formation
- * as a copy born inside the copy Java made, with that copy as its {@code ρ}
- * when the formation has no name of its own, a literal as the shared copy
+ * as a copy born inside the copy Java made, a literal as the shared copy
  * of its kind, and the unknown only Java fills for a call on a formation
  * outside the canon and for anything only the walk could answer, since no
  * walk answer may enter a copy that serves every caller ({@link Fillings},
@@ -149,11 +148,7 @@ final class Copies {
     /**
      * A copy with nothing in its voids, and its {@code ρ} only if given:
      * none, Java's own, or a value, which it keeps only when its formation
-     * declares {@code ^}. A formation with no name of its own that declares
-     * {@code ^} takes as its {@code ^} the object it goes into and nothing
-     * else, so unless Java makes it, its copy has that {@code ^} bound and
-     * empty whatever is given, and the call that puts it into a void fills
-     * it (#9655).
+     * declares {@code ^}.
      *
      * @param form The formation
      * @param born Where it is born, with its tag
@@ -164,8 +159,6 @@ final class Copies {
         final int made;
         if (rho == Values.JAVA) {
             made = this.java(new Annotation(form));
-        } else if (this.world.form(form).applied()) {
-            made = this.copy(new Value(form, born, Formation.RHO), Map.of());
         } else if (rho == Copies.NO_RHO) {
             made = this.copy(new Value(form, born, 0L), Map.of());
         } else {
@@ -429,9 +422,8 @@ final class Copies {
     }
 
     private int formed(final String form, final int holder) {
-        final Formation shape = this.world.form(form);
         final int rho;
-        if ("Φ".equals(shape.parent())) {
+        if ("Φ".equals(this.world.form(form).parent())) {
             rho = Values.ROOT;
         } else {
             rho = Copies.NO_RHO;
@@ -439,9 +431,6 @@ final class Copies {
         final int made = this.fresh(
             form, new Site(String.format("in:%s", this.world.full(holder)), ""), rho
         );
-        if (shape.applied()) {
-            this.state.gather(made, "ρ", holder);
-        }
         this.state.remember(made);
         return made;
     }

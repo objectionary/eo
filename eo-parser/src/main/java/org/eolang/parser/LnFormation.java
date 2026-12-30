@@ -14,7 +14,8 @@ import java.util.List;
  * void child (R-3.4.1). The standalone {@code @} parameter maps to
  * {@code φ} in XMIR (R-3.4.2 / R-9.3). The standalone {@code ^} maps to
  * {@code ρ} and declares the formation's parent, and may stand in any
- * position among the parameters (R-3.4.3 / R-3.4.11). No leading/trailing
+ * position among the parameters (R-3.4.3 / R-3.4.11), but only if the
+ * line carries a name suffix (R-3.4.14). No leading/trailing
  * space inside the brackets (R-3.4.4); exactly one space between parameter names
  * (R-3.4.5). The line may carry an optional name suffix per §3.10,
  * including the atom-signature form {@code > name /sig}. The shorthand
@@ -139,6 +140,9 @@ final class LnFormation implements Line {
         }
         int column = this.span.indent() + 1;
         for (final String param : params) {
+            if (!suffix.present()) {
+                emit.orphan(param, this.span.line(), column);
+            }
             emit.voidParam(
                 new VoidName(param).asString(), new VoidHandle(param).asString(),
                 this.span.line(), column

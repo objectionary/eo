@@ -301,7 +301,7 @@ final class PruningTest {
             Collections.singletonList(
                 PruningTest.dealphaed(
                     temp.resolve("yes.xmir"),
-                    String.format("[] > yes%n  bool > @%n    left > [^pick left right]%n"),
+                    String.format("[] > yes%n  bool > @%n    left > [left right]%n"),
                     Collections.singletonMap("Φ.yes.φ.α0", "v🌵fork")
                 )
             )

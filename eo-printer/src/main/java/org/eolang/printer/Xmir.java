@@ -72,6 +72,7 @@ public final class Xmir implements XML {
                     new StClasspath("/org/eolang/printer/print/merge-monikers.xsl"),
                     new StClasspath("/org/eolang/printer/print/renest-pipe-monikers.xsl"),
                     new StClasspath("/org/eolang/printer/print/restore-aliases.xsl"),
+                    new StClasspath("/org/eolang/printer/print/restore-parent-names.xsl"),
                     new StClasspath("/org/eolang/printer/print/to-eo-tree.xsl")
                 )
             )

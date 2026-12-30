@@ -29,7 +29,8 @@ import java.util.List;
  * <li>Params inside the brackets become void children of the
  * formation, emitted before the φ slot.</li>
  * <li>The right-hand suffix names the formation (or auto-names with
- * {@code >>}).</li>
+ * {@code >>}). Without one the formation is anonymous, and then the
+ * parent {@code ^} may not be among its params (R-3.4.14).</li>
  * </ul>
  *
  * <p>Outer kind: {@link Kind#ONLY_PHI}. Openness depends on
@@ -163,7 +164,7 @@ final class LnOnlyPhi implements Line {
             this.span.line(), this.span.indent()
         );
         new Marked(emit, suffix).apply();
-        this.emitVoids(emit, params, origin);
+        this.emitVoids(emit, suffix, params, origin);
         this.emitPhi(emit, tokens);
     }
 
@@ -191,9 +192,14 @@ final class LnOnlyPhi implements Line {
         return idx;
     }
 
-    private void emitVoids(final Emit emit, final List<String> params, final int origin) {
+    private void emitVoids(
+        final Emit emit, final Suffix suffix, final List<String> params, final int origin
+    ) {
         int column = this.span.indent() + origin;
         for (final String param : params) {
+            if (!suffix.present()) {
+                emit.orphan(param, this.span.line(), column);
+            }
             emit.voidParam(
                 new VoidName(param).asString(), new VoidHandle(param).asString(),
                 this.span.line(), column

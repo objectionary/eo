@@ -2,16 +2,16 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# The formation with no name that app hands to foo declares ^ and goes into
-# x of the copy of foo the call makes, so that copy is its ^. The ^ row names
-# foo, the formation of that copy, and says that foo reduces to a number,
-# since the @ of foo is the y read off the formation, 5. The @ of foo and of
-# app are numbers.
+# app has nothing of its own but its @ and a formation with an automatic
+# name, so it is a decorator. That formation declares ^ and is read off the
+# copy of app around it, so the ^ row names app, the formation of that copy,
+# and says that app reduces to a number, since the @ of foo is the y read off
+# the formation, 5. The @ of foo and of app are numbers.
 sources:
   app.eo: |
     [] > app
       foo > @
-        [^]
+        [^] >>
           5 > y
   foo.eo: |
     [x] > foo
@@ -23,8 +23,8 @@ sources:
   string.eo: |
     [@] > string
 answers:
-  - /answers/o[@loc='Φ.app.φ.α0' and @lands='v🌵x']
-  - /answers/o[@loc='Φ.app.φ.α0.ρ' and @copies='1' and count(is)=1]/is[@loc='Φ.foo']
-  - /answers/o[@loc='Φ.app.φ.α0.ρ' and count(reduced/*)=1]/reduced/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.app.φ.α0' and @lands='v🌵x']/is[@loc='Φ.app.a🌵3-4']
+  - /answers/o[@loc='Φ.app.a🌵3-4.ρ' and count(is)=1]/is[@loc='Φ.app']
+  - /answers/o[@loc='Φ.app.a🌵3-4.ρ' and count(reduced/*)=1]/reduced/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.foo.φ']/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.app.φ']/is[@loc='Φ.number']
