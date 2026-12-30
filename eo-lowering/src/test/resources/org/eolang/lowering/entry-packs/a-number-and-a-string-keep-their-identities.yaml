@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# A number and a string share bytes but may answer differently.
+eo:
+  gap.eo: |
+    [a b] > gap
+      a.plus b > @
+  app.eo: |
+    [] > app
+      gap 1 2 > first
+      gap 3 "four" > second
+xmir:
+  - "/object/o[@name='l🌵'][not(o[starts-with(@name, 'e')])]"

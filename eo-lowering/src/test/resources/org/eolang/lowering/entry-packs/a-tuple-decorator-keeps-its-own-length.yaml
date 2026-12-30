@@ -1,14 +1,8 @@
 # SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 ---
-# `app` hands `first` a tuple for `t` once and, twice, a string that in this
-# program decorates a tuple. Every object bound to `t` decorates a tuple, so
-# the least object of `t` is `tuple`, which every object bound to `t` can be
-# seen as. The planting takes that least object before the carrier the most
-# copies bind, a string, since a string atom would be wrong for the copy that
-# binds a tuple. The engine of `eo:infer` takes `string` as one of the canon,
-# whose only void is `φ`, and binds it to bytes in every copy, so no program
-# can make a string decorate a tuple. The tables are written by hand.
+# The synthetic tables let a string decorate a tuple. The least object
+# cannot establish which length the receiver supplies.
 eo:
   first.eo: |
     [t] > first
@@ -83,13 +77,4 @@ answers: |
     </o>
   </answers>
 xmir:
-  - "//o[@as='v🌵t' and @base='Φ.tuple']/o[@as='v🌵count' and @base='Φ.number']\
-    /o[@as='φ']/o[@as='φ']/o[@name='λ' and text()='𝜎1']"
-  - "//o[@as='v🌵t' and @base='Φ.tuple']/o[@as='v🌵last']\
-    /o[@name='λ' and text()='𝜎2']"
-  - "//o[@as='v🌵t' and @base='Φ.tuple']/o[@as='v🌵prior']\
-    /o[@name='λ' and text()='𝜎3']"
-voids:
-  - "𝜎1\t1\tv🌵t.length\tnumber"
-  - "𝜎2\t1\tv🌵t.head\tobject"
-  - "𝜎3\t1\tv🌵t.tail\ttuple"
+  - "/object/o[@name='l🌵'][not(.//o[@as='v🌵t' and @base='Φ.tuple'])]"

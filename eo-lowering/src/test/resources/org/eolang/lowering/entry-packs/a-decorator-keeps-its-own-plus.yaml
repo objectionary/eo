@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  five.eo: |
+    [] > five
+      5 > @
+      [^ b] > plus
+        100 > @
+  foo.eo: |
+    [x] > foo
+      x.plus 1 > @
+  forward.eo: |
+    [y] > forward
+      foo y > @
+  app.eo: |
+    [] > app
+      foo 7 > first
+      foo five > second
+      forward 5 > third
+      forward five > fourth
+xmir:
+  - "/*[not(//o[(@as='v🌵x' or @as='v🌵y') and @base='Φ.number'])]"

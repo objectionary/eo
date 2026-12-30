@@ -310,6 +310,7 @@
           <!-- The time per entry and the limits per Phino run, set in the properties above. -->
           <lower.budget>${eo.lower.budget}</lower.budget>
           <lower.memory>${eo.lower.memory}</lower.memory>
+          <lower.never>Φ\.string\.(last-index-of|scanf\.fold-digits)(\..*)?</lower.never>
           <lower.steps>${eo.lower.steps}</lower.steps>
           <!-- Every object listed here must lower to a Java atom; the build fails otherwise. -->
           <lower.mandatory>
@@ -320,7 +321,6 @@
             <object>number.as-decimal</object>
             <object>number.cosine</object>
             <object>number.degrees</object>
-            <object>number.eq</object>
             <object>number.exp</object>
             <object>number.floor</object>
             <object>number.gte</object>
@@ -331,25 +331,18 @@
             <object>number.lt</object>
             <object>number.lte</object>
             <object>number.minus</object>
-            <object>number.mod</object>
             <object>number.neg</object>
-            <object>number.power</object>
             <object>number.radians</object>
             <object>number.random</object>
             <object>number.sine</object>
             <object>number.sqrt</object>
-            <object>string.as-ascii</object>
             <object>string.contains</object>
             <object>string.ends-with</object>
             <object>string.english</object>
             <object>string.index-of</object>
-            <object>string.last-index-of</object>
-            <object>string.length</object>
             <object>string.nsplit</object>
             <object>string.printf</object>
             <object>string.regex</object>
-            <object>string.split</object>
-            <object>string.starts-with</object>
             <object>string.truncated</object>
             <object>string.turkish</object>
             <object>tuple.front</object>
@@ -362,6 +355,10 @@
             <object>number.as-i64</object>
             <object>number.as-scientific</object>
             <object>number.as-u64</object>
+            <object>number.eq</object>
+            <object>number.mod</object>
+            <object>number.power</object>
+            <object>string.as-ascii</object>
             <object>string.as-number</object>
             <object>string.at</object>
             <object>string.chained</object>
@@ -372,6 +369,8 @@
             <object>string.is-ascii</object>
             <object>string.is-digit</object>
             <object>string.joined</object>
+            <object>string.last-index-of</object>
+            <object>string.length</object>
             <object>string.lower</object>
             <object>string.padded-left</object>
             <object>string.padded-right</object>
@@ -381,6 +380,8 @@
             <object>string.replaced</object>
             <object>string.scanf</object>
             <object>string.slice</object>
+            <object>string.split</object>
+            <object>string.starts-with</object>
             <object>string.trimmed</object>
             <object>string.trimmed-left</object>
             <object>string.trimmed-right</object>

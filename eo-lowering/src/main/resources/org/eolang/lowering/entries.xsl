@@ -34,16 +34,10 @@
   nowhere here. The "holds" of the void in "facts.xml" is the annotation of
   the source, true of every caller there will ever be, and it answers first.
   Otherwise the row of the place of the void in "answers.xml" says what the
-  copies of the formation hold there, and it answers when, with the
-  terminations and the unknowns left out, it names one
-  object and nothing else. When it names more, and the least object of the
-  row, the one every object bound there decorates, is bytes, a string, a
-  number or a tuple, the void holds that object. Otherwise, the void is
-  assumed to hold the carrier the most copies bind there, if one of them
-  does, and nothing
-  when no carrier is named or two of them tie. EO has no types, so a few
-  copies may bind another object there, and the atom may be wrong for them;
-  that is left to the EO code that binds them. A declared "ρ" holds the formation it is written
+  copies of the formation hold there. Only an exact answer identifies
+  the receiver. A decorator may override an attribute of the least object,
+  even if every other copy binds that least object directly.
+  A declared "ρ" holds the formation it is written
   in, the "rho" of the void in "facts.xml", which comes from the locators
   alone and is there even where no copy of the formation counts; its row
   names the same formation. The "ρ" of a formation written as an argument,
@@ -213,43 +207,14 @@
     <xsl:sequence select="not(matches($path, '\.α[0-9]+(\.|$)'))"/>
   </xsl:function>
   <!--
-  What the named void of the formation with this locator holds, declared,
-  the formation a declared "ρ" is written in, the one object the answers
-  name, the least object of the void when it is "bytes", "string", "number"
-  or "tuple", since every object bound there can be seen as that object, or
-  the carrier the most copies bind there, with the trailing "?" of a maybe-⊥
-  annotation dropped, or an empty string where the tables say nothing.
+  The annotation without a trailing "?", the enclosing formation of a
+  declared "ρ", or the exact object inferred for an unannotated void.
   -->
   <xsl:function name="eo:holds" as="xs:string">
     <xsl:param name="loc" as="xs:string"/>
     <xsl:param name="name" as="xs:string"/>
     <xsl:variable name="void" as="element(attr)?" select="key('eo:type', $loc, $eo:facts)[1]/attr[@name = $name][@void = 'true'][1]"/>
-    <xsl:variable name="row" as="element()*" select="key('eo:row', concat($loc, '.', $name), $eo:answers)"/>
-    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else (eo:one(eo:labels($row)), $row/least/@loc[. = ('Φ.bytes', 'Φ.string', 'Φ.number', 'Φ.tuple')], eo:most($row)))[1]), '\?$', '')"/>
-  </xsl:function>
-  <!--
-  The object of the carrier the most copies bind at the place of this row,
-  or nothing when no carrier is named there, or two carriers are bound by
-  as many copies. A label right under the row is said by every copy, and
-  one inside a "set" by the copies of that set.
-  -->
-  <xsl:function name="eo:most" as="xs:string?">
-    <xsl:param name="row" as="element()*"/>
-    <xsl:variable name="named" as="xs:string*" select="eo:labels($row)/self::is/@loc ! string(.)"/>
-    <xsl:variable name="carriers" as="xs:string*" select="distinct-values($named ! eo:carrier(.))[. != '']"/>
-    <xsl:variable name="copies" as="xs:double*" select="for $carrier in $carriers return sum(($row[./is[eo:carrier(@loc) = $carrier]]/@copies, $row/set[./is[eo:carrier(@loc) = $carrier]]/@copies))"/>
-    <xsl:variable name="top" as="xs:integer*" select="if (exists($copies)) then index-of($copies, max($copies)) else ()"/>
-    <xsl:sequence select="if (count($top) = 1) then $named[eo:carrier(.) = $carriers[$top]][1] else ()"/>
-  </xsl:function>
-  <!--
-  The object these labels name, when they name one object and nothing
-  else, neither another object, nor a datum, nor a place the engine cannot
-  tell.
-  -->
-  <xsl:function name="eo:one" as="xs:string?">
-    <xsl:param name="labels" as="element()*"/>
-    <xsl:variable name="kinds" as="xs:string*" select="distinct-values($labels ! (if (self::is) then string(@loc) else local-name()))"/>
-    <xsl:sequence select="if (count($kinds) = 1 and exists($labels/self::is)) then $kinds else ()"/>
+    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else eo:exact(concat($loc, '.', $name)))[1]), '\?$', '')"/>
   </xsl:function>
   <!--
   The carrier of what a void holds: one of the five kinds of data the
