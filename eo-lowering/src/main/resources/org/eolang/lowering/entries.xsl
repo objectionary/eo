@@ -171,13 +171,11 @@
     <xsl:sequence select="if (eo:path($o) = ('Φ.true', 'Φ.false')) then 'canonical' else if (exists($o/o[@name = 'λ'])) then 'atom' else if (empty($o/o[@name = 'φ'][not(@base = '∅')])) then 'bodiless' else if (not(eo:walkable(eo:path($o)))) then 'placed' else if (empty(eo:direct($o)) and (some $v in eo:voids($o) satisfies not(eo:plantable(eo:holds(string($o/@loc), string($v/@name)), string($v/@name)) or exists(eo:callable($v)) or exists(eo:members($v)) or eo:unused-argument($v) or ($v/@name = 'ρ' and exists(eo:unused($o))) or exists(eo:partial($v)) or exists(eo:fallback($v))))) then 'opaque' else ''"/>
   </xsl:function>
   <!--
-  The voids of a formation that its entry fills. The "ρ" of a formation
-  written as an argument is left out, but the parser refuses such a
-  formation since #10496, so for every legal source these are all its voids.
+  The voids of a formation that its entry fills.
   -->
   <xsl:function name="eo:voids" as="element(o)*">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:sequence select="$o/o[@base = '∅'][not(@name = 'ρ' and exists($o/parent::o/@base))]"/>
+    <xsl:sequence select="$o/o[@base = '∅']"/>
   </xsl:function>
   <!--
   The path the calculus walks to reach an object, one step per ancestor: the
