@@ -46,7 +46,8 @@ import java.util.List;
  * parentheses cannot turn a closed φ into an open one: {@code (foo x) >
  * [y] > bar} accepts no body, exactly as {@code foo x > [y] > bar} does
  * not. A chain after the group reopens it, since the φ is then the last
- * link and not the group.
+ * link and not the group. The identity object {@code I} is closed the same
+ * way, since it takes no arguments (R-3.16.1).
  * An only-phi argument may not carry a name suffix (the
  * formation binds only φ); the {@link Stack} flags such arguments and
  * the close-time check in {@link Eo} rejects a name on them.</p>
@@ -178,6 +179,7 @@ final class LnOnlyPhi implements Line {
             level.consumeTarget();
         }
         if (stars >= 0) {
+            lhs.callee().check();
             level.compact(stars);
             level.markStar();
         }

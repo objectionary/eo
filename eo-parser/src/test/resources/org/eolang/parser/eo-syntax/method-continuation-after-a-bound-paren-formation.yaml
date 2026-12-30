@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A bound formation in parentheses is closed for deeper lines (R-3.10.10a), but
+# a method on the next line may still wrap it and take the argument.
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - //o[@name='foo']/o[@as='α0' and @base='.plus' and count(o)=2]
+  - //o[@base='.plus']/o[@as='v🌵a' and not(@base) and count(o)=2 and o[@name='v🌵x'] and o[@name='φ']]
+  - //o[@base='.plus']/o[@base='Φ.number' and @line='5']
+input: |
+  [] > app
+    bar > foo
+      (5 > [x]):a
+      .plus
+        1

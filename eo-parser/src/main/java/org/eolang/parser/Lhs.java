@@ -96,7 +96,12 @@ final class Lhs {
                 "only-phi formation body cannot be a reversed dispatch with horizontal arguments"
             );
         }
-        return empty && (chained || !head.group());
+        return empty && (chained || !head.group() && !head.identity());
+    }
+
+    Callee callee() {
+        final Tokens tokens = new Tokens(this.span.body(), this.span);
+        return new Callee(tokens.readValue(), tokens.readChain(), this.span.line());
     }
 
     boolean reversed() {

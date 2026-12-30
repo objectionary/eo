@@ -18,7 +18,9 @@ import java.util.List;
  *
  * <ul>
  * <li>{@link Kind#HEAD} — head only, no chain, no args. Open for
- * deeper-indent children (promotes to {@code VAPPLICATION}).</li>
+ * deeper-indent children (promotes to {@code VAPPLICATION}), unless it
+ * is a formation in parentheses, which takes no arguments
+ * ({@link Callee}).</li>
  * <li>{@link Kind#HMETHOD} — head with {@code .method} chain, 0
  * horizontal args. Open for deeper-indent children.</li>
  * <li>{@link Kind#HAPPLICATION} — head (with or without chain) plus one
@@ -79,7 +81,7 @@ final class LnApplication implements Line {
         final Openness openness;
         if (kind == Kind.HAPPLICATION) {
             openness = Openness.HCOMPLETED;
-        } else if (kind == Kind.IDENTITY_OBJECT) {
+        } else if (new Callee(head, chain, this.span.line()).closed()) {
             openness = Openness.VCOMPLETED;
         } else {
             openness = Openness.OPEN;
@@ -170,14 +172,8 @@ final class LnApplication implements Line {
                 "redundant parentheses around a top-level expression — drop the outer `(` and `)`"
             );
         }
-        if (!args.isEmpty() && head.opensFormationBody()) {
-            final String reason;
-            if (head.identity()) {
-                reason = Emissions.NO_IDENTITY_ARGS;
-            } else {
-                reason = "horizontal formation not allowed as argument";
-            }
-            throw new ParseError(this.span.line(), head.pos(), reason);
+        if (!args.isEmpty()) {
+            new Callee(head, chain, this.span.line()).check();
         }
     }
 

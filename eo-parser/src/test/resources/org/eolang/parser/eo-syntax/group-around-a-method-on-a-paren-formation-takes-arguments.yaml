@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The group that heads the line holds a method called on a formation, so its
+# arguments go to the method (R-3.10.10a).
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - //o[@name='foo' and @base='.bar' and count(o)=2]/o[@as='α0' and @base='Φ.number']
+  - //o[@name='foo']/o[not(@base) and count(o)=2 and o[@name='v🌵x'] and o[@name='φ']]
+input: |
+  [] > app
+    ((5 > [x]).bar) 1 > foo
