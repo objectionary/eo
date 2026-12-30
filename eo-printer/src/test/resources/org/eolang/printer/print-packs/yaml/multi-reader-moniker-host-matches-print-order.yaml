@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+penalties:
+  INDENT: 2
+  BRACKET: 19
+  EXCESS: 3
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [x] > app
+    foo h.a > abc
+    bar h.b >> g
+    foo g.c > @
+    foo g.d > zed
+    foo x.w >> h
+printed: |
+  [x] > app
+    foo > @
+      c.
+        bar >> g
+          b.
+            foo x.w >> h
+    foo h.a > abc
+    foo g.d > zed
