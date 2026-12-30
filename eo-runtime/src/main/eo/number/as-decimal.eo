@@ -74,13 +74,11 @@
                     10000000000.plus
                       num.abs.floor.minus
                         times.
-                          guess.plus >> top
+                          plus. >> top
+                            floor. (num.abs.floor.div 10000000000) >> guess
                             if.
                               lt.
-                                num.abs.floor.minus >> slack
-                                  times.
-                                    floor. (num.abs.floor.div 10000000000) >> guess
-                                    10000000000
+                                num.abs.floor.minus (guess.times 10000000000) >> slack
                                 0
                               -1
                               if. (slack.gte 10000000000) 1 0

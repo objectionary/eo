@@ -192,20 +192,19 @@
               left.foot.times right.top
             left.foot.times right.foot
           plus.
-            xh.times
+            times.
+              number >> xh
+                x.slice 0 8
               number
                 y.slice 8 8
             times.
               number
                 x.slice 8 8
-              yh
-        minus.
-          plus. >> hi
-            times. >> product
-              number >> xh
-                x.slice 0 8
               number >> yh
                 y.slice 0 8
+        minus.
+          plus. >> hi
+            xh.times yh >> product
             slip
           product
     [a] >> halved

@@ -83,7 +83,13 @@
         neg.
           if. >> picked
             eq.
-              quarters.minus >> steps
+              minus. >> steps
+                floor. >> quarters
+                  plus.
+                    div.
+                      arg.abs >> magnitude
+                      pi.div 2 >> quarter
+                    0.5
                 times. (quarters.div 4).floor 4
               0
             sined
@@ -102,22 +108,19 @@
                               minus.
                                 minus.
                                   magnitude.minus
-                                    quarters.times >> product
-                                      pi.div 2 >> quarter
+                                    quarters.times quarter >> product
                                   fine
                                 plus.
-                                  slip.minus
-                                    fine.minus
-                                      minus. >> bend
-                                        plus. >> fine
-                                          plus. >> slip
-                                            plus.
-                                              ((top.times 1.5707963407039642).minus product).plus
-                                                top.times -1.3909067675399456e-8
-                                              foot.times 1.5707963407039642
-                                            foot.times -1.3909067675399456e-8
-                                          tail
-                                        slip
+                                  minus.
+                                    plus. >> slip
+                                      plus.
+                                        ((top.times 1.5707963407039642).minus product).plus
+                                          top.times -1.3909067675399456e-8
+                                        foot.times 1.5707963407039642
+                                      foot.times -1.3909067675399456e-8
+                                    minus.
+                                      slip.plus tail >> fine
+                                      fine.minus slip >> bend
                                   minus.
                                     quarters.times 6.123233995736766e-17 >> tail
                                     bend
@@ -134,14 +137,7 @@
                                         tail
                                       top.times 6.368317178484799e-25
                                     times.
-                                      minus. >> foot
-                                        floor. >> quarters
-                                          plus.
-                                            div.
-                                              arg.abs >> magnitude
-                                              quarter
-                                            0.5
-                                        top
+                                      quarters.minus top >> foot
                                       6.123233932053594e-17
                                   foot.times 6.368317178484799e-25
                                 quarters.times -1.4973849048591698e-33
