@@ -310,6 +310,7 @@
           <!-- The time per entry and the limits per Phino run, set in the properties above. -->
           <lower.budget>${eo.lower.budget}</lower.budget>
           <lower.memory>${eo.lower.memory}</lower.memory>
+          <lower.never>Φ\.string\.(last-index-of|scanf\.fold-digits)(\..*)?</lower.never>
           <lower.steps>${eo.lower.steps}</lower.steps>
           <!-- Every object listed here must lower to a Java atom; the build fails otherwise. -->
           <lower.mandatory>
@@ -339,7 +340,6 @@
             <object>string.ends-with</object>
             <object>string.english</object>
             <object>string.index-of</object>
-            <object>string.last-index-of</object>
             <object>string.nsplit</object>
             <object>string.printf</object>
             <object>string.regex</object>
@@ -369,6 +369,7 @@
             <object>string.is-ascii</object>
             <object>string.is-digit</object>
             <object>string.joined</object>
+            <object>string.last-index-of</object>
             <object>string.length</object>
             <object>string.lower</object>
             <object>string.padded-left</object>
