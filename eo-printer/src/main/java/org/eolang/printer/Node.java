@@ -25,13 +25,12 @@ import java.util.stream.Collectors;
  * own indented lines, a {@link Horizontal} one, where they are inlined, a
  * {@link Phi} one for a formation bound to nothing but its decoratee, and
  * a {@link Starred} one for a tuple applied at the tail — and keeps the
- * one with the smaller {@link Penalty}. The identity glyph is the one head
- * that takes no horizontal arguments (R-3.16.1), so an application headed by
- * it, with or without a method chain behind it, keeps every argument on a
- * line of its own. The decision is made recursively,
- * bottom-up, against a {@link Style} that carries the indentation width
- * and the penalty weights, so the node never has to refer back to the
- * printer that started it.</p>
+ * one with the smaller {@link Penalty}. A method called on the identity
+ * glyph is the exception: it keeps every argument on a line of its own
+ * (#9169), even though the parser reads {@code I.eq foo} as well (R-3.16.1).
+ * The decision is made recursively, bottom-up, against a {@link Style} that
+ * carries the indentation width and the penalty weights, so the node never
+ * has to refer back to the printer that started it.</p>
  *
  * @since 0.57.0
  */
