@@ -156,7 +156,7 @@
   moniker can itself fold into another binding, so follow its selected host
   before sorting a reader inside it. An abstract binding is a separate
   owner, and cannot contain such a reader of this owner. Stop revisiting
-  a binding on cyclic paths. Cache the walk and host selection because
+  a binding on cyclic paths. Cache the landing walk because
   many readers can share the same chain of hosts.
   -->
   <xsl:function name="eo:landing-binding" as="element()" cache="yes">
@@ -210,11 +210,11 @@
   in the keep-list), so the bare reference hosts when no dispatch does (#5996),
   and the readable `&gt;&gt; name` still travels to whichever use site wins.
   -->
-  <xsl:function name="eo:moniker-refs" as="element()*" cache="yes">
+  <xsl:function name="eo:moniker-refs" as="element()*">
     <xsl:param name="attr" as="element()"/>
     <xsl:sequence select="eo:moniker-refs($attr, ($attr))"/>
   </xsl:function>
-  <xsl:function name="eo:moniker-refs" as="element()*" cache="yes">
+  <xsl:function name="eo:moniker-refs" as="element()*">
     <xsl:param name="attr" as="element()"/>
     <xsl:param name="seen" as="element()*"/>
     <xsl:variable name="owner" select="$attr/.."/>
