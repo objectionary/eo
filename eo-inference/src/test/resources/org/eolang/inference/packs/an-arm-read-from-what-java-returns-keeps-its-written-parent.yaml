@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Java returns a bool whose fork is filled with the arm other hands to it.
+# The arm's caret is other, whether it is read off that bool or off other.
+sources:
+  flag.eo: |
+    [] > flag /Q.bool
+  app.eo: |
+    [] > app
+      flag.if.up > @
+  direct.eo: |
+    [] > direct
+      other.if.up > @
+  other.eo: |
+    [] > other
+      bool arm > @
+      [^] > arm
+        ^ > up
+  bool.eo: |
+    [fork] > bool
+      fork > if
+      [] > not
+answers:
+  - /answers/o[@loc='Φ.app.φ' and count(is)=1]/is[@loc='Φ.other']
+  - /answers/o[@loc='Φ.direct.φ' and count(is)=1]/is[@loc='Φ.other']

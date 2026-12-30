@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An inline arm has the same lexical parent as a named arm. The extra
+# public attribute makes other a formation rather than a bare decorator.
+sources:
+  flag.eo: |
+    [] > flag /Q.bool
+  app.eo: |
+    [] > app
+      flag.if.up > @
+  direct.eo: |
+    [] > direct
+      other.if.up > @
+  other.eo: |
+    [] > other
+      bool > @
+        [^] >>
+          ^ > up
+      [] > marker
+  bool.eo: |
+    [fork] > bool
+      fork > if
+      [] > not
+answers:
+  - /answers/o[@loc='Φ.other.a🌵3-4.ρ' and count(is)=1 and not(set)]/is[@loc='Φ.other']
+  - /answers/o[@loc='Φ.app.φ' and count(is)=1]/is[@loc='Φ.other']
+  - /answers/o[@loc='Φ.direct.φ' and count(is)=1]/is[@loc='Φ.other']

@@ -422,11 +422,14 @@ final class Copies {
     }
 
     private int formed(final String form, final int holder) {
+        final String parent = this.world.form(form).parent();
         final int rho;
-        if ("Φ".equals(this.world.form(form).parent())) {
+        if ("Φ".equals(parent)) {
             rho = Values.ROOT;
-        } else {
+        } else if (parent.isEmpty()) {
             rho = Copies.NO_RHO;
+        } else {
+            rho = this.formed(parent, holder);
         }
         final int made = this.fresh(
             form, new Site(String.format("in:%s", this.world.full(holder)), ""), rho

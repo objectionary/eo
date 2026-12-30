@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The caret must still name the decorator around an inline arm. Its
+# reduction, and hence both uses of up, remain the bool the decorator gives.
+sources:
+  flag.eo: |
+    [] > flag /Q.bool
+  app.eo: |
+    [] > app
+      flag.if.up > @
+  direct.eo: |
+    [] > direct
+      other.if.up > @
+  other.eo: |
+    [] > other
+      bool > @
+        [^] >>
+          ^ > up
+  bool.eo: |
+    [fork] > bool
+      fork > if
+      [] > not
+answers:
+  - /answers/o[@loc='Φ.other.a🌵3-4.ρ' and count(is)=1 and not(set)]/is[@loc='Φ.other']
+  - /answers/o[@loc='Φ.other.a🌵3-4.ρ']/reduced/is[@loc='Φ.bool']
+  - /answers/o[@loc='Φ.app.φ' and count(is)=1]/is[@loc='Φ.bool']
+  - /answers/o[@loc='Φ.direct.φ' and count(is)=1]/is[@loc='Φ.bool']

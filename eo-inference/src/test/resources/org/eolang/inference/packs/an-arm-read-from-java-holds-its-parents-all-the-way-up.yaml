@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The arm is inside other, which itself declares the outer formation as
+# its caret. Reading both carets through Java's bool must reach outer.
+sources:
+  flag.eo: |
+    [] > flag /Q.bool
+  app.eo: |
+    [] > app
+      flag.if.upper > @
+  direct.eo: |
+    [] > direct
+      outer.other.if.upper > @
+  outer.eo: |
+    [] > outer
+      [^] > other
+        bool arm > @
+        [^] > arm
+          ^.^ > upper
+  bool.eo: |
+    [fork] > bool
+      fork > if
+answers:
+  - /answers/o[@loc='Φ.app.φ' and count(is)=1]/is[@loc='Φ.outer']
+  - /answers/o[@loc='Φ.direct.φ' and count(is)=1]/is[@loc='Φ.outer']
