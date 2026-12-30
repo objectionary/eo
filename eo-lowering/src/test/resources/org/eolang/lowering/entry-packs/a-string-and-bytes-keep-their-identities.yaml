@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# A string can override attributes of the bytes it decorates.
+eo:
+  gap.eo: |
+    [a b] > gap
+      a.eq b > @
+  string.eo: |
+    [@] > string
+  app.eo: |
+    [] > app
+      gap "x" "one" > first
+      gap "y" "two" > second
+      gap "z" 01-02 > third
+xmir:
+  - "/object/o[@name='l🌵'][not(o[starts-with(@name, 'e')])]"

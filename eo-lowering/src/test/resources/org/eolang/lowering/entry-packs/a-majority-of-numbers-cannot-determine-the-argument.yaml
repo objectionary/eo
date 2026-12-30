@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# Two numbers cannot justify treating the third argument as a number.
+eo:
+  gap.eo: |
+    [a b] > gap
+      a.plus b > @
+  dot.eo: |
+    [] > dot
+  app.eo: |
+    [] > app
+      gap 1 2 > first
+      gap 3 4 > second
+      gap 5 dot > third
+xmir:
+  - "/object/o[@name='l🌵'][not(o[starts-with(@name, 'e')])]"
