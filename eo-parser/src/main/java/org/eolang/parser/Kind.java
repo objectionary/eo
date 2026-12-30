@@ -21,7 +21,8 @@ package org.eolang.parser;
  * that set: each kind starts out on the stack with the {@link Openness}
  * its constructor picks. An {@link #ONLY_PHI} with a bare (zero-hargs)
  * φ is instead {@link Openness#OPEN}: its φ accepts deeper-indent
- * vertical arguments (§4.5).</p>
+ * vertical arguments (§4.5), unless it is a paren group or the identity
+ * object {@code I} with no method called on it.</p>
  *
  * <p>The {@link #TOP_LEVEL} sentinel is not a real expression kind — it is
  * the {@code parent_kind} for entries pushed at indent 0 (R-5.2.11), used
@@ -39,6 +40,8 @@ enum Kind {
 
     /**
      * Bare identifier / literal / paren group, no chain, no horizontal args.
+     * Open for deeper children, unless it is a formation in parentheses,
+     * which takes no arguments (R-3.10.10a).
      */
     HEAD,
 
@@ -76,8 +79,9 @@ enum Kind {
 
     /**
      * Only-phi formation {@code expr > [params] > name}. Horizontally
-     * completed when the φ (its {@code expr}) carries horizontal args;
-     * otherwise open, so its φ accepts deeper-indent vertical arguments.
+     * completed when the φ (its {@code expr}) carries horizontal args, or
+     * is a paren group or {@code I} with no method called on it; otherwise
+     * open, so its φ accepts deeper-indent vertical arguments.
      */
     ONLY_PHI,
 
@@ -116,11 +120,11 @@ enum Kind {
     VOID,
 
     /**
-     * The identity object {@code I} standing alone as a line head
-     * (§3.16) — a formation that binds nothing but its own void, so a
-     * pipe may apply arguments to it (R-3.14.2). It has no direct
-     * deeper-indent children, but a same-indent method may still wrap it
-     * because it is vertically, not horizontally, completed.
+     * The identity object {@code I}, in parentheses or not, standing alone
+     * as a line head (§3.16) — a formation that binds nothing but its own
+     * void, so a pipe may apply arguments to it (R-3.14.2). It has no
+     * direct deeper-indent children, but a same-indent method may still
+     * wrap it because it is vertically, not horizontally, completed.
      */
     IDENTITY_OBJECT;
 

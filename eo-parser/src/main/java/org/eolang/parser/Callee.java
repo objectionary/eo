@@ -62,10 +62,10 @@ final class Callee {
     void check() {
         if (this.closed()) {
             final String reason;
-            if (this.core().identity()) {
+            if (this.identity()) {
                 reason = Emissions.NO_IDENTITY_ARGS;
             } else {
-                reason = "horizontal formation not allowed as argument";
+                reason = Emissions.NO_FORMATION_ARGS;
             }
             throw new ParseError(this.line, this.head.pos(), reason);
         }
@@ -78,7 +78,17 @@ final class Callee {
      *  method is called on
      */
     boolean closed() {
-        return this.chain.isEmpty() && (this.core().identity() || this.core().formation());
+        return this.chain.isEmpty() && (this.identity() || this.core().formation());
+    }
+
+    /**
+     * Whether the head is the identity object {@code I}, in parentheses or
+     * not.
+     *
+     * @return True for {@code I}, {@code ( I )}, {@code (( I ))} and so on
+     */
+    boolean identity() {
+        return this.core().identity();
     }
 
     private Value core() {

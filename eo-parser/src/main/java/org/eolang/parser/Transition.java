@@ -19,8 +19,9 @@ package org.eolang.parser;
  *
  * <p>A parent that is still a {@link Kind#HEAD} and yet closed for children
  * is a formation in parentheses (R-3.10.10a): any other head is open until
- * its first child turns it into a {@link Kind#VAPPLICATION}. It refuses the
- * child in its own words, as the identity object does.</p>
+ * its first child turns it into a {@link Kind#VAPPLICATION}, and {@code I},
+ * in parentheses or not, is a {@link Kind#IDENTITY_OBJECT}. Both refuse the
+ * child in their own words.</p>
  *
  * @since 0.1
  */
@@ -119,7 +120,7 @@ final class Transition {
         if (top.kind() == Kind.IDENTITY_OBJECT) {
             message = Emissions.NO_IDENTITY_ARGS;
         } else if (top.kind() == Kind.HEAD) {
-            message = "horizontal formation not allowed as argument";
+            message = Emissions.NO_FORMATION_ARGS;
         }
         return message;
     }

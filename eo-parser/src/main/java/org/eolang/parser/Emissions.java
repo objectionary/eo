@@ -38,6 +38,14 @@ final class Emissions {
     static final String NO_IDENTITY_ARGS = "the identity object takes no arguments";
 
     /**
+     * What the parser says when a formation in parentheses is applied to
+     * arguments (R-3.10.10a), and when {@code [} opens a formation where a
+     * value is expected. Shared by {@link Callee}, {@link Transition} and
+     * {@link Tokens}.
+     */
+    static final String NO_FORMATION_ARGS = "horizontal formation not allowed as argument";
+
+    /**
      * The void the identity object {@code I} binds and decorates.
      */
     private static final String IDENTITY = "x";

@@ -776,7 +776,7 @@ An `I` token is *the one-character spelling of the identity object* `x > [x]` �
 "hello".at 1.5 I                      ← the error branch hands the message back
 ```
 
-R-3.16.1. `I` is a value: it is recognised wherever a value is expected — as a line head, as a horizontal argument, as a vertical one, and inside a paren group — and takes a `.method` chain with the ordinary application shape (§3.6), including a same-indent continuation. It takes **no direct arguments**, in any position: a bare `I` line cannot receive a deeper-indent child, and neither can an only-phi line whose `φ` is a bare `I`; horizontal arguments and the `*N` marker (R-3.9.1) are rejected. An argument after a `.method` belongs to the method, so it is legal on the same line and below it.
+R-3.16.1. `I` is a value: it is recognised wherever a value is expected — as a line head, as a horizontal argument, as a vertical one, and inside a paren group — and takes a `.method` chain with the ordinary application shape (§3.6), including a same-indent continuation. It takes **no direct arguments**, in any position: a bare `I` line cannot receive a deeper-indent child, and neither can an only-phi line whose `φ` is a bare `I`; horizontal arguments and the `*N` marker (R-3.9.1) are rejected. Extra parentheses, as in `( I ) 5`, change nothing. An argument after a `.method` belongs to the method, so it is legal on the same line and below it.
 
 ```
 I 5 > r                               ← rejected: the identity takes no horizontal arguments

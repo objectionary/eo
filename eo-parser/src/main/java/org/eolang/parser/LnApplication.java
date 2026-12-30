@@ -77,11 +77,12 @@ final class LnApplication implements Line {
         }
         this.checkGroupHead(head, chain, args, outer);
         globals.seal(emit, this.span);
-        final Kind kind = LnApplication.classify(head, chain, args);
+        final Callee callee = new Callee(head, chain, this.span.line());
+        final Kind kind = LnApplication.classify(callee, chain, args);
         final Openness openness;
         if (kind == Kind.HAPPLICATION) {
             openness = Openness.HCOMPLETED;
-        } else if (new Callee(head, chain, this.span.line()).closed()) {
+        } else if (callee.closed()) {
             openness = Openness.VCOMPLETED;
         } else {
             openness = Openness.OPEN;
@@ -136,12 +137,12 @@ final class LnApplication implements Line {
     }
 
     private static Kind classify(
-        final Value head, final List<MethodChain> chain, final List<Value> args
+        final Callee callee, final List<MethodChain> chain, final List<Value> args
     ) {
         final Kind kind;
         if (args.isEmpty()) {
             if (chain.isEmpty()) {
-                kind = LnApplication.bare(head);
+                kind = LnApplication.bare(callee);
             } else {
                 kind = Kind.HMETHOD;
             }
@@ -151,9 +152,9 @@ final class LnApplication implements Line {
         return kind;
     }
 
-    private static Kind bare(final Value head) {
+    private static Kind bare(final Callee callee) {
         final Kind kind;
-        if (head.identity()) {
+        if (callee.identity()) {
             kind = Kind.IDENTITY_OBJECT;
         } else {
             kind = Kind.HEAD;

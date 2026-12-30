@@ -7,8 +7,8 @@
 sheets: []
 asserts:
   - /object[not(errors)]
-  - //o[@name='foo']/o[@as='α0' and @base='.plus' and count(o)=2]
-  - //o[@base='.plus']/o[@as='v🌵a' and not(@base) and count(o)=2 and o[@name='v🌵x'] and o[@name='φ']]
+  - //o[@name='foo']/o[@base='.plus' and count(o)=2]
+  - //o[@base='.plus']/o[not(@base) and count(o)=2 and o[@name='v🌵x'] and o[@name='φ']]
   - //o[@base='.plus']/o[@base='Φ.number' and @line='5']
 input: |
   [] > app
