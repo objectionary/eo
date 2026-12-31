@@ -56,8 +56,8 @@ voids:
 answers: |
   <answers>
     <o loc="Φ.bytes.wide.φ" copies="1"><is loc="Φ.bytes"/></o>
-    <o loc="Φ.bytes.wide.a🌵14-4.φ" copies="1"><is loc="Φ.bytes"/></o>
-    <o loc="Φ.bytes.wide.a🌵21-4.φ" copies="1"><is loc="Φ.bytes"/></o>
+    <o loc="Φ.bytes.wide.a🌵joined.φ" copies="1"><is loc="Φ.bytes"/></o>
+    <o loc="Φ.bytes.wide.a🌵second.φ" copies="1"><is loc="Φ.bytes"/></o>
   </answers>
 protocol: |
   <protocol>
@@ -311,7 +311,7 @@ protocol: |
     <fps>400</fps>
   </protocol>
 helpers:
-  - locator: Φ.bytes.wide.a🌵14-4
+  - locator: Φ.bytes.wide.a🌵joined
     number: 2
     protocol: |
       <protocol>
@@ -319,7 +319,7 @@ helpers:
           <morph at="Φ.l🌵.e2">
             <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎2</symbol></applied>
             <applied meta="𝑒·0·3" of="Φ.bytes"><symbol attr="φ">𝜎3</symbol></applied>
-            <formed meta="𝑛·0·3" of="Φ.bytes.wide.a🌵14-4"><meta attr="v🌵x">𝑒·0·1</meta><meta attr="v🌵y">𝑒·0·3</meta></formed>
+            <formed meta="𝑛·0·3" of="Φ.bytes.wide.a🌵joined"><meta attr="v🌵x">𝑒·0·1</meta><meta attr="v🌵y">𝑒·0·3</meta></formed>
             <morphed meta="𝑛·0·90">𝑛·0·3</morphed>
           </morph>
           <boxed meta="𝑛·0·91">𝑛·0·90.φ</boxed>
@@ -436,7 +436,7 @@ helpers:
         <firings>9</firings>
         <fps>400</fps>
       </protocol>
-  - locator: Φ.bytes.wide.a🌵21-4
+  - locator: Φ.bytes.wide.a🌵second
     number: 3
     protocol: |
       <protocol>
@@ -444,7 +444,7 @@ helpers:
           <morph at="Φ.l🌵.e3">
             <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎4</symbol></applied>
             <applied meta="𝑒·0·3" of="Φ.bytes"><symbol attr="φ">𝜎5</symbol></applied>
-            <formed meta="𝑛·0·3" of="Φ.bytes.wide.a🌵21-4"><meta attr="v🌵x">𝑒·0·1</meta><meta attr="v🌵y">𝑒·0·3</meta></formed>
+            <formed meta="𝑛·0·3" of="Φ.bytes.wide.a🌵second"><meta attr="v🌵x">𝑒·0·1</meta><meta attr="v🌵y">𝑒·0·3</meta></formed>
             <morphed meta="𝑛·0·90">𝑛·0·3</morphed>
           </morph>
           <boxed meta="𝑛·0·91">𝑛·0·90.φ</boxed>
@@ -561,7 +561,7 @@ helpers:
         <firings>9</firings>
         <fps>400</fps>
       </protocol>
-file: org/eolang/EObytes$EOwide$EOa$u01F33521_4$EOφ.java
+file: org/eolang/EObytes$EOwide$EOa$u01F335second$EOφ.java
 fragment: |2
       public Phi lambda() {
           return new Data.ToPhi(this.𝜎68());
@@ -591,5 +591,5 @@ fragment: |2
           if (this.𝜎68 != null) {
               return this.𝜎68;
           }
-          return this.𝜎68 = EObytes$EOwide$EOa$u01F33514_4$EOφ.bytes(this.𝜎4(), this.𝜎5());
+          return this.𝜎68 = EObytes$EOwide$EOa$u01F335joined$EOφ.bytes(this.𝜎4(), this.𝜎5());
       }

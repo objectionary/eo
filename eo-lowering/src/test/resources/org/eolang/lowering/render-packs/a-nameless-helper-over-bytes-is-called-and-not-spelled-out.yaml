@@ -47,7 +47,7 @@ voids:
 answers: |
   <answers>
     <o loc="Φ.bytes.wide.φ" copies="1"><is loc="Φ.bytes"/></o>
-    <o loc="Φ.bytes.wide.a🌵14-4.φ" copies="1"><is loc="Φ.bytes"/></o>
+    <o loc="Φ.bytes.wide.a🌵joined.φ" copies="1"><is loc="Φ.bytes"/></o>
   </answers>
 protocol: |
   <protocol>
@@ -301,7 +301,7 @@ protocol: |
     <fps>400</fps>
   </protocol>
 helpers:
-  - locator: Φ.bytes.wide.a🌵14-4
+  - locator: Φ.bytes.wide.a🌵joined
     number: 2
     protocol: |
       <protocol>
@@ -309,7 +309,7 @@ helpers:
           <morph at="Φ.l🌵.e2">
             <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎2</symbol></applied>
             <applied meta="𝑒·0·3" of="Φ.bytes"><symbol attr="φ">𝜎3</symbol></applied>
-            <formed meta="𝑛·0·3" of="Φ.bytes.wide.a🌵14-4"><meta attr="v🌵x">𝑒·0·1</meta><meta attr="v🌵y">𝑒·0·3</meta></formed>
+            <formed meta="𝑛·0·3" of="Φ.bytes.wide.a🌵joined"><meta attr="v🌵x">𝑒·0·1</meta><meta attr="v🌵y">𝑒·0·3</meta></formed>
             <morphed meta="𝑛·0·90">𝑛·0·3</morphed>
           </morph>
           <boxed meta="𝑛·0·91">𝑛·0·90.φ</boxed>
@@ -465,7 +465,7 @@ fragment: |2
           if (this.𝜎28 != null) {
               return this.𝜎28;
           }
-          return this.𝜎28 = EObytes$EOwide$EOa$u01F33514_4$EOφ.bytes(this.𝜎1(), this.𝜎1());
+          return this.𝜎28 = EObytes$EOwide$EOa$u01F335joined$EOφ.bytes(this.𝜎1(), this.𝜎1());
       }
 
       private byte[] 𝜎38;
@@ -474,5 +474,5 @@ fragment: |2
           if (this.𝜎38 != null) {
               return this.𝜎38;
           }
-          return this.𝜎38 = EObytes$EOwide$EOa$u01F33514_4$EOφ.bytes(this.𝜎1(), this.𝜎10());
+          return this.𝜎38 = EObytes$EOwide$EOa$u01F335joined$EOφ.bytes(this.𝜎1(), this.𝜎10());
       }

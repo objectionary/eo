@@ -5,7 +5,7 @@
 # The entry has no name and makes sixteen bytes of two byte sequences. The
 # atom of `wide` uses it twice and calls its static method, so all the work of
 # the entry is in that method, which its own atom calls too.
-locator: Φ.bytes.wide.a🌵14-4
+locator: Φ.bytes.wide.a🌵joined
 number: 2
 eo:
   bytes.eo: |
@@ -46,7 +46,7 @@ voids:
 answers: |
   <answers>
     <o loc="Φ.bytes.wide.φ" copies="1"><is loc="Φ.bytes"/></o>
-    <o loc="Φ.bytes.wide.a🌵14-4.φ" copies="1"><is loc="Φ.bytes"/></o>
+    <o loc="Φ.bytes.wide.a🌵joined.φ" copies="1"><is loc="Φ.bytes"/></o>
   </answers>
 protocol: |
   <protocol>
@@ -54,7 +54,7 @@ protocol: |
       <morph at="Φ.l🌵.e2">
         <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎2</symbol></applied>
         <applied meta="𝑒·0·3" of="Φ.bytes"><symbol attr="φ">𝜎3</symbol></applied>
-        <formed meta="𝑛·0·3" of="Φ.bytes.wide.a🌵14-4"><meta attr="v🌵x">𝑒·0·1</meta><meta attr="v🌵y">𝑒·0·3</meta></formed>
+        <formed meta="𝑛·0·3" of="Φ.bytes.wide.a🌵joined"><meta attr="v🌵x">𝑒·0·1</meta><meta attr="v🌵y">𝑒·0·3</meta></formed>
         <morphed meta="𝑛·0·90">𝑛·0·3</morphed>
       </morph>
       <boxed meta="𝑛·0·91">𝑛·0·90.φ</boxed>
@@ -425,7 +425,7 @@ helpers:
         <firings>20</firings>
         <fps>400</fps>
       </protocol>
-file: org/eolang/EObytes$EOwide$EOa$u01F33514_4$EOφ.java
+file: org/eolang/EObytes$EOwide$EOa$u01F335joined$EOφ.java
 fragment: |2
       public Phi lambda() {
           return new Data.ToPhi(bytes(this.𝜎2(), this.𝜎3()));

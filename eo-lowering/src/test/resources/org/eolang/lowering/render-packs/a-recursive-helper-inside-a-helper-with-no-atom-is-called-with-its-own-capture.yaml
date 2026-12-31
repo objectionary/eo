@@ -54,8 +54,8 @@ protocol: |
         <applied meta="𝑒·0·4" of="Φ.number"><meta attr="φ">𝑒·0·3</meta></applied>
         <applied meta="𝑒·0·5" of="𝑒·0·2.plus"><meta attr="v🌵b">𝑒·0·4</meta></applied>
         <applied meta="𝑒·0·6" of="𝑒·0·2.times"><meta attr="v🌵b">𝑒·0·4</meta></applied>
-        <formed meta="𝑒·0·7"><ref attr="v🌵point">𝑒·0·5</ref><ref attr="a🌵17-6">Φ.number.sine.a🌵16-4🌵.a🌵17-6</ref></formed>
-        <formed meta="𝑒·0·8"><ref attr="v🌵point">𝑒·0·6</ref><ref attr="a🌵17-6">Φ.number.sine.a🌵16-4🌵.a🌵17-6</ref></formed>
+        <formed meta="𝑒·0·7"><ref attr="v🌵point">𝑒·0·5</ref><ref attr="a🌵factor">Φ.number.sine.a🌵series🌵.a🌵factor</ref></formed>
+        <formed meta="𝑒·0·8"><ref attr="v🌵point">𝑒·0·6</ref><ref attr="a🌵factor">Φ.number.sine.a🌵series🌵.a🌵factor</ref></formed>
         <applied meta="𝑒·0·28" of="𝑒·0·4.plus"><meta attr="v🌵b">𝑒·0·4</meta></applied>
         <applied meta="𝑒·0·29" of="𝑒·0·28.plus"><meta attr="v🌵b">𝑒·0·4</meta></applied>
         <formed meta="𝑛·0·3" λ="L_number_sine"/>
@@ -109,7 +109,7 @@ protocol: |
               </dataize>
               <bound meta="𝛿1·4">𝛿·4·1</bound>
               <dataize at="𝑛·4·2">
-                <formed meta="𝑛·61·1" of="𝑒·0·7.a🌵17-6"><meta attr="v🌵depth">𝑒·0·28</meta></formed>
+                <formed meta="𝑛·61·1" of="𝑒·0·7.a🌵factor"><meta attr="v🌵depth">𝑒·0·28</meta></formed>
                 <boxed meta="𝑛·61·2">𝑛·61·1.φ</boxed>
                 <evaluate λ="L_fork" by="dataize" at="𝑛·4·2">
                   <dataize at="𝑛·7·1">
@@ -145,7 +145,7 @@ protocol: |
                     </dataize>
                     <bound meta="𝛿1·10">𝛿·10·1</bound>
                     <dataize at="𝑛·10·2">
-                      <looped symbol="𝜎15" by="dataize" match="plausible" at="𝑛·0·80" of="𝑛·0·91" object="𝑒·0·7.a🌵17-6"><with><meta attr="v🌵depth">𝑒·0·29</meta></with></looped>
+                      <looped symbol="𝜎15" by="dataize" match="plausible" at="𝑛·0·80" of="𝑛·0·91" object="𝑒·0·7.a🌵factor"><with><meta attr="v🌵depth">𝑒·0·29</meta></with></looped>
                       <manufactured meta="𝛿·10·2">𝜎15</manufactured>
                     </dataize>
                     <bound meta="𝛿2·10">𝛿·10·2</bound>
@@ -209,7 +209,7 @@ protocol: |
               </dataize>
               <bound meta="𝛿1·13">𝛿·13·1</bound>
               <dataize at="𝑛·13·2">
-                <formed meta="𝑛·62·1" of="𝑒·0·8.a🌵17-6"><meta attr="v🌵depth">𝑒·0·28</meta></formed>
+                <formed meta="𝑛·62·1" of="𝑒·0·8.a🌵factor"><meta attr="v🌵depth">𝑒·0·28</meta></formed>
                 <boxed meta="𝑛·62·2">𝑛·62·1.φ</boxed>
                 <evaluate λ="L_fork" by="dataize" at="𝑛·13·2">
                   <dataize at="𝑛·16·1">
@@ -245,7 +245,7 @@ protocol: |
                     </dataize>
                     <bound meta="𝛿1·19">𝛿·19·1</bound>
                     <dataize at="𝑛·19·2">
-                      <looped symbol="𝜎35" by="dataize" match="plausible" at="𝑛·0·80" of="𝑛·0·91" object="𝑒·0·8.a🌵17-6"><with><meta attr="v🌵depth">𝑒·0·29</meta></with></looped>
+                      <looped symbol="𝜎35" by="dataize" match="plausible" at="𝑛·0·80" of="𝑛·0·91" object="𝑒·0·8.a🌵factor"><with><meta attr="v🌵depth">𝑒·0·29</meta></with></looped>
                       <manufactured meta="𝛿·19·2">𝜎35</manufactured>
                     </dataize>
                     <bound meta="𝛿2·19">𝛿·19·2</bound>
@@ -272,7 +272,7 @@ protocol: |
     <fps>400</fps>
   </protocol>
 helpers:
-  - locator: Φ.number.sine.a🌵16-4.a🌵17-6
+  - locator: Φ.number.sine.a🌵series.a🌵factor
     number: 2
     protocol: |
       <protocol>
@@ -284,10 +284,10 @@ helpers:
             <applied meta="𝑒·0·4" of="Φ.number"><meta attr="φ">𝑒·0·3</meta></applied>
             <applied meta="𝑒·0·5" of="Φ.bytes"><datum attr="φ">3F-F0-00-00-00-00-00-00</datum></applied>
             <applied meta="𝑒·0·6" of="Φ.number"><meta attr="φ">𝑒·0·5</meta></applied>
-            <formed meta="𝑒·0·7" of="Φ.number.sine.a🌵16-4🌵"><meta attr="v🌵point">𝑒·0·2</meta></formed>
+            <formed meta="𝑒·0·7" of="Φ.number.sine.a🌵series🌵"><meta attr="v🌵point">𝑒·0·2</meta></formed>
             <applied meta="𝑒·0·28" of="𝑒·0·4.plus"><meta attr="v🌵b">𝑒·0·6</meta></applied>
             <applied meta="𝑒·0·29" of="𝑒·0·28.plus"><meta attr="v🌵b">𝑒·0·6</meta></applied>
-            <formed meta="𝑛·0·3" of="𝑒·0·7.a🌵17-6"><meta attr="v🌵depth">𝑒·0·4</meta></formed>
+            <formed meta="𝑛·0·3" of="𝑒·0·7.a🌵factor"><meta attr="v🌵depth">𝑒·0·4</meta></formed>
             <morphed meta="𝑛·0·90">𝑛·0·3</morphed>
           </morph>
           <boxed meta="𝑛·0·91">𝑛·0·90.φ</boxed>
@@ -325,7 +325,7 @@ helpers:
               </dataize>
               <bound meta="𝛿1·3">𝛿·3·1</bound>
               <dataize at="𝑛·3·2">
-                <formed meta="𝑛·61·1" of="𝑒·0·7.a🌵17-6"><meta attr="v🌵depth">𝑒·0·28</meta></formed>
+                <formed meta="𝑛·61·1" of="𝑒·0·7.a🌵factor"><meta attr="v🌵depth">𝑒·0·28</meta></formed>
                 <boxed meta="𝑛·61·2">𝑛·61·1.φ</boxed>
                 <evaluate λ="L_fork" by="dataize" at="𝑛·3·2">
                   <dataize at="𝑛·5·1">
@@ -361,7 +361,7 @@ helpers:
                     </dataize>
                     <bound meta="𝛿1·8">𝛿·8·1</bound>
                     <dataize at="𝑛·8·2">
-                      <looped symbol="𝜎15" by="dataize" match="plausible" at="𝑛·0·80" of="𝑛·0·91" object="𝑒·0·7.a🌵17-6"><with><meta attr="v🌵depth">𝑒·0·29</meta></with></looped>
+                      <looped symbol="𝜎15" by="dataize" match="plausible" at="𝑛·0·80" of="𝑛·0·91" object="𝑒·0·7.a🌵factor"><with><meta attr="v🌵depth">𝑒·0·29</meta></with></looped>
                       <manufactured meta="𝛿·8·2">𝜎15</manufactured>
                     </dataize>
                     <bound meta="𝛿2·8">𝛿·8·2</bound>
@@ -430,7 +430,7 @@ fragment: |2
           if (this.𝜎21Ready) {
               return this.𝜎21;
           }
-          this.𝜎21 = EOnumber$EOsine$EOa$u01F33516_4$EOa$u01F33517_6$EOφ.number(() -> this.𝜎11(), 1.0d);
+          this.𝜎21 = EOnumber$EOsine$EOa$u01F335series$EOa$u01F335factor$EOφ.number(() -> this.𝜎11(), 1.0d);
           this.𝜎21Ready = true;
           return this.𝜎21;
       }
@@ -442,7 +442,7 @@ fragment: |2
           if (this.𝜎41Ready) {
               return this.𝜎41;
           }
-          this.𝜎41 = EOnumber$EOsine$EOa$u01F33516_4$EOa$u01F33517_6$EOφ.number(() -> this.𝜎31(), 1.0d);
+          this.𝜎41 = EOnumber$EOsine$EOa$u01F335series$EOa$u01F335factor$EOφ.number(() -> this.𝜎31(), 1.0d);
           this.𝜎41Ready = true;
           return this.𝜎41;
       }
