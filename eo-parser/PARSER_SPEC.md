@@ -503,7 +503,7 @@ R-3.9.1. Syntactic form: a *head expression* followed by `*` and an optional int
   - a `head` (bare identifier, `*`, or literal — though `*` as head is unusual on a compact-tuple line; see §9.4.2);
   - an `hmethod` with 0 horizontal args (e.g., `foo.bar *`).
 
-  These are the same forms the grammar's `compactTuple : (hmethod | applicable) SPACE STAR INT?` admits. Heads carrying horizontal args (`happlication`, `reversed-with-hargs`) cannot also carry `*N` — the compact-tuple marker comes after the head and before any args. A reversed-dispatch head (`bare-reversed`) is not a valid compact-tuple head; `name. *N` is not legal syntax.
+  These are the same forms the grammar's `compactTuple : (hmethod | applicable) SPACE STAR INT?` admits. Heads carrying horizontal args (`happlication`, `reversed-with-hargs`) cannot also carry `*N` — the compact-tuple marker comes after the head and before any args. A reversed-dispatch head (`bare-reversed`) is not a valid compact-tuple head; `name. *N` is not legal syntax. The marker counts as an argument, because the head gets the tuple whatever `N` is, so a head that takes no arguments takes no marker: `(5 > [x]) *1` is rejected by R-3.10.10a and `I *1` by R-3.16.1, while `(5 > [x]).bar *1` and `I.eq *1` are legal.
 R-3.9.2. The head's vertical children are partitioned:
   - The first `N` children become direct positional arguments of the head.
   - The remaining children are collected into a single `Φ.tuple @star` argument appended at the end.
@@ -585,6 +585,18 @@ R-3.10.7. **Exactly one `> [params]` suffix per line.** Chained inline-phi suffi
 R-3.10.8. **Inline-phi suffix variants.** The right-hand suffix on an inline-phi line may take any of these forms (optionally with `!` const on the name): `> [params] > name` (explicit name), `> [params] >>` (auto-generated name), `> [params] +> name` (truthy test attribute), `> [params] -> name` (throwing test attribute), or bare `> [params]` (anonymous — the formation gets no name of its own, so it is legal only where an anonymous object is: an argument, or a paren group per R-3.10.10a; directly inside a formation body it is rejected, `inline-phi formation must carry a name on the right`, and with a `^` among its params it is rejected everywhere, R-3.4.14). All shapes are accepted by the parser; the test-attribute forms additionally inherit the depth constraint of R-6.3.3. An atom signature is **not** among them: an atom declares its voids vertically (R-3.4.10) and holds nothing but tests (R-6.3.1), while an only-phi line declares a void in brackets and binds `φ` to an expression, so `/sig` on one of these lines is rejected (`an only-phi formation cannot be an atom`). **Compact test shorthand `++>` / `-->`.** A parameterless test attribute whose only binding is the `φ` decoratee also has a collapsed spelling that merges the empty `[]` param list with the `++>` (truthy) or `-->` (throwing) head shorthand (R-6.3.6): `lhs ++> name` is sugar for `lhs > [] +> name`, and `lhs --> name` is sugar for `lhs > [] -> name`. The `++>` / `-->` marker is recognised in this inline-phi suffix position only when preceded by a space (a leading `++>` / `-->` at the head of a line is the bare-formation shorthand of R-6.3.6, not an inline-phi suffix). XMIR emission is identical to the expanded `> [] +> name` / `> [] -> name` form.
 R-3.10.9. Anything after the name is reported as "unexpected content" without aborting the line.
 R-3.10.10a. **Anonymous inline-phi as a paren-grouped value.** Inline-phi formations are normally line-level suffixes (R-3.10.1), but the bare form `body > [params]` (no `> name` / `>>` / `+> name` on the right) is **also legal inside a paren group** as a value-level expression: `(body > [params])`. The group then evaluates to an anonymous formation with the given params and `body` bound to its `φ` slot; the enclosing context (a horizontal arg, the LHS of a binding, etc.) supplies any naming. Only the bare (anonymous) form is permitted in this position — `(body > [params] > name)`, `(body > [params] >>)`, and `(body > [params] +> name)` are rejected: naming and test attributes must attach at line level. The group never carries a name of its own, so its formation may not declare its parent (R-3.4.14): `foo (5 > [^ x])`, `(5 > [^ x]).foo` and `(5 > [^ x]) > [y] > foo` are all rejected, `^name` included. The last one is written as `[y] > foo` with `5 > [^ x] > @` below. The construct is rare; the canonical use is passing a one-parameter formation as a horizontal arg without dedicating a separate line, e.g. `malloc.of 8 (m.put 10 > [m])`.
+
+A formation in parentheses takes **no direct arguments** (`horizontal formation not allowed as argument`). An argument would become one more child of the formation, next to its voids and its `φ`. This holds for an argument on the same line, for the `*N` marker of a compact tuple (R-3.9.1), and for a deeper-indent line under a formation with a binding, such as `(5 > [x]):a`. The error is reported at the formation when the argument is on its line, and at the offending child when it is below. Extra parentheses around the formation change nothing. When a method is called on the formation, the argument belongs to the method and is legal:
+
+```
+(5 > [x]) 1 > foo                     ← rejected: the formation takes no arguments
+((5 > [x])) 1 > foo                   ← rejected: the same formation
+(5 > [x]) 1 > [y] > foo               ← rejected: the same application, as a φ
+bar ((5 > [x]) 1) > foo               ← rejected: the same application, inside a group
+(5 > [x]).plus 1 > foo                ← `1` is an argument of `plus`
+((5 > [x]).plus) 1 > foo              ← so it is here
+bar (5 > [x]) 1 > foo                 ← `1` is an argument of `bar`
+```
 
 **Atom signature `/sig`.** The `sig` is a type tree as in R-3.4.8, without a trailing `?`. In its simplest form it is a **type variable**, a single `NAME`, or a dotted path of names optionally rooted at `Q`:
 
@@ -764,11 +776,14 @@ An `I` token is *the one-character spelling of the identity object* `x > [x]` �
 "hello".at 1.5 I                      ← the error branch hands the message back
 ```
 
-R-3.16.1. `I` is a value: it is recognised wherever a value is expected — as a line head, as a horizontal argument, as a vertical one, and inside a paren group — and takes a `.method` chain with the ordinary application shape (§3.6), including a same-indent continuation. It takes **no direct arguments**, in any position: a bare `I` line cannot receive a deeper-indent child, and horizontal arguments are rejected.
+R-3.16.1. `I` is a value: it is recognised wherever a value is expected — as a line head, as a horizontal argument, as a vertical one, and inside a paren group — and takes a `.method` chain with the ordinary application shape (§3.6), including a same-indent continuation. It takes **no direct arguments**, in any position: a bare `I` line cannot receive a deeper-indent child, and neither can an only-phi line whose `φ` is a bare `I`; horizontal arguments and the `*N` marker (R-3.9.1) are rejected. Extra parentheses, as in `( I ) 5`, change nothing. An argument after a `.method` belongs to the method, so it is legal on the same line and below it.
 
 ```
 I 5 > r                               ← rejected: the identity takes no horizontal arguments
 foo (I 5) > r                         ← rejected: the same application, inside a group
+I *1 > r                              ← rejected: the tuple would be an argument of the identity
+I.eq 5 > r                            ← `5` is an argument of `eq`
+foo (I.eq 5) > r                      ← so it is inside a group
 I > r                                 ← rejected: a bare identity cannot receive a vertical argument
   5
 
@@ -805,7 +820,7 @@ R-3.17.1. **Lexing.** The marker is the last token of the line (§2.3). Once it 
 
 R-3.17.2. **The expression recovered.** The alternative is a deeper-indent line, and it recovers the whole expression it stands under — the parent of §5.2 Step C, or of the sibling it replaces under R-5.2.4 — with its head, its chain and all its arguments, horizontal and vertical. A `<T` line at the top level is rejected (`` a `<T` alternative must stand under the expression it recovers ``), and so is one directly inside a formation body, an atom's included (`` a `<T` alternative cannot stand directly inside a formation ``), since neither has an expression to recover. Under an only-phi formation the expression recovered is the φ, so `foo x > [y] > bar` over `0 <T` is `[y] > bar` whose φ is `Q.recovered (foo x) 0`. Under a vertical method chain the alternative belongs to the last `.method` link, which holds the chain (§9.0.3), so `x`, `.read` and `  42 <T` recover `x.read`. A same-indent `.method` after the block wraps the recovered object: `x.read`, `  42 <T` and `.plus 1` make `(Q.recovered x.read 42).plus 1`.
 
-R-3.17.3. **Openness.** The alternative is not an argument, so it may stand under an expression that R-6.1.1 or R-6.1.3 closes for deeper-indent lines: an application with horizontal arguments, an only-phi formation whose φ has them, a horizontal pipe, or the identity object. This is the one exception to R-5.2.6. It does not reopen the expression for anything else, so a same-indent `.method` after a horizontally completed expression is still rejected by R-5.2.3(b), alternative or not. A void attribute takes no alternative, since it takes no deeper-indent line at all (R-3.4.7).
+R-3.17.3. **Openness.** The alternative is not an argument, so it may stand under an expression that R-6.1.1 or R-6.1.3 closes for deeper-indent lines: an application with horizontal arguments, an only-phi formation whose φ has them, a horizontal pipe, a formation in parentheses, or the identity object. This is the one exception to R-5.2.6. It does not reopen the expression for anything else, so a same-indent `.method` after a horizontally completed expression is still rejected by R-5.2.3(b), alternative or not. A void attribute takes no alternative, since it takes no deeper-indent line at all (R-3.4.7).
 
 R-3.17.4. **One, and last.** An expression has one alternative at most (`` an expression may have only one `<T` alternative ``), and the alternative is the last line of the expression's block: a line after it at the same indent is rejected (`` a `<T` alternative must be the last line under the expression it recovers ``). The block under the alternative line belongs to the alternative.
 
@@ -892,7 +907,7 @@ A line whose suffix is `> [params] > name` is an **`inline-phi-formation`**: the
       x.plus 42
   ```
 
-- **φ with horizontal args (LHS is a happlication)** — the φ is already a complete application, so the line is **`horizontal-completed`** and accepts no body (R-6.1.1).
+- **φ with horizontal args (LHS is a happlication)** — the φ is already a complete application, so the line is **`horizontal-completed`** and accepts no body (R-6.1.1). So is a φ that is a paren group or the identity object `I` (R-3.16.1) with no method chain behind it.
 
 - The line may freely appear as a vertical arg of an enclosing expression — the rules above apply only to *its own* depth.
 
@@ -995,7 +1010,7 @@ R-5.2.4a. **PipeApplication same-indent line.** A `PipeApplication` line (§3.14
 
 R-5.2.5. If the line's kind is `MethodDispatch`: error `method continuation has no expression to attach to`.
 R-5.2.5a. If the line's kind is `PipeApplication`: error `a pipe must follow a named formation or another pipe` — a deeper-indent ("descending") pipe has no same-indent predecessor to apply to. A `.method` line at indent `N` requires a previous sibling expression at the same indent; a deeper-than-parent position has no such sibling. **This rule is the authoritative owner of the `.method`-as-deeper-line rejection**, including the bare-reversed-target edge case (a `.method` line as the first deeper child of a bare-reversed parent). R-5.2.9's "must not start with `.`" condition is enforced *via this rule*; R-5.2.9 itself only manages the `target_consumed?` flag.
-R-5.2.6. The previous top's openness must be `open`, unless the line is a `<T` alternative (R-3.17.3). If `vertical-completed` or `horizontal-completed`: error `unexpected deeper-indent line — previous expression is closed for children`. For an `identity-object`, report `the identity object takes no arguments` at the offending child's indent.
+R-5.2.6. The previous top's openness must be `open`, unless the line is a `<T` alternative (R-3.17.3). If `vertical-completed` or `horizontal-completed`: error `unexpected deeper-indent line — previous expression is closed for children`. For an `identity-object`, report `the identity object takes no arguments` at the offending child's indent, and for a `head` that is a formation in parentheses (R-3.10.10a), report `horizontal formation not allowed as argument` there.
 R-5.2.7. `N` must equal `previous_top.indent + 2`. Otherwise: error `indent increased by more than one level`.
 R-5.2.7a. **Depth limit.** The stack must hold fewer than 256 entries, so that the pushed entry sits at level 256 at the deepest. Otherwise: error `object nested deeper than 256 levels`, and the block under the offending line is skipped as §7 prescribes. The limit guards the emitted tree, not the stack: the XSL chain behind the parser walks the tree recursively and dies on a few hundred levels with an overflow no caller can report, while the deepest object written in practice sits at level 41.
 R-5.2.8. Push a new entry. Its `parent_kind` is the previous top's `kind`.
@@ -1051,9 +1066,9 @@ R-6.1.3. An expression whose openness is `vertical-completed` — i.e., `vapplic
 - May not receive more deeper-indent children (the block is over).
 - May be wrapped by a same-indent `.method`, which transitions it back to `vmethod` (still `open`).
 
-A bare `identity-object` starts `vertical-completed`: it has no child block and therefore never receives a direct deeper-indent child. It may be wrapped by a same-indent `.method` under the same rule.
+A bare `identity-object` starts `vertical-completed`: it has no child block and therefore never receives a direct deeper-indent child. It may be wrapped by a same-indent `.method` under the same rule. A `head` that is a formation in parentheses (R-3.10.10a) starts `vertical-completed` for the same reason, and is the one `head` that R-6.1.2 doesn't cover.
 
-R-6.1.4. An `inline-phi-formation` is governed by its openness rather than a fixed set membership. A φ with horizontal args starts `horizontal-completed` (R-6.1.1). A bare φ is `open` and admits deeper-indent children — its φ's vertical arguments (§4.5) — but, unlike the open kinds of R-6.1.2, it may **not** be wrapped by a same-indent `.method` (error `method continuation not allowed after only-phi formation`, §5.2.3(b′)); wrapping the formation would misattribute the method as a second attribute.
+R-6.1.4. An `inline-phi-formation` is governed by its openness rather than a fixed set membership. A φ with horizontal args starts `horizontal-completed` (R-6.1.1), and so does a φ that is a paren group or `I` with no method chain behind it (§4.5). Any other bare φ is `open` and admits deeper-indent children — its φ's vertical arguments (§4.5) — but, unlike the open kinds of R-6.1.2, it may **not** be wrapped by a same-indent `.method` (error `method continuation not allowed after only-phi formation`, §5.2.3(b′)); wrapping the formation would misattribute the method as a second attribute.
 
 Examples:
 
@@ -1520,7 +1535,7 @@ R-9.9.1. Every error condition in this spec has a single canonical text — **in
 | A digit-run that forms an invalid `INT`/`FLOAT`, signed or not (R-3.2.5, R-9.8.4, e.g., `+1foo`, `1foo`, `0X1F`, `1.5e`) | `invalid number literal` |
 | A digit-run glued to an exponent with no dot in front of it (R-9.8.4, e.g., `1e5`) | `invalid number literal, a float needs a dot before the exponent, as in 1.0e5` |
 | Nested atom inside another atom (R-6.3.4 (b)) | `atom may not contain a nested atom` |
-| `[x]` as a bare argument (horizontal anonym in arg position) | `horizontal formation not allowed as argument` |
+| `[x]` as a bare argument (horizontal anonym in arg position), or an argument on a formation in parentheses, `*N` marker included (R-3.10.10a) | `horizontal formation not allowed as argument` |
 | Malformed BYTES literal (R-3.13.1, R-3.13.1b, R-3.13.1c — invalid byte form, e.g., `Z9-`, `A-`, `0AB-`, `0A-B`, `0a-`, `0A--`, `0A-0B--0C`) | `invalid bytes literal` |
 | Multi-byte BYTES literal whose token ends in a continuation dash with no following chunk (R-3.13.1, R-3.13.1c) | `bytes literal ends with a dangling continuation dash` |
 | Meta after first non-meta object | `meta directive must precede all other objects` |
@@ -1639,7 +1654,7 @@ R-9.9.1. Every error condition in this spec has a single canonical text — **in
 | Cactus emoji at the head of a line (§9.2) | `cactus emoji is reserved for auto-names; not allowed as a line head` |
 | Compact tuple marker inside a paren-grouped inline-phi (R-3.10.10a) | `compact tuple marker is not allowed inside a parenthesised inline-phi` |
 | `.method` continuation on a test attribute (§6.3) | `method continuation not allowed on a test attribute` |
-| Argument on the identity object `I` (R-3.16.1) | `the identity object takes no arguments` |
+| Argument on the identity object `I`, `*N` marker included (R-3.16.1) | `the identity object takes no arguments` |
 | Trailing tokens after a void type annotation (R-3.4.8) | `trailing garbage after a void type annotation` |
 | Backslash at the very end of a literal (§9.7) | `backslash at the end of the text has nothing to escape` |
 | Escape sequence that names no known escape (§9.7) | `unrecognised escape sequence '<seq>'` (sequence substituted) |
@@ -1670,14 +1685,14 @@ R-9.9.3. New error conditions added to the spec must extend this table with a ca
 
 | Outer kind | Cardinality | Open for deeper children? | Wrappable by same-indent `.method`? | Notes |
 | --- | --- | --- | --- | --- |
-| `head` | 1 line | yes | yes (after) | bare identifier / literal / group, no chain, no hargs |
+| `head` | 1 line | yes; **no** for a formation in parentheses (R-3.10.10a) | yes (after) | bare identifier / literal / group, no chain, no hargs |
 | `hmethod` | 1 line | yes (if 0 hargs) | yes (after) | `x.y.z` chained dispatch with 0 hargs only |
 | `happlication` | 1 line | **no** | **no** | head + ≥1 horizontal args. Subsumes "hmethod with hargs" (the chained head doesn't change the outer kind). |
 | `bare-formation` | 1 line + body | yes (body) | yes (after) | `[params] [> name]` |
 | `bare-reversed` | 1 line + body | yes (target+args) | yes (after) | `name.` vertical form |
 | `reversed-with-hargs` | 1 line | **no** | **no** | `name. arg1 arg2…` |
 | `compact-tuple` | 1 line + body | yes (tuple+direct args) | yes (after) | `head *N` |
-| `inline-phi-formation` | 1 line (+ body if bare φ) | yes if φ has 0 hargs (φ's vertical args); **no** if φ has hargs | **no** | `expr > [params] > name`; a bare φ opens for a vertical-argument block (§4.5), and its arguments may not be named (R-5.3.6) |
+| `inline-phi-formation` | 1 line (+ body if bare φ) | yes if φ has 0 hargs (φ's vertical args); **no** if φ has hargs, or is a paren group or `I` with no chain (§4.5) | **no** | `expr > [params] > name`; a bare φ opens for a vertical-argument block (§4.5), and its arguments may not be named (R-5.3.6) |
 | `vapplication` | multi-line | yes while in progress | yes after block closes | head + vertical block |
 | `vmethod` | multi-line | yes while in progress (only if last `.method` has 0 hargs) | yes (more `.method`s extend the chain; same-indent `.method` after block closes wraps it) | chain of `.method` continuations |
 | `vmethod-with-hargs` | multi-line | **no** | **no** | a `.method` continuation line that itself carries ≥1 horizontal args — closes the chain immediately |

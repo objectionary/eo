@@ -164,16 +164,9 @@
     <xsl:param name="owner" as="element()"/>
     <xsl:param name="seen" as="element()*"/>
     <xsl:variable name="binding" select="$ref/ancestor-or-self::o[parent::*[. is $owner]][1]"/>
-    <xsl:choose>
-      <xsl:when test="eo:moniker-binding($binding) and not(eo:abstract($binding)) and (every $node in $seen satisfies not($node is $binding))">
-        <xsl:variable name="next" select="($seen, $binding)"/>
-        <xsl:variable name="host" select="eo:moniker-refs($binding, $next)[1]"/>
-        <xsl:sequence select="if (exists($host)) then eo:landing-binding($host, $owner, $next) else $binding"/>
-      </xsl:when>
-      <xsl:otherwise>
-        <xsl:sequence select="$binding"/>
-      </xsl:otherwise>
-    </xsl:choose>
+    <xsl:variable name="next" select="($seen, $binding)"/>
+    <xsl:variable name="host" select="if (eo:moniker-binding($binding) and not(eo:abstract($binding)) and (every $node in $seen satisfies not($node is $binding))) then eo:moniker-refs($binding, $next)[1] else ()"/>
+    <xsl:sequence select="if (exists($host)) then eo:landing-binding($host, $owner, $next) else $binding"/>
   </xsl:function>
   <!--
   The key `to-eo-tree.xsl` sorts a reference's own top-level binding under:
@@ -186,7 +179,8 @@
     <xsl:param name="ref" as="element()"/>
     <xsl:param name="owner" as="element()"/>
     <xsl:param name="seen" as="element()*"/>
-    <xsl:variable name="binding" select="eo:landing-binding($ref, $owner, $seen)"/>
+    <xsl:param name="landing" as="xs:boolean"/>
+    <xsl:variable name="binding" select="if ($landing) then eo:landing-binding($ref, $owner, $seen) else $ref/ancestor-or-self::o[parent::*[. is $owner]][1]"/>
     <xsl:variable name="bucket" select="if (not(eo:abstract($owner) and empty($owner/o[@pipe]))) then 0 else if (eo:void($binding)) then 1 else if ($binding/@name = $eo:phi) then 2 else if (starts-with($binding/@name, $eo:positive)) then 4 else if (starts-with($binding/@name, $eo:negative)) then 5 else 3"/>
     <xsl:sequence select="concat($bucket, ' ', if ($bucket = (0, 1, 2)) then '' else eo:unmarked(string(($binding/@local, $binding/@name)[1])))"/>
   </xsl:function>
@@ -221,7 +215,7 @@
     <xsl:variable name="unordered" select="key('moniker-ref', concat(generate-id($owner), ' ', $attr/@name), root($attr))[not(ancestor::o[. is $attr])]"/>
     <xsl:variable name="refs" as="element()*">
       <xsl:perform-sort select="$unordered">
-        <xsl:sort select="eo:host-key(., $owner, $seen)"/>
+        <xsl:sort select="eo:host-key(., $owner, $seen, eo:dispatch-seg(.) != '' and not(eo:const-handle($attr)))"/>
       </xsl:perform-sort>
     </xsl:variable>
     <xsl:variable name="dispatches" select="$refs[eo:dispatch-seg(.) != '']"/>

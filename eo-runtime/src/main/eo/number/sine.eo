@@ -88,7 +88,7 @@
                   plus.
                     div.
                       arg.abs >> magnitude
-                      pi.div 2 >> quarter
+                      quarter
                     0.5
                 times. (quarters.div 4).floor 4
               0
@@ -108,7 +108,8 @@
                               minus.
                                 minus.
                                   magnitude.minus
-                                    quarters.times quarter >> product
+                                    quarters.times >> product
+                                      pi.div 2 >> quarter
                                   fine
                                 plus.
                                   minus.

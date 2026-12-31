@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An argument after a method called on a formation in parentheses belongs to
+# the method, so the formation keeps nothing but its void and its φ
+# (R-3.10.10a).
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - //o[@name='first' and @base='.plus']/o[@as='α0' and @base='Φ.number']
+  - //o[@name='second' and @base='.baz']/o[@as='α0' and @base='Φ.number']
+  - //o[@name='third' and @base='.plus' and @fragile]/o[@as='α0' and @base='Φ.number']
+  - //o[@name='app'][count(.//o[not(@base) and o[@name='φ']])=3]
+  - //o[@name='app'][not(.//o[o[@name='φ'] and count(o)!=2])]
+input: |
+  [] > app
+    (5 > [x]).plus 1 > first
+    (5 > [x]).bar.baz 1 > second
+    (5 > [x])?.plus 1 > third

@@ -200,11 +200,12 @@
             times.
               number
                 x.slice 8 8
-              number >> yh
-                y.slice 0 8
+              yh
         minus.
           plus. >> hi
-            xh.times yh >> product
+            xh.times >> product
+              number >> yh
+                y.slice 0 8
             slip
           product
     [a] >> halved

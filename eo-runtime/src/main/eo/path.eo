@@ -141,31 +141,7 @@
                       and. > [loc body] >> bare
                         body.size.eq 0
                         and?. (loc.drive?.size?.gt 0) loc.is-absolute?.not
-                      |
-                        location
-                        location.separator.joined >> body!
-                          reduced?.
-                            location.driveless?.split location.separator
-                            *
-                            if?. > [^fold a x] >>
-                              x?.eq ".."
-                              if?.
-                                and?. (a?.length?.gt 0) (a?.head?.eq "..")?.not
-                                if.
-                                  fold.location.unc.and (a?.length?.lte 2)
-                                  a
-                                  a?.tail
-                                fold.location.is-absolute?.not?.if (a?.with x) a
-                              if.
-                                fold.location.device.and
-                                  and?.
-                                    a?.length?.eq 0
-                                    or?. (x?.eq ".") (x?.eq "?")
-                                a?.with x
-                                if?.
-                                  or?. (x?.eq ".") (x?.eq "")
-                                  a
-                                  a?.with x
+                      | location body
                       core.concat
                         ".".concat
                           if. >> closing
@@ -186,7 +162,25 @@
                                           loc.separator.as-bytes
                                         --
                                       | location
-                                    body
+                                    location.separator.joined >> body!
+                                      reduced?.
+                                        location.driveless?.split location.separator
+                                        *
+                                        if?. > [^fold a x] >>
+                                          x?.eq ".."
+                                          if?.
+                                            and?. (a?.length?.gt 0) (a?.head?.eq "..")?.not
+                                            if. (fold.location.unc.and (a?.length?.lte 2)) a a?.tail
+                                            fold.location.is-absolute?.not?.if (a?.with x) a
+                                          if.
+                                            fold.location.device.and
+                                              (a?.length?.eq 0)?.and
+                                                or?. (x?.eq ".") (x?.eq "?")
+                                            a?.with x
+                                            if?.
+                                              or?. (x?.eq ".") (x?.eq "")
+                                              a
+                                              a?.with x
                                   location.separator
                             location.separator.as-bytes
                             --

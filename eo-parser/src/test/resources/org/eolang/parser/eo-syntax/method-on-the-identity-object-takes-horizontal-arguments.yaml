@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The argument of `I.eq 5` goes to the method, so it may stand on the line of
+# the method wherever an application may be written (R-3.16.1).
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - //o[@name='first' and @base='.eq']/o[@as='α0' and @base='Φ.number']
+  - //o[@name='second']/o[@name='φ' and @base='.eq']/o[@as='α0' and @base='Φ.number']
+  - //o[@name='third' and @base='Φ.bar']/o[@as='α0' and @base='.eq']/o[@as='α0' and @base='Φ.number']
+  - //o[@name='app'][count(.//o[not(@base) and count(o)=2 and o[@name='v🌵x'] and o[@name='φ' and @base='ξ.v🌵x']])=3]
+input: |
+  [] > app
+    I.eq 5 > first
+    I.eq 5 > [y] > second
+    bar (I.eq 5) > third

@@ -92,6 +92,7 @@ final class LnCompactTuple implements Line {
         } else {
             Blanks.checkPlain(this.span, globals, emit);
         }
+        new Callee(head, chain, this.span.line()).check();
         globals.seal(emit, this.span);
         final Level level = this.transition(stack, suffix, emit);
         level.compact(count);

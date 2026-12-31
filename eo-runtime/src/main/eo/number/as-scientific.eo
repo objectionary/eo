@@ -32,8 +32,7 @@
             as-fixed. >> mantissa!
               scaled.div
                 10.power
-                  number
-                    rec-exponent scaled.abs 0 >> raw!
+                  number raw
               6
               T
             "10.000000".as-bytes
@@ -47,7 +46,8 @@
             plus.
               number
                 minus. >> exponent!
-                  number raw
+                  number
+                    rec-exponent scaled.abs 0 >> raw!
                   number (tiny.as-bool.if 300 0)!
               1
         concat.

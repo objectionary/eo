@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# The identity glyph takes no horizontal arguments (R-3.16.1), so a method
-# called on it keeps its arguments on their own lines (#9169). Inlining them
-# writes `I.eq foo`, which the parser refuses, and the next pass over the
-# file drops the attribute it named.
+# A method called on the identity glyph keeps its arguments on their own lines
+# (#9169). The parser reads `I.eq foo` as well (R-3.16.1), but the printer
+# doesn't write it.
 penalties:
   INDENT: 3
   BRACKET: 7

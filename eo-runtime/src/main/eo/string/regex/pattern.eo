@@ -1761,10 +1761,7 @@
     a.ok?.if > @
       if.
         regex.quantifier
-          byte >> q
-            skip >> qat
-              number a.at
-              a.mode
+          byte qat >> q
         b.ok.if
           yes
             if.
@@ -1780,7 +1777,9 @@
                 1
               number
                 at.
-                  regex.bounded q qat >> b
+                  regex.bounded >> b
+                    q
+                    skip (number a.at) a.mode >> qat
             groups.
               regex.atom index opened bits >> a
             a.mode

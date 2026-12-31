@@ -948,7 +948,7 @@ final class Tokens {
         if (first == '[') {
             throw new ParseError(
                 this.span.line(), this.span.indent() + this.cursor,
-                "horizontal formation not allowed as argument"
+                Emissions.NO_FORMATION_ARGS
             );
         }
         if (new Bytes(this.body, this.cursor, this.span).odd()) {

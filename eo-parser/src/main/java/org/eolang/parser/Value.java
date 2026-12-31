@@ -332,17 +332,31 @@ final class Value {
     }
 
     /**
-     * Does this head open a formation body?
+     * Is this a formation in parentheses, {@code (body > [params])}
+     * (R-3.10.10a)?
      *
-     * @return True for identity, or a group wrapping inline {@code > [...]}
+     * @return True for a {@link Kind#GROUP} that wraps an inline-phi
      */
-    boolean opensFormationBody() {
-        return this.identity()
-            || this.group() && this.wrapsInlinePhi();
+    boolean formation() {
+        return this.group() && Tokens.inlinePhi(this.inner()) >= 0;
     }
 
-    private boolean wrapsInlinePhi() {
-        return Tokens.inlinePhi(this.raw.substring(1, this.raw.length() - 1)) >= 0;
+    /**
+     * The expression between the parentheses of a {@link Kind#GROUP}, as
+     * a fresh token reader. Call only when {@link #group()} is true.
+     *
+     * @param line Source line of the value
+     * @return Token reader over the inner expression
+     */
+    Tokens inside(final int line) {
+        final Span span = new Span(
+            " ".repeat(this.pos + 1).concat(this.inner()), line
+        );
+        return new Tokens(span.body(), span);
+    }
+
+    private String inner() {
+        return this.raw.substring(1, this.raw.length() - 1);
     }
 
     /**

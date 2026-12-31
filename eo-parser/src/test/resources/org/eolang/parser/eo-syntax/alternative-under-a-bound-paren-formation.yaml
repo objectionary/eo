@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An alternative is no argument (R-3.17.3), so it may stand under a formation in
+# parentheses, which is closed for every other deeper line.
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - //o[@name='foo']/o[@as='v🌵a' and @base='Φ.recovered' and count(o)=2]
+  - //o[@base='Φ.recovered']/o[@as='α0' and not(@base) and count(o)=2 and o[@name='v🌵x'] and o[@name='φ']]
+  - //o[@base='Φ.recovered']/o[@as='α1' and @base='Φ.number' and @line='4']
+input: |
+  [] > app
+    bar > foo
+      (5 > [x]):a
+        1 <T

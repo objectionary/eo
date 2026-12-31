@@ -17,6 +17,12 @@ package org.eolang.parser;
  * level is flagged as named (R-5.3.1). This class is the single
  * source of truth for that prologue.</p>
  *
+ * <p>A parent that is still a {@link Kind#HEAD} and yet closed for children
+ * is a formation in parentheses (R-3.10.10a): any other head is open until
+ * its first child turns it into a {@link Kind#VAPPLICATION}, and {@code I},
+ * in parentheses or not, is a {@link Kind#IDENTITY_OBJECT}. Both refuse the
+ * child in their own words.</p>
+ *
  * @since 0.1
  */
 final class Transition {
@@ -100,7 +106,7 @@ final class Transition {
 
     private int position(final Level top) {
         int position = 0;
-        if (top.kind() == Kind.IDENTITY_OBJECT) {
+        if (top.kind() == Kind.IDENTITY_OBJECT || top.kind() == Kind.HEAD) {
             position = this.span.indent();
         }
         return position;
@@ -113,6 +119,8 @@ final class Transition {
         );
         if (top.kind() == Kind.IDENTITY_OBJECT) {
             message = Emissions.NO_IDENTITY_ARGS;
+        } else if (top.kind() == Kind.HEAD) {
+            message = Emissions.NO_FORMATION_ARGS;
         }
         return message;
     }

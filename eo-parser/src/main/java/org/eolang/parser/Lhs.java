@@ -17,9 +17,10 @@ import java.util.List;
  * (R-3.9.1), whether the head is a reversed dispatch, whether that
  * dispatch has a target at all, whether it is loaded with horizontal
  * arguments — the shape R-3.10.6 forbids as a φ — and whether the
- * expression is bare, a head with no chain and no horizontal arguments,
- * which is what leaves the φ {@link Openness#OPEN} for a deeper-indent
- * body to fill (§4.5).</p>
+ * expression is bare, with no horizontal arguments, which is what leaves
+ * the φ {@link Openness#OPEN} for a deeper-indent body to fill (§4.5). A
+ * paren group and the identity object {@code I} are bare only when a
+ * method is called on them.</p>
  *
  * <p>The head of the text ends at the first space that sits at paren depth
  * 0 and outside any string literal, which is what {@link #space()} finds,
@@ -96,7 +97,12 @@ final class Lhs {
                 "only-phi formation body cannot be a reversed dispatch with horizontal arguments"
             );
         }
-        return empty && (chained || !head.group());
+        return empty && (chained || !head.group() && !head.identity());
+    }
+
+    Callee callee() {
+        final Tokens tokens = new Tokens(this.span.body(), this.span);
+        return new Callee(tokens.readValue(), tokens.readChain(), this.span.line());
     }
 
     boolean reversed() {

@@ -31,11 +31,19 @@ final class Emissions {
 
     /**
      * What the parser says when the identity object is applied to
-     * arguments (R-3.16.1). Shared by every position an application may
-     * be written in — a line head ({@link LnApplication}), a paren
-     * group, an inline φ, and the φ of an only-phi line.
+     * arguments (R-3.16.1). Shared by {@link Callee}, which refuses the
+     * ones on the line of the head, and {@link Transition}, which refuses
+     * the ones below it.
      */
     static final String NO_IDENTITY_ARGS = "the identity object takes no arguments";
+
+    /**
+     * What the parser says when a formation in parentheses is applied to
+     * arguments (R-3.10.10a), and when {@code [} opens a formation where a
+     * value is expected. Shared by {@link Callee}, {@link Transition} and
+     * {@link Tokens}.
+     */
+    static final String NO_FORMATION_ARGS = "horizontal formation not allowed as argument";
 
     /**
      * The void the identity object {@code I} binds and decorates.
@@ -100,8 +108,8 @@ final class Emissions {
         final List<MethodChain> chain = tokens.readChain();
         final List<Value> args = tokens.readArgs();
         Bindings.checkAllOrNothing(args, span);
-        if (head.identity() && !args.isEmpty()) {
-            throw new ParseError(line, head.pos(), Emissions.NO_IDENTITY_ARGS);
+        if (!args.isEmpty()) {
+            new Callee(head, chain, line).check();
         }
         new ChainEmission(emit, line, chain, name).run(head);
         for (final Value arg : args) {
@@ -416,10 +424,7 @@ final class Emissions {
         if (phi >= 0) {
             Emissions.inlinePhi(emit, name, inner, phi, value.pos() + 1, line);
         } else {
-            final Span sub = new Span(
-                " ".repeat(value.pos() + 1).concat(inner), line
-            );
-            final Tokens tokens = new Tokens(sub.body(), sub);
+            final Tokens tokens = value.inside(line);
             Emissions.expression(emit, name, tokens, line);
             tokens.checkEnd("unexpected content inside a parenthesised expression");
         }

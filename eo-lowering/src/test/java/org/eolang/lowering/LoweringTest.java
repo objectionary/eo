@@ -40,64 +40,97 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class LoweringTest {
 
     @Test
+    void specializesEachKnownReceiverThroughTheForwardingCall(@Mktmp final Path temp)
+        throws IOException {
+        final Path home = this.lower(
+            temp,
+            new MapOf<>(
+                new MapEntry<>("foo.eo", String.format("[x] > foo%n  x.plus 1 > @%n")),
+                new MapEntry<>("forward.eo", String.format("[y] > forward%n  foo y > @%n")),
+                new MapEntry<>(
+                    "five.eo", String.format("[] > five%n  5 > @%n  [^ b] > plus%n    100 > @%n")
+                ),
+                new MapEntry<>(
+                    "app.eo", String.join(
+                        System.lineSeparator(), "[] > app", "  forward 5 > first",
+                        "  forward five > second", ""
+                    )
+                ),
+                new MapEntry<>(
+                    "number.eo", String.join(
+                        System.lineSeparator(), "[@] > number", "  [] > plus /Q.number",
+                        "    ? > ^", "    ? > b /Q.number", ""
+                    )
+                ),
+                new MapEntry<>("bytes.eo", String.format("[@] > bytes%n"))
+            ),
+            new MapOf<>(
+                new MapEntry<>("Φ.app.first.α0", "v🌵y"),
+                new MapEntry<>("Φ.app.second.α0", "v🌵y"),
+                new MapEntry<>("Φ.forward.φ.α0", "v🌵x"),
+                new MapEntry<>("Φ.foo.φ.α0", "v🌵b")
+            )
+        );
+        final Path atoms = home.resolve("3-atoms/org/eolang");
+        MatcherAssert.assertThat(
+            "the calls did not reach distinct additions and overrides",
+            new ListOf<>(
+                String.join(
+                    " ", new XMLDocument(home.resolve("4-patched/app.xmir")).xpath("/object/o/o/@base")
+                ),
+                Files.readString(atoms.resolve("EOfoo$EOs$u01F3351$EOφ.java")),
+                Files.readString(atoms.resolve("EOfoo$EOs$u01F3352$EOφ.java"))
+            ),
+            Matchers.contains(
+                Matchers.equalTo("Φ.forward.s🌵1 Φ.forward.s🌵2"),
+                Matchers.containsString(" + 1.0d"),
+                Matchers.containsString("100.0d")
+            )
+        );
+    }
+
+    @Test
     void keepsIndependentDispatchesAndSharesReadsOfOneBinding(@Mktmp final Path temp)
         throws IOException {
         final String body = String.join(
             System.lineSeparator(), "[] > %s", "  2.plus 3 > x", "  x.neg > first",
             "  x.neg > second", "  first.plus %s > @", ""
         );
-        final Map<String, String> programs = new MapOf<>(
-            new MapEntry<>("probe.eo", String.format(body, "probe", "second")),
-            new MapEntry<>("control.eo", String.format(body, "control", "first")),
-            new MapEntry<>(
-                "holder.eo", String.join(
-                    System.lineSeparator(), "[] > holder", "  2.plus 3 > result",
-                    "  [^owner] > child", "    owner.result.plus owner.result > @",
-                    "  child > @", ""
-                )
+        final Path home = this.lower(
+            temp,
+            new MapOf<>(
+                new MapEntry<>("probe.eo", String.format(body, "probe", "second")),
+                new MapEntry<>("control.eo", String.format(body, "control", "first")),
+                new MapEntry<>(
+                    "holder.eo", String.join(
+                        System.lineSeparator(), "[] > holder", "  2.plus 3 > result",
+                        "  [^owner] > child", "    owner.result.plus owner.result > @",
+                        "  child > @", ""
+                    )
+                ),
+                new MapEntry<>(
+                    "number.eo", String.join(
+                        System.lineSeparator(), "[@] > number", "  [] > plus /Q.number",
+                        "    ? > ^",
+                        "    ? > b /Q.number", "  [] > times /Q.number", "    ? > ^",
+                        "    ? > b /Q.number", ""
+                    )
+                ),
+                new MapEntry<>(
+                    "neg.eo", String.format("+package number%n%n[^num] > neg%n  num.times -1 > @%n")
+                ),
+                new MapEntry<>("bytes.eo", String.format("[@] > bytes%n"))
             ),
-            new MapEntry<>(
-                "number.eo", String.join(
-                    System.lineSeparator(), "[@] > number", "  [] > plus /Q.number", "    ? > ^",
-                    "    ? > b /Q.number", "  [] > times /Q.number", "    ? > ^",
-                    "    ? > b /Q.number", ""
-                )
-            ),
-            new MapEntry<>(
-                "neg.eo", String.format("+package number%n%n[^num] > neg%n  num.times -1 > @%n")
-            ),
-            new MapEntry<>("bytes.eo", String.format("[@] > bytes%n"))
+            new MapOf<>(
+                new MapEntry<>("Φ.probe.x.α0", "v🌵b"),
+                new MapEntry<>("Φ.probe.φ.α0", "v🌵b"),
+                new MapEntry<>("Φ.control.x.α0", "v🌵b"),
+                new MapEntry<>("Φ.control.φ.α0", "v🌵b"),
+                new MapEntry<>("Φ.holder.result.α0", "v🌵b"),
+                new MapEntry<>("Φ.holder.child.φ.α0", "v🌵b"),
+                new MapEntry<>("Φ.number.neg.φ.α0", "v🌵b")
+            )
         );
-        final Map<String, String> names = new MapOf<>(
-            new MapEntry<>("Φ.probe.x.α0", "v🌵b"),
-            new MapEntry<>("Φ.probe.φ.α0", "v🌵b"),
-            new MapEntry<>("Φ.control.x.α0", "v🌵b"),
-            new MapEntry<>("Φ.control.φ.α0", "v🌵b"),
-            new MapEntry<>("Φ.holder.result.α0", "v🌵b"),
-            new MapEntry<>("Φ.holder.child.φ.α0", "v🌵b"),
-            new MapEntry<>("Φ.number.neg.φ.α0", "v🌵b")
-        );
-        final Collection<Path> sources = new ArrayList<>(programs.size());
-        for (final Map.Entry<String, String> program : programs.entrySet()) {
-            sources.add(
-                Files.writeString(
-                    temp.resolve(program.getKey().replace(".eo", ".xmir")),
-                    new Dealphaed(new FixtureSyntax(program.getValue()).parsed().toString(), names)
-                        .value()
-                )
-            );
-        }
-        final Path home = temp.resolve("lowering");
-        final Lowering lowering = new Lowering(
-            sources, new Inferred(temp.resolve("engine"), programs).value(), home,
-            "phino", "0.0.184", new GlobalCache.GcFresh(), new Scope(".*", "(?!)"), 32, 2,
-            Duration.ofMinutes(1L), false
-        );
-        Assumptions.assumeTrue(
-            lowering.available() && "0.0.184".equals(new Phino("phino", "0.0.184").version()),
-            "the pinned phino is not available"
-        );
-        lowering.exec();
         final Path atoms = home.resolve("3-atoms/org/eolang");
         final String control = Files.readString(atoms.resolve("EOcontrol$EOφ.java"));
         MatcherAssert.assertThat(
@@ -187,8 +220,8 @@ final class LoweringTest {
                 made.map(Path::getFileName).map(Path::toString).collect(Collectors.toList()),
                 Matchers.containsInAnyOrder(
                     "entries.xmir", "voids.tsv", "entries.tsv", "stubs.tsv",
-                    "world.phi", "atoms.yaml", "rendered.tsv", "patched.tsv", "summary.xml",
-                    "1-planting", "2-protocols", "3-atoms", "4-patched", ".seqdir.lock"
+                    "world.phi", "atoms.yaml", "versions.xml", "rendered.tsv", "patched.tsv",
+                    "summary.xml", "1-planting", "2-protocols", "3-atoms", "4-patched", ".seqdir.lock"
                 )
             );
         }
@@ -361,6 +394,33 @@ final class LoweringTest {
             ).available(),
             Matchers.is(true)
         );
+    }
+
+    private Path lower(
+        final Path temp, final Map<String, String> programs, final Map<String, String> names
+    ) throws IOException {
+        final Path home = temp.resolve("lowering");
+        final Collection<Path> sources = new ArrayList<>(programs.size());
+        for (final Map.Entry<String, String> program : programs.entrySet()) {
+            sources.add(
+                Files.writeString(
+                    temp.resolve(program.getKey().replace(".eo", ".xmir")),
+                    new Dealphaed(new FixtureSyntax(program.getValue()).parsed().toString(), names)
+                        .value()
+                )
+            );
+        }
+        final Lowering lowering = new Lowering(
+            sources, new Inferred(temp.resolve("engine"), programs).value(), home,
+            "phino", "0.0.184", new GlobalCache.GcFresh(), new Scope(".*", "(?!)"), 32, 2,
+            Duration.ofMinutes(1L), false
+        );
+        Assumptions.assumeTrue(
+            lowering.available() && "0.0.184".equals(new Phino("phino", "0.0.184").version()),
+            "the pinned phino is not available"
+        );
+        lowering.exec();
+        return home;
     }
 
     private static String binary(final Path temp) throws IOException {
