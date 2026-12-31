@@ -20,6 +20,8 @@
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
   <xsl:key name="eo:written" match="o[@loc]" use="@loc"/>
   <xsl:key name="eo:aliased" match="answered | morphed | bound | shared | evaluated | remembered[@meta]" use="@meta"/>
+  <xsl:key name="eo:aliased" match="remembered[not(@meta)]" use="@of"/>
+  <xsl:key name="eo:emptied" match="emptied" use="@meta"/>
   <xsl:key name="eo:binding" match="bound" use="@meta"/>
   <xsl:key name="eo:dataization" match="manufactured | dataized" use="@meta"/>
   <xsl:key name="eo:memoized" match="memoized" use="key('eo:recorded', @of)[1][self::formed][@of] ! eo:copy(.)"/>
@@ -259,11 +261,11 @@
   The meta or path an alias gives another meta, or nothing: an answer, a
   morph, a binding or a share, which names the object it holds; an
   evaluation, which names what the λ of an object answered; or a memory,
-  which names the object phino remembers the meta to be, after "as".
+  which names the object after "of" when it has a meta, otherwise after "as".
   -->
   <xsl:function name="eo:alias" as="xs:string">
     <xsl:param name="meta" as="xs:string"/>
-    <xsl:sequence select="normalize-space(key('eo:aliased', $meta, $eo:doc)[1] ! (if (self::remembered) then @as else .))"/>
+    <xsl:sequence select="normalize-space(key('eo:aliased', $meta, $eo:doc)[1] ! (if (self::remembered) then (@of[../@meta], @as)[1] else .))"/>
   </xsl:function>
   <!--
   The object phino fired a λ of to get the one a meta names, or nothing.
@@ -393,6 +395,10 @@
     <xsl:param name="joined" as="element()"/>
     <xsl:variable name="bound" select="key('eo:binding', string($joined/@on), root($joined))[. &lt;&lt; $joined][last()]"/>
     <xsl:sequence select="if (exists($bound)) then normalize-space(key('eo:dataization', normalize-space($bound), root($bound))[. &lt;&lt; $bound][last()]) else string($joined/@on)"/>
+  </xsl:function>
+  <xsl:function name="eo:raised" as="attribute()?">
+    <xsl:param name="joined" as="element()"/>
+    <xsl:sequence select="$joined/@raised[empty(key('eo:emptied', ., $eo:doc))]"/>
   </xsl:function>
   <!-- The symbol a joined symbol stands for on one side, left or right. -->
   <xsl:function name="eo:branch" as="xs:string">

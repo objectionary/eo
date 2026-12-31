@@ -165,6 +165,7 @@
     <xsl:param name="side" as="xs:string"/>
     <xsl:param name="type" as="xs:string"/>
     <xsl:variable name="symbol" select="eo:branch($joined, $side)"/>
+    <xsl:variable name="raised" select="eo:raised($joined)"/>
     <xsl:variable name="looped" select="($joined/../morph[@at = concat('ξ.', $side, $eo:cactoos)]//looped)[1]"/>
     <xsl:choose>
       <xsl:when test="not($symbol = $joined/@terminator)">
@@ -176,16 +177,16 @@
       <xsl:when test="exists($looped)">
         <xsl:sequence select="eo:taint('loop', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of ', $joined/@symbol, ', because phino cut a loop at ', $looped/@of, ' there'))"/>
       </xsl:when>
-      <xsl:when test="empty($joined/@raised) and $type = 'Phi'">
+      <xsl:when test="empty($raised) and $type = 'Phi'">
         <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of the object ', $joined/@symbol, ', which may only mean that the object there has no data'))"/>
       </xsl:when>
-      <xsl:when test="empty($joined/@raised)">
+      <xsl:when test="empty($raised)">
         <throw>
           <xsl:sequence select="eo:quoted('The object ' || $locator || ' came to ⊥ on the ' || $side || ' side of ' || $joined/@symbol)"/>
         </throw>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:throwing(eo:raising(string($joined/@raised), 'The symbol ' || $joined/@symbol || ' of the entry ' || $number || ' throws on its ' || $side || ' side, but '))"/>
+        <xsl:sequence select="eo:throwing(eo:raising(string($raised), 'The symbol ' || $joined/@symbol || ' of the entry ' || $number || ' throws on its ' || $side || ' side, but '))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>

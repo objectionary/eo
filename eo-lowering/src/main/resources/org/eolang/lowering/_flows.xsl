@@ -358,7 +358,7 @@
     <xsl:choose>
       <xsl:when test="exists(key('eo:joined', $symbol, $eo:doc))">
         <xsl:variable name="joined" select="key('eo:joined', $symbol, $eo:doc)[1]"/>
-        <xsl:sequence select="(eo:condition($joined), ('left', 'right') ! eo:branch($joined, .)[not(. = $joined/@terminator)], $joined[@terminator = (@left, @right) and @raised] ! eo:carried(string(@raised)))"/>
+        <xsl:sequence select="(eo:condition($joined), ('left', 'right') ! eo:branch($joined, .)[not(. = $joined/@terminator)], $joined[@terminator = (@left, @right)] ! eo:raised(.) ! eo:carried(string(.)))"/>
       </xsl:when>
       <xsl:when test="exists(key('eo:deferred', $symbol, $eo:doc)[1] ! eo:entered(.))">
         <xsl:sequence select="eo:borne(eo:entered(key('eo:deferred', $symbol, $eo:doc)[1]))[not(map:contains($eo:voids, .))]"/>
