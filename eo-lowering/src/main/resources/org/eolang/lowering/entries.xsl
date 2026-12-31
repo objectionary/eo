@@ -126,6 +126,7 @@
   <xsl:include href="/org/eolang/lowering/_branching.xsl"/>
   <xsl:include href="/org/eolang/lowering/_parents.xsl"/>
   <xsl:include href="/org/eolang/lowering/_plans.xsl"/>
+  <xsl:include href="/org/eolang/lowering/_versions.xsl"/>
   <!-- A source that holds a formation with a stub is copied again, with the stub in it. -->
   <xsl:mode name="eo:stubbing" on-no-match="shallow-copy"/>
   <!-- The sources of the build, in the order of the manifest. -->
@@ -452,6 +453,22 @@
           </xsl:choose>
         </entry>
       </xsl:for-each>
+      <xsl:for-each select="$eo:versions">
+        <entry n="{count($eo:formations) + position()}" loc="{@loc}" base="{@loc}" λ="">
+          <xsl:for-each select="arg">
+            <arg name="{@name}">
+              <xsl:choose>
+                <xsl:when test="@type = ('Φ.number', 'Φ.string', 'Φ.bytes')">
+                  <xsl:sequence select="eo:plant(@type, @name)"/>
+                </xsl:when>
+                <xsl:otherwise>
+                  <plant carrier="formation" base="{@type}"/>
+                </xsl:otherwise>
+              </xsl:choose>
+            </arg>
+          </xsl:for-each>
+        </entry>
+      </xsl:for-each>
     </plan>
   </xsl:variable>
   <!--
@@ -518,8 +535,11 @@
           <xsl:value-of select="concat('  𝑛: ', eo:shape(@answer), '&#10;')"/>
         </xsl:for-each>
       </table>
+      <versions>
+        <xsl:sequence select="$eo:versions, $eo:copies"/>
+      </versions>
       <copies>
-        <xsl:for-each select="$eo:sources[exists(document(.)//o[eo:formation(.)][eo:stubbed(.)])]">
+        <xsl:for-each select="$eo:sources[document(.)/object/o/@loc = $eo:versions/@owner or exists(document(.)//o[eo:formation(.)][eo:stubbed(.)])]">
           <copy href="{.}">
             <xsl:apply-templates select="document(.)/object" mode="eo:stubbing"/>
           </copy>

@@ -43,7 +43,8 @@
   -->
   <xsl:function name="eo:returns" as="xs:string*">
     <xsl:param name="loc" as="xs:string"/>
-    <xsl:sequence select="distinct-values(for $name in distinct-values(eo:labels(key('eo:row', concat($loc, '.φ'), $eo:answers))/self::is/@loc[. != $loc]) return eo:behaves($name))"/>
+    <xsl:variable name="owner" select="replace($loc, '\.s🌵[0-9]+$', '')"/>
+    <xsl:sequence select="distinct-values(for $name in distinct-values(eo:labels(key('eo:row', concat($owner, '.φ'), $eo:answers))/self::is/@loc[. != $owner]) return eo:behaves($name))"/>
   </xsl:function>
   <!--
   What the object with this locator counts as when a body is it: the type

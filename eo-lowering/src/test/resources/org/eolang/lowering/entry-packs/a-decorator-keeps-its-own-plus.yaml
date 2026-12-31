@@ -19,5 +19,21 @@ eo:
       foo five > second
       forward 5 > third
       forward five > fourth
+      foo 23 > again
+dealpha:
+  Φ.app.first.α0: v🌵x
+  Φ.app.second.α0: v🌵x
+  Φ.app.again.α0: v🌵x
+  Φ.app.third.α0: v🌵y
+  Φ.app.fourth.α0: v🌵y
+  Φ.forward.φ.α0: v🌵x
+  Φ.foo.φ.α0: v🌵b
 xmir:
-  - "/*[not(//o[(@as='v🌵x' or @as='v🌵y') and @base='Φ.number'])]"
+  - "/object/o[count(o[starts-with(@base,'Φ.foo.')])=2]"
+  - "/object/o[count(o[starts-with(@base,'Φ.forward.')])=2]"
+  - "//o[starts-with(@base,'Φ.foo.')]/o[@as='v🌵x' and @base='Φ.number']"
+  - "//o[starts-with(@base,'Φ.foo.')]/o[@as='v🌵x' and @base='Φ.five']"
+copies:
+  - "//o[@loc='Φ.forward.φ' and @base='Φ.foo']"
+  - "//o[@loc='Φ.forward.s🌵1.φ' and @base='Φ.foo.s🌵1']"
+  - "//o[@loc='Φ.forward.s🌵2.φ' and @base='Φ.foo.s🌵2']"

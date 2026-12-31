@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  wrap.eo: |
+    [x] > wrap
+      x > value
+  loop.eo: |
+    [x] > loop
+      loop (wrap x) > @
+  app.eo: |
+    [] > app
+      loop 42 > first
+      loop "abc" > second
+dealpha:
+  Φ.app.first.α0: v🌵x
+  Φ.app.second.α0: v🌵x
+  Φ.loop.φ.α0: v🌵x
+  Φ.loop.φ.α0.α0: v🌵x
+xmir:
+  - "/object/o[not(o[starts-with(@base,'Φ.loop.')])]"
