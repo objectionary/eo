@@ -40,6 +40,61 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class LoweringTest {
 
     @Test
+    void keepsTheReceiverWhenSpecializingAMethod(@Mktmp final Path temp) throws IOException {
+        final Path home = this.lower(
+            temp,
+            new MapOf<>(
+                new MapEntry<>(
+                    "number.eo", String.join(
+                        System.lineSeparator(), "[@] > number", "  [] > plus /Q.number",
+                        "    ? > ^", "    ? > b /Q.number", "  [^num x] > sum",
+                        "    x.plus num > @", ""
+                    )
+                ),
+                new MapEntry<>(
+                    "five.eo", String.join(
+                        System.lineSeparator(), "[] > five", "  5 > @", "  [^ b] > plus",
+                        "    100 > @", "  [^ x] > sum", "    71 > @", ""
+                    )
+                ),
+                new MapEntry<>(
+                    "app.eo", String.join(
+                        System.lineSeparator(), "[] > app", "  7.sum 3 > first",
+                        "  9 > nine", "  nine.sum five > second", "  five.sum 2 > third",
+                        "  choose 8 > left", "  choose five > right", "  [y] > choose",
+                        "    y.sum 1 > result", ""
+                    )
+                ),
+                new MapEntry<>("bytes.eo", String.format("[@] > bytes%n"))
+            ),
+            new MapOf<>(
+                new MapEntry<>("Φ.number.sum.φ.α0", "v🌵b"),
+                new MapEntry<>("Φ.app.first.α0", "v🌵x"),
+                new MapEntry<>("Φ.app.second.α0", "v🌵x"),
+                new MapEntry<>("Φ.app.third.α0", "v🌵x"),
+                new MapEntry<>("Φ.app.left.α0", "v🌵y"),
+                new MapEntry<>("Φ.app.right.α0", "v🌵y"),
+                new MapEntry<>("Φ.app.choose.result.α0", "v🌵x")
+            )
+        );
+        final XMLDocument app = new XMLDocument(home.resolve("4-patched/app.xmir"));
+        final Path atoms = home.resolve("3-atoms/org/eolang");
+        MatcherAssert.assertThat(
+            "the specialized dispatch lost its receiver or bypassed an override",
+            new ListOf<>(
+                String.join(" ", app.xpath("//o[contains(@base, 'sum')]/@base")),
+                Files.readString(atoms.resolve("EOnumber$EOs$u01F335sum_1$EOφ.java")),
+                Files.readString(atoms.resolve("EOnumber$EOs$u01F335sum_2$EOφ.java"))
+            ),
+            Matchers.contains(
+                Matchers.equalTo(".s🌵sum-1 ξ.nine.s🌵sum-2 Φ.five.sum ξ.v🌵y.sum"),
+                Matchers.containsString("this.take(\"ρ\").take(\"ρ\")"),
+                Matchers.containsString("100.0d")
+            )
+        );
+    }
+
+    @Test
     void specializesEachKnownReceiverThroughTheForwardingCall(@Mktmp final Path temp)
         throws IOException {
         final Path home = this.lower(
