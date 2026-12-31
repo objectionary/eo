@@ -19,7 +19,8 @@ eo:
       ^.plus > @
         ^.plus ^ >> half!
       [] >> inner
-        ^.^.plus ^.^ > @
+        ^.^.plus ^.^ >> half!
+        half > @
   number.eo: |
     [@] > number
       [] > plus /Q.number
@@ -28,10 +29,12 @@ eo:
 xmir:
   - "//o[@name='e2' and @base='Φ.number.twice.a🌵6-2🌵']"
 copies:
-  - "//o[@loc='Φ.number.twice']/o[@name='a🌵5-4🌵']"
-  - "//o[@loc='Φ.number.twice'][not(o[@name='a🌵5-4'])]"
-  - "//o[@loc='Φ.number.twice']/o[@name='body🌵']//o[@base='ξ.a🌵5-4🌵']"
-  - "//o[@loc='Φ.number.twice']/o[@name='body🌵'][not(.//o[@base='ξ.a🌵5-4'])]"
+  - "//o[@loc='Φ.number.twice']/o[@name='a🌵half🌵']"
+  - "//o[@loc='Φ.number.twice'][not(o[@name='a🌵half'])]"
+  - "//o[@loc='Φ.number.twice']/o[@name='body🌵']//o[@base='ξ.a🌵half🌵']"
+  - "//o[@loc='Φ.number.twice']/o[@name='body🌵'][not(.//o[@base='ξ.a🌵half'])]"
+  - "//o[@loc='Φ.number.twice.a🌵6-2']/o[@name='a🌵half']"
+  - "//o[@loc='Φ.number.twice.a🌵6-2']/o[@name='φ' and @base='ξ.a🌵half']"
 voids:
   - "𝜎1\t1\tρ\tnumber"
 entries:
