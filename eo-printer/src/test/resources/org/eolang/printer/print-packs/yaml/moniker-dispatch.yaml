@@ -8,8 +8,8 @@
 # used only through a single method dispatch, `auto.gte 0`, and never through a
 # bare `auto`. A reversed dispatch is prefix method dispatch, so `auto.gte 0`
 # and `gte. auto 0` denote the same graph; the block can therefore be inlined
-# as the receiver of a reversed dispatch exactly as a bare reference is inlined
-# as a plain receiver (#5782). The printer drops the standalone `>> auto`
+# as the target of a reversed dispatch exactly as a bare reference is inlined
+# as a plain target (#5782). The printer drops the standalone `>> auto`
 # binding and rewrites `auto.gte 0` into `gte.` over the inlined block, keeping
 # the dispatch's `0` argument. The merge spends the handle's name — nothing
 # refers to `auto` any more — so the inlined block carries none, rather than the

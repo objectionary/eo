@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  container.eo: |
+    [payload] > container
+      payload > value
+      [^owner] > export
+        owner.value > @
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.container">
+        <attr name="v🌵payload" void="true"/>
+      </type>
+      <type id="Φ.container.export">
+        <attr name="ρ" void="true" rho="Φ.container"/>
+      </type>
+    </objects>
+  </facts>
+entries:
+  - "1\tΦ.container.export"
+voids:
+  - "𝜎1\t1\tρ.value\tattribute"

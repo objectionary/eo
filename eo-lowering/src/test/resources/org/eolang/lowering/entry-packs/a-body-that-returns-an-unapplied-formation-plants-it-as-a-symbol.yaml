@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# The caller of "app" still has to supply the fallback of "build".
+# Running its body here would use a void as the fallback.
+eo:
+  app.eo: |
+    [] > app
+      build > @
+      [fallback] > build
+        fallback "oops" > @
+xmir:
+  - "//o[@name='e1']/o[@name='φ' and @base='ξ.build']"
+  - "//o[@name='e1']/o[@name='build']/o[@name='λ' and text()='𝜎1']"
+voids:
+  - "𝜎1\t1\tbuild\tattribute"

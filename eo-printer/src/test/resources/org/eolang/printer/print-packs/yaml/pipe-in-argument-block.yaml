@@ -1,7 +1,11 @@
 # SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 # SPDX-License-Identifier: MIT
 ---
-# yamllint disable rule:line-length
+# yamllint disable rule-line-length
+# A formation written right above the `| 5` that applies it, inside the
+# argument block of another application (#5732). The parser lifts `hello`
+# up into `foo`, and the printer puts it back above its only reader, so the
+# pipe survives as written.
 penalties:
   INDENT: 3
   BRACKET: 7
@@ -14,9 +18,3 @@ origin: |
     bar > @
       [] > hello
       | 5
-
-printed: |
-  [] > foo
-    bar > @
-      hello 5
-    [] > hello

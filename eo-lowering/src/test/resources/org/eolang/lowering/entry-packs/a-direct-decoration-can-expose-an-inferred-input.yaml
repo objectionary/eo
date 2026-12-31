@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  measure.eo: |
+    [payload] > measure
+      payload > @
+      [^owner offset] > adjust
+        owner.plus offset > @
+  scale.eo: |
+    [limits] > scale
+      limits.adjust 17 > @
+dealpha:
+  Φ.scale.φ.α0: v🌵offset
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.measure">
+        <attr name="v🌵payload" void="true" holds="Φ.number"/>
+      </type>
+      <type id="Φ.scale">
+        <attr name="v🌵limits" void="true" holds="Φ.measure"/>
+      </type>
+    </objects>
+  </facts>
+voids:
+  - "𝜎2\t2\tv🌵limits.φ\tnumber"

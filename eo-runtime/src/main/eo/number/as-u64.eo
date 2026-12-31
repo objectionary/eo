@@ -21,50 +21,50 @@
       "Can't convert number %s to u64 because it's out of u64 bounds".printf
         *
           string num.as-scientific
-    as-u64.
+    as-u64?.
       if.
         num.gte 9.223372036854776e18
-        or.
-          as-bytes. (num.minus 9.223372036854776e18).as-i64
+        or?.
+          as-bytes?. (num.minus 9.223372036854776e18).as-i64
           80-00-00-00-00-00-00-00
-        num.as-i64.as-bytes
+        num.as-i64?.as-bytes
 
-  eq. ++> can-convert-a-fraction-below-one-to-zero
-    0.5.as-u64.as-bytes
+  eq?. ++> can-convert-a-fraction-below-one-to-zero
+    0.5.as-u64?.as-bytes
     00-00-00-00-00-00-00-00
 
-  eq. ++> can-convert-negative-zero-to-zero
-    -0.as-u64.as-bytes
+  eq?. ++> can-convert-negative-zero-to-zero
+    -0.as-u64?.as-bytes
     00-00-00-00-00-00-00-00
 
-  1.as-u64.as-number.eq 1 ++> can-convert-one-to-u64-and-back
+  1.as-u64?.as-number?.eq 1 ++> can-convert-one-to-u64-and-back
 
-  eq. ++> can-convert-one-to-u64-with-a-terminator-for-the-error
-    as-bytes.
+  eq?. ++> can-convert-one-to-u64-with-a-terminator-for-the-error
+    as-bytes?.
       1.as-u64 T
     00-00-00-00-00-00-00-01
 
-  eq. ++> can-convert-the-largest-u64
-    1.844674407370955e19.as-u64.as-bytes
+  eq?. ++> can-convert-the-largest-u64
+    1.844674407370955e19.as-u64?.as-bytes
     FF-FF-FF-FF-FF-FF-F8-00
 
-  eq. ++> can-convert-the-two-to-the-63rd-power
-    9.223372036854776e18.as-u64.as-bytes
+  eq?. ++> can-convert-the-two-to-the-63rd-power
+    9.223372036854776e18.as-u64?.as-bytes
     80-00-00-00-00-00-00-00
 
-  eq. ++> can-convert-two-hundred-fifty-five-to-u64-and-back
-    255.as-u64.as-number
+  eq?. ++> can-convert-two-hundred-fifty-five-to-u64-and-back
+    255.as-u64?.as-number
     255
 
-  1.as-u64.as-bytes.eq 00-00-00-00-00-00-00-01 ++> can-expose-the-bytes-of-one
+  1.as-u64?.as-bytes?.eq 00-00-00-00-00-00-00-01 ++> can-expose-the-bytes-of-one
 
   eq. ++> can-recover-from-an-out-of-range-number
     u64 00-00-00-00-00-00-00-2A
     1.0e30.as-u64
       u64 00-00-00-00-00-00-00-2A > [x]
 
-  eq. ++> can-truncate-a-positive-toward-zero
-    3.7.as-u64.as-bytes
+  eq?. ++> can-truncate-a-positive-toward-zero
+    3.7.as-u64?.as-bytes
     00-00-00-00-00-00-00-03
 
   -1.as-u64 --> stops-on-converting-a-negative-number

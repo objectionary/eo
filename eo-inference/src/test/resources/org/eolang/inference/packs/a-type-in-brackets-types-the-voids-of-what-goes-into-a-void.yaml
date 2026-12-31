@@ -28,6 +28,6 @@ answers:
   - /answers/o[@loc='Φ.os.make.λ']/is[@loc='Φ.os.outer(Φ.os.inner(Φ.os.leaf))']
   - /answers/o[@loc='Φ.app.first' and count(*)=1]/is[@loc='Φ.os.inner']
   - /answers/o[@loc='Φ.app.φ' and count(*)=1]/is[@loc='Φ.os.leaf']
-  - /answers/o[@loc='Φ.os.outer.v🌵item' and count(*)=1]/is[@loc='Φ.os.inner']
-  - /answers/o[@loc='Φ.os.inner.v🌵part' and count(*)=1]/is[@loc='Φ.os.leaf']
+  - /answers/o[@loc='Φ.os.outer.v🌵item' and count(*)=2]/is[@loc='Φ.os.inner']
+  - /answers/o[@loc='Φ.os.inner.v🌵part' and count(*)=2]/is[@loc='Φ.os.leaf']
   - /answers[not(//unknown)]

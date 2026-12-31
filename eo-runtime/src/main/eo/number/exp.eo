@@ -30,14 +30,14 @@
         num
         times.
           times.
-            if. > [^ n acc] >> horner
+            if. > [^owner n acc] >> horner
               n.eq 0
               acc
-              ^.horner
+              owner.horner
                 n.minus 1
                 1.plus
                   acc.times
-                    ^.r.div n
+                    owner.r.div n
             | 13 1
             2.power half
           2.power
@@ -64,9 +64,8 @@
 
   lt. ++> can-exponentiate-five
     abs.
-      minus.
+      5.exp.minus
         e.power 5
-        5.exp
     1.0e-7
 
   709.exp.is-finite ++> can-exponentiate-just-below-the-upper-bound
@@ -80,23 +79,21 @@
 
   lt. ++> can-exponentiate-minus-one
     abs.
-      minus.
+      -1.exp.minus
         1.div e
-        -1.exp
     1.0e-8
 
   lt. ++> can-exponentiate-minus-ten
     abs.
-      minus.
+      -10.exp.minus
         e.power -10
-        -10.exp
     1.0e-12
 
   ninf.exp.eq 0 ++> can-exponentiate-negative-infinity
 
   lt. ++> can-exponentiate-one
     abs.
-      e.minus 1.exp
+      1.exp.minus e
     1.0e-8
 
   pinf.exp.eq pinf ++> can-exponentiate-positive-infinity

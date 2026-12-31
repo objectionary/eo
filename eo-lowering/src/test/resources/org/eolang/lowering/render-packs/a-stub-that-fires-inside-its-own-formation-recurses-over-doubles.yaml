@@ -1,0 +1,132 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry is `sum`, and its own λ, "L_sum", fires inside its body, since
+# phino never enters a formation with a stub. So the symbol "𝜎6" is the
+# entry itself, one level deeper. The path that ends the recursion reads
+# both inputs, and the call only hands them on changed, so each level takes
+# both as doubles, in a static method.
+locator: Φ.sum
+number: 2
+terse: true
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+  sum.eo: |
+    [total n] > sum
+      if. > @
+        n.gt 0
+        sum
+          total.plus n
+          n.plus -1
+        total.plus n
+  app.eo: |
+    [] > app
+      sum 2 10 > used
+voids:
+  - "𝜎1\t2\tv🌵total\tnumber"
+  - "𝜎2\t2\tv🌵n\tnumber"
+stubs:
+  - "L_sum\tΦ.sum\tΦ.sum\tv🌵total:number\tv🌵n:number"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e2">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e2.φ</boxed>
+      <evaluate λ="L_number_gt" by="dataize" at="𝑛·0·1">
+        <dataize at="𝑛·1·1">
+          <manufactured meta="𝛿·1·1">𝜎2</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <dataize at="𝑛·1·2">
+          <dataized meta="𝛿·1·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·1·2</bound>
+        <minted symbol="𝜎3">𝜎2 00-00-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="dataize" at="𝑛·0·2">
+        <dataize at="𝑛·2·1">
+          <manufactured meta="𝛿·2·1">𝜎3</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·3">
+          <dataize at="𝑛·3·1">
+            <manufactured meta="𝛿·3·1">𝜎1</manufactured>
+          </dataize>
+          <bound meta="𝛿1·3">𝛿·3·1</bound>
+          <dataize at="𝑛·3·2">
+            <manufactured meta="𝛿·3·2">𝜎2</manufactured>
+          </dataize>
+          <bound meta="𝛿2·3">𝛿·3·2</bound>
+          <minted symbol="𝜎4">𝜎1 𝜎2</minted>
+        </evaluate>
+        <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·4">
+          <dataize at="𝑛·4·1">
+            <manufactured meta="𝛿·4·1">𝜎2</manufactured>
+          </dataize>
+          <bound meta="𝛿1·4">𝛿·4·1</bound>
+          <dataize at="𝑛·4·2">
+            <dataized meta="𝛿·4·2" number="-1.0">BF-F0-00-00-00-00-00-00</dataized>
+          </dataize>
+          <bound meta="𝛿2·4">𝛿·4·2</bound>
+          <minted symbol="𝜎5">𝜎2 BF-F0-00-00-00-00-00-00</minted>
+        </evaluate>
+        <evaluate λ="L_sum" by="dataize" at="𝑛·0·5">
+          <dataize at="𝑛·5·1">
+            <manufactured meta="𝛿·5·1">𝜎4</manufactured>
+          </dataize>
+          <bound meta="𝛿1·5">𝛿·5·1</bound>
+          <dataize at="𝑛·5·2">
+            <manufactured meta="𝛿·5·2">𝜎5</manufactured>
+          </dataize>
+          <bound meta="𝛿2·5">𝛿·5·2</bound>
+          <minted symbol="𝜎6">𝜎4 𝜎5</minted>
+        </evaluate>
+        <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·6">
+          <dataize at="𝑛·6·1">
+            <manufactured meta="𝛿·6·1">𝜎1</manufactured>
+          </dataize>
+          <bound meta="𝛿1·6">𝛿·6·1</bound>
+          <dataize at="𝑛·6·2">
+            <manufactured meta="𝛿·6·2">𝜎2</manufactured>
+          </dataize>
+          <bound meta="𝛿2·6">𝛿·6·2</bound>
+          <minted symbol="𝜎7">𝜎1 𝜎2</minted>
+        </evaluate>
+        <joined symbol="𝜎8" on="𝛿1·2" left="𝜎6" right="𝜎7"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎8</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>1</firings>
+    <fps>1000</fps>
+  </protocol>
+file: org/eolang/EOsum$EOφ.java
+java: |
+  package org.eolang;
+  import org.eolang.*;
+  @XmirObject(oname = "sum.φ")
+  public final class EOsum$EOφ extends PhDefault implements Atom {
+    public EOsum$EOφ() {
+      super(new Attrs(new Attr(Phi.RHO, new AtRho())));
+    }
+    @Override
+    public Phi lambda() {
+      return new Data.ToPhi(number(new Dataized(this.take("ρ").take("v🌵total")).asNumber(), new Dataized(this.take("ρ").take("v🌵n")).asNumber()));
+    }
+    private static double number(final double 𝜎1, final double 𝜎2) {
+      if (𝜎2 > 0.0d) {
+        return number(𝜎1 + 𝜎2, 𝜎2 + -1.0d);
+      }
+      return 𝜎1 + 𝜎2;
+    }
+  }

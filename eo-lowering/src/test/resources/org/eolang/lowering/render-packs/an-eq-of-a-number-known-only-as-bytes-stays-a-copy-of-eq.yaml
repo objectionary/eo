@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A symbol the λ of "eq" minted over a number the atom only gets as bytes
+# stays a copy of "eq", since nothing proves those bytes are eight, and
+# "eq.eo" tells that bytes of another width equal no number. The EO here
+# only tells the inference that "eq" returns bytes.
+locator: Φ.number.level
+number: 4
+eo:
+  number.eo: |
+    [@] > number
+      [^] > level
+        ^.eq 1 > @
+      [^ b] > eq
+        ^.check b > @
+      [] > check /Q.bytes
+        ? > ^
+        ? > b
+  app.eo: |
+    [] > app
+      5.level > used
+voids:
+  - "𝜎1\t4\tρ\tnumber"
+stubs:
+  - "L_number_eq\tΦ.number.eq\tΦ.number.eq\tρ:number\tv🌵b:bytes"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e4">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e4.φ</boxed>
+      <morph at="𝑛·0·1">
+        <evaluate λ="L_number_eq" by="morph" at="𝑛·0·1">
+          <dataize at="ξ.ρ">
+            <manufactured meta="𝛿·2·1">𝜎1</manufactured>
+          </dataize>
+          <bound meta="𝛿1·2">𝛿·2·1</bound>
+          <dataize at="ξ.v🌵b">
+            <dataized meta="𝛿·2·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+          </dataize>
+          <bound meta="𝛿2·2">𝛿·2·2</bound>
+          <minted symbol="𝜎3">𝜎1 3F-F0-00-00-00-00-00-00</minted>
+        </evaluate>
+        <morphed meta="𝑛·0·2">𝑛·0·1</morphed>
+      </morph>
+      <manufactured meta="𝛿·0·1">𝜎3</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>1</firings>
+    <fps>1000</fps>
+  </protocol>
+file: org/eolang/EOnumber$EOlevel$EOφ.java
+fragment: |2
+          return this.𝜎3 = new Dataized(new PhApplication(new Data.ToPhi(new BytesOf(this.𝜎1()).asNumber()).take("eq"), new Bind("b", new Data.ToPhi(new byte[] {(byte) 0x3F, (byte) 0xF0, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00})))).take();

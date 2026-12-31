@@ -214,12 +214,38 @@
     <xsl:value-of select="eo:eol(1)"/>
     <xsl:call-template name="hits"/>
     <xsl:apply-templates select="." mode="ctors"/>
+    <xsl:if test="@loc = 'Φ.number'">
+      <xsl:call-template name="numeric-dispatch"/>
+    </xsl:if>
     <xsl:if test="@base">
       <xsl:call-template name="wrapper">
         <xsl:with-param name="class" select="eo:class-name(@name)"/>
       </xsl:call-template>
     </xsl:if>
     <xsl:apply-templates select="nested"/>
+    <xsl:text>}</xsl:text>
+    <xsl:value-of select="eo:eol(0)"/>
+  </xsl:template>
+  <xsl:template name="numeric-dispatch">
+    <xsl:value-of select="eo:eol(1)"/>
+    <xsl:text>@Override</xsl:text>
+    <xsl:value-of select="eo:eol(1)"/>
+    <xsl:text>public Phi literal(final double value, final String name, final Supplier&lt;Phi&gt; origin) {</xsl:text>
+    <xsl:value-of select="eo:eol(2)"/>
+    <xsl:text>switch (name) {</xsl:text>
+    <xsl:for-each select="attr[abstract/attr[@name = 'φ']/atom/o[@numeric]][not(eo:test-attr(.))]">
+      <xsl:value-of select="eo:eol(3)"/>
+      <xsl:text>case "</xsl:text>
+      <xsl:value-of select="eo:literal(@name)"/>
+      <xsl:text>": return </xsl:text>
+      <xsl:value-of select="string-join(('EOnumber', eo:class-name(eo:attr-name(@name, false())), 'EOφ'), '$')"/>
+      <xsl:text>.literal(value, origin);</xsl:text>
+    </xsl:for-each>
+    <xsl:value-of select="eo:eol(3)"/>
+    <xsl:text>default: return origin.get();</xsl:text>
+    <xsl:value-of select="eo:eol(2)"/>
+    <xsl:text>}</xsl:text>
+    <xsl:value-of select="eo:eol(1)"/>
     <xsl:text>}</xsl:text>
     <xsl:value-of select="eo:eol(0)"/>
   </xsl:template>
@@ -388,7 +414,7 @@
   <xsl:template match="void">
     <xsl:param name="name"/>
     <xsl:choose>
-      <!-- A receiver is held by reference, so it survives a copy untouched -->
+      <!-- A parent is held by reference, so it survives a copy untouched -->
       <xsl:when test="$name=$eo:rho">
         <xsl:text>new AtRho()</xsl:text>
       </xsl:when>
@@ -419,9 +445,14 @@
     main body, but a test body threads its own "Test"-prefixed root, and
     the atom class carries the main name - so an atom under a test
     attribute must reach for that class, the way the test body already
-    reaches for every other main-side class.
+    reaches for every other main-side class. A lowered anonymous atom
+    carries the locator the renderer used before the argument was lifted.
+    An atom marked with @choice only makes a lazy object that chooses one of
+    two others. That object goes into AtOnce instead of the atom, so all
+    readers share it. The atom itself would be copied for every reader,
+    since its "ρ" is vacant, and each copy would choose again (see #10488).
     -->
-    <xsl:variable name="class" select="string-join((eo:class-name(ancestor::class[1]/@name), for $a in ancestor::abstract return eo:class-name(eo:attr-name($a/@name, false())), eo:class-name($name)), '$')"/>
+    <xsl:variable name="class" select="if ($argument/@lowered) then eo:lowered-atom(string($argument/@lowered)) else string-join((eo:class-name(ancestor::class[1]/@name), for $a in ancestor::abstract return eo:class-name(eo:attr-name($a/@name, false())), eo:class-name($name)), '$')"/>
     <xsl:variable name="variable">
       <xsl:if test="$context!='this'">
         <xsl:value-of select="$context"/>
@@ -443,6 +474,12 @@
     <xsl:text> = new </xsl:text>
     <xsl:value-of select="$class"/>
     <xsl:text>();</xsl:text>
+    <xsl:if test="$argument/@choice">
+      <xsl:value-of select="eo:eol($indent + 2)"/>
+      <xsl:value-of select="concat($variable, '.put(&quot;', $eo:rho, '&quot;, ', eo:rho($context), ');')"/>
+      <xsl:value-of select="eo:eol($indent + 2)"/>
+      <xsl:value-of select="concat($variable, ' = ', $variable, '.take(&quot;', $eo:lambda, '&quot;);')"/>
+    </xsl:if>
     <xsl:apply-templates select="$argument" mode="located">
       <xsl:with-param name="indent" select="$indent + 2"/>
       <xsl:with-param name="name" select="$variable"/>
@@ -759,7 +796,7 @@
   @pure is wrapped in PhSticky, so that the bytes it works out are remembered
   instead of being worked out on every read of it.
   A dispatch that takes no arguments, "x.neg" for example, arrives here with
-  nothing to bind, since the receiver is the only object under it and the
+  nothing to bind, since the target is the only object under it and the
   template above has already taken it. The wrapping is still owed: such a
   dispatch is read as often as any other and works its answer out every time.
   -->

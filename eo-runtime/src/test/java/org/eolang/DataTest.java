@@ -8,10 +8,13 @@ import java.util.stream.Stream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test case for {@link Data}.
@@ -19,6 +22,107 @@ import org.junit.jupiter.params.provider.MethodSource;
  * @since 0.1
  */
 final class DataTest {
+
+    @Test
+    void dataizesALoweredNumericDispatchWithoutItsGraph() {
+        Assumptions.assumeFalse(
+            Boolean.getBoolean("eo.lower.bypass"), "Numeric dispatch requires lowering"
+        );
+        MatcherAssert.assertThat(
+            "lowered dispatch must compute data without constructing the target",
+            new Dataized(
+                new PhLazy(() -> Phi.Φ.take("number")).literal(
+                    0.5d, "sine", () -> {
+                        throw new IllegalStateException("The graph was built");
+                    }
+                )
+            ).asNumber(),
+            Matchers.equalTo(0x1.EAEE8744B05Fp-2)
+        );
+    }
+
+    @Test
+    void takesAnAttributeOfALoweredNumericDispatchAfterDataization() {
+        final Phi result = new Data.ToPhi(0.125d).take("sine");
+        MatcherAssert.assertThat(
+            "lowered dispatch lost its ordinary result attributes",
+            -new Dataized(result).asNumber(),
+            Matchers.equalTo(new Dataized(result.take("neg")).asNumber())
+        );
+    }
+
+    @Test
+    void dispatchesOnAnUnknownTarget() {
+        MatcherAssert.assertThat(
+            "an unknown target must use its own attribute",
+            new Dataized(
+                new PhDefault(
+                    new Attrs(
+                        new Attr(
+                            "sine", new AtComposite(new PhDefault(), self -> new Data.ToPhi(19))
+                        )
+                    )
+                ).take("sine")
+            ).asNumber(),
+            Matchers.equalTo(19.0d)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {-0.0d, 0.0d, -0.17d, 0.93d, 3.141_592_653_589_793d, 1.0e15d})
+    void agreesWithTheOrdinaryNumericDispatch(final double value) {
+        final Phi literal = new Data.ToPhi(value);
+        MatcherAssert.assertThat(
+            "the lowered data differs from the ordinary numeric dispatch",
+            literal.take("sine").delta(),
+            Matchers.equalTo(literal.copy().take("sine").delta())
+        );
+    }
+
+    @Test
+    void preservesFailureOfTheOrdinaryNumericDispatch() {
+        Assertions.assertThrows(
+            ExFailure.class, () -> new Data.ToPhi(1.1e15d).take("sine").delta(),
+            "the lowered numeric dispatch lost its ordinary failure"
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({"sine, -0.0, -0.0", "sine, 0.0, 0.0", "neg, 0.0, -0.0", "neg, -0.0, 0.0"})
+    void preservesSignedZeroInLiteralDispatch(
+        final String name, final double value, final double expected
+    ) {
+        MatcherAssert.assertThat(
+            "the numeric literal dispatch changed the sign bit of zero",
+            new Data.ToPhi(value).take(name).delta(),
+            Matchers.equalTo(new BytesOf(expected).take())
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({"degrees, 1.7976931348623157e308", "sine, 1.1e15"})
+    void returnsOrdinaryDataWhenLiteralDispatchCannotCompute(
+        final String name, final double value
+    ) {
+        final double expected = 19.25d;
+        MatcherAssert.assertThat(
+            "the numeric literal did not fall back to the ordinary data",
+            new Dataized(
+                Phi.Φ.take("number").literal(value, name, () -> new Data.ToPhi(expected))
+            ).asNumber(),
+            Matchers.equalTo(expected)
+        );
+    }
+
+    @Test
+    void rejectsShortBytesOfAnOrdinaryNumber() {
+        Assertions.assertThrows(
+            ExFailure.class,
+            () -> new PhApplication(Phi.Φ.take("number"), 0, new Data.ToPhi(new byte[]{3, 7}))
+                .take("neg").delta(),
+            "an ordinary numeric dispatch read bytes of the wrong width"
+        );
+    }
 
     @Test
     void printsWholeNumberValueAsTerm() {
@@ -32,7 +136,7 @@ final class DataTest {
     @Test
     void doesNotNeedRho() {
         MatcherAssert.assertThat(
-            "Data must arrive with its receiver in place, but it didnt",
+            "Data must arrive with its parent in place, but it didnt",
             new Data.ToPhi("hello").needsRho(),
             Matchers.is(false)
         );

@@ -179,6 +179,62 @@ final class EntriesTest {
         );
     }
 
+    @Test
+    void saysTheLeastObjectOfAVoid() throws ParserConfigurationException {
+        MatcherAssert.assertThat(
+            "the mark of a void must say its least object, but it didnt",
+            EntriesTest.told(
+                String.join(
+                    "",
+                    "<answers><o loc='Φ.kiln.coal' copies='9'>",
+                    "<set copies='5'><is loc='Φ.bytes'/></set>",
+                    "<set copies='4'><is loc='Φ.kiln.ore'/></set>",
+                    "<least loc='Φ.bytes'/></o></answers>"
+                ),
+                "kiln.eo",
+                "Φ.kiln.coal"
+            ),
+            XhtmlMatchers.hasXPath("/bit/told/least[.='Φ.bytes']")
+        );
+    }
+
+    @Test
+    void saysNoLeastObjectWhenTheRowNamesNone() throws ParserConfigurationException {
+        MatcherAssert.assertThat(
+            "the mark of a row with no least object must say none, but it said one",
+            EntriesTest.told(
+                String.join(
+                    "",
+                    "<answers><o loc='Φ.kiln.flue' copies='5'>",
+                    "<set copies='3'><is loc='Φ.bool'/></set>",
+                    "<set copies='2'><is loc='Φ.kiln.soot'/></set></o></answers>"
+                ),
+                "kiln.eo",
+                "Φ.kiln.flue"
+            ),
+            XhtmlMatchers.hasXPath("/bit/told[not(least)]")
+        );
+    }
+
+    @Test
+    void saysNoLeastObjectWhenItRepeatsTheOnlyName() throws ParserConfigurationException {
+        MatcherAssert.assertThat(
+            "the mark of a void with one name must not repeat it as the least object, but it did",
+            EntriesTest.told(
+                String.join(
+                    "",
+                    "<answers><o loc='Φ.kiln.damper' copies='6'>",
+                    "<set copies='4'><is loc='Φ.bool'/></set>",
+                    "<set copies='2'><terminator/><is loc='Φ.bool'/></set>",
+                    "<least loc='Φ.bool'/></o></answers>"
+                ),
+                "kiln.eo",
+                "Φ.kiln.damper"
+            ),
+            XhtmlMatchers.hasXPath("/bit/told[not(least)]")
+        );
+    }
+
     private static String twins() {
         return String.join(
             "",

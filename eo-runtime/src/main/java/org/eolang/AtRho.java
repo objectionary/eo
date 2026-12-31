@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * Special attribute for \rho.
  *
  * <p>The attribute behaves like a void one, except that it keeps the
- * receiver by reference: copying an object must not clone the chain
+ * parent by reference: copying an object must not clone the chain
  * above it.</p>
  *
  * @since 0.36.0

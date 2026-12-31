@@ -15,8 +15,10 @@
 
   "eEo".is-alpha ++> can-be-alphabetic-when-simple-text
 
-  "".is-alpha.not ++> can-tell-it-is-not-alphabetic-when-empty
+  "".is-alpha?.not ++> can-tell-it-is-not-alphabetic-when-empty
 
-  "ab3d".is-alpha.not ++> can-tell-it-is-not-alphabetic-with-a-number
+  "aéb".is-alpha?.not ++> can-tell-it-is-not-alphabetic-with-a-non-ascii-letter
 
-  "-w-".is-alpha.not ++> can-tell-it-is-not-alphabetic-with-dashes
+  "ab3d".is-alpha?.not ++> can-tell-it-is-not-alphabetic-with-a-number
+
+  "-w-".is-alpha?.not ++> can-tell-it-is-not-alphabetic-with-dashes

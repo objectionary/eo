@@ -5,11 +5,11 @@
 # A self-referential (recursive) file-local handle ("[buffer] &gt;&gt; bar",
 # R-3.10.12) whose body references itself ("bar chunk") stays in place, and a
 # reference to it that sits ABOVE the handle and is used as a method-dispatch
-# receiver ("bar.read &gt; @") must fold to the compact reversed dispatch
+# target ("bar.read &gt; @") must fold to the compact reversed dispatch
 # "read. &gt; @" hosting the handle (#5848) — the dispatch analogue of the
 # reference-above pipe fold (#5837/#5848) and the recursive mirror of the
 # non-recursive dispatch fold (#5782), where the anonymous formation is inlined
-# as the reversed dispatch's receiver. "restore-local-names" promotes the
+# as the reversed dispatch's target. "restore-local-names" promotes the
 # recursive handle's "@local" to its visible "@name" (and keeps "@local"),
 # stripping the cactus name before "merge-monikers"; "merge-monikers" now
 # recognises the restored recursive handle as a hostable moniker and folds it

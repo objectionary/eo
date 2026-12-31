@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  increment.eo: |
+    [sample] > increment
+      sample.metrics.load.plus 17 > @
+dealpha:
+  Φ.increment.φ.α0: v🌵b
+facts: |
+  <facts>
+    <reads>
+      <read id="Φ.increment.φ" name="plus" of="Φ.increment.φ.ρ"/>
+      <read id="Φ.increment.φ.ρ" name="load" of="Φ.increment.φ.ρ.ρ"/>
+    </reads>
+  </facts>
+answers: |
+  <answers>
+    <o loc="Φ.increment.φ.ρ">
+      <set copies="1"><is loc="Φ.number"/></set>
+      <set copies="1"><unknown kind="java"/></set>
+    </o>
+  </answers>
+xmir:
+  - "/object/o[@name='l🌵'][not(o[@base='Φ.increment'])]"

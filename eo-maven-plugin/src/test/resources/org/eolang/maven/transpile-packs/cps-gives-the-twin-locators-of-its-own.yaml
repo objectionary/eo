@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The twin "rec🌵cps" is a copy of "rec", but none of its objects may keep
+# the locator of the object it was copied from, because the locator names
+# the Java class of an anonymous formation, and two classes with one name
+# do not compile.
+sheets:
+  - /org/eolang/maven/transpile/recursion-to-cps.xsl
+  - /org/eolang/parser/parse/set-locators.xsl
+asserts:
+  - /object[not(errors)]
+  - /object[count(//o/@loc) = count(distinct-values(//o/@loc))]
+  - //o[@name='rec🌵cps' and starts-with(@loc, 'Φ.main.rec🌵cps')]
+input: |
+  [] > main
+    [i] > rec
+      if. > @
+        i.eq 0
+        0
+        (^.rec (i.minus 1)).plus 1
+    rec 5 > @

@@ -1,0 +1,190 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry is `least`, whose own λ fires inside its body with two other
+# numbers. The condition is an "and", which reads its second bool only when
+# the first one is true, and the path after it returns `n` alone. So a level
+# may never read `x`, and the symbol stays a copy of `least`.
+locator: Φ.least
+number: 2
+terse: true
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+  least.eo: |
+    [x n] > least
+      if. > @
+        and.
+          n.gt 0
+          x.gt 0
+        least
+          x.plus -1
+          n.plus -1
+        n
+  app.eo: |
+    [] > app
+      least 3 10 > used
+voids:
+  - "𝜎1\t2\tv🌵x\tnumber"
+  - "𝜎2\t2\tv🌵n\tnumber"
+stubs:
+  - "L_bool_and\tΦ.bool.and\tΦ.bool.and\tρ:bool\tv🌵x:bool"
+  - "L_least\tΦ.least\tΦ.least\tv🌵x:number\tv🌵n:number"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e2">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e2.φ</boxed>
+      <evaluate λ="L_number_gt" by="dataize" at="𝑛·0·1">
+        <dataize at="𝑛·1·1">
+          <manufactured meta="𝛿·1·1">𝜎2</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <dataize at="𝑛·1·2">
+          <dataized meta="𝛿·1·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·1·2</bound>
+        <minted symbol="𝜎3">𝜎2 00-00-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_number_gt" by="dataize" at="𝑛·0·2">
+        <dataize at="𝑛·2·1">
+          <manufactured meta="𝛿·2·1">𝜎1</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <dataize at="𝑛·2·2">
+          <dataized meta="𝛿·2·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·2">𝛿·2·2</bound>
+        <minted symbol="𝜎4">𝜎1 00-00-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_bool_and" by="dataize" at="𝑛·0·3">
+        <dataize at="𝑛·3·1">
+          <manufactured meta="𝛿·3·1">𝜎3</manufactured>
+        </dataize>
+        <bound meta="𝛿1·3">𝛿·3·1</bound>
+        <dataize at="𝑛·3·2">
+          <manufactured meta="𝛿·3·2">𝜎4</manufactured>
+        </dataize>
+        <bound meta="𝛿2·3">𝛿·3·2</bound>
+        <minted symbol="𝜎5">𝜎3 𝜎4</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="dataize" at="𝑛·0·4">
+        <dataize at="𝑛·4·1">
+          <manufactured meta="𝛿·4·1">𝜎5</manufactured>
+        </dataize>
+        <bound meta="𝛿1·4">𝛿·4·1</bound>
+        <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·5">
+          <dataize at="𝑛·5·1">
+            <manufactured meta="𝛿·5·1">𝜎1</manufactured>
+          </dataize>
+          <bound meta="𝛿1·5">𝛿·5·1</bound>
+          <dataize at="𝑛·5·2">
+            <dataized meta="𝛿·5·2" number="-1.0">BF-F0-00-00-00-00-00-00</dataized>
+          </dataize>
+          <bound meta="𝛿2·5">𝛿·5·2</bound>
+          <minted symbol="𝜎6">𝜎1 BF-F0-00-00-00-00-00-00</minted>
+        </evaluate>
+        <evaluate λ="L_number_plus" by="dataize" at="𝑛·0·6">
+          <dataize at="𝑛·6·1">
+            <manufactured meta="𝛿·6·1">𝜎2</manufactured>
+          </dataize>
+          <bound meta="𝛿1·6">𝛿·6·1</bound>
+          <dataize at="𝑛·6·2">
+            <dataized meta="𝛿·6·2" number="-1.0">BF-F0-00-00-00-00-00-00</dataized>
+          </dataize>
+          <bound meta="𝛿2·6">𝛿·6·2</bound>
+          <minted symbol="𝜎7">𝜎2 BF-F0-00-00-00-00-00-00</minted>
+        </evaluate>
+        <evaluate λ="L_least" by="dataize" at="𝑛·0·7">
+          <dataize at="𝑛·7·1">
+            <manufactured meta="𝛿·7·1">𝜎6</manufactured>
+          </dataize>
+          <bound meta="𝛿1·7">𝛿·7·1</bound>
+          <dataize at="𝑛·7·2">
+            <manufactured meta="𝛿·7·2">𝜎7</manufactured>
+          </dataize>
+          <bound meta="𝛿2·7">𝛿·7·2</bound>
+          <minted symbol="𝜎8">𝜎6 𝜎7</minted>
+        </evaluate>
+        <joined symbol="𝜎9" on="𝛿1·4" left="𝜎8" right="𝜎2"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎9</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>1</firings>
+    <fps>1000</fps>
+  </protocol>
+file: org/eolang/EOleast$EOφ.java
+java: |
+  package org.eolang;
+  import org.eolang.*;
+  @XmirObject(oname = "least.φ")
+  public final class EOleast$EOφ extends PhDefault implements Atom {
+    public EOleast$EOφ() {
+      super(new Attrs(new Attr(Phi.RHO, new AtRho())));
+    }
+    @Override
+    public Phi lambda() {
+      return new Data.ToPhi(new BytesOf(this.𝜎9()).asNumber());
+    }
+    private byte[] 𝜎1;
+    private byte[] 𝜎1() {
+      if (this.𝜎1 != null) {
+        return this.𝜎1;
+      }
+      return this.𝜎1 = new Dataized(this.take("ρ").take("v🌵x")).take();
+    }
+    private byte[] 𝜎2;
+    private byte[] 𝜎2() {
+      if (this.𝜎2 != null) {
+        return this.𝜎2;
+      }
+      return this.𝜎2 = new Dataized(this.take("ρ").take("v🌵n")).take();
+    }
+    private double 𝜎6;
+    private boolean 𝜎6Ready;
+    private double 𝜎6() {
+      if (this.𝜎6Ready) {
+        return this.𝜎6;
+      }
+      this.𝜎6 = new BytesOf(this.𝜎1()).asNumber() + -1.0d;
+      this.𝜎6Ready = true;
+      return this.𝜎6;
+    }
+    private double 𝜎7;
+    private boolean 𝜎7Ready;
+    private double 𝜎7() {
+      if (this.𝜎7Ready) {
+        return this.𝜎7;
+      }
+      this.𝜎7 = new BytesOf(this.𝜎2()).asNumber() + -1.0d;
+      this.𝜎7Ready = true;
+      return this.𝜎7;
+    }
+    private byte[] 𝜎8;
+    private byte[] 𝜎8() {
+      if (this.𝜎8 != null) {
+        return this.𝜎8;
+      }
+      return this.𝜎8 = new Dataized(new PhApplication(Phi.Φ.take("least"), new Bind("x", new PhLazy(() -> new Data.ToPhi(this.𝜎6()))), new Bind("n", new PhLazy(() -> new Data.ToPhi(this.𝜎7()))))).take();
+    }
+    private byte[] 𝜎9;
+    private byte[] 𝜎9() {
+      if (this.𝜎9 != null) {
+        return this.𝜎9;
+      }
+      if (new BytesOf(this.𝜎2()).asNumber() > 0.0d && new BytesOf(this.𝜎1()).asNumber() > 0.0d) {
+        return this.𝜎9 = this.𝜎8();
+      }
+      return this.𝜎9 = this.𝜎2();
+    }
+  }

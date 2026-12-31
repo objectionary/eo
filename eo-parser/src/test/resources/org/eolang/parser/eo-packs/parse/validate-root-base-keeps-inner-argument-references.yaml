@@ -11,6 +11,6 @@ asserts:
   - /object[not(errors)]
 input: |
   stdout > app
-    [^ x]
+    [^ x] >>
       $.x > self
       ^ > parent

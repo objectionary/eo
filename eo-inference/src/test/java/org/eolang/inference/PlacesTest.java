@@ -59,11 +59,13 @@ final class PlacesTest {
     void makesCopyOfFormationWrittenAtPlace(@Mktmp final Path temp) throws IOException {
         final World world = PlacesTest.world(temp);
         MatcherAssert.assertThat(
-            "a formation at a place must answer its copy born there, its ^ still empty, but it didnt",
-            new Settled(world).state().evaluate("Φ.garden.bed", PlacesTest.garden(world)),
+            "a formation at a place must answer its copy born there, with no ρ, but it didnt",
+            new Settled(world).state().evaluate("Φ.garden.tree.α0", PlacesTest.garden(world)),
             Matchers.hasToString(
                 new Ids(
-                    world.intern(new Value('O', "Φ.garden.bed", "Φ.garden.bed", 0L, "", -1, 0))
+                    world.intern(
+                        new Value('O', "Φ.garden.tree.α0", "Φ.garden.tree.α0", 0L, "", -1, 0)
+                    )
                 ).toString()
             )
         );
@@ -86,8 +88,15 @@ final class PlacesTest {
     }
 
     private static World world(final Path temp) throws IOException {
-        return new Sources(temp)
-            .with("garden.eo", "[] > garden", "  5 > @", "  [^] > bed", "    ^ > @")
-            .world();
+        return new Sources(temp).with(
+            "garden.eo",
+            "[] > garden",
+            "  5 > @",
+            "  [^] > bed",
+            "    ^ > @",
+            "  bed > tree",
+            "    []",
+            "      8 > height"
+        ).world();
     }
 }

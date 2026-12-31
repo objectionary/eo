@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  sample.eo: |
+    [] > sample
+      [] > known
+        71 > @
+      [] > mixed
+        42 > @
+      [] > uncertain
+        19 > @
+      [] > boxed
+        known > @
+answers: |
+  <answers>
+    <o loc="Φ.sample.known.φ"><is loc="Φ.number"/><terminator/></o>
+    <o loc="Φ.sample.mixed.φ"><is loc="Φ.number"/><is loc="Φ.string"/></o>
+    <o loc="Φ.sample.uncertain.φ"><is loc="Φ.number"/><unknown/></o>
+    <o loc="Φ.sample.boxed.φ"><is loc="Φ.sample.known"/></o>
+  </answers>
+entries:
+  - "1\tΦ.sample.known\tΦ.number"
+  - "2\tΦ.sample.mixed"
+  - "3\tΦ.sample.uncertain"
+  - "4\tΦ.sample.boxed"

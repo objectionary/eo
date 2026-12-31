@@ -38,7 +38,7 @@ asserts:
   # the formation: it has been merged onto its dispatch reference.
   - /object/o[@name='abs' and not(o[starts-with(@name, 'a🌵')])]
   # It now lives at the `auto.gte` site, inside the `if.` block, as the
-  # receiver of a reversed `gte.` dispatch that keeps the binding's obfuscated
+  # target of a reversed `gte.` dispatch that keeps the binding's obfuscated
   # `@name` and its readable `@local` handle.
   - /object/o[@name='abs']/o[@name='φ' and @base='.if']/o[@base='.gte']/o[starts-with(@name, 'a🌵') and @local='auto' and @base='Φ.number']/o[@base='ξ.num.as-bytes']
   # The bare use reads back through that handle rather than a copy of the

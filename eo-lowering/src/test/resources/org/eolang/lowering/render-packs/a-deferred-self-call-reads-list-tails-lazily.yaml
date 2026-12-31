@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  nothing.eo: |
+    [] > nothing
+      true > is-empty
+  element.eo: |
+    [rest] > element
+      false > is-empty
+      rest > next
+  shorter.eo: |
+    [x y] > shorter
+      if?. > @
+        y?.is-empty
+        false
+        if?.
+          x?.is-empty
+          true
+          shorter x?.next y?.next
+  app.eo: |
+    [] > app
+      shorter nothing (element nothing) > @
+      shorter (element nothing) nothing > reverse
+      shorter (element nothing) (element nothing) > equal
+locator: Φ.shorter
+number: 2
+voids:
+  - "𝜎1\t2\tv🌵x.is-empty\tbool"
+  - "𝜎2\t2\tv🌵x.next\tobject"
+  - "𝜎3\t2\tv🌵y.is-empty\tbool"
+  - "𝜎4\t2\tv🌵y.next\tobject"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e2">
+      <deferred symbol="𝜎12" by="morph" at="𝑛·2·7.φ" of="Φ.shorter">
+        <with>
+          <symbol attr="v🌵x">𝜎2</symbol>
+          <symbol attr="v🌵y">𝜎4</symbol>
+        </with>
+      </deferred>
+      <evaluate λ="L_fork" by="dataize">
+        <forked on="𝜎3">
+          <left><dataized meta="𝛿·2·1">00-</dataized></left>
+          <right>
+            <evaluate λ="L_fork" by="dataize">
+              <forked on="𝜎1">
+                <left><dataized meta="𝛿·3·1">FF-</dataized></left>
+                <right><manufactured meta="𝛿·4·1">𝜎12</manufactured></right>
+              </forked>
+            </evaluate>
+          </right>
+        </forked>
+      </evaluate>
+    </dataize>
+  </protocol>
+file: org/eolang/EOshorter$EOφ.java
+fragment: 'new PhApplication(Phi.Φ.take("shorter"), new Bind("x", new PhLazy('

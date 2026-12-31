@@ -13,33 +13,33 @@ import java.util.stream.Collectors;
 import org.xembly.Directives;
 
 /**
- * What the receiver of an attribute holds.
+ * What the parent of an attribute holds.
  *
  * <p>An attribute of an {@code oak} is reached by taking it off an
  * {@code oak}, and there is no other way to reach it: a dispatch that lands on
  * {@code Φ.oak.grow} landed there because what it was taken off was an
  * {@code oak}, and one that goes through a decorator arrives no differently,
  * since the lookup is handed down and the decoratee is the {@code oak}. So the
- * void a formation declares for its receiver holds the object the formation is
+ * void a formation declares for its parent holds the object the formation is
  * an attribute of. {@link FactsStream} reads it back as the parent of the
  * {@link Formation}, and {@link Reads} answers a {@code ρ} nobody bound with
  * a fresh copy of that parent.</p>
  *
- * <p>This is not the old rule of reading a receiver off a locator, which was
+ * <p>This is not the old rule of reading a parent off a locator, which was
  * taken out again in #6657 and should stay out. That one gave every object a
  * {@code ρ} whether it had asked for one or not, and a formation that declares
- * no receiver has none at all — the runtime terminates on the {@code ρ} of
+ * no parent has none at all — the runtime terminates on the {@code ρ} of
  * such an object. Nothing is invented here: the row is in the table already,
  * written because the source declared the void, and only what goes into it is
  * added.</p>
  *
- * <p>An object at the top of a file has a receiver too, though no formation
+ * <p>An object at the top of a file has a parent too, though no formation
  * of the program is around it: the runtime puts into its {@code ^} the
  * package it was loaded from, so the {@code ^} of {@code Φ.true} holds
  * {@code Φ} and the {@code ^} of a {@code Φ.io.stdout} with no {@code io.eo}
  * holds the package {@code Φ.io}. A package is a row of the table like a
  * formation is, {@link Packages} having written it already, so the rows
- * the table has for whole objects are exactly what a receiver can hold, and
+ * the table has for whole objects are exactly what a parent can hold, and
  * they are read from there rather than worked out again.</p>
  *
  * <p>What is written is the {@code rho} of the void, the formation a declared

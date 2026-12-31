@@ -18,7 +18,9 @@ import java.util.List;
  *
  * <ul>
  * <li>{@link Kind#HEAD} — head only, no chain, no args. Open for
- * deeper-indent children (promotes to {@code VAPPLICATION}).</li>
+ * deeper-indent children (promotes to {@code VAPPLICATION}), unless it
+ * is a formation in parentheses, which takes no arguments
+ * ({@link Callee}).</li>
  * <li>{@link Kind#HMETHOD} — head with {@code .method} chain, 0
  * horizontal args. Open for deeper-indent children.</li>
  * <li>{@link Kind#HAPPLICATION} — head (with or without chain) plus one
@@ -26,7 +28,7 @@ import java.util.List;
  * </ul>
  *
  * <p>Emission follows §9.0.3: method-dispatch chains emit as
- * <em>flat siblings</em> under the enclosing parent — the receiver as
+ * <em>flat siblings</em> under the enclosing parent — the target as
  * the first sibling, each {@code .method} link as a separate
  * {@code <o base='.<name>' method=''>} sibling. The chain's
  * outermost user-given name attaches to the <em>last</em> link
@@ -75,11 +77,12 @@ final class LnApplication implements Line {
         }
         this.checkGroupHead(head, chain, args, outer);
         globals.seal(emit, this.span);
-        final Kind kind = LnApplication.classify(head, chain, args);
+        final Callee callee = new Callee(head, chain, this.span.line());
+        final Kind kind = LnApplication.classify(callee, chain, args);
         final Openness openness;
         if (kind == Kind.HAPPLICATION) {
             openness = Openness.HCOMPLETED;
-        } else if (kind == Kind.IDENTITY_OBJECT) {
+        } else if (callee.closed()) {
             openness = Openness.VCOMPLETED;
         } else {
             openness = Openness.OPEN;
@@ -134,12 +137,12 @@ final class LnApplication implements Line {
     }
 
     private static Kind classify(
-        final Value head, final List<MethodChain> chain, final List<Value> args
+        final Callee callee, final List<MethodChain> chain, final List<Value> args
     ) {
         final Kind kind;
         if (args.isEmpty()) {
             if (chain.isEmpty()) {
-                kind = LnApplication.bare(head);
+                kind = LnApplication.bare(callee);
             } else {
                 kind = Kind.HMETHOD;
             }
@@ -149,9 +152,9 @@ final class LnApplication implements Line {
         return kind;
     }
 
-    private static Kind bare(final Value head) {
+    private static Kind bare(final Callee callee) {
         final Kind kind;
-        if (head.identity()) {
+        if (callee.identity()) {
             kind = Kind.IDENTITY_OBJECT;
         } else {
             kind = Kind.HEAD;
@@ -170,14 +173,8 @@ final class LnApplication implements Line {
                 "redundant parentheses around a top-level expression — drop the outer `(` and `)`"
             );
         }
-        if (!args.isEmpty() && head.opensFormationBody()) {
-            final String reason;
-            if (head.identity()) {
-                reason = Emissions.NO_IDENTITY_ARGS;
-            } else {
-                reason = "horizontal formation not allowed as argument";
-            }
-            throw new ParseError(this.span.line(), head.pos(), reason);
+        if (!args.isEmpty()) {
+            new Callee(head, chain, this.span.line()).check();
         }
     }
 

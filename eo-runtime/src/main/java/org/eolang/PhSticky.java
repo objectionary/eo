@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  * filling it, and a cache that died with every copy would never answer
  * anything.</p>
  *
- * <p>The inputs are whatever is put into the object — a void, a receiver, it
+ * <p>The inputs are whatever is put into the object — a void, a parent, it
  * makes no difference — and the key is those puts in the order they came,
  * each reduced to the bytes of its object. A put is remembered under the slot
  * it came through, so the same void filled by position once and by name later

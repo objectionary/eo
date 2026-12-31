@@ -6,18 +6,22 @@ package org.eolang.maven;
 
 import com.sun.net.httpserver.HttpServer;
 import com.yegor256.WeAreOnline;
+import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
-import java.io.OutputStream;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.cactoos.text.TextOf;
@@ -39,11 +43,11 @@ final class OyRemoteTest {
 
     @ParameterizedTest
     @CsvSource({
-        "0,false", "1,false", "2,false", "0,true", "1,true", "2,true"
+        "0,false,1", "1,false,1", "2,false,1", "0,true,30", "1,true,30", "2,true,30"
     })
-    void boundsRequestsWaitingForHeaders(final int operation, final boolean responds)
-        throws Exception {
-        final CountDownLatch arrived = new CountDownLatch(3);
+    void boundsRequestsWaitingForHeaders(final int operation, final boolean responds,
+        final long seconds) throws Exception {
+        final CountDownLatch arrived = new CountDownLatch(1);
         final HttpServer server = HttpServer.create(
             new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0
         );
@@ -70,7 +74,7 @@ final class OyRemoteTest {
             final UrlOy template = new UrlOy(
                 String.format("http://127.0.0.1:%d/%%s/%%s", server.getAddress().getPort()), "stub"
             );
-            final OyRemote remote = new OyRemote(template, template, Duration.ofSeconds(5));
+            final OyRemote remote = new OyRemote(template, template, Duration.ofSeconds(seconds));
             final ThrowingSupplier<Boolean> request = () -> switch (operation) {
                 case 0 -> remote.isProgram("foo");
                 case 1 -> remote.isDirectory("foo");
@@ -82,13 +86,16 @@ final class OyRemoteTest {
                     if (responds) {
                         Assertions.assertTrue(request.get(), "The immediate response must succeed");
                     } else {
-                        Assertions.assertThrows(
-                            IOException.class, request::get,
-                            "Withheld headers must exhaust retries with an IOException"
-                        );
+                        for (int attempt = 0; attempt < 5 && arrived.getCount() > 0L; ++attempt) {
+                            Assertions.assertThrows(
+                                IOException.class, request::get,
+                                "Withheld headers must end in an IOException"
+                            );
+                            arrived.await(5L, TimeUnit.SECONDS);
+                        }
                         MatcherAssert.assertThat(
-                            "The server must receive retried requests before failure",
-                            arrived.await(30L, TimeUnit.SECONDS), Matchers.is(true)
+                            "The server must receive the request before failure",
+                            arrived.getCount(), Matchers.is(0L)
                         );
                     }
                 },
@@ -201,7 +208,7 @@ final class OyRemoteTest {
     void checksPresenceOfProgram() throws IOException {
         MatcherAssert.assertThat(
             "OyRemote positively checks the presence of the program in Objectionary",
-            new OyRemote(new ChRemote("master")).contains("stdout"),
+            new OyRetried(new OyRemote(new ChRemote("master"))).contains("stdout"),
             Matchers.is(true)
         );
     }
@@ -211,7 +218,7 @@ final class OyRemoteTest {
     void checksPresenceOfDirectory() throws IOException {
         MatcherAssert.assertThat(
             "OyRemote positively checks the presence of the directory in Objectionary",
-            new OyRemote(new ChRemote("master")).isDirectory("number"),
+            new OyRetried(new OyRemote(new ChRemote("master"))).isDirectory("number"),
             Matchers.is(true)
         );
     }
@@ -225,9 +232,11 @@ final class OyRemoteTest {
                 "OyRemote with narrow hash should have contained program %s, but it didn't",
                 stdout
             ),
-            new OyRemote(
-                new ChNarrow(
-                    new ChRemote("master")
+            new OyRetried(
+                new OyRemote(
+                    new ChNarrow(
+                        new ChRemote("master")
+                    )
                 )
             ).contains(stdout),
             Matchers.is(true)
@@ -306,9 +315,11 @@ final class OyRemoteTest {
                 "OyRemote with narrow hash should have contained directory %s, but it didn't",
                 directory
             ),
-            new OyRemote(
-                new ChNarrow(
-                    new ChRemote("master")
+            new OyRetried(
+                new OyRemote(
+                    new ChNarrow(
+                        new ChRemote("master")
+                    )
                 )
             ).isDirectory(directory),
             Matchers.is(true)
@@ -425,33 +436,8 @@ final class OyRemoteTest {
     }
 
     private static boolean released(final int status) throws Exception {
-        final long flood = 64L * 1024 * 1024;
-        final CountDownLatch cut = new CountDownLatch(1);
-        final HttpServer server = HttpServer.create(
-            new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0
-        );
-        server.setExecutor(
-            command -> {
-                final Thread thread = new Thread(command);
-                thread.setDaemon(true);
-                thread.start();
-            }
-        );
-        server.createContext(
-            "/",
-            exchange -> {
-                exchange.sendResponseHeaders(status, flood);
-                try (OutputStream body = exchange.getResponseBody()) {
-                    final byte[] chunk = new byte[8192];
-                    for (long sent = 0L; sent < flood; sent += chunk.length) {
-                        body.write(chunk);
-                    }
-                } catch (final IOException ex) {
-                    cut.countDown();
-                }
-            }
-        );
-        server.start();
+        final AtomicBoolean closed = new AtomicBoolean(false);
+        final HttpServer server = OyRemoteTest.serving(status);
         try {
             final String tpl = String.format(
                 "http://127.0.0.1:%d/%%s/%%s.eo", server.getAddress().getPort()
@@ -460,14 +446,35 @@ final class OyRemoteTest {
                 IOException.class,
                 () -> new OyRemote(
                     new UrlOy(tpl, "stub"),
-                    new UrlOy(tpl, "stub")
+                    new UrlOy(tpl, "stub"),
+                    Duration.ofSeconds(5L),
+                    "",
+                    new OyRemoteTest.Watched(closed)
                 ).get("org.eolang.foo").stream(),
                 "Expected an IOException for the rejected HTTP status"
             );
-            return cut.await(1L, TimeUnit.MINUTES);
+            return closed.get();
         } finally {
             server.stop(0);
         }
+    }
+
+    // Starts a server that answers every request with one small body.
+    private static HttpServer serving(final int status) throws IOException {
+        final HttpServer server = HttpServer.create(
+            new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0
+        );
+        server.createContext(
+            "/",
+            exchange -> {
+                final byte[] body = "the body".getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(status, body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+            }
+        );
+        server.start();
+        return server;
     }
 
     private static boolean presence(final Objectionary source, final boolean directory)
@@ -482,19 +489,7 @@ final class OyRemoteTest {
     }
 
     private static String message(final int status) throws Exception {
-        final HttpServer server = HttpServer.create(
-            new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0
-        );
-        server.createContext(
-            "/",
-            exchange -> {
-                final byte[] body = "the body".getBytes(StandardCharsets.UTF_8);
-                exchange.sendResponseHeaders(status, body.length);
-                exchange.getResponseBody().write(body);
-                exchange.close();
-            }
-        );
-        server.start();
+        final HttpServer server = OyRemoteTest.serving(status);
         try {
             final String tpl = String.format(
                 "http://127.0.0.1:%d/%%s/%%s.eo", server.getAddress().getPort()
@@ -509,6 +504,82 @@ final class OyRemoteTest {
             ).getMessage();
         } finally {
             server.stop(0);
+        }
+    }
+
+    private static InputStream marked(final byte[] body, final AtomicBoolean closed) {
+        return new OyRemoteTest.Marked(OyRemoteTest.input(body), closed);
+    }
+
+    private static InputStream input(final byte[] body) {
+        return new ByteArrayInputStream(body);
+    }
+
+    /**
+     * Body handler that reports whether the stream it hands over was closed.
+     *
+     * <p>The check through the network needs the server to notice that the
+     * client went away, which happens when the socket buffers are full and
+     * depends on the platform; on Windows the write may outlast any reasonable
+     * wait, so a leak is reported although the body was closed. This handler
+     * records the close where {@link OyRemote} makes it, on the client.</p>
+     *
+     * @since 1.0
+     */
+    private static final class Watched implements HttpResponse.BodyHandler<InputStream> {
+
+        /**
+         * Whether the stream was closed.
+         */
+        private final AtomicBoolean closed;
+
+        /**
+         * Ctor.
+         *
+         * @param shut Whether the stream was closed
+         */
+        Watched(final AtomicBoolean shut) {
+            this.closed = shut;
+        }
+
+        @Override
+        public HttpResponse.BodySubscriber<InputStream> apply(
+            final HttpResponse.ResponseInfo info
+        ) {
+            return HttpResponse.BodySubscribers.mapping(
+                HttpResponse.BodySubscribers.ofByteArray(),
+                bytes -> OyRemoteTest.marked(bytes, this.closed)
+            );
+        }
+    }
+
+    /**
+     * Stream that marks its close.
+     *
+     * @since 1.0
+     */
+    private static final class Marked extends FilterInputStream {
+
+        /**
+         * Whether the stream was closed.
+         */
+        private final AtomicBoolean closed;
+
+        /**
+         * Ctor.
+         *
+         * @param origin The body bytes to read from
+         * @param shut Whether the stream was closed
+         */
+        Marked(final InputStream origin, final AtomicBoolean shut) {
+            super(origin);
+            this.closed = shut;
+        }
+
+        @Override
+        public void close() throws IOException {
+            this.closed.set(true);
+            super.close();
         }
     }
 }

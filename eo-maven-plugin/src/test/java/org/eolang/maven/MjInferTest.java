@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -127,7 +128,7 @@ final class MjInferTest {
                     .resolve("answers.xml")
             ),
             XhtmlMatchers.hasXPath(
-                "/answers/o[@loc='Φ.number.φ' and count(*)=1]/is[@loc='Φ.bytes']"
+                "/answers/o[@loc='Φ.number.φ' and count(*)=2]/is[@loc='Φ.bytes']"
             )
         );
     }
@@ -151,7 +152,7 @@ final class MjInferTest {
                     .resolve("answers.xml")
             ),
             XhtmlMatchers.hasXPath(
-                "/answers/o[@loc='Φ.number.φ' and count(*)=1]/is[@loc='Φ.bytes']"
+                "/answers/o[@loc='Φ.number.φ' and count(*)=2]/is[@loc='Φ.bytes']"
             )
         );
     }
@@ -179,6 +180,123 @@ final class MjInferTest {
             XhtmlMatchers.hasXPath(
                 "//o[@base='.hinge']/o[@base='.lid']/o[@base='.v🌵x']/o[@base='ξ']"
             )
+        );
+    }
+
+    @Test
+    void givesKindsThatShareNoObjectObjectOfTheirOwn(@Mktmp final Path temp)
+        throws IOException {
+        final FakeMaven maven = MjInferTest.lonely(temp);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "the void must be seen as the object made up for its kinds, but it isnt",
+            new XMLDocument(
+                maven.targetPath()
+                    .resolve(maven.dirName("inference"))
+                    .resolve("answers.xml")
+            ),
+            XhtmlMatchers.hasXPath("/answers/o[@loc='Φ.app.keep.v🌵x']/least[@loc='Φ.a🌵inf-1']")
+        );
+    }
+
+    @Test
+    void writesObjectMadeUpForKindsBesideAnswers(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = MjInferTest.lonely(temp);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "the object made up for the kinds must lie in the directory of the tables, but it doesnt",
+            new XMLDocument(
+                maven.targetPath()
+                    .resolve(maven.dirName("inference"))
+                    .resolve("decorated")
+                    .resolve("a🌵inf-1.xmir")
+            ),
+            XhtmlMatchers.hasXPath("/object/o[@name='a🌵inf-1']/o[@name='run' and @base='⊥']")
+        );
+    }
+
+    @Test
+    void leavesXmirOfProgramAsItWas(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = MjInferTest.lonely(temp);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        MatcherAssert.assertThat(
+            "the XMIR later goals compile must not decorate the made-up object, but it does",
+            new XMLDocument(maven.foreignTojos().find("app").xmir())
+                .nodes("//o[@base='Φ.a🌵inf-1']"),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void restoresOutputsWithoutInferringAgain(@Mktmp final Path temp) throws IOException {
+        MjInferTest.tampered(temp);
+        MatcherAssert.assertThat(
+            "unchanged program was inferred again",
+            MjInferTest.facts(temp, "second", false, "[] > app"),
+            XhtmlMatchers.hasXPath("/cached")
+        );
+    }
+
+    @Test
+    void infersChangedProgramAgain(@Mktmp final Path temp) throws IOException {
+        MjInferTest.tampered(temp);
+        MatcherAssert.assertThat(
+            "changed program got old facts",
+            MjInferTest.facts(temp, "second", false, "[] > app", "  [] > t"),
+            XhtmlMatchers.hasXPath("/facts/objects/type[@id='Φ.app.t']")
+        );
+    }
+
+    @Test
+    void infersAgainWhenCacheIsBypassed(@Mktmp final Path temp) throws IOException {
+        MjInferTest.tampered(temp);
+        MatcherAssert.assertThat(
+            "bypassed cache was read",
+            MjInferTest.facts(temp, "second", true, "[] > app"),
+            XhtmlMatchers.hasXPath("/facts")
+        );
+    }
+
+    private static FakeMaven lonely(final Path temp) throws IOException {
+        return new FakeMaven(temp).withProgram(
+            String.join(
+                System.lineSeparator(),
+                "[] > app",
+                "  [] > ant",
+                "    [] > run",
+                "  [] > bee",
+                "    [] > run",
+                "  [x] > keep",
+                "    x.run > @",
+                "  keep ant > a",
+                "  keep bee > b",
+                ""
+            ),
+            "app",
+            "app.eo"
+        );
+    }
+
+    private static void tampered(final Path temp) throws IOException {
+        MjInferTest.facts(temp, "first", false, "[] > app");
+        try (Stream<Path> files = Files.walk(temp.resolve("cache").resolve("inferred"))) {
+            Files.writeString(
+                files.filter(file -> file.endsWith("facts.xml")).findFirst().get(),
+                "<cached/>"
+            );
+        }
+    }
+
+    private static XMLDocument facts(
+        final Path temp, final String home, final boolean bypass, final String... program
+    ) throws IOException {
+        final FakeMaven maven = new FakeMaven(temp.resolve(home))
+            .withProgram(program)
+            .with("cache", temp.resolve("cache").toFile())
+            .with("uncached", bypass);
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        return new XMLDocument(
+            maven.targetPath().resolve(maven.dirName("inference")).resolve("facts.xml")
         );
     }
 }

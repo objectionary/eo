@@ -47,7 +47,7 @@ final class PhOnceTest {
     @Test
     void doesNotNeedRhoWithoutEvaluatingWrappedObject() {
         MatcherAssert.assertThat(
-            "PhOnce must never ask for a receiver, and must not evaluate itself to say so",
+            "PhOnce must never ask for a parent, and must not evaluate itself to say so",
             new PhOnceTest.Fake(
                 () -> {
                     throw new IllegalStateException("must not be evaluated");

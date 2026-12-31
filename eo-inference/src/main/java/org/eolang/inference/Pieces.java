@@ -27,7 +27,7 @@ import org.w3c.dom.Element;
  * <p>A chain of dispatches is the awkward case. {@code first.as-bytes.size}
  * is three objects and the XMIR gives all three the same column, the one where
  * the chain ends. So a group is walked leftward: the outermost keeps the
- * column it was given, and every object that is the receiver ({@code ρ}) of
+ * column it was given, and every object that is the parent ({@code ρ}) of
  * the one before it takes the word before, back to the {@code ^} a chain is
  * often taken off. Anything else stays where the one before it was put and
  * shares its mark, which is right for a literal and the bytes it carries, and

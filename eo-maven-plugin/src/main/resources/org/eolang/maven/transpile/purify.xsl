@@ -47,15 +47,13 @@
   gaps in its row and does not qualify.
   The "ρ" a formation declares as "[^ x]" is one of those voids, but its
   row is not read. That row names the formation of each copy in "^" and
-  keeps what those copies reduce to in a "reduced" beside it. The "^" of
-  a named formation holds the formation it is written in, which the
-  locator of the formation tells, and it qualifies when that is
+  keeps what those copies reduce to in a "reduced" beside it. A formation
+  that declares "^" always has a name, so its "^" is the formation it is
+  written in. The locator tells which one, and it qualifies when that is
   "Φ.number", "Φ.string" or "Φ.bytes". That also settles what a body
   climbing further out reads - "ξ.ρ.ρ" is an attribute of whatever came
   in as "ρ", and once that is data everything taken from it is decided by
-  those same bytes. A formation with no name takes the object it goes
-  into as its "^", and its locator points into the call it is written in,
-  so it never qualifies this way.
+  those same bytes.
   2. No object in its body copies anything from the root of the program,
   since such an object is shared by the whole program and its bytes are not
   part of what a caller passes in. The data literals are the exception: the
@@ -120,8 +118,8 @@
   free to work out again for every node that predicate sees.
   -->
   <xsl:variable name="eo:root" as="xs:string" select="concat($eo:program, '.')"/>
-  <xsl:variable name="eo:receiver" as="xs:string" select="concat($eo:xi, '.', $eo:rho)"/>
-  <xsl:variable name="eo:from-receiver" as="xs:string" select="concat($eo:receiver, '.')"/>
+  <xsl:variable name="eo:parent" as="xs:string" select="concat($eo:xi, '.', $eo:rho)"/>
+  <xsl:variable name="eo:from-parent" as="xs:string" select="concat($eo:parent, '.')"/>
   <!--
   Whether this object is a formation the label may go on. The questions are
   asked one at a time, cheapest first, and the one that walks the whole body
@@ -166,15 +164,15 @@
   </xsl:function>
   <!--
   Whether this formation reads the object it is attached to without declaring
-  it. Rule 1 above judges the receiver like any other input, and "eo:filled"
-  asks that of every void the formation declares; a receiver it never declared
+  it. Rule 1 above judges the parent like any other input, and "eo:filled"
+  asks that of every void the formation declares; a parent it never declared
   is not among them, so an empty list of voids answers the question before it
-  is put and the label goes on with the receiver never looked at (#7613). The
+  is put and the label goes on with the parent never looked at (#7613). The
   cheap half is asked first: a formation that declares "ρ" has been judged on
   it already.
   Only the reads of this very formation count, which is why no formation may
   stand between a read and this one. A nested formation declaring its own
-  receiver and reading that says nothing about the formation around it - its
+  parent and reading that says nothing about the formation around it - its
   "ρ" is another attribute of another object - and counting those would
   withhold the label from most of the formations of a program. The formations
   in between are the ancestors of a read that this formation precedes, and
@@ -185,7 +183,7 @@
   <xsl:function name="eo:borrowed" as="xs:boolean">
     <xsl:param name="f" as="element()"/>
     <xsl:param name="row" as="element()"/>
-    <xsl:sequence select="empty($row/attr[@void = 'true'][@name = $eo:rho]) and exists($f/descendant::*[@base = $eo:receiver or starts-with(@base, $eo:from-receiver)][empty(ancestor::*[$f &lt;&lt; .][eo:formation(.)])])"/>
+    <xsl:sequence select="empty($row/attr[@void = 'true'][@name = $eo:rho]) and exists($f/descendant::*[@base = $eo:parent or starts-with(@base, $eo:from-parent)][empty(ancestor::*[$f &lt;&lt; .][eo:formation(.)])])"/>
   </xsl:function>
   <!--
   Whether every void this row of "facts.xml" declares is filled with a
@@ -224,12 +222,12 @@
   <xsl:function name="eo:bytes" as="xs:boolean">
     <xsl:param name="row" as="element()?"/>
     <xsl:param name="datum" as="xs:boolean"/>
-    <xsl:variable name="labels" as="element()*" select="$row/(* | set/*)[not(self::set or self::reduced or self::terminator or self::unknown)]"/>
+    <xsl:variable name="labels" as="element()*" select="$row/(* | set/*)[not(self::set or self::reduced or self::least or self::terminator or self::unknown)]"/>
     <xsl:sequence select="exists($labels) and (every $l in $labels satisfies (exists($l/self::is[@loc = $eo:data]) or ($datum and exists($l/self::data))))"/>
   </xsl:function>
   <!--
   Whether this application is decided by the bytes of its own parts. Every
-  part it has, and the receiver an implicit dispatch leaves out of them,
+  part it has, and the parent an implicit dispatch leaves out of them,
   must be decided by bytes, which is what a row of "answers.xml" naming
   nothing but a datum or a data object says:
   &lt;o loc="Φ.app.x.ρ" copies="1"&gt;
@@ -259,9 +257,9 @@
   <!--
   Whether the object this application is attached to is decided by bytes
   too. It is never one of the parts: an application written as "ξ.name"
-  leaves its receiver where the line above it put it, and the tables name
-  that receiver as the "ρ" of the application itself. An application that
-  copies an object of the program has no receiver of its own and the
+  leaves its parent where the line above it put it, and the tables name
+  that parent as the "ρ" of the application itself. An application that
+  copies an object of the program has no parent of its own and the
   question does not arise. Without a row the question has no answer and
   the label stays off, which is what kept "chunk.get" - "read 0 size" over
   a block of memory - from being remembered by its arguments alone.
@@ -271,7 +269,7 @@
     <xsl:sequence select="not(starts-with($a/@base, $eo:xi)) or eo:bytes(key('eo:answer', concat($a/@loc, '.', $eo:rho), $eo:answers), true())"/>
   </xsl:function>
   <!--
-  An application whose parts and receiver are all decided by bytes, and
+  An application whose parts and parent are all decided by bytes, and
   that calls neither an object of the root nor a termination, is labeled
   too, so that the answer it works out is remembered instead of being worked
   out on every read.

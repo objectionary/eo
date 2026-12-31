@@ -16,7 +16,7 @@ import java.util.Collection;
  * {@code ξ} names.</p>
  *
  * <p>It does not answer {@code ξ.ρ}. It did, once, by walking out one formation
- * further, and that was the object something sits in. Since #6657 a receiver is
+ * further, and that was the object something sits in. Since #6657 a parent is
  * declared or absent and a caller decides what it holds, so where the text sits
  * says nothing about it.</p>
  *

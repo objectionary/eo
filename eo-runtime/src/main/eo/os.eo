@@ -27,13 +27,13 @@
   [] > name /Q.string
     ? > ^
 
-  or. ++> can-check-the-os-family
-    os.is-windows.or os.is-macos
+  or?. ++> can-check-the-os-family
+    os.is-windows?.or os.is-macos
     os.is-linux
 
-  not. ++> can-tell-it-does-not-belong-to-two-os-families-at-once
-    or.
-      or.
-        os.is-linux.and os.is-macos
-        os.is-linux.and os.is-windows
-      os.is-macos.and os.is-windows
+  not?. ++> can-tell-it-does-not-belong-to-two-os-families-at-once
+    or?.
+      or?.
+        os.is-linux?.and os.is-macos
+        os.is-linux?.and os.is-windows
+      os.is-macos?.and os.is-windows

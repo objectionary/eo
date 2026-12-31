@@ -15,6 +15,8 @@ import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.stream.Stream;
 import org.apache.maven.plugin.testing.stubs.MavenProjectStub;
 import org.cactoos.list.ListOf;
 import org.hamcrest.MatcherAssert;
@@ -59,7 +61,7 @@ final class MjLowerTest {
                     .execute(MjLower.class),
                 "a binary that is not there must fail the build"
             ).getCause().getCause().getMessage(),
-            Matchers.containsString("0.0.170")
+            Matchers.containsString("0.0.184")
         );
     }
 
@@ -79,8 +81,46 @@ final class MjLowerTest {
     }
 
     @Test
+    void skipsMandatoryAtomsWhenTheMissingBinaryIsAllowed(@Mktmp final Path temp) {
+        Assertions.assertDoesNotThrow(
+            () -> new FakeMaven(temp)
+                .with("bypass", false)
+                .with("optional", true)
+                .with("mandatory", new ListOf<>("gap"))
+                .with("binary", temp.resolve("absent").toString())
+                .execute(MjLower.class),
+            "the goal didnt skip a mandatory atom without phino"
+        );
+    }
+
+    @Test
     @DisabledOnOs(OS.WINDOWS)
-    void createsItsFolderWhenPhinoReportsThePinnedVersion(@Mktmp final Path temp)
+    void withholdsTheSummaryWhenMandatoryAtomsAreMissing(@Mktmp final Path temp)
+        throws IOException {
+        MatcherAssert.assertThat(
+            "the goal must report the missing atoms and withhold the summary, but it didnt",
+            new ListOf<>(
+                Assertions.assertThrows(
+                    IllegalStateException.class,
+                    () -> MjLowerTest.inferred(temp)
+                        .with("bypass", false)
+                        .with("mandatory", new ListOf<>("first", "gap", "last"))
+                        .with("binary", MjLowerTest.binary(temp, 0, MjLowerTest.rooted()))
+                        .execute(MjLower.class),
+                    "the goal didnt reject missing mandatory atoms"
+                ).getCause().getCause().getMessage().endsWith("first, last"),
+                Files.exists(
+                    new Seqdir(temp.resolve("target"), 2).dirs().once("lowering")
+                        .resolve("summary.xml")
+                )
+            ),
+            Matchers.contains(true, false)
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void publishesTheSummaryOnSuccess(@Mktmp final Path temp)
         throws IOException {
         final Path home = new Seqdir(temp.resolve("target"), 2).dirs().once("lowering");
         MjLowerTest.inferred(temp)
@@ -88,9 +128,9 @@ final class MjLowerTest {
             .with("binary", MjLowerTest.binary(temp))
             .execute(MjLower.class);
         MatcherAssert.assertThat(
-            "the goal must make the folder it was given, but it didnt",
-            home.toFile(),
-            FileMatchers.anExistingDirectory()
+            "the goal must publish a summary on success, but it didnt",
+            Files.exists(home.resolve("summary.xml")),
+            Matchers.is(true)
         );
     }
 
@@ -226,6 +266,38 @@ final class MjLowerTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
+    void handsTheTerseLayoutToTheAtomsItRenders(@Mktmp final Path temp) throws IOException {
+        MjLowerTest.inferred(temp)
+            .with("bypass", false)
+            .with("terse", true)
+            .with("binary", MjLowerTest.binary(temp, 0, MjLowerTest.rooted()))
+            .execute(MjLower.class);
+        final Collection<Path> made = new ArrayList<>(0);
+        try (Stream<Path> all = Files.walk(MjLowerTest.atoms(temp))) {
+            all.filter(path -> path.toString().endsWith(".java")).forEach(made::add);
+        }
+        final Collection<String> wide = new ArrayList<>(0);
+        for (final Path atom : made) {
+            if (Files.readString(atom, StandardCharsets.UTF_8).contains("/*")) {
+                wide.add(String.format("%s carries comments", atom));
+            }
+            if (Files.readAllLines(atom, StandardCharsets.UTF_8).stream()
+                .anyMatch(line -> line.startsWith("        "))) {
+                wide.add(String.format("%s carries a line indented by eight spaces", atom));
+            }
+        }
+        if (made.isEmpty()) {
+            wide.add("no atom was rendered at all");
+        }
+        MatcherAssert.assertThat(
+            "atoms of a terse run must carry neither comments nor wide lines, but some do",
+            wide,
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
     void morphsNoEntryTheFilterOfTheIncludedDoesntMatch(@Mktmp final Path temp)
         throws IOException {
         MjLowerTest.inferred(temp)
@@ -321,6 +393,28 @@ final class MjLowerTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
+    void handsPhinoTheNumberOfFiringsItWasGiven(@Mktmp final Path temp) throws IOException {
+        final int firings = new SecureRandom().nextInt(50) + 1;
+        new FakeMaven(temp)
+            .withProgram(String.format("[] > exact%n  71 > @%n"))
+            .withProgram(String.format("[@] > bytes%n"))
+            .withProgram(MjLowerTest.number())
+            .execute(MjParse.class)
+            .execute(MjInfer.class)
+            .with("bypass", false)
+            .with("loops", 2)
+            .with("firings", firings)
+            .with("binary", MjLowerTest.binary(temp))
+            .execute(MjLower.class);
+        MatcherAssert.assertThat(
+            "the goal must hand phino the number of firings it was given, but it didnt",
+            Files.readString(temp.resolve("dataize.txt"), StandardCharsets.UTF_8),
+            Matchers.containsString(String.format("--max-firings=%d", firings))
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
     void plantsTheEntriesOfTheProgramItCompiled(@Mktmp final Path temp) throws IOException {
         final Path home = new Seqdir(temp.resolve("target"), 2).dirs().once("lowering");
         MjLowerTest.inferred(temp)
@@ -373,8 +467,15 @@ final class MjLowerTest {
                     .execute(MjLower.class),
                 "a binary of another version must fail the build"
             ).getCause().getCause().getMessage(),
-            Matchers.stringContainsInOrder("0.0.1", "0.0.170")
+            Matchers.stringContainsInOrder("0.0.1", "0.0.184")
         );
+    }
+
+    // The directory where the lowering keeps the atoms it rendered.
+    private static Path atoms(final Path temp) throws IOException {
+        return new Seqdir(
+            new Seqdir(temp.resolve("target"), 2).dirs().find("lowering").orElseThrow(), 1
+        ).dirs().find("atoms").orElseThrow();
     }
 
     private static String binary(final Path temp) throws IOException {
@@ -393,7 +494,7 @@ final class MjLowerTest {
 
     private static String binary(final Path temp, final int code, final String protocol)
         throws IOException {
-        return MjLowerTest.binary(temp, code, protocol, "0.0.170");
+        return MjLowerTest.binary(temp, code, protocol, "0.0.184");
     }
 
     private static String binary(

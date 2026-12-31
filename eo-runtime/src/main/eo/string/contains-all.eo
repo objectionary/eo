@@ -8,11 +8,11 @@
 +version 0.0.0
 
 [^text substrings] > contains-all
-  reduced. > @
+  reduced?. > @
     substrings.mapped
       search.text.contains x > [^search x] >>
     true
-    x.and a > [a x]
+    x?.and a > [a x]
 
   contains-all. ++> can-contain-all-of-no-substrings
     "xyz"
@@ -36,7 +36,7 @@
       ","
       "d!"
 
-  not. ++> can-tell-it-does-not-contain-all-substrings
+  not?. ++> can-tell-it-does-not-contain-all-substrings
     "qwerty".contains-all
       *
         "qer"

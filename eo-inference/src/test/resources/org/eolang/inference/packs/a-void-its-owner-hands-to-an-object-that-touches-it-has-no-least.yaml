@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of keep gets an oak in x and another gets a pine. Keep only hands
+# x to probe, an object it knows by its name, and probe reads size off the
+# void y that x lands in. So keep asks x something through probe, and x has
+# no least.
+sources:
+  oak.eo: |
+    [] > oak
+      1 > size
+  pine.eo: |
+    [] > pine
+      2 > size
+  probe.eo: |
+    [y] > probe
+      y.size > @
+  keep.eo: |
+    [x] > keep
+      probe x > @
+  app.eo: |
+    [] > app
+      keep oak > first
+      keep pine > second
+answers:
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.pine']
+  - /answers[not(o[@loc='Φ.keep.v🌵x']/least)]

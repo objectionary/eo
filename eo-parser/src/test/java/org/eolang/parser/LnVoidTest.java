@@ -18,9 +18,9 @@ import org.xembly.Xembler;
 final class LnVoidTest {
 
     @Test
-    void emitsRhoForReceiverVoid() {
+    void emitsRhoForParentVoid() {
         MatcherAssert.assertThat(
-            "a `? > ^` receiver void must be emitted as ρ",
+            "a `? > ^` parent void must be emitted as ρ",
             LnVoidTest.parsed("  ? > ^ /Q.bytes"),
             XhtmlMatchers.hasXPath("/object/o[@name='atom']/o[@name='ρ' and @base='∅']")
         );

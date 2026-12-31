@@ -1,0 +1,81 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+ * SPDX-License-Identifier: MIT
+ */
+
+import java.util.function.Supplier;
+
+final class Lists {
+    public static void main(String[] args) {
+        Phi missing = name -> { throw new IllegalStateException(name); };
+        Phi broken = name -> "is-empty".equals(name) ? new Data.ToPhi(false) : missing.take(name);
+        Phi empty = name -> "is-empty".equals(name) ? new Data.ToPhi(true) : missing.take(name);
+        Phi one = name -> "next".equals(name) ? empty : broken.take(name);
+        Phi two = name -> "next".equals(name) ? one : broken.take(name);
+        System.out.println(compare(missing, empty));
+        System.out.println(compare(broken, one));
+        System.out.println(compare(broken, two));
+    }
+
+    private static String compare(Phi x, Phi y) {
+        try {
+            return new PhApplication(Phi.Φ.take("shorter"), new Bind("x", x), new Bind("y", y))
+                .take("result").toString();
+        } catch (IllegalStateException failure) {
+            return failure.getMessage();
+        }
+    }
+
+    interface Phi {
+        Phi Φ = name -> key -> { throw new IllegalStateException(key); };
+        Phi take(String name);
+    }
+
+    record Bind(String name, Phi value) { }
+
+    record PhLazy(Supplier<Phi> source) implements Phi {
+        public Phi take(String name) {
+            return this.source.get().take(name);
+        }
+    }
+
+    record PhApplication(Phi target, Bind x, Bind y) implements Phi {
+        public Phi take(String name) {
+            return new Lists(key -> switch (key) {
+                case "v🌵x" -> this.x.value();
+                case "v🌵y" -> this.y.value();
+                default -> throw new IllegalStateException(key);
+            }).lambda().take(name);
+        }
+    }
+
+    record Dataized(Phi guard) {
+        byte[] take() {
+            return new byte[] {(byte) ("true".equals(this.guard.toString()) ? -1 : 0)};
+        }
+    }
+
+    interface Data {
+        record ToPhi(boolean value) implements Phi {
+            public Phi take(String name) {
+                return this;
+            }
+
+            public String toString() {
+                return Boolean.toString(this.value);
+            }
+        }
+    }
+
+    private final Phi self;
+
+    Lists(Phi self) {
+        this.self = self;
+    }
+
+    Phi take(String name) {
+        return this.self;
+    }
+
+    %s
+}

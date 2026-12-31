@@ -20,8 +20,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
-          distribution: 'temurin'
-          java-version: 21.0.13+9.0.LTS
+          distribution: 'zulu'
+          java-version: 21.0.13
       - uses: actions/cache@v6
         with:
           path: ~/.m2/repository
@@ -29,6 +29,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-jdk-21-maven-
       - run: .github/daily.sh ${{ github.workspace }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   telegram:
     needs: daily
     runs-on: ubuntu-26.04
@@ -36,7 +38,7 @@ jobs:
     permissions:
       actions: read
     steps:
-      - uses: yegor256/terald-action@0.1.0
+      - uses: yegor256/terald-action@0.2.0
         with:
           token: ${{ secrets.TELEGRAM_TOKEN }}
           chat: ${{ secrets.TELEGRAM_CHAT }}

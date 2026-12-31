@@ -1,0 +1,226 @@
+# List.
+# A tuple whose elements can be compared: each of them must provide
+# `as-bytes`. The elements of a plain `tuple` can be anything, so `tuple`
+# asks nothing of them; `list` decorates a `tuple` and adds the methods that
+# look inside the elements, such as `eq`, `index-of` and `maximum`.
+# Every method of `list` that returns a sequence returns a `list` too.
+# Two lists are equal when they have the same length and their elements
+# are equal byte by byte: the `as-bytes` of each one is compared with the
+# `as-bytes` of its pair, so a list nested inside another one cannot be
+# compared.
+
++architect yegor256@gmail.com
++home https://github.com/objectionary/eo
++spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
++spdx SPDX-License-Identifier: MIT
++version 0.0.0
+
+[tup] > list
+  tup > @
+  list > [^items index] > back
+    items.tup.back index
+  list > [^items passed] > concat
+    items.tup.concat passed
+  list > [^items func] > filtered
+    items.tup.filtered func
+  list > [^items func] > filteredi
+    items.tup.filteredi func
+  list > [^items index] > front
+    items.tup.front index
+  list > [^items func] > mapped
+    items.tup.mapped func
+  list > [^items func] > mappedi
+    items.tup.mappedi func
+  list items.tup.reversed > [^items] > reversed
+  list > [^items shift] > shifted
+    items.tup.shifted shift
+  list > [^items start end] > slice
+    items.tup.slice
+      start
+      end
+  list items.tup?.tail > [^items] > tail
+  list > [^items x] > with
+    items.tup.with x
+  list > [^items index item] > withi
+    items.tup.withi
+      index
+      item
+  list > [^items position] > withouti
+    items.tup.withouti position
+
+  eq. ++> can-add-an-item-into-a-list
+    with.
+      list *
+        1
+        2
+      3
+    *
+      1
+      2
+      3
+
+  eq. ++> can-concat-into-a-list
+    concat.
+      list *
+        1
+        2
+      * 3 4
+    *
+      1
+      2
+      3
+      4
+
+  eq. ++> can-drop-an-item-by-index-into-a-list
+    withouti.
+      list *
+        1
+        2
+        3
+      1
+    *
+      1
+      3
+
+  eq. ++> can-filter-into-a-list
+    filtered.
+      list *
+        1
+        2
+        3
+        4
+      x?.gt 2 > [x]
+    *
+      3
+      4
+
+  eq. ++> can-filter-with-indexes-into-a-list
+    filteredi.
+      list *
+        5
+        6
+        7
+      i.gt 0 > [x i]
+    *
+      6
+      7
+
+  eq?. ++> can-get-an-item-of-the-tuple
+    at.
+      list *
+        7
+        8
+        9
+      1
+    8
+
+  eq. ++> can-get-the-length-of-the-tuple
+    length.
+      list *
+        7
+        8
+        9
+    3
+
+  eq. ++> can-insert-an-item-into-a-list
+    withi.
+      list *
+        1
+        3
+      1
+      2
+    *
+      1
+      2
+      3
+
+  eq. ++> can-map-into-a-list
+    mapped.
+      list *
+        1
+        2
+        3
+      x?.times 2 > [x]
+    *
+      2
+      4
+      6
+
+  eq. ++> can-map-with-indexes-into-a-list
+    mappedi.
+      list *
+        1
+        2
+        3
+      x?.plus i > [x i]
+    *
+      1
+      3
+      5
+
+  eq. ++> can-reverse-into-a-list
+    reversed.
+      list *
+        1
+        2
+        3
+    *
+      3
+      2
+      1
+
+  eq. ++> can-shift-into-a-list
+    shifted.
+      list *
+        1
+        2
+        3
+      1
+    *
+      2
+      3
+
+  eq. ++> can-slice-into-a-list
+    slice.
+      list *
+        1
+        2
+        3
+        4
+      1
+      3
+    *
+      2
+      3
+
+  eq. ++> can-take-a-back-slice-as-a-list
+    back.
+      list *
+        1
+        2
+        3
+      2
+    *
+      2
+      3
+
+  eq. ++> can-take-a-front-slice-as-a-list
+    front.
+      list *
+        1
+        2
+        3
+      2
+    *
+      1
+      2
+
+  eq. ++> can-take-the-tail-as-a-list
+    tail.
+      list *
+        1
+        2
+        3
+    *
+      1
+      2

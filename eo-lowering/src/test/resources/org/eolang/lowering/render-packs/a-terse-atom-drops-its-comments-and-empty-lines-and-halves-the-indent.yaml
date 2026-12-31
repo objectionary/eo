@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The same protocol as the pack "a-constant-number-an-object-takes-is-the
+# -number-of-its-double.yaml" renders, but with the terse flag on: the atom
+# carries no comments, no empty lines, and two spaces of indentation.
+locator: Φ.number.sine
+number: 1
+terse: true
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > sine
+        factor 1 > @
+        [depth] > factor
+          ^.factor (depth.plus 1) > @
+  app.eo: |
+    [] > app
+      5.sine > used
+voids:
+  - "𝜎1\t1\tρ\tnumber"
+stubs:
+  - "L_number_sine\tΦ.number.sine\tΦ.number.sine\tρ:number"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <formed meta="𝑒·0·1" λ="L_number_sine"/>
+      <applied meta="𝑒·0·2" of="Φ.bytes"><datum attr="φ">3F-F0-00-00-00-00-00-00</datum></applied>
+      <applied meta="𝑒·0·3" of="Φ.number"><meta attr="φ">𝑒·0·2</meta></applied>
+      <formed meta="𝑛·0·1" of="𝑒·0·1.factor"><meta attr="v🌵depth">𝑒·0·3</meta></formed>
+      <morphed meta="𝑛·0·2">𝑛·0·1</morphed>
+      <looped symbol="𝜎5" by="dataize" match="plausible" at="𝑛·0·9" of="𝑛·0·8" object="𝑛·0·2"><with/></looped>
+      <dataize at="𝑛·0·1.v🌵depth">
+        <dataized meta="𝛿·1·1" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+      </dataize>
+      <manufactured meta="𝛿·0·1">𝜎5</manufactured>
+    </dataize>
+    <msec>10</msec>
+    <firings>1</firings>
+    <fps>100</fps>
+  </protocol>
+file: org/eolang/EOnumber$EOsine$EOφ.java
+java: |
+  package org.eolang;
+  import org.eolang.*;
+  @XmirObject(oname = "number.sine.φ")
+  public final class EOnumber$EOsine$EOφ extends PhDefault implements Atom {
+    public EOnumber$EOsine$EOφ() {
+      super(new Attrs(new Attr(Phi.RHO, new AtRho())));
+    }
+    @Override
+    public Phi lambda() {
+      return this.𝑛_0_1();
+    }
+    private Phi 𝑛_0_1;
+    private Phi 𝑛_0_1() {
+      if (this.𝑛_0_1 != null) {
+        return this.𝑛_0_1;
+      }
+      return this.𝑛_0_1 = new PhApplication(this.take("ρ").take("factor"), "depth", new Data.ToPhi(1.0d));
+    }
+  }

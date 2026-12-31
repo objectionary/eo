@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - /object[not(//o[@alternative])]
+  - //o[@name='φ' and @base='Φ.recovered' and count(o)=2]
+  - //o[@name='φ' and @base='Φ.recovered']/o[1][not(@name) and contains(@base, '.read') and count(o)=1]
+  - //o[@name='φ' and @base='Φ.recovered']/o[2][starts-with(@base, 'Φ.bytes')]
+input: |
+  [x] > foo
+    x.read > @
+      100
+      00-11-22 <T

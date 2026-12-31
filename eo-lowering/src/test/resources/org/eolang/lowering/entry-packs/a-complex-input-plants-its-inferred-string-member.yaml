@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# Inference resolves the `fmt` read as a string. The body returns the whole
+# member, so the plan plants it as an opaque symbol for the actual object.
+eo:
+  uses.eo: |
+    [p] > uses
+      p.fmt > @
+  printf.eo: |
+    [pattern] > printf
+      pattern > fmt
+  app.eo: |
+    [] > app
+      uses (printf "%d") > used
+xmir:
+  - "//o[starts-with(@name, 'e')]/o[@name='φ' and @base='ξ.result🌵']"

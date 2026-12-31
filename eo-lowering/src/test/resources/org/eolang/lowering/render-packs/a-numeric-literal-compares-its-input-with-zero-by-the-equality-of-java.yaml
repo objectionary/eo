@@ -1,0 +1,167 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry is `abs`, whose condition is a `gte`, which the renderer folds into
+# an expression with the body of `eq` inside. Its input is no proven double, but
+# the static method of a numeric literal takes it as a double, and what that
+# body does to two doubles is the equality of Java. So the method compares the
+# input with zero by "==", which takes both zeros as equal and no NaN.
+locator: Φ.number.abs
+number: 2
+numeric: true
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+      [^num b] > eq
+        if. > @
+          eq.
+            num.as-bytes >> mine!
+            b.as-bytes >> other!
+          num.is-nan.not
+          and.
+            or.
+              other.eq 00-00-00-00-00-00-00-00
+              other.eq 80-00-00-00-00-00-00-00
+            or.
+              mine.eq 00-00-00-00-00-00-00-00
+              mine.eq 80-00-00-00-00-00-00-00
+      [^num b] > gte
+        or. > @
+          num.gt b
+          num.eq b
+      [^num] > abs
+        if. > @
+          num.gte 0
+          num.plus 0
+          num.times -1
+      @ > as-bytes
+  app.eo: |
+    [] > app
+      5.abs > used
+voids:
+  - "𝜎1\t2\tρ\tnumber"
+  - "𝜎11\t3\tρ\tnumber"
+  - "𝜎12\t3\tv🌵b\tbytes"
+  - "𝜎31\t4\tρ\tnumber"
+  - "𝜎32\t4\tv🌵b\tnumber"
+stubs:
+  - "L_number_gte\tΦ.number.gte\tΦ.number.gte\tρ:number\tv🌵b:number"
+  - "L_number_eq\tΦ.number.eq\tΦ.number.eq\tρ:number\tv🌵b:bytes"
+  - "L_bool_or\tΦ.bool.or\tΦ.bool.or\tρ:bool\tv🌵x:bool"
+  - "L_bool_and\tΦ.bool.and\tΦ.bool.and\tρ:bool\tv🌵x:bool"
+answers: |
+  <answers>
+    <o loc="Φ.number.abs.φ"><is loc="Φ.number"/></o>
+    <o loc="Φ.number.eq.φ"><is loc="Φ.bool"/></o>
+    <o loc="Φ.number.gte.φ"><is loc="Φ.bool"/></o>
+  </answers>
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e2">
+      <evaluate λ="L_number_gte" by="morph" at="Φ.a🌵2">
+        <dataize at="ξ.v🌵b">
+          <dataized meta="𝛿·1·1" number="0.0">00-00-00-00-00-00-00-00</dataized>
+        </dataize>
+        <minted symbol="𝜎2">𝜎1 00-00-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="morph" at="Φ.a🌵5">
+        <evaluate λ="L_number_plus" by="morph" at="Φ.a🌵3">
+          <minted symbol="𝜎3">𝜎1 00-00-00-00-00-00-00-00</minted>
+        </evaluate>
+        <evaluate λ="L_number_times" by="morph" at="Φ.a🌵4">
+          <minted symbol="𝜎4">𝜎1 BF-F0-00-00-00-00-00-00</minted>
+        </evaluate>
+        <joined symbol="𝜎5" on="𝜎2" left="𝜎3" right="𝜎4"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎5</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>1</firings>
+    <fps>1000</fps>
+  </protocol>
+helpers:
+  - locator: Φ.number.eq
+    number: 3
+    protocol: |
+      <protocol>
+        <dataize at="Φ.l🌵.e3">
+          <evaluate λ="L_bytes_eq" by="morph" at="Φ.a🌵13">
+            <minted symbol="𝜎13">𝜎11 𝜎12</minted>
+          </evaluate>
+          <evaluate λ="L_number_is_nan" by="morph" at="Φ.a🌵14">
+            <minted symbol="𝜎14">𝜎11</minted>
+          </evaluate>
+          <symbolized symbol="𝜎15">FF-</symbolized>
+          <symbolized symbol="𝜎16">00-</symbolized>
+          <evaluate λ="L_bytes_eq" by="morph" at="Φ.a🌵17">
+            <minted symbol="𝜎17">𝜎12 00-00-00-00-00-00-00-00</minted>
+          </evaluate>
+          <evaluate λ="L_bytes_eq" by="morph" at="Φ.a🌵18">
+            <minted symbol="𝜎18">𝜎12 80-00-00-00-00-00-00-00</minted>
+          </evaluate>
+          <evaluate λ="L_bool_or" by="morph" at="Φ.a🌵19">
+            <minted symbol="𝜎19">𝜎17 𝜎18</minted>
+          </evaluate>
+          <evaluate λ="L_bytes_eq" by="morph" at="Φ.a🌵20">
+            <minted symbol="𝜎20">𝜎11 00-00-00-00-00-00-00-00</minted>
+          </evaluate>
+          <evaluate λ="L_bytes_eq" by="morph" at="Φ.a🌵21">
+            <minted symbol="𝜎21">𝜎11 80-00-00-00-00-00-00-00</minted>
+          </evaluate>
+          <evaluate λ="L_bool_or" by="morph" at="Φ.a🌵22">
+            <minted symbol="𝜎22">𝜎20 𝜎21</minted>
+          </evaluate>
+          <evaluate λ="L_bool_and" by="morph" at="Φ.a🌵23">
+            <minted symbol="𝜎23">𝜎19 𝜎22</minted>
+          </evaluate>
+          <evaluate λ="L_fork" by="morph" at="Φ.a🌵24">
+            <joined symbol="𝜎24" on="𝜎14" left="𝜎16" right="𝜎15"/>
+          </evaluate>
+          <evaluate λ="L_fork" by="morph" at="Φ.a🌵25">
+            <joined symbol="𝜎25" on="𝜎13" left="𝜎24" right="𝜎23"/>
+          </evaluate>
+          <manufactured meta="𝛿·0·1">𝜎25</manufactured>
+        </dataize>
+        <msec>1</msec>
+        <firings>1</firings>
+        <fps>1000</fps>
+      </protocol>
+  - locator: Φ.number.gte
+    number: 4
+    protocol: |
+      <protocol>
+        <dataize at="Φ.l🌵.e4">
+          <evaluate λ="L_number_gt" by="morph" at="Φ.a🌵33">
+            <minted symbol="𝜎33">𝜎31 𝜎32</minted>
+          </evaluate>
+          <evaluate λ="L_number_eq" by="morph" at="Φ.a🌵34">
+            <minted symbol="𝜎34">𝜎31 𝜎32</minted>
+          </evaluate>
+          <evaluate λ="L_bool_or" by="morph" at="Φ.a🌵35">
+            <minted symbol="𝜎35">𝜎33 𝜎34</minted>
+          </evaluate>
+          <manufactured meta="𝛿·0·1">𝜎35</manufactured>
+        </dataize>
+        <msec>1</msec>
+        <firings>1</firings>
+        <fps>1000</fps>
+      </protocol>
+file: org/eolang/EOnumber$EOabs$EOφ.java
+fragment: |2
+      private static double number(final double 𝜎1) {
+          final boolean 𝜎2 = 𝜎1 > 0.0d || 𝜎1 == 0.0d;
+          if (𝜎2) {
+              return 𝜎1 + 0.0d;
+          }
+          return -𝜎1;
+      }

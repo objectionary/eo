@@ -83,7 +83,9 @@ import org.xembly.Directives;
  * the atom. The {@code returns} cell keeps the first alone, which is enough
  * for {@link Roles} to tell an atom, and {@link Roles} and {@link Telling}
  * read the {@code return} elements for the whole list. A mark of termination
- * is dropped, since a termination answers to every name.</p>
+ * is dropped from the type, since a termination answers to every name, but
+ * the names of the voids that carry it go into the {@code fragile} cell of
+ * the row, as {@link Fragile} explains.</p>
  *
  * <p>What a void says it will hold is written down for the same reason as an
  * atom's annotation, and only when it names an object. {@code ? > code
@@ -139,7 +141,7 @@ import org.xembly.Directives;
  * <p>What goes into the {@code ρ} a formation does declare is written down,
  * which is a different claim and {@link Received}'s: an attribute of an
  * {@code oak} is reached by taking it off an {@code oak}, so the void holds
- * one. Only a formation that asked for a receiver is told what it gets, and
+ * one. Only a formation that asked for a parent is told what it gets, and
  * the row was already there for the asking. It goes in as the {@code rho}
  * of the void, the formation a declared {@code ^} sits in, rather than as
  * what it {@code holds}, since nobody wrote it down.</p>
@@ -163,7 +165,7 @@ final class Provides implements Section {
             for (final XML formation : made) {
                 Provides.fill(rows, slots, new Xnav(formation.inner()));
             }
-            new Packages(world.owners(), world.roots()).fill(rows);
+            new Packages(world.owners(), world.roots(), world.internals()).fill(rows);
             Provides.mark(rows);
             return new Grouped(rows, "objects").directives()
                 .append(slots)
@@ -178,6 +180,7 @@ final class Provides implements Section {
         for (final String back : Provides.returns(kids)) {
             rows.add(owner).set("returns", back);
         }
+        new Fragile(kids).mark(rows, owner);
         for (final String slot : Provides.slots(kids)) {
             slots.xpath(String.format("objects/type[@id='%s']", owner))
                 .add("return")

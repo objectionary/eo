@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# A member may name an internal member of its package by the full name, as
+# `number.lt`, which the parser writes as `Φ.number.lt`. Such a read is inside
+# the package, so the merge renames it as well.
+eo:
+  number.eo: |
+    [as-bytes] > number
+      as-bytes > @
+  number/lt.eo: |
+    +internal
+    +package number
+
+    [n x] > lt
+      n.gt x > @
+  number/gt.eo: |
+    +package number
+
+    [n x] > gt
+      number.lt x n > @
+xmir:
+  number.eo:
+    - "//o[@name='gt']/o[@name='φ' and @base='Φ.number.a🌵lt']"

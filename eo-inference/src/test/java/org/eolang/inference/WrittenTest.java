@@ -16,9 +16,9 @@ import org.junit.jupiter.api.Test;
 final class WrittenTest {
 
     @Test
-    void countsTheReceiversItsLocatorStepsInto() {
+    void countsTheParentsItsLocatorStepsInto() {
         MatcherAssert.assertThat(
-            "three steps into a receiver must count three, but they didnt",
+            "three steps into a parent must count three, but they didnt",
             new Written("Φ.jar.φ.ρ.ρ.α0.ρ", 4, "", ".lid").hops(),
             Matchers.equalTo(3)
         );
@@ -27,7 +27,7 @@ final class WrittenTest {
     @Test
     void knowsItIsWhatAReadIsTakenOff() {
         MatcherAssert.assertThat(
-            "the receiver of a read must know it is one, but it didnt",
+            "the target of a read must know it is one, but it didnt",
             new Written("Φ.jar.φ.ρ", 2, "", ".lid").receives(
                 new Written("Φ.jar.φ", 2, "", ".open")
             ),

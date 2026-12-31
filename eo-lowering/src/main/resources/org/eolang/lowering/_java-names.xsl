@@ -148,6 +148,16 @@
     </xsl:choose>
   </xsl:function>
   <!--
+  An atom under an anonymous formation uses its formation's full locator,
+  since the nested class in the transpiler has lost the enclosing names.
+  The fingerprint keeps a deeply nested locator within file name limits.
+  The prefix keeps the name outside the namespace of ordinary EO classes.
+  -->
+  <xsl:function name="eo:lowered-atom" as="xs:string">
+    <xsl:param name="loc" as="xs:string"/>
+    <xsl:sequence select="concat('Lowered', eo:fingerprint($loc))"/>
+  </xsl:function>
+  <!--
   Get the name of the JUnit class generated for the tests of an object. The
   mark goes in front of the class and not after it, because every name
   "eo:class-name" makes starts with "EO", so a name starting with "Test" is

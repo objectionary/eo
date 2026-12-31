@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 line: 2
-message: "only a void attribute can declare the receiver ^"
+message: "only a void attribute can declare the parent ^"
 input: |
   [] > app
     42 > ^

@@ -15,7 +15,7 @@ import java.util.Optional;
  * brackets the ones that apply arguments of their own (a real application
  * such as {@code 5.plus 3}) and leaves single tokens bare. The whole list
  * is inlinable only when every argument is, so one argument that has no
- * one-line spelling — a formation, a named attribute, a receiver-only
+ * one-line spelling — a formation, a named attribute, a target-only
  * reversed dispatch — makes the join yield empty and sends the caller
  * back to a vertical layout.</p>
  *

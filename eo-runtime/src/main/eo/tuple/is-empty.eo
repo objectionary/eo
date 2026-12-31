@@ -1,4 +1,4 @@
-# True when collection `list` has no elements.
+# True when collection `items` has no elements.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -7,8 +7,8 @@
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.0
 
-[^list] > is-empty
-  0.eq list.length > @
+[^items] > is-empty
+  0.eq items.length > @
 
   tuple.empty.is-empty ++> can-be-empty-when-built-empty
 

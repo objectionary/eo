@@ -6,12 +6,17 @@ package org.eolang.lowering;
 
 import com.jcabi.log.Logger;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.concurrent.TimeUnit;
+import org.cactoos.Proc;
 import org.cactoos.proc.IoCheckedProc;
-import org.cactoos.proc.Procs;
 import org.eolang.cache.GlobalCache;
+import org.xembly.Directives;
+import org.xembly.Xembler;
 
 /**
  * All the work of this module, from the sources of a build to Java atoms.
@@ -35,7 +40,7 @@ import org.eolang.cache.GlobalCache;
  * <li>the home directory itself holds the world and the other files that
  * are made on the way to it, among them {@code atoms.yaml}, the table of
  * the operations phino may write down, where every formation that the
- * planting gave a row to stands after the atoms of the library;</li>
+ * planting gave a stub to stands after the atoms of the library;</li>
  * <li>{@code 1-planting}, inside the home directory, holds the copies of the
  * sources, without the tests, and with every {@code T} turned into a copy
  * of {@code throw};</li>
@@ -107,8 +112,13 @@ public final class Lowering {
     private final int loops;
 
     /**
-     * The time that one run of phino on one entry may take before it is
-     * stopped.
+     * How many atoms the first run on one entry may fire before the retry,
+     * or zero for no limit.
+     */
+    private final int firings;
+
+    /**
+     * The time budget of every Phino run on one entry.
      */
     private final Duration budget;
 
@@ -116,6 +126,11 @@ public final class Lowering {
      * Whether every entry gets its minutes too.
      */
     private final boolean minutes;
+
+    /**
+     * Whether every atom is rendered in the terse layout.
+     */
+    private final boolean terse;
 
     /**
      * Ctor.
@@ -131,9 +146,8 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time that one run of phino may take before it is stopped
+     * @param span The time budget of one run of phino
      * @param mins Whether every entry gets its minutes too
-     * @checkstyle ParameterNumberCheck (10 lines)
      */
     public Lowering(
         final Collection<Path> srcs, final Path tbls, final Path dir, final String exe,
@@ -141,7 +155,8 @@ public final class Lowering {
         final int ceiling, final int again, final Duration span, final boolean mins
     ) {
         this(
-            srcs, tbls, dir, new Phino(exe, pin), store, range, ceiling, again, span, mins
+            srcs, tbls, dir, new Phino(exe, pin), store, range, ceiling, again, 0, span,
+            mins, false
         );
     }
 
@@ -161,18 +176,22 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time that one run of phino may take before it is stopped
+     * @param cap How many atoms the first run on one entry may fire before
+     *  the retry, or zero for no limit
+     * @param span The time budget of one run of phino
      * @param mins Whether every entry gets its minutes too
+     * @param terse Whether every atom is rendered in the terse layout
      * @checkstyle ParameterNumberCheck (10 lines)
      */
     public Lowering(
         final Collection<Path> srcs, final Path tbls, final Path dir, final String exe,
         final String pin, final String memory, final GlobalCache store, final Scope range,
-        final int ceiling, final int again, final Duration span, final boolean mins
+        final int ceiling, final int again, final int cap, final Duration span,
+        final boolean mins, final boolean terse
     ) {
         this(
-            srcs, tbls, dir, new Phino(exe, pin, memory), store, range, ceiling, again,
-            span, mins
+            srcs, tbls, dir, new Phino(exe, pin, memory), store, range, ceiling, again, cap,
+            span, mins, terse
         );
     }
 
@@ -189,13 +208,17 @@ public final class Lowering {
      *  run of phino may take
      * @param again How many times one run of phino may enter the same
      *  formation again
-     * @param span The time that one run of phino may take before it is stopped
+     * @param cap How many atoms the first run on one entry may fire before
+     *  the retry, or zero for no limit
+     * @param span The time budget of one run of phino
      * @param mins Whether every entry gets its minutes too
+     * @param terse Whether every atom is rendered in the terse layout
      */
     Lowering(
         final Collection<Path> srcs, final Path tbls, final Path dir, final Phino exe,
         final GlobalCache store, final Scope range, final int ceiling,
-        final int again, final Duration span, final boolean mins
+        final int again, final int cap, final Duration span, final boolean mins,
+        final boolean terse
     ) {
         this.sources = srcs;
         this.tables = tbls;
@@ -205,8 +228,10 @@ public final class Lowering {
         this.scope = range;
         this.steps = ceiling;
         this.loops = again;
+        this.firings = cap;
         this.budget = span;
         this.minutes = mins;
+        this.terse = terse;
     }
 
     /**
@@ -239,6 +264,19 @@ public final class Lowering {
      *  written
      */
     public void exec() throws IOException {
+        this.exec(path -> { });
+    }
+
+    /**
+     * Run all stages and publish the summary after the caller finishes processing the results.
+     *
+     * @param finish The caller's final operation on the lowering directory
+     * @throws IOException If a stage, the caller, or summary publication fails
+     */
+    public void exec(final Proc<Path> finish) throws IOException {
+        final long start = System.nanoTime();
+        final Path summary = this.home.resolve("summary.xml");
+        Files.deleteIfExists(summary);
         final String pinned = this.phino.pin();
         final String found;
         try {
@@ -270,18 +308,28 @@ public final class Lowering {
             this.phino,
             this.sources.size()
         );
-        new IoCheckedProc<>(
-            new Procs<>(
-                new Pruning(this.sources),
-                new Planting(this.tables),
-                new Merging(this.phino),
-                new Morphing(
-                    this.phino, this.cache, this.scope, this.steps, this.loops, this.budget,
-                    this.minutes
-                ),
-                new Rendering(this.tables),
-                new Patching(this.sources, this.tables)
-            )
-        ).exec(this.home);
+        new Pruning(this.sources).exec(this.home);
+        final Directives skipped = new Planting(this.tables).plant(this.home);
+        new Merging(this.phino).exec(this.home);
+        final Directives entries = new Rendering(this.tables, this.terse).render(
+            this.home,
+            new Morphing(
+                this.phino, this.cache, this.scope, this.steps, this.loops, this.firings,
+                this.budget, this.minutes
+            ).measure(this.home)
+        );
+        new Patching(this.sources, this.tables).exec(this.home);
+        new IoCheckedProc<>(finish).exec(this.home);
+        final Directives report = new Directives().add("summary").attr("phino", found)
+            .attr("msec", TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
+        report.attr("budget", Math.max(1L, this.budget.plusNanos(999_999_999L).toSeconds()))
+            .append(entries).append(skipped);
+        final Path draft = Files.createTempFile(this.home, "summary-", ".xml");
+        try {
+            Files.writeString(draft, new Xembler(report).xmlQuietly());
+            Files.move(draft, summary, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(draft);
+        }
     }
 }

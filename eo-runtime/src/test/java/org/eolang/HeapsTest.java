@@ -414,7 +414,7 @@ final class HeapsTest {
     }
 
     @Test
-    void throwsOnChangeSizeOfEmtpyBlock() {
+    void throwsOnChangeSizeOfEmptyBlock() {
         Assertions.assertThrows(
             ExFailure.class,
             () -> Heaps.INSTANCE.resize(Integer.MAX_VALUE, 10),

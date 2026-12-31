@@ -69,7 +69,7 @@ final class Counting {
     private final BitSet used;
 
     /**
-     * The copies each copy was made in, apart from its receiver.
+     * The copies each copy was made in, apart from its parent.
      */
     private final Map<Integer, Ints> hosts;
 
@@ -124,7 +124,7 @@ final class Counting {
     }
 
     /**
-     * Note where a copy was made, without giving it a receiver.
+     * Note where a copy was made, without giving it a parent.
      *
      * @param copy The copy
      * @param outer The containing copy

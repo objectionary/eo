@@ -8,8 +8,8 @@ asserts:
   - /object[not(errors)]
   - /object[count(//o[starts-with(@name,'c🌵')])=2]
   - /object[count(//o[starts-with(@name,'c🌵')]/o[@base='ξ.r🌵' and @name='rest'])=2]
-  - //o[@name='rec']/o[@name='φ']/o[@as='α1' and @base='.if']/o[@as='α0' and @base='ξ.ρ.rec' and @again='true']/o[@as='α1' and @base='ξ.c🌵1']/ancestor::o[not(@base)][1]/o[@name='c🌵1']/o[@name='φ' and @base='ξ.ρ.k🌵']/o[@base='ξ.rest.plus']
-  - //o[@name='rec']/o[@name='φ']/o[@as='α1' and @base='.if']/o[@as='α1' and @base='ξ.ρ.rec' and @again='true']/o[@as='α1' and @base='ξ.c🌵2']/ancestor::o[not(@base)][1]/o[@name='c🌵2']/o[@name='φ' and @base='ξ.ρ.k🌵']/o[@base='ξ.rest.minus']
+  - //o[@name='rec🌵cps']/o[@name='φ']/o[@as='α1' and @base='.if']/o[@as='α0' and @base='ξ.ρ.rec🌵cps' and @again='true']/o[@as='α1' and @base='ξ.c🌵1']/ancestor::o[not(@base)][1]/o[@name='c🌵1']/o[@name='φ' and @base='ξ.ρ.k🌵']/o[@base='ξ.rest.plus']
+  - //o[@name='rec🌵cps']/o[@name='φ']/o[@as='α1' and @base='.if']/o[@as='α1' and @base='ξ.ρ.rec🌵cps' and @again='true']/o[@as='α1' and @base='ξ.c🌵2']/ancestor::o[not(@base)][1]/o[@name='c🌵2']/o[@name='φ' and @base='ξ.ρ.k🌵']/o[@base='ξ.rest.minus']
 input: |
   [] > main
     [i] > rec

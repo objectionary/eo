@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+sheets: []
+asserts:
+  - /object/errors[count(error)=1]/error[@line='2' and @pos='8' and contains(text(),'a formation that declares ^ must have a name')]
+input: |
+  [] > foo
+    (5 > [^ x]).bar *1 > z
+      7

@@ -16,6 +16,8 @@
 
   "H311oW".is-ascii ++> can-be-ascii-when-plain-text
 
-  "".is-ascii.not ++> can-tell-it-is-not-ascii-when-empty
+  "".is-ascii?.not ++> can-tell-it-is-not-ascii-when-empty
 
-  "🌵".is-ascii.not ++> can-tell-it-is-not-ascii-with-an-emoji
+  "aé".is-ascii?.not ++> can-tell-it-is-not-ascii-with-a-non-ascii-letter
+
+  "🌵".is-ascii?.not ++> can-tell-it-is-not-ascii-with-an-emoji

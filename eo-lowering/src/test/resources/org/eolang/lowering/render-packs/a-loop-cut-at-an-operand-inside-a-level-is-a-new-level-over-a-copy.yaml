@@ -1,0 +1,209 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The entry is `factor`. phino entered it twice more, with `depth.plus 1` and
+# with one more `plus 1`, and then cut the loop by "evaluate", at the `times`
+# inside the last level, so no cut stands for a copy of `factor`. A flow may
+# never read `depth`, so a level cannot take it as a double and stays over a
+# copy. What the first level phino entered comes down to is the joined symbol
+# 𝜎12, so a level starts a new one there. See the issue #10401.
+locator: Φ.number.sine.factor
+number: 2
+eo:
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b
+      [^num] > sine
+        factor 1 > @
+        num.times num > square
+        [^s depth] > factor
+          if. > @
+            num.gt 15
+            1
+            s.square.times (s.factor (depth.plus 1))
+  app.eo: |
+    [] > app
+      5.sine > used
+voids:
+  - "𝜎1\t2\tρ.ρ\tnumber"
+  - "𝜎2\t2\tv🌵depth\tnumber"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e2">
+      <morph at="Φ.l🌵.e2">
+        <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎1</symbol></applied>
+        <applied meta="𝑛·0·1" by="morph" at="Φ.l🌵.e2" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></applied>
+        <applied meta="𝑒·0·2" of="Φ.bytes"><symbol attr="φ">𝜎2</symbol></applied>
+        <applied meta="𝑒·0·3" of="Φ.number"><meta attr="φ">𝑒·0·2</meta></applied>
+        <applied meta="𝑛·0·2" by="morph" at="Φ.l🌵.e2" of="𝑛·0·1.sine.factor"><meta attr="v🌵depth">𝑒·0·3</meta></applied>
+        <formed meta="𝑛·0·3" of="𝑛·0·1.sine.factor"><meta attr="v🌵depth">𝑒·0·3</meta></formed>
+        <morphed meta="𝑛·0·4">𝑛·0·3</morphed>
+      </morph>
+      <boxed meta="𝑛·0·5">𝑛·0·4.φ</boxed>
+      <evaluate λ="L_number_gt" by="morph" at="𝑛·0·5">
+        <dataize at="𝑛·1·1">
+          <manufactured meta="𝛿·1·1">𝜎1</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <dataize at="𝑛·1·2">
+          <dataized meta="𝛿·1·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·1·2</bound>
+        <minted symbol="𝜎3">𝜎1 40-2E-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="dataize" at="𝑛·0·5">
+        <dataize at="𝑛·2·1">
+          <manufactured meta="𝛿·2·1">𝜎3</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <symbolized symbol="𝜎4" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+        <evaluate λ="L_number_times" by="dataize" at="𝑛·2·1">
+          <dataize at="𝑛·3·1">
+            <evaluate λ="L_number_times" by="dataize" at="𝑛·3·1">
+              <dataize at="𝑛·4·1">
+                <manufactured meta="𝛿·4·1">𝜎1</manufactured>
+              </dataize>
+              <bound meta="𝛿1·4">𝛿·4·1</bound>
+              <dataize at="𝑛·4·2">
+                <manufactured meta="𝛿·4·2">𝜎1</manufactured>
+              </dataize>
+              <bound meta="𝛿2·4">𝛿·4·2</bound>
+              <minted symbol="𝜎5">𝜎1 𝜎1</minted>
+            </evaluate>
+            <manufactured meta="𝛿·3·1">𝜎5</manufactured>
+          </dataize>
+          <bound meta="𝛿1·3">𝛿·3·1</bound>
+          <dataize at="𝑛·3·2">
+            <applied meta="𝑒·3·1" of="Φ.bytes"><datum attr="φ">3F-F0-00-00-00-00-00-00</datum></applied>
+            <applied meta="𝑒·3·2" of="Φ.number"><meta attr="φ">𝑒·3·1</meta></applied>
+            <applied meta="𝑒·3·3" of="𝑒·0·3.plus"><meta attr="v🌵b">𝑒·3·2</meta></applied>
+            <applied meta="𝑒·3·4" of="Φ.bytes"><symbol attr="φ">𝜎1</symbol></applied>
+            <applied meta="𝑛·3·3" of="Φ.number"><meta attr="φ">𝑒·3·4</meta></applied>
+            <applied meta="𝑛·3·4" by="dataize" at="𝑛·3·2" of="𝑛·3·3.sine.factor"><meta attr="v🌵depth">𝑒·3·3</meta></applied>
+            <formed meta="𝑛·3·5" of="𝑛·3·3.sine.factor"><meta attr="v🌵depth">𝑒·3·3</meta></formed>
+            <morphed meta="𝑛·3·6">𝑛·3·5</morphed>
+            <boxed meta="𝑛·3·7">𝑛·3·6.φ</boxed>
+            <evaluate λ="L_number_gt" by="morph" at="𝑛·3·7">
+              <dataize at="𝑛·5·1">
+                <manufactured meta="𝛿·5·1">𝜎1</manufactured>
+              </dataize>
+              <bound meta="𝛿1·5">𝛿·5·1</bound>
+              <dataize at="𝑛·5·2">
+                <dataized meta="𝛿·5·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+              </dataize>
+              <bound meta="𝛿2·5">𝛿·5·2</bound>
+              <minted symbol="𝜎9">𝜎1 40-2E-00-00-00-00-00-00</minted>
+            </evaluate>
+            <evaluate λ="L_fork" by="dataize" at="𝑛·3·7">
+              <dataize at="𝑛·6·1">
+                <manufactured meta="𝛿·6·1">𝜎9</manufactured>
+              </dataize>
+              <bound meta="𝛿1·6">𝛿·6·1</bound>
+              <symbolized symbol="𝜎10" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+              <evaluate λ="L_number_times" by="dataize" at="𝑛·6·1">
+                <dataize at="𝑛·7·1">
+                  <manufactured meta="𝛿·7·1">𝜎5</manufactured>
+                </dataize>
+                <bound meta="𝛿1·7">𝛿·7·1</bound>
+                <dataize at="𝑛·7·2">
+                  <applied meta="𝑒·7·1" of="𝑒·3·3.plus"><meta attr="v🌵b">𝑒·3·2</meta></applied>
+                  <applied meta="𝑛·7·4" by="dataize" at="𝑛·7·2" of="𝑛·3·3.sine.factor"><meta attr="v🌵depth">𝑒·7·1</meta></applied>
+                  <formed meta="𝑛·7·5" of="𝑛·3·3.sine.factor"><meta attr="v🌵depth">𝑒·7·1</meta></formed>
+                  <morphed meta="𝑛·7·6">𝑛·7·5</morphed>
+                  <boxed meta="𝑛·7·7">𝑛·7·6.φ</boxed>
+                  <evaluate λ="L_number_gt" by="morph" at="𝑛·7·7">
+                    <dataize at="𝑛·20·1">
+                      <manufactured meta="𝛿·20·1">𝜎1</manufactured>
+                    </dataize>
+                    <bound meta="𝛿1·20">𝛿·20·1</bound>
+                    <dataize at="𝑛·20·2">
+                      <dataized meta="𝛿·20·2" number="15.0">40-2E-00-00-00-00-00-00</dataized>
+                    </dataize>
+                    <bound meta="𝛿2·20">𝛿·20·2</bound>
+                    <minted symbol="𝜎22">𝜎1 40-2E-00-00-00-00-00-00</minted>
+                  </evaluate>
+                  <evaluate λ="L_fork" by="dataize" at="𝑛·7·7">
+                    <dataize at="𝑛·21·1">
+                      <manufactured meta="𝛿·21·1">𝜎22</manufactured>
+                    </dataize>
+                    <bound meta="𝛿1·21">𝛿·21·1</bound>
+                    <symbolized symbol="𝜎23" number="1.0">3F-F0-00-00-00-00-00-00</symbolized>
+                    <applied meta="𝑒·21·1" of="𝑒·7·1.plus"><meta attr="v🌵b">𝑒·3·2</meta></applied>
+                    <formed meta="𝑛·21·2" of="𝑛·3·3.sine.factor"><meta attr="v🌵depth">𝑒·21·1</meta></formed>
+                    <applied meta="𝑒·21·2" of="𝑛·3·3.times"><meta attr="v🌵b">𝑛·3·3</meta></applied>
+                    <formed meta="𝑛·21·3" of="𝑒·21·2.times"><meta attr="v🌵b">𝑛·21·2</meta></formed>
+                    <looped symbol="𝜎6" by="evaluate" at="𝑛·21·3" of="𝑛·2·8" object="𝑛·21·3"/>
+                    <joined symbol="𝜎24" on="𝛿1·21" left="𝜎23" right="𝜎6"/>
+                  </evaluate>
+                  <manufactured meta="𝛿·7·2">𝜎24</manufactured>
+                </dataize>
+                <bound meta="𝛿2·7">𝛿·7·2</bound>
+                <minted symbol="𝜎11">𝜎5 𝜎24</minted>
+              </evaluate>
+              <joined symbol="𝜎12" on="𝛿1·6" left="𝜎10" right="𝜎11"/>
+            </evaluate>
+            <manufactured meta="𝛿·3·2">𝜎12</manufactured>
+          </dataize>
+          <bound meta="𝛿2·3">𝛿·3·2</bound>
+          <minted symbol="𝜎7">𝜎5 𝜎12</minted>
+        </evaluate>
+        <joined symbol="𝜎8" on="𝛿1·2" left="𝜎4" right="𝜎7"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎8</manufactured>
+    </dataize>
+    <msec>10</msec>
+    <firings>7</firings>
+    <fps>400</fps>
+  </protocol>
+file: org/eolang/EOnumber$EOsine$EOfactor$EOφ.java
+fragment: |2
+      private final class Level {
+          private final Phi copy;
+
+          Level(final Phi copy) {
+              this.copy = copy;
+          }
+
+          Phi lambda() {
+              return new Data.ToPhi(EOnumber$EOsine$EOfactor$EOφ.this.𝜎3() ? 1.0d : EOnumber$EOsine$EOfactor$EOφ.this.𝜎5() * this.𝜎12());
+          }
+
+          private Phi 𝑒_3_3;
+
+          private Phi 𝑒_3_3() {
+              if (this.𝑒_3_3 != null) {
+                  return this.𝑒_3_3;
+              }
+              return this.𝑒_3_3 = new PhApplication(this.copy.take("v🌵depth").take("plus"), "b", new Data.ToPhi(1.0d));
+          }
+
+          private double 𝜎12;
+          private boolean 𝜎12Ready;
+
+          private double 𝜎12() {
+              if (this.𝜎12Ready) {
+                  return this.𝜎12;
+              }
+              this.𝜎12 = new Dataized(new Level(this.𝑛_3_5()).lambda()).asNumber();
+              this.𝜎12Ready = true;
+              return this.𝜎12;
+          }
+
+          private Phi 𝑛_3_5;
+
+          private Phi 𝑛_3_5() {
+              if (this.𝑛_3_5 != null) {
+                  return this.𝑛_3_5;
+              }
+              return this.𝑛_3_5 = new PhApplication(this.copy.take("ρ").take("ρ").take("sine").take("factor"), "depth", this.𝑒_3_3());
+          }
+      }

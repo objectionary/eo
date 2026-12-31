@@ -556,12 +556,12 @@ final class EoTest {
     }
 
     @Test
-    void reportsMissingReceiverForBareReversed() {
+    void reportsMissingTargetForBareReversed() {
         MatcherAssert.assertThat(
-            "a bare-reversed line with no deeper receiver must surface R-5.3.2",
+            "a bare-reversed line with no deeper target must surface R-5.3.2",
             EoTest.render("[] > main", "  if. > @"),
             XhtmlMatchers.hasXPath(
-                "/object/errors/error[contains(text(),'reversed dispatch missing receiver')]"
+                "/object/errors/error[contains(text(),'reversed dispatch missing target')]"
             )
         );
     }
@@ -789,21 +789,21 @@ final class EoTest {
     }
 
     @Test
-    void acceptsReversedReceiverBareAndArgsBound() {
+    void acceptsReversedTargetBareAndArgsBound() {
         MatcherAssert.assertThat(
-            "the reversed receiver is exempt; the remaining args may be all-bound per R-6.6.2/R-6.6.3",
+            "the reversed target is exempt; the remaining args may be all-bound per R-6.6.2/R-6.6.3",
             EoTest.render("[] > main", "  if. cond then:a else:b > z"),
             XhtmlMatchers.hasXPath("/object[not(errors)]")
         );
     }
 
     @Test
-    void rejectsBoundReversedReceiver() {
+    void rejectsBoundReversedTarget() {
         MatcherAssert.assertThat(
-            "a receiver carrying `:x` must surface R-6.6.3",
+            "a target carrying `:x` must surface R-6.6.3",
             EoTest.render("[] > main", "  if. cond:x then else > z"),
             XhtmlMatchers.hasXPath(
-                "/object/errors/error[contains(text(),'reversed-dispatch receiver cannot carry a binding')]"
+                "/object/errors/error[contains(text(),'reversed-dispatch target cannot carry a binding')]"
             )
         );
     }
@@ -811,7 +811,7 @@ final class EoTest {
     @Test
     void rejectsMixedBindingsAmongReversedArgs() {
         MatcherAssert.assertThat(
-            "the rule still applies to args after the receiver in a reversed dispatch",
+            "the rule still applies to args after the target in a reversed dispatch",
             EoTest.render("[] > main", "  if. cond then:a else > z"),
             XhtmlMatchers.hasXPath(
                 "/object/errors/error[contains(text(),'argument bindings must be all-or-nothing')]"
@@ -880,12 +880,12 @@ final class EoTest {
     }
 
     @Test
-    void rejectsBindingOnVerticalReceiver() {
+    void rejectsBindingOnVerticalTarget() {
         MatcherAssert.assertThat(
-            "the receiver of a vertical reversed dispatch cannot carry a binding either",
+            "the target of a vertical reversed dispatch cannot carry a binding either",
             EoTest.render("foo > main", "  if.", "    cond:x", "    then", "    other"),
             XhtmlMatchers.hasXPath(
-                "/object/errors/error[contains(text(),'reversed-dispatch receiver cannot carry a binding')]"
+                "/object/errors/error[contains(text(),'reversed-dispatch target cannot carry a binding')]"
             )
         );
     }

@@ -27,9 +27,9 @@
   text > @
   string > authority
     slashed.if >>!
-      if.
-        not.
-          eq.
+      if?.
+        not?.
+          eq?.
             beyond.index-of "/" >> slash
             -1
         slice.
@@ -37,22 +37,22 @@
             slashed.if >>!
               slice.
                 string >> hierarchy
-                  if. >>!
-                    not.
-                      eq.
-                        unhashed.index-of "?" >> question
+                  if?. >>!
+                    not?.
+                      eq?.
+                        unhashed?.index-of "?" >> question
                         -1
-                    slice.
-                      if. >> unhashed
-                        not.
-                          eq.
-                            rest.index-of "#" >> hash
+                    slice?.
+                      if?. >> unhashed
+                        not?.
+                          eq?.
+                            rest?.index-of "#" >> hash
                             -1
-                        slice.
+                        slice?.
                           text.slice >> rest
-                            delimiter.plus 1
-                            text.length.minus
-                              number (delimiter.plus 1)
+                            delimiter?.plus 1
+                            text.length?.minus
+                              number (delimiter?.plus 1)
                           0
                           hash
                         rest
@@ -60,7 +60,7 @@
                       question
                     unhashed
                 2
-                hierarchy.length.minus
+                hierarchy.length?.minus
                   number 2
               ""
           0
@@ -70,20 +70,20 @@
   suffix > fragment
     rest
     hash
-  if. > host
-    not. >> ported
-      separator.eq -1
+  if?. > host
+    not?. >> ported
+      separator?.eq -1
     slice.
       string >> endpoint
-        if. >>!
-          not.
-            eq.
+        if?. >>!
+          not?.
+            eq?.
               authority.last-index-of "@" >> marker
               -1
           authority.slice
-            marker.plus 1
-            plus.
-              authority.length.minus marker
+            marker?.plus 1
+            plus?.
+              authority.length?.minus marker
               -1
           authority
       0
@@ -91,24 +91,24 @@
     endpoint
   if. > pathname
     hierarchy.starts-with "//" >> slashed
-    if. > [s idx] >> from
-      idx.eq -1
+    if?. > [s idx] >> from
+      idx?.eq -1
       ""
       s.slice
         idx
-        s.length.minus idx
+        s.length?.minus idx
     | beyond slash
     hierarchy
-  ported.if > port
-    if. > [raw] >> numeric
-      raw.is-digit.or
-        raw.eq ""
+  ported?.if > port
+    if?. > [raw] >> numeric
+      raw?.is-digit?.or
+        raw?.eq ""
       raw
       ""
-    | (endpoint.slice (separator.plus 1) (endpoint.length.minus (number (separator.plus 1))))
+    | (endpoint.slice (separator?.plus 1) (endpoint.length?.minus (number (separator?.plus 1))))
     ""
-  if. > [s idx] >> prefix
-    idx.eq -1
+  if?. > [s idx] >> prefix
+    idx?.eq -1
     ""
     s.slice
       0
@@ -119,22 +119,22 @@
   prefix > scheme
     text
     delimiter
-  if. > [s idx] >> suffix
-    idx.eq -1
+  if?. > [s idx] >> suffix
+    idx?.eq -1
     ""
-    s.slice
-      idx.plus 1
-      s.length.minus
+    s?.slice
+      idx?.plus 1
+      s?.length?.minus
         number
-          idx.plus 1
+          idx?.plus 1
   prefix > userinfo
     authority
     authority.last-index-of "@"
-  if. > [txt colon] >>
-    or.
-      colon.eq -1
-      not.
-        "/[A-Za-z][A-Za-z0-9+.-]*/".regex.compiled.matches
+  if?. > [txt colon] >>
+    or?.
+      colon?.eq -1
+      not?.
+        "/[A-Za-z][A-Za-z0-9+.-]*/".regex.compiled?.matches
           txt.slice 0 colon
     -1
     colon
@@ -144,130 +144,130 @@
   [hp start] >>
     if. > @
       hp.starts-with "["
-      if.
-        eq.
-          index-of. >> offset
+      if?.
+        eq?.
+          index-of?. >> offset
             hp.slice
               start
-              hp.length.minus
+              hp.length?.minus
                 number start
             ":"
           -1
         -1
-        offset.plus start
+        offset?.plus start
       hp.index-of ":"
   | >> separator
     endpoint
-    plus.
+    plus?.
       endpoint.index-of "]"
       1
 
-  eq. ++> can-ignore-a-question-mark-that-appears-inside-the-fragment
+  eq?. ++> can-ignore-a-question-mark-that-appears-inside-the-fragment
     query.
       uri "http://host/path#frag?not-a-query"
     ""
 
-  eq. ++> can-keep-extra-hash-characters-inside-the-fragment
+  eq?. ++> can-keep-extra-hash-characters-inside-the-fragment
     fragment.
       uri "http://host/path?x=1#a#b"
     "a#b"
 
-  eq. ++> can-parse-a-bracketed-ipv6-host-with-a-port
+  eq?. ++> can-parse-a-bracketed-ipv6-host-with-a-port
     host.
       uri "http://[::1]:8080/p"
     "[::1]"
 
-  eq. ++> can-parse-a-bracketed-ipv6-host-without-a-port
+  eq?. ++> can-parse-a-bracketed-ipv6-host-without-a-port
     host.
       uri "http://[2001:db8::1]/p"
     "[2001:db8::1]"
 
-  eq. ++> can-parse-a-fragment-that-is-empty-after-a-trailing-hash
+  eq?. ++> can-parse-a-fragment-that-is-empty-after-a-trailing-hash
     fragment.
       uri "http://host/path#"
     ""
 
-  eq. ++> can-parse-a-fragment-without-a-leading-hash
+  eq?. ++> can-parse-a-fragment-without-a-leading-hash
     fragment.
       uri "http://host/some/path?x=1#top"
     "top"
 
-  eq. ++> can-parse-a-host-alongside-userinfo
+  eq?. ++> can-parse-a-host-alongside-userinfo
     host.
       uri "http://user:pass@host:80/some/path"
     "host"
 
-  eq. ++> can-parse-a-host-past-an-at-sign-inside-userinfo
+  eq?. ++> can-parse-a-host-past-an-at-sign-inside-userinfo
     host.
       uri "http://a@b@host/p"
     "host"
 
-  eq. ++> can-parse-a-path-alongside-a-userinfo-authority
+  eq?. ++> can-parse-a-path-alongside-a-userinfo-authority
     pathname.
       uri "http://user:pass@host:80/some/path"
     "/some/path"
 
-  eq. ++> can-parse-a-port-alongside-userinfo
+  eq?. ++> can-parse-a-port-alongside-userinfo
     port.
       uri "http://user:pass@host:80/some/path"
     "80"
 
-  eq. ++> can-parse-a-query-that-is-empty-after-a-trailing-question-mark
+  eq?. ++> can-parse-a-query-that-is-empty-after-a-trailing-question-mark
     query.
       uri "http://host/path?"
     ""
 
-  eq. ++> can-parse-a-query-without-a-leading-question-mark
+  eq?. ++> can-parse-a-query-without-a-leading-question-mark
     query.
       uri "http://host/some/path?x=1#top"
     "x=1"
 
-  eq. ++> can-parse-a-scheme-with-a-plus-and-a-dot
+  eq?. ++> can-parse-a-scheme-with-a-plus-and-a-dot
     scheme.
       uri "a+b.c:part"
     "a+b.c"
 
-  eq. ++> can-parse-a-scheme-with-uppercase-letters
+  eq?. ++> can-parse-a-scheme-with-uppercase-letters
     scheme.
       uri "HTTP://host/path"
     "HTTP"
 
-  eq. ++> can-parse-a-userinfo-holding-an-at-sign
+  eq?. ++> can-parse-a-userinfo-holding-an-at-sign
     userinfo.
       uri "http://a@b@host/p"
     "a@b"
 
-  eq. ++> can-parse-a-userinfo-without-a-password
+  eq?. ++> can-parse-a-userinfo-without-a-password
     userinfo.
       uri "http://user@host/path"
     "user"
 
-  eq. ++> can-parse-an-empty-fragment-when-absent
+  eq?. ++> can-parse-an-empty-fragment-when-absent
     fragment.
       uri "http://host/path"
     ""
 
-  eq. ++> can-parse-an-empty-port
+  eq?. ++> can-parse-an-empty-port
     port.
       uri "http://host:/"
     ""
 
-  eq. ++> can-parse-an-empty-query-when-absent
+  eq?. ++> can-parse-an-empty-query-when-absent
     query.
       uri "http://host/path"
     ""
 
-  eq. ++> can-parse-an-empty-userinfo-of-a-bracketed-ipv6-authority
+  eq?. ++> can-parse-an-empty-userinfo-of-a-bracketed-ipv6-authority
     userinfo.
       uri "http://[::1]:8080/p"
     ""
 
-  eq. ++> can-parse-an-empty-userinfo-when-absent
+  eq?. ++> can-parse-an-empty-userinfo-when-absent
     userinfo.
       uri "http://host/path"
     ""
 
-  eq. ++> can-parse-an-ipv4-host-without-a-port
+  eq?. ++> can-parse-an-ipv4-host-without-a-port
     host.
       uri "http://192.168.1.1/path"
     "192.168.1.1"
@@ -287,147 +287,147 @@
       uri "http://user:pass@host:80/some/path"
     "user:pass@host:80"
 
-  eq. ++> can-parse-the-empty-host-of-a-triple-slash-uri
+  eq?. ++> can-parse-the-empty-host-of-a-triple-slash-uri
     host.
       uri "file:///etc/passwd"
     ""
 
-  eq. ++> can-parse-the-empty-path-of-an-authority-only-uri
+  eq?. ++> can-parse-the-empty-path-of-an-authority-only-uri
     pathname.
       uri "pgsql://localhost:899"
     ""
 
-  eq. ++> can-parse-the-host-of-a-bare-authority-uri
+  eq?. ++> can-parse-the-host-of-a-bare-authority-uri
     host.
       uri "http://host/path"
     "host"
 
-  eq. ++> can-parse-the-host-of-a-bracketed-ipv6-authority-with-userinfo
+  eq?. ++> can-parse-the-host-of-a-bracketed-ipv6-authority-with-userinfo
     host.
       uri "http://user:pass@[::1]:80/path"
     "[::1]"
 
-  eq. ++> can-parse-the-host-of-a-protocol-relative-uri
+  eq?. ++> can-parse-the-host-of-a-protocol-relative-uri
     host.
       uri "//host/path"
     "host"
 
-  eq. ++> can-parse-the-host-of-a-schemeless-uri
+  eq?. ++> can-parse-the-host-of-a-schemeless-uri
     host.
       uri "foo/bar"
     ""
 
-  eq. ++> can-parse-the-host-of-an-authority-with-a-port
+  eq?. ++> can-parse-the-host-of-an-authority-with-a-port
     host.
       uri "pgsql://localhost:899"
     "localhost"
 
-  eq. ++> can-parse-the-path-of-a-bare-scheme-uri
+  eq?. ++> can-parse-the-path-of-a-bare-scheme-uri
     pathname.
       uri "pgsql:localhost:899"
     "localhost:899"
 
-  eq. ++> can-parse-the-path-of-a-relative-uri-without-a-scheme
+  eq?. ++> can-parse-the-path-of-a-relative-uri-without-a-scheme
     pathname.
       uri "foo/bar"
     "foo/bar"
 
-  eq. ++> can-parse-the-path-of-a-scheme-only-uri-with-an-at-sign
+  eq?. ++> can-parse-the-path-of-a-scheme-only-uri-with-an-at-sign
     pathname.
       uri "mailto:user@example.com"
     "user@example.com"
 
-  eq. ++> can-parse-the-path-of-a-triple-slash-uri
+  eq?. ++> can-parse-the-path-of-a-triple-slash-uri
     pathname.
       uri "file:///etc/passwd"
     "/etc/passwd"
 
-  eq. ++> can-parse-the-path-of-an-authority-with-a-trailing-slash
+  eq?. ++> can-parse-the-path-of-an-authority-with-a-trailing-slash
     pathname.
       uri "http://host/"
     "/"
 
-  eq. ++> can-parse-the-port-of-a-bracketed-ipv6-host
+  eq?. ++> can-parse-the-port-of-a-bracketed-ipv6-host
     port.
       uri "http://[::1]:8080/p"
     "8080"
 
-  eq. ++> can-parse-the-port-of-a-bracketed-ipv6-host-without-a-port
+  eq?. ++> can-parse-the-port-of-a-bracketed-ipv6-host-without-a-port
     port.
       uri "http://[2001:db8::1]/p"
     ""
 
-  eq. ++> can-parse-the-port-of-a-schemeless-uri-as-empty
+  eq?. ++> can-parse-the-port-of-a-schemeless-uri-as-empty
     port.
       uri "foo/bar"
     ""
 
-  eq. ++> can-parse-the-port-of-an-authority
+  eq?. ++> can-parse-the-port-of-an-authority
     port.
       uri "pgsql://localhost:899"
     "899"
 
-  eq. ++> can-parse-the-scheme-of-a-bare-scheme-uri
+  eq?. ++> can-parse-the-scheme-of-a-bare-scheme-uri
     scheme.
       uri "pgsql:localhost:899"
     "pgsql"
 
-  eq. ++> can-parse-the-scheme-of-a-schemeless-uri
+  eq?. ++> can-parse-the-scheme-of-a-schemeless-uri
     scheme.
       uri "localhost"
     ""
 
-  eq. ++> can-parse-the-scheme-of-a-triple-slash-uri
+  eq?. ++> can-parse-the-scheme-of-a-triple-slash-uri
     scheme.
       uri "file:///etc/passwd"
     "file"
 
-  eq. ++> can-parse-the-scheme-of-a-uri-with-digits-after-the-first-letter
+  eq?. ++> can-parse-the-scheme-of-a-uri-with-digits-after-the-first-letter
     scheme.
       uri "http2://host/path"
     "http2"
 
-  eq. ++> can-parse-the-scheme-of-an-empty-text
+  eq?. ++> can-parse-the-scheme-of-an-empty-text
     scheme.
       uri ""
     ""
 
-  eq. ++> can-parse-the-userinfo-of-a-bracketed-ipv6-authority
+  eq?. ++> can-parse-the-userinfo-of-a-bracketed-ipv6-authority
     userinfo.
       uri "http://user:pass@[::1]:80/path"
     "user:pass"
 
-  eq. ++> can-parse-the-userinfo-of-an-authority
+  eq?. ++> can-parse-the-userinfo-of-an-authority
     userinfo.
       uri "http://user:pass@host:80/some/path"
     "user:pass"
 
-  eq. ++> can-treat-a-digit-led-prefix-as-schemeless
+  eq?. ++> can-treat-a-digit-led-prefix-as-schemeless
     scheme.
       uri "1http://host/path"
     ""
 
-  eq. ++> can-treat-a-letter-suffixed-port-as-invalid
+  eq?. ++> can-treat-a-letter-suffixed-port-as-invalid
     port.
       uri "http://host:12x/"
     ""
 
-  eq. ++> can-treat-a-non-digit-port-as-invalid
+  eq?. ++> can-treat-a-non-digit-port-as-invalid
     port.
       uri "http://host:abc/"
     ""
 
-  eq. ++> can-treat-a-plus-led-prefix-as-schemeless
+  eq?. ++> can-treat-a-plus-led-prefix-as-schemeless
     scheme.
       uri "+foo:bar"
     ""
 
-  eq. ++> can-treat-a-scheme-with-an-underscore-as-invalid
+  eq?. ++> can-treat-a-scheme-with-an-underscore-as-invalid
     scheme.
       uri "ht_tp:foo"
     ""
 
-  eq. ++> can-treat-a-uri-starting-with-a-colon-as-schemeless
+  eq?. ++> can-treat-a-uri-starting-with-a-colon-as-schemeless
     scheme.
       uri ":foo"
     ""

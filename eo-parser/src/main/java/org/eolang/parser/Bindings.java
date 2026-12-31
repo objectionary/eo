@@ -14,7 +14,7 @@ import java.util.Set;
  * <p>A same-indent group of application arguments holds one kind of
  * argument: all unbound, all bound by slot number, or all bound by
  * name (R-6.6.2), and binds no label twice (R-6.6.5); {@link Ties}
- * spells both rules. The receiver of a reversed dispatch is exempt
+ * spells both rules. The target of a reversed dispatch is exempt
  * from them and cannot itself carry a binding (R-6.6.3).</p>
  *
  * <p>This class collects the small rule set as static helpers shared
@@ -68,38 +68,38 @@ final class Bindings {
     }
 
     /**
-     * Verify that a reversed-dispatch receiver carries no binding —
+     * Verify that a reversed-dispatch target carries no binding —
      * R-6.6.3.
      *
-     * @param receiver The receiver value (first arg of a horizontal
+     * @param target The target value (first arg of a horizontal
      *  reversed line)
      * @param span Source span
      */
-    static void checkReceiver(final Value receiver, final Span span) {
-        if (receiver.bound()) {
+    static void checkTarget(final Value target, final Span span) {
+        if (target.bound()) {
             throw new ParseError(
-                span.line(), receiver.pos(),
-                "reversed-dispatch receiver cannot carry a binding"
+                span.line(), target.pos(),
+                "reversed-dispatch target cannot carry a binding"
             );
         }
     }
 
     /**
      * Reject a binding that a same-indent {@code .method} chain
-     * continuation would attach through a bare-reversed receiver host —
-     * R-6.6.3. When the chain being extended is the receiver of a
+     * continuation would attach through a bare-reversed target host —
+     * R-6.6.3. When the chain being extended is the target of a
      * reversed dispatch, a binding on a later link names the whole
-     * reversed expression, which is the same as binding the receiver.
+     * reversed expression, which is the same as binding the target.
      *
      * @param below The chain head's parent (what the upgrade would
      *  touch), or the stack's bottom sentinel when there is none
      * @param span Source span of the continuation line
      */
-    static void checkReceiverUpgrade(final Level below, final Span span) {
+    static void checkTargetUpgrade(final Level below, final Span span) {
         if (below.kind() == Kind.BARE_REVERSED && below.children() <= 1) {
             throw new ParseError(
                 span.line(), span.indent(),
-                "reversed-dispatch receiver cannot carry a binding"
+                "reversed-dispatch target cannot carry a binding"
             );
         }
     }
@@ -111,10 +111,11 @@ final class Bindings {
      * <p>For arg-bearing parents — every kind of {@link #TRACKED},
      * {@code VMETHOD} among them — the binding label joins the parent's
      * argument group, which rejects a second kind or a repeated label.
-     * For {@code BARE_REVERSED} parents the first child is the receiver
+     * For {@code BARE_REVERSED} parents the first child is the target
      * (no binding allowed); subsequent children form the argument group.
      * For formation / top-level parents, any binding is rejected per
-     * R-3.12.3.</p>
+     * R-3.12.3. A {@code <T} alternative is no argument, so it joins no
+     * group and carries no binding (R-3.17.6).</p>
      *
      * @param stack Indent stack (the new child is already on top)
      * @param outer Outer binding label, empty when the line carries none
@@ -122,7 +123,9 @@ final class Bindings {
      */
     static void observeChild(final Stack stack, final String outer, final Span span) {
         final Level parent = stack.below();
-        if (parent.kind() == Kind.TOP_LEVEL || parent.kind() == Kind.BARE_FORMATION) {
+        if (parent.recovered()) {
+            Bindings.rejectAlternativeBinding(outer, span);
+        } else if (parent.kind() == Kind.TOP_LEVEL || parent.kind() == Kind.BARE_FORMATION) {
             Bindings.rejectBinding(outer, span);
         } else if (parent.kind() == Kind.BARE_REVERSED) {
             Bindings.observeReversedChild(parent, outer, span);
@@ -144,6 +147,15 @@ final class Bindings {
         }
     }
 
+    private static void rejectAlternativeBinding(final String outer, final Span span) {
+        if (!outer.isEmpty()) {
+            throw new ParseError(
+                span.line(), span.indent(),
+                "a `<T` alternative cannot carry a binding"
+            );
+        }
+    }
+
     private static void observeReversedChild(
         final Level parent, final String outer, final Span span
     ) {
@@ -152,7 +164,7 @@ final class Bindings {
         } else if (!outer.isEmpty()) {
             throw new ParseError(
                 span.line(), span.indent(),
-                "reversed-dispatch receiver cannot carry a binding"
+                "reversed-dispatch target cannot carry a binding"
             );
         }
     }

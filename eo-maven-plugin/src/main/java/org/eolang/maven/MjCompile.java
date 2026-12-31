@@ -38,7 +38,7 @@ import org.apache.maven.plugins.annotations.Mojo;
     defaultPhase = LifecyclePhase.PROCESS_SOURCES,
     threadSafe = true
 )
-public final class MjCompile extends MjSafe {
+public final class MjCompile extends MjOptions {
 
     /**
      * Ctor.
@@ -54,6 +54,7 @@ public final class MjCompile extends MjSafe {
             TjsForeign compile = this.compileTojos();
             TjsPlaced placed = this.placed()
         ) {
+            final Exclusions ignored = this.exclusions();
             new Compiling(
                 this.assembling(tojos),
                 new Linting(
@@ -63,12 +64,12 @@ public final class MjCompile extends MjSafe {
                     this.cache.toPath(),
                     !this.uncached,
                     this.plugin.getVersion(),
-                    this.skipSourceLints,
-                    this.skipProgramLints,
+                    ignored.source(),
+                    ignored.program(),
                     this.experimental,
                     this.failOnWarning,
                     this.lintAsPackage,
-                    this.skipLinting
+                    ignored.bypass()
                 ),
                 new Merging(
                     tojos,
@@ -89,8 +90,8 @@ public final class MjCompile extends MjSafe {
                     placed,
                     new Seqdir(this.target.toPath(), 2).dirs().once("resolve"),
                     this.classes.toPath(),
-                    this.placeBinaries,
-                    this.skipBinaries,
+                    this.binaries().includes(),
+                    this.binaries().excludes(),
                     !this.preserved
                 )
             ).exec();

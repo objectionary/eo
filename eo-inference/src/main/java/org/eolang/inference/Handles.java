@@ -62,13 +62,20 @@ final class Handles {
     /**
      * Spell every name a page tells with the names the author gave.
      *
-     * @param page The page, with a {@code said} for every answer it tells
+     * @param page The page, with a {@code said} for every answer it tells and
+     *  a {@code least} for every least object
      */
     void spelled(final Element page) {
+        final List<Node> entries = new ArrayList<>(0);
+        for (final String tag : List.of("said", "least")) {
+            final NodeList found = page.getElementsByTagName(tag);
+            for (int entry = 0; entry < found.getLength(); entry = entry + 1) {
+                entries.add(found.item(entry));
+            }
+        }
         final List<Node> texts = new ArrayList<>(0);
-        final NodeList said = page.getElementsByTagName("said");
-        for (int entry = 0; entry < said.getLength(); entry = entry + 1) {
-            final NodeList kids = said.item(entry).getChildNodes();
+        for (final Node entry : entries) {
+            final NodeList kids = entry.getChildNodes();
             for (int kid = 0; kid < kids.getLength(); kid = kid + 1) {
                 if (kids.item(kid).getNodeType() == Node.TEXT_NODE) {
                     texts.add(kids.item(kid));

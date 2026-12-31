@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# #7198: rejecting the target of a reversed dispatch for carrying a
+# binding left `taken` set on the rollback, so `f.` with no surviving
+# target was silently missing this error instead of reporting it.
+sheets: []
+asserts:
+  - /object/errors/error[contains(text(),'reversed-dispatch target cannot carry a binding')]
+  - /object/errors/error[contains(text(),'reversed dispatch missing target')]
+input: |
+  [] > main
+    f. > x
+      a:q

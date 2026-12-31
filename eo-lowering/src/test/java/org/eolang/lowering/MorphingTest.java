@@ -23,7 +23,6 @@ import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
 import org.eolang.cache.GcShared;
 import org.eolang.cache.GlobalCache;
-import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.hamcrest.io.FileMatchers;
@@ -48,7 +47,7 @@ final class MorphingTest {
         MorphingTest.merged(temp, 1, 2);
         final Path protocols = temp.resolve("2-protocols");
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         try (Stream<Path> made = Files.list(protocols)) {
@@ -65,7 +64,7 @@ final class MorphingTest {
     void morphsOnlyTheEntriesTheFilterMatches(@Mktmp final Path temp) throws IOException {
         MorphingTest.merged(temp, 3, 71, 12);
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope("Φ\\.e7.", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         try (Stream<Path> made = Files.list(temp.resolve("2-protocols"))) {
@@ -91,7 +90,7 @@ final class MorphingTest {
         );
         Files.write(home.resolve("entries.xmir"), "<object/>".getBytes(StandardCharsets.UTF_8));
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
@@ -208,7 +207,7 @@ final class MorphingTest {
             "<protocol/>".getBytes(StandardCharsets.UTF_8)
         );
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
@@ -224,13 +223,13 @@ final class MorphingTest {
         throws IOException {
         MorphingTest.merged(temp, 8);
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), true
         ).exec(temp);
         final Path minutes = MorphingTest.minutes(temp);
         MatcherAssert.assertThat(
             "the minutes of an entry must be written by phino into the minutes, but they arent",
-            MorphingTest.text(minutes.resolve("e8.txt")),
+            Files.readString(minutes.resolve("e8.txt")),
             Matchers.containsString("--minutes=".concat(minutes.resolve("e8.txt").toString()))
         );
     }
@@ -240,7 +239,7 @@ final class MorphingTest {
     void writesNoMinutesUnlessAsked(@Mktmp final Path temp) throws IOException {
         MorphingTest.merged(temp, 6);
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         final boolean disabled = new Seqdir(temp, 1).dirs().find("minutes").isEmpty();
@@ -290,7 +289,7 @@ final class MorphingTest {
         ).exec(temp);
         MatcherAssert.assertThat(
             "the minutes must come from the run that writes the protocol too, but they dont",
-            MorphingTest.text(MorphingTest.minutes(temp).resolve("e6.txt")),
+            Files.readString(MorphingTest.minutes(temp).resolve("e6.txt")),
             Matchers.containsString("--protocol=")
         );
     }
@@ -330,7 +329,7 @@ final class MorphingTest {
             PosixFilePermissions.fromString("rwx------")
         );
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         try (Stream<Path> files = Files.walk(temp)) {
@@ -359,7 +358,7 @@ final class MorphingTest {
             numbered.resolve("gone.txt"), "𝕄(Φ.gone.x)".getBytes(StandardCharsets.UTF_8)
         );
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
@@ -378,12 +377,12 @@ final class MorphingTest {
         MorphingTest.merged(temp, 1, 2);
         final Path protocols = temp.resolve("2-protocols");
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
             "the run of an entry must be aimed at that entry, but it isnt",
-            MorphingTest.text(protocols.resolve("e2.xml")),
+            Files.readString(protocols.resolve("e2.xml")),
             Matchers.containsString("--locator=Q.l🌵.e2")
         );
     }
@@ -394,12 +393,12 @@ final class MorphingTest {
         final Path home = MorphingTest.merged(temp, 1);
         final Path protocols = temp.resolve("2-protocols");
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
             "the run must dataize the entry of the world with the table, but it doesnt",
-            MorphingTest.text(protocols.resolve("e1.xml")),
+            Files.readString(protocols.resolve("e1.xml")),
             Matchers.stringContainsInOrder(
                 "dataize",
                 String.format("--symbolic=%s", home.resolve("atoms.yaml")),
@@ -414,12 +413,12 @@ final class MorphingTest {
         MorphingTest.merged(temp, 1);
         final Path protocols = temp.resolve("2-protocols");
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 7, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
             "the run must stop at the step ceiling it was given, but it doesnt",
-            MorphingTest.text(protocols.resolve("e1.xml")),
+            Files.readString(protocols.resolve("e1.xml")),
             Matchers.containsString("--max-steps=7")
         );
     }
@@ -430,12 +429,12 @@ final class MorphingTest {
         throws IOException {
         MorphingTest.merged(temp, 1);
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 5, Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
             "the run must re-enter a formation as often as it was told, but it doesnt",
-            MorphingTest.text(temp.resolve("2-protocols/e1.xml")),
+            Files.readString(temp.resolve("2-protocols/e1.xml")),
             Matchers.containsString("--max-loops=5")
         );
     }
@@ -462,16 +461,61 @@ final class MorphingTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
+    void morphsAgainWhenTheFiringsChange(@Mktmp final Path temp) throws IOException {
+        MorphingTest.merged(temp, 5);
+        final Phino phino = MorphingTest.counting(temp);
+        new Morphing(
+            phino, new GcShared(temp.resolve("cache"), "0.3.7"),
+            new Scope(".*", "(?!)"), 16, 2, 310, Duration.ofMinutes(1L), false
+        ).exec(temp);
+        new Morphing(
+            phino, new GcShared(temp.resolve("cache"), "0.3.7"),
+            new Scope(".*", "(?!)"), 16, 2, 90, Duration.ofMinutes(1L), false
+        ).exec(temp);
+        MatcherAssert.assertThat(
+            "a build with other firings must not take the protocol from the cache, but it does",
+            Files.readAllLines(temp.resolve("runs.txt")),
+            Matchers.hasSize(2)
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void replacesTheProtocolOfARunThatSpentItsFirings(@Mktmp final Path temp)
+        throws IOException {
+        MorphingTest.merged(temp, 7);
+        new Morphing(
+            MorphingTest.phino(
+                temp,
+                String.join(
+                    " ",
+                    "for a; do case $a in --protocol=*) p=${a#--protocol=};; --max-firings=*) f=y;; esac; done;",
+                    "if [ -n \"$f\" ]; then echo '<protocol><spent limit=\"40\"/></protocol>' > \"$p\";",
+                    "else echo \"<protocol>$*</protocol>\" > \"$p\"; fi"
+                )
+            ),
+            new GlobalCache.GcFresh(),
+            new Scope(".*", "(?!)"), 16, 3, 40, Duration.ofMinutes(1L), false
+        ).exec(temp);
+        MatcherAssert.assertThat(
+            "the retry must leave the protocol that cuts every loop, but it doesnt",
+            Files.readString(temp.resolve("2-protocols/e7.xml")),
+            Matchers.containsString("--max-loops=0")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
     void printsEveryProtocolSweetAndWithoutRho(@Mktmp final Path temp) throws IOException {
         MorphingTest.merged(temp, 1);
         final Path protocols = temp.resolve("2-protocols");
         new Morphing(
-            MorphingTest.recording(temp), new GlobalCache.GcFresh(),
+            MorphingTest.counting(temp), new GlobalCache.GcFresh(),
             new Scope(".*", "(?!)"), 16, 2, Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
             "the run must print its protocol sweet and without any rho, but it doesnt",
-            MorphingTest.text(protocols.resolve("e1.xml")),
+            Files.readString(protocols.resolve("e1.xml")),
             Matchers.stringContainsInOrder("--sweet", "--hide-rho")
         );
     }
@@ -515,7 +559,7 @@ final class MorphingTest {
         throws IOException {
         final Path table = MorphingTest.merged(temp).resolve("atoms.yaml");
         Files.delete(table);
-        final Phino phino = MorphingTest.recording(temp);
+        final Phino phino = MorphingTest.counting(temp);
         MatcherAssert.assertThat(
             "the failure must name the table of operations that is missing, but it doesnt",
             Assertions.assertThrows(
@@ -587,7 +631,7 @@ final class MorphingTest {
 
     @Test
     void morphsTheWorldThePinnedPhinoFolds(@Mktmp final Path temp) throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.184");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
@@ -599,14 +643,14 @@ final class MorphingTest {
         ).exec(temp);
         MatcherAssert.assertThat(
             "the protocol must record the firing of the atom the body reached, but it doesnt",
-            MorphingTest.text(temp.resolve("2-protocols/gap.xml")),
+            Files.readString(temp.resolve("2-protocols/gap.xml")),
             Matchers.stringContainsInOrder("<dataize at=\"Φ.l🌵.e", "L_number_plus")
         );
     }
 
     @Test
     void writesTheMinutesThePinnedPhinoFolds(@Mktmp final Path temp) throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.184");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
@@ -618,7 +662,7 @@ final class MorphingTest {
         ).exec(temp);
         MatcherAssert.assertThat(
             "the minutes must record the firing of the atom the body reached, but they dont",
-            MorphingTest.text(
+            Files.readString(
                 MorphingTest.minutes(temp).resolve("gap.txt")
             ),
             Matchers.stringContainsInOrder("𝔻(Φ.l🌵.e", "𝔼(L_number_plus)")
@@ -628,7 +672,7 @@ final class MorphingTest {
     @Test
     void stopsAtTheThrowWithTheWholeMessageThePinnedPhinoKeeps(@Mktmp final Path temp)
         throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.184");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
@@ -641,7 +685,7 @@ final class MorphingTest {
                 Files.write(
                     Files.createDirectories(temp.resolve("sources")).resolve("broken.xmir"),
                     new Dealphaed(
-                        new EoSyntax(String.format("[] > broken%n  T \"%s\" > @%n", message))
+                        new FixtureSyntax(String.format("[] > broken%n  T \"%s\" > @%n", message))
                             .parsed().toString(),
                         new MapOf<>(new MapEntry<>("Φ.broken.φ.α0", "x"))
                     ).value().getBytes(StandardCharsets.UTF_8)
@@ -668,7 +712,7 @@ final class MorphingTest {
         ).exec(temp);
         MatcherAssert.assertThat(
             "the protocol must stop at the throw with its whole message, but it doesnt",
-            MorphingTest.text(temp.resolve("2-protocols/broken.xml")),
+            Files.readString(temp.resolve("2-protocols/broken.xml")),
             Matchers.stringContainsInOrder(
                 String.format(
                     "<datum attr=\"φ\">%s</datum>",
@@ -682,14 +726,14 @@ final class MorphingTest {
 
     @Test
     void answersTheAtomOfBytesThePinnedPhinoReaches(@Mktmp final Path temp) throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.184");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
         );
         Files.write(
             Files.createDirectories(temp.resolve("1-planting")).resolve("len.xmir"),
-            new EoSyntax(String.format("[a] > len%n  a.size > @%n")).parsed()
+            new FixtureSyntax(String.format("[a] > len%n  a.size > @%n")).parsed()
                 .toString().getBytes(StandardCharsets.UTF_8)
         );
         MorphingTest.xmir(
@@ -719,7 +763,7 @@ final class MorphingTest {
         ).exec(temp);
         MatcherAssert.assertThat(
             "the run must fire the atom of bytes the body reached, but it left it standing",
-            MorphingTest.text(temp.resolve("2-protocols/len.xml")),
+            Files.readString(temp.resolve("2-protocols/len.xml")),
             Matchers.containsString("<evaluate λ=\"L_bytes_size\"")
         );
     }
@@ -727,7 +771,7 @@ final class MorphingTest {
     @Test
     void firesTheRowOfAFormationThePinnedPhinoReaches(@Mktmp final Path temp)
         throws IOException {
-        final Phino phino = new Phino("phino", "0.0.170");
+        final Phino phino = new Phino("phino", "0.0.184");
         Assumptions.assumeTrue(
             MorphingTest.pinned(phino),
             "the pinned phino is not on this machine, so the world cannot be morphed here"
@@ -736,7 +780,7 @@ final class MorphingTest {
         Files.write(
             sources.resolve("twice.xmir"),
             new Dealphaed(
-                new EoSyntax(String.format("+package number%n%n[^] > twice%n  ^.plus ^ > @%n"))
+                new FixtureSyntax(String.format("+package number%n%n[^] > twice%n  ^.plus ^ > @%n"))
                     .parsed().toString(),
                 new MapOf<>(new MapEntry<>("Φ.number.twice.φ.α0", "v🌵b"))
             ).value().getBytes(StandardCharsets.UTF_8)
@@ -744,7 +788,7 @@ final class MorphingTest {
         Files.write(
             sources.resolve("both.xmir"),
             new Dealphaed(
-                new EoSyntax(
+                new FixtureSyntax(
                     String.format("+package number%n%n[^ b] > both%n  ^.twice.plus b.twice > @%n")
                 ).parsed().toString(),
                 new MapOf<>(new MapEntry<>("Φ.number.both.φ.α0", "v🌵b"))
@@ -776,8 +820,8 @@ final class MorphingTest {
             Duration.ofMinutes(1L), false
         ).exec(temp);
         MatcherAssert.assertThat(
-            "the run must fire the row of the formation the body reached instead of folding its body, but it didnt",
-            MorphingTest.text(temp.resolve("2-protocols/number/both.xml")),
+            "the run must fire the stub of the formation the body reached instead of folding its body, but it didnt",
+            Files.readString(temp.resolve("2-protocols/number/both.xml")),
             Matchers.containsString("<evaluate λ=\"L_number_twice\"")
         );
     }
@@ -792,10 +836,6 @@ final class MorphingTest {
         return found;
     }
 
-    private static String text(final Path file) throws IOException {
-        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
-    }
-
     private static Path merged(final Path temp, final int... entries) throws IOException {
         final Path home = Files.createDirectories(temp);
         Files.createDirectories(home.resolve("1-planting"));
@@ -804,7 +844,7 @@ final class MorphingTest {
         Files.write(
             home.resolve("entries.tsv"),
             Arrays.stream(entries)
-                .mapToObj(entry -> String.format("%d\tΦ.e%d%n", entry, entry))
+                .mapToObj(entry -> String.format("%d\tΦ.e%d\tΦ.number%n", entry, entry))
                 .collect(Collectors.joining())
                 .getBytes(StandardCharsets.UTF_8)
         );
@@ -822,7 +862,7 @@ final class MorphingTest {
         Files.write(
             Files.createDirectories(temp.resolve("1-planting")).resolve("gap.xmir"),
             new Dealphaed(
-                new EoSyntax(String.format("[a b] > gap%n  a.plus b > @%n")).parsed()
+                new FixtureSyntax(String.format("[a b] > gap%n  a.plus b > @%n")).parsed()
                     .toString(),
                 new MapOf<>(new MapEntry<>("Φ.gap.φ.α0", "v🌵b"))
             ).value().getBytes(StandardCharsets.UTF_8)
@@ -878,19 +918,6 @@ final class MorphingTest {
             String.join(
                 " ",
                 "echo run >> \"${0%/*}/runs.txt\";",
-                "for a; do case $a in --protocol=*) p=${a#--protocol=};;",
-                "--minutes=*) m=${a#--minutes=};; esac; done;",
-                "if [ -n \"$p\" ]; then echo \"$@\" > \"$p\"; fi;",
-                "if [ -n \"$m\" ]; then echo \"$@\" > \"$m\"; fi"
-            )
-        );
-    }
-
-    private static Phino recording(final Path temp) throws IOException {
-        return MorphingTest.phino(
-            temp,
-            String.join(
-                " ",
                 "for a; do case $a in --protocol=*) p=${a#--protocol=};;",
                 "--minutes=*) m=${a#--minutes=};; esac; done;",
                 "if [ -n \"$p\" ]; then echo \"$@\" > \"$p\"; fi;",

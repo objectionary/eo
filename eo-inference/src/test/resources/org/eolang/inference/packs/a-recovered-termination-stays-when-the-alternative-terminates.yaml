@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The alternative of recovered says /A with no mark of termination, so a
+# termination that goes into it comes back, unlike one in the value, which
+# says /A?. So fragile, whose alternative is T, may be T (#10281).
+sources:
+  recovered.eo: |
+    [] > recovered /A
+      ? > value /A?
+      ? > alternative /A
+  oak.eo: |
+    [] > oak
+  app.eo: |
+    [] > app
+      recovered oak T > fragile
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+answers:
+  - /answers/o[@loc='Φ.app.fragile']//is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.app.fragile']//terminator

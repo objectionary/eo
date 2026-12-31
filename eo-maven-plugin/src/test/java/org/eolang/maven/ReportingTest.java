@@ -25,7 +25,8 @@ final class ReportingTest {
     @Test
     void drawsTheIndexOfTheProgram(@Mktmp final Path temp) throws IOException {
         new Reporting(
-            ReportingTest.prepared(temp), ReportingTest.tables(temp), temp.resolve("pages")
+            ReportingTest.prepared(temp), ReportingTest.tables(temp), temp.resolve("pages"),
+            "0.0.0", "1970-01-01T00:00:00Z"
         ).exec();
         MatcherAssert.assertThat(
             "the index of the pages must be drawn, but it wasnt",
@@ -37,7 +38,8 @@ final class ReportingTest {
     @Test
     void writesTheLadderBesideTheTables(@Mktmp final Path temp) throws IOException {
         new Reporting(
-            ReportingTest.prepared(temp), ReportingTest.tables(temp), temp.resolve("pages")
+            ReportingTest.prepared(temp), ReportingTest.tables(temp), temp.resolve("pages"),
+            "0.0.0", "1970-01-01T00:00:00Z"
         ).exec();
         MatcherAssert.assertThat(
             "the numbers of the report must be written beside the tables, but they werent",
@@ -51,7 +53,8 @@ final class ReportingTest {
         new Reporting(
             ReportingTest.prepared(temp),
             Files.createDirectories(temp.resolve("facts-only")),
-            temp.resolve("pages")
+            temp.resolve("pages"),
+            "0.0.0", "1970-01-01T00:00:00Z"
         ).exec();
         MatcherAssert.assertThat(
             "a report with no answers.xml must create no pages, but it did",
@@ -63,12 +66,29 @@ final class ReportingTest {
     @Test
     void skipsMissingPreparedXmirs(@Mktmp final Path temp) throws IOException {
         new Reporting(
-            temp.resolve("missing"), ReportingTest.tables(temp), temp.resolve("pages")
+            temp.resolve("missing"), ReportingTest.tables(temp), temp.resolve("pages"),
+            "0.0.0", "1970-01-01T00:00:00Z"
         ).exec();
         MatcherAssert.assertThat(
             "a report with no prepared XMIR must create no pages, but it did",
             Files.exists(temp.resolve("pages")),
             Matchers.is(false)
+        );
+    }
+
+    @Test
+    void signsThePagesWithTheVersionAndTheTimeItIsGiven(@Mktmp final Path temp)
+        throws IOException {
+        new Reporting(
+            ReportingTest.prepared(temp), ReportingTest.tables(temp), temp.resolve("pages"),
+            "0.71.0", "2026-12-10T14:03:27Z"
+        ).exec();
+        MatcherAssert.assertThat(
+            "the index must name the plugin version and the time of the run, but it didnt",
+            Files.readString(temp.resolve("pages/index.html")),
+            Matchers.containsString(
+                "<footer>Drawn by eo-maven-plugin 0.71.0 at 2026-12-10T14:03:27Z</footer>"
+            )
         );
     }
 

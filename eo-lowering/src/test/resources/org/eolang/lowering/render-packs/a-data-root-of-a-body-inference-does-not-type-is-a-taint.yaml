@@ -7,7 +7,6 @@
 # number would lose the object around it, so the entry stays in EO.
 locator: Φ.number.neg
 number: 217
-taint: The root 𝜎752 of the entry 217 is bare data, while inference does not say what Φ.number.neg returns
 eo:
   number.eo: |
     [@] > number

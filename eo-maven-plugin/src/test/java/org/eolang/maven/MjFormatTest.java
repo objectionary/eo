@@ -13,6 +13,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.cactoos.text.TextOf;
 import org.cactoos.text.UncheckedText;
 import org.eolang.parser.EoSyntax;
@@ -38,6 +40,90 @@ final class MjFormatTest {
                 .withProgram(MjFormatTest.canonical(new HelloWorld().asString()))
                 .execute(MjFormat.class),
             "canonical source must pass the format check without failing the build"
+        );
+    }
+
+    @Test
+    void reusesTheCanonicalFormFromTheCache(@Mktmp final Path temp) throws Exception {
+        final FakeMaven maven = new FakeMaven(temp)
+            .withProgram(MjFormatTest.canonical(new HelloWorld().asString()));
+        maven.execute(MjFormat.class);
+        final Path slot = MjFormatTest.slot(temp);
+        final String text = new TextOf(slot).asString();
+        Files.writeString(
+            slot,
+            String.format("%s // replaced by the test", text.substring(0, text.indexOf(' ')))
+        );
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> maven.execute(MjFormat.class),
+            "the poisoned form the cache serves must diverge from the source"
+        );
+        MatcherAssert.assertThat(
+            "the second run must serve the cached form instead of computing it again",
+            new TextOf(MjFormatTest.theCanonical(temp)).asString(),
+            Matchers.containsString("replaced by the test")
+        );
+    }
+
+    @Test
+    void checksAnEditedSourceAgain(@Mktmp final Path temp) throws Exception {
+        final FakeMaven maven = new FakeMaven(temp)
+            .withProgram(MjFormatTest.canonical(new HelloWorld().asString()));
+        maven.execute(MjFormat.class);
+        final String before = MjFormatTest.shaOf(MjFormatTest.slot(temp));
+        Files.write(
+            temp.resolve("foo/x/main.eo"),
+            MjFormatTest.canonical(String.format("[x] > main%n  x > @"))
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        maven.execute(MjFormat.class);
+        MatcherAssert.assertThat(
+            "an edited source must be canonicalized again under its new bytes",
+            MjFormatTest.shaOf(MjFormatTest.slot(temp)),
+            Matchers.not(Matchers.equalTo(before))
+        );
+    }
+
+    @Test
+    void bypassComputesTheCanonicalFormAgain(@Mktmp final Path temp) throws Exception {
+        final FakeMaven maven = new FakeMaven(temp)
+            .withProgram(MjFormatTest.canonical(new HelloWorld().asString()));
+        maven.execute(MjFormat.class);
+        final Path slot = MjFormatTest.slot(temp);
+        final String text = new TextOf(slot).asString();
+        Files.writeString(
+            slot,
+            String.format("%s // poisoned by the test", text.substring(0, text.indexOf(' ')))
+        );
+        maven.with("uncached", true).execute(MjFormat.class);
+        MatcherAssert.assertThat(
+            "the bypass must leave the cache out and compute the form again",
+            new TextOf(MjFormatTest.theCanonical(temp)).asString(),
+            Matchers.not(Matchers.containsString("poisoned by the test"))
+        );
+    }
+
+    @Test
+    void checksAgainWhenTheWeightsChange(@Mktmp final Path temp) throws Exception {
+        final FakeMaven maven = new FakeMaven(temp)
+            .withProgram(MjFormatTest.canonical(new HelloWorld().asString()));
+        maven.execute(MjFormat.class);
+        final Path slot = MjFormatTest.slot(temp);
+        final String text = new TextOf(slot).asString();
+        Files.writeString(
+            slot,
+            String.format("%s // replaced by the test", text.substring(0, text.indexOf(' ')))
+        );
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> maven.with("step", 6).execute(MjFormat.class),
+            "the source canonical under the old weights must not pass under the new ones"
+        );
+        MatcherAssert.assertThat(
+            "another weight of the printer must miss the cache and compute the form again",
+            new TextOf(MjFormatTest.theCanonical(temp)).asString(),
+            Matchers.not(Matchers.containsString("replaced by the test"))
         );
     }
 
@@ -316,5 +402,41 @@ final class MjFormatTest {
             "  42 > @",
             ""
         );
+    }
+
+    private static Path cache(final Path temp, final String step) {
+        return temp.resolve("eo/cache/parsed").resolve(step);
+    }
+
+    private static Path slot(final Path temp) throws Exception {
+        return MjFormatTest.theOnly(MjFormatTest.filesUnder(MjFormatTest.cache(temp, "canonical")));
+    }
+
+    private static Path theCanonical(final Path temp) throws Exception {
+        return MjFormatTest.theOnly(
+            MjFormatTest.filesUnder(temp.resolve("target")).stream()
+                .filter(path -> path.toString().contains("canonical"))
+                .collect(Collectors.toList())
+        );
+    }
+
+    private static Collection<Path> filesUnder(final Path root) throws IOException {
+        final Collection<Path> found = new ArrayList<>(0);
+        if (Files.exists(root)) {
+            try (Stream<Path> walk = Files.walk(root)) {
+                walk.filter(Files::isRegularFile).forEach(found::add);
+            }
+        }
+        return found;
+    }
+
+    private static Path theOnly(final Collection<Path> files) {
+        MatcherAssert.assertThat("exactly one file must be there", files, Matchers.hasSize(1));
+        return files.iterator().next();
+    }
+
+    private static String shaOf(final Path slot) throws IOException {
+        final String text = new UncheckedText(new TextOf(slot)).asString();
+        return text.substring(0, text.indexOf(' '));
     }
 }

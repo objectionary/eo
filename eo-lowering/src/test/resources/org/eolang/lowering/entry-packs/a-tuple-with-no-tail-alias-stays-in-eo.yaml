@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  app.eo: |
+    [] > app
+      first (tuple (tuple 0 0 0) 2 1) > used
+  first.eo: |
+    [t] > first
+      consumer t > @
+  consumer.eo: |
+    [item] > consumer
+      37 > @
+  tuple.eo: |
+    [prior last count] > tuple
+      last > head
+      count > length
+      prior > rest
+xmir:
+  - "/object/o[@name='l🌵'][not(o[@base='Φ.first'])]"

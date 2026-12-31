@@ -25,7 +25,6 @@ import org.cactoos.list.ListOf;
 import org.cactoos.map.MapEntry;
 import org.cactoos.map.MapOf;
 import org.eolang.jucs.ClasspathSource;
-import org.eolang.parser.EoSyntax;
 import org.eolang.xax.XtSticky;
 import org.eolang.xax.XtYaml;
 import org.eolang.xax.Xtory;
@@ -34,7 +33,6 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.xembly.Directives;
 import org.xembly.Xembler;
@@ -44,21 +42,21 @@ import org.xembly.Xembler;
  *
  * <p>Most of the checks are in the YAML files of the directory
  * {@code entry-packs}. They say which objects get an entry, what their
- * voids get, and which objects become rows of the table of operations.
+ * voids get, and which objects become stubs of the table of operations.
  * Every file has an EO program, which the engine of {@code eo:infer}
  * reads to write the tables the planting reads, see {@link Tables}, the
  * XPath queries that the XMIR of the entries and the copies must match,
- * and the rows that {@code entries.tsv}, {@code voids.tsv},
- * {@code rows.tsv} and {@code atoms.yaml} must have.
+ * and the rows that {@code entries.tsv} and {@code voids.tsv} must have,
+ * the stubs that {@code stubs.tsv} must have, and the stubs that
+ * {@code atoms.yaml} must have.
  * The tests in this class check the things that an EO program cannot
  * show: which files are written, whether two runs give the same result,
- * what the table of operations holds before any row is added, and when
+ * what the table of operations holds before any stub is added, and when
  * the stage refuses to work.</p>
  *
  * @since 0.64.0
  */
 @ExtendWith(MktmpResolver.class)
-@Isolated
 final class PlantingTest {
 
     /**
@@ -80,25 +78,25 @@ final class PlantingTest {
     }
 
     @Test
-    void suffixesOnlyReferencesToTheRowedOwner() {
+    void suffixesOnlyReferencesToTheStubbedOwner() {
         final XML copy = new XSLDocument(
             String.join(
                 "",
                 "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' ",
                 "xmlns:eo='https://www.eolang.org' version='3.0'>",
                 "<xsl:import href='/org/eolang/lowering/entries.xsl'/>",
-                "<xsl:function name='eo:rowed'><xsl:param name='o'/>",
-                "<xsl:sequence select='exists($o/@rowed)'/></xsl:function>",
+                "<xsl:function name='eo:stubbed'><xsl:param name='o'/>",
+                "<xsl:sequence select='exists($o/@stubbed)'/></xsl:function>",
                 "<xsl:function name='eo:lambda'><xsl:param name='o'/>",
                 "<xsl:sequence select='&quot;L_outer&quot;'/></xsl:function>",
                 "<xsl:template match='/'><xsl:apply-templates select='node()' ",
-                "mode='eo:rowing'/></xsl:template></xsl:stylesheet>"
+                "mode='eo:stubbing'/></xsl:template></xsl:stylesheet>"
             )
         ).with(new Hrefs()).transform(
             new XMLDocument(
                 String.join(
                     "",
-                    "<object><o name='outer' rowed=''><o name='a🌵same' base='Φ.number'>5</o>",
+                    "<object><o name='outer' stubbed=''><o name='a🌵same' base='Φ.number'>5</o>",
                     "<o base='ξ.a🌵same' name='φ'/><o name='inner'>",
                     "<o name='a🌵same' base='Φ.number'>6</o>",
                     "<o base='ξ.a🌵same' name='self'/>",
@@ -109,7 +107,7 @@ final class PlantingTest {
             )
         );
         MatcherAssert.assertThat(
-            "only the outer helper is renamed in the rowed copy",
+            "only the outer helper is renamed in the stubbed copy",
             List.of(
                 "/object/o/o[@name='a🌵same🌵']",
                 "/object/o/o[@name='body🌵' and @base='ξ.a🌵same🌵']",
@@ -131,7 +129,7 @@ final class PlantingTest {
                 Files.exists(home.resolve("entries.xmir")),
                 Files.exists(home.resolve("voids.tsv")),
                 Files.exists(home.resolve("entries.tsv")),
-                Files.exists(home.resolve("rows.tsv")),
+                Files.exists(home.resolve("stubs.tsv")),
                 Files.exists(home.resolve("atoms.yaml"))
             ),
             Matchers.everyItem(Matchers.is(true))
@@ -254,7 +252,7 @@ final class PlantingTest {
 
     private static Path parsed(final Path file, final String program) throws IOException {
         return Files.write(
-            file, new EoSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
+            file, new FixtureSyntax(program).parsed().toString().getBytes(StandardCharsets.UTF_8)
         );
     }
 
@@ -302,7 +300,7 @@ final class PlantingTest {
             for (final Object key : this.story.map().keySet()) {
                 if (!Arrays.asList(
                     "eo", "dealpha", "facts", "answers",
-                    "xmir", "copies", "voids", "entries", "rows", "table"
+                    "xmir", "copies", "voids", "entries", "stubs", "table"
                 ).contains(key)) {
                     failed.add(String.format("unknown key: %s", key));
                 }
@@ -325,7 +323,7 @@ final class PlantingTest {
             }
             failed.addAll(this.missing(home, "voids", "voids.tsv"));
             failed.addAll(this.missing(home, "entries", "entries.tsv"));
-            failed.addAll(this.missing(home, "rows", "rows.tsv"));
+            failed.addAll(this.missing(home, "stubs", "stubs.tsv"));
             failed.addAll(this.missing(home, "table", "atoms.yaml"));
             return failed;
         }

@@ -1,5 +1,11 @@
 # Radians of `num` degrees as `number`, the same angle expressed in
 # radians rather than degrees, found by scaling the argument by pi over 180.
+#
+# The argument is multiplied by pi before it is divided by 180, so that the
+# smallest magnitudes keep their digits instead of underflowing to zero in
+# the division, the way `degrees` does it since #9031. A magnitude so large
+# that the multiplication leaves the range of a double is divided first
+# instead, so neither end of the range is lost.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -9,11 +15,15 @@
 +version 0.0.0
 
 [^num] > radians
-  times. > @
+  scaled.is-finite.if > @
     div.
-      number num.as-bytes
+      rads.times pi >> scaled
       180
-    pi
+    times.
+      div.
+        number num.as-bytes >> rads
+        180
+      pi
 
   lt. ++> can-convert-a-full-turn-to-radians
     abs.
@@ -42,6 +52,16 @@
         pi.div 2
     1.0e-4
 
+  eq. ++> can-convert-the-smallest-magnitude-without-underflow
+    3.0e-322.radians
+    4.9e-324
+
+  eq. ++> can-convert-the-smallest-negative-magnitude-without-underflow
+    -3.0e-322.radians
+    -4.9e-324
+
   0.radians.eq 0 ++> can-convert-zero-to-radians
 
   nan.radians.is-nan ++> can-return-nan-when-converting-nan-to-radians
+
+  9.9e-323.radians.eq 0 ++> can-round-a-magnitude-below-the-smallest-to-zero

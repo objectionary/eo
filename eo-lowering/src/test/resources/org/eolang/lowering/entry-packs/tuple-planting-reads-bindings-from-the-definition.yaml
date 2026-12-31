@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  app.eo: |
+    [] > app
+      first (tuple 9 2 (tuple 0 0 0)) > used
+  first.eo: |
+    [t] > first
+      t.head > @
+  tuple.eo: |
+    [value size rest] > tuple
+      value > head
+      rest > tail
+      size > length
+xmir:
+  - "//o[@as='v🌵t' and @base='Φ.tuple']/o[@as='v🌵size' and @base='Φ.number']\
+    /o[@as='φ']/o[@as='φ']/o[@name='λ' and text()='𝜎1']"
+  - "//o[@as='v🌵t' and @base='Φ.tuple']/o[@as='v🌵value']\
+    /o[@name='λ' and text()='𝜎2']"
+  - "//o[@as='v🌵t' and @base='Φ.tuple']/o[@as='v🌵rest']\
+    /o[@name='λ' and text()='𝜎3']"
+voids:
+  - "𝜎1\t1\tv🌵t.length\tnumber"
+  - "𝜎2\t1\tv🌵t.head\tobject"
+  - "𝜎3\t1\tv🌵t.tail\ttuple"

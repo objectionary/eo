@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# A member that says `+internal` arrives under a hidden name, the way `>>` hides
+# an attribute inside one file. `lt` becomes `a🌵lt` and keeps the name its
+# author gave in `local`. Nobody can write the cactus in a name, so nothing
+# outside the package reaches the member. Its locators stay as the parser set
+# them, since inference and dealpha find what they know about it by those.
+eo:
+  number.eo: |
+    [as-bytes] > number
+      as-bytes > @
+  number/lt.eo: |
+    +internal
+    +package number
+
+    [n x] > lt
+      n.gt x > @
+xmir:
+  number.eo:
+    - "/object/o[@name='number']\
+      /o[@name='a🌵lt' and @local='lt' and @loc='Φ.number.lt']"
+    - "/object/o[@name='number']/o[@name='a🌵lt']\
+      /o[@name='φ' and @loc='Φ.number.lt.φ']"
+    - "/object/o[@name='number'][not(o[@name='lt'])]"

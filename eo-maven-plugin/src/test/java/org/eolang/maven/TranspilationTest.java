@@ -38,6 +38,51 @@ final class TranspilationTest {
     }
 
     @Test
+    void tellsXmirJavadocApartInTheCacheKey() {
+        MatcherAssert.assertThat(
+            "a build that puts the XMIR into the Javadoc must not take the result of one that didnt",
+            this.transpilation(new Tracking(false, false, true)).version(),
+            Matchers.not(
+                Matchers.equalTo(this.transpilation(new Tracking(false, false)).version())
+            )
+        );
+    }
+
+    @Test
+    void writesNoXmirIntoJavadocByDefault(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a class must not open with the XMIR of its object unless eo.transpile.xmir asks for it",
+            TranspilationTest.java(
+                this.transpilation(new Tracking(false, false), temp), "[] > app", "  42 > @"
+            ),
+            Matchers.not(Matchers.containsString(" * <o "))
+        );
+    }
+
+    @Test
+    void writesXmirIntoJavadocWhenAsked(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a class must open with the XMIR of its object when eo.transpile.xmir asks for it",
+            TranspilationTest.java(
+                this.transpilation(new Tracking(false, false, true), temp), "[] > app", "  42 > @"
+            ),
+            Matchers.containsString(" * <o ")
+        );
+    }
+
+    @Test
+    void doublesBackslashOfNameInXmirJavadoc(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a backslash in the XMIR Javadoc must be doubled, or javac reads x\\u as a unicode escape (#9347)",
+            TranspilationTest.java(
+                this.transpilation(new Tracking(false, false, true), temp),
+                "[] > app", "  \"a\" > x\\u", "  x\\u > @"
+            ),
+            Matchers.containsString("name=\"x\\\\u\"")
+        );
+    }
+
+    @Test
     void tellsInferenceTablesApartInTheCacheKey(@Mktmp final Path temp) throws IOException {
         final Path tables = Files.createDirectories(temp.resolve("tables"));
         Files.writeString(
@@ -158,6 +203,31 @@ final class TranspilationTest {
             temp.resolve("xsl-measures.csv"),
             temp.resolve("target"),
             temp.resolve("inference")
+        );
+    }
+
+    private Transpilation transpilation(final Tracking tracking, final Path temp) {
+        return new Transpilation(
+            tracking,
+            false,
+            "PhDefault",
+            1L,
+            "1G",
+            temp.resolve("xsl-measures.csv"),
+            temp.resolve("target"),
+            temp.resolve("inference")
+        );
+    }
+
+    private static String java(final Transpilation train, final String... lines)
+        throws IOException {
+        return String.join(
+            "",
+            train.forSource("app").apply(
+                new EoSyntax(
+                    String.format("%s%n", String.join(System.lineSeparator(), lines))
+                ).parsed()
+            ).xpath("//class/java/text()")
         );
     }
 

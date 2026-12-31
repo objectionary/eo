@@ -17,7 +17,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import javax.xml.transform.stream.StreamSource;
 import org.cactoos.Proc;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.iterable.Sorted;
@@ -106,7 +105,7 @@ final class Patching implements Proc<Path> {
         final XSL sheet = new XSLDocument(
             Patching.class.getResource("/org/eolang/lowering/patching.xsl"),
             "/org/eolang/lowering/patching.xsl"
-        ).with((href, base) -> new StreamSource(href))
+        ).with(new Hrefs())
             .with("rendered", rendered.toUri().toString());
         final Collection<String> files = new ArrayList<>(0);
         int atoms = 0;

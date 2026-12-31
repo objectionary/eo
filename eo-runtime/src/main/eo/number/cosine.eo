@@ -29,25 +29,25 @@
     T "Can't take a cosine of an angle above 2e15, the reduction cannot hold it"
     1.minus
       2.times
-        times.
+        times?.
           sine. >> half
             num.div 2
           half
 
-  lt. ++> can-behave-as-an-even-function
-    abs.
-      times.
-        minus.
+  lt?. ++> can-behave-as-an-even-function
+    abs?.
+      times?.
+        minus?.
           cosine.
             pi.div 3
           cosine. (pi.div 3).neg
         1000
     1
 
-  lt. ++> can-reduce-a-large-angle-when-taking-cosine
-    abs.
-      minus.
-        times.
+  lt?. ++> can-reduce-a-large-angle-when-taking-cosine
+    abs?.
+      minus?.
+        times?.
           cosine.
             plus.
               pi.times 10
@@ -56,68 +56,68 @@
         500
     1
 
-  nan.cosine.is-nan ++> can-return-nan-for-a-cosine-of-nan
+  nan.cosine?.is-nan ++> can-return-nan-for-a-cosine-of-nan
 
-  ninf.cosine.is-nan ++> can-return-nan-for-a-cosine-of-negative-infinity
+  ninf.cosine?.is-nan ++> can-return-nan-for-a-cosine-of-negative-infinity
 
-  pinf.cosine.is-nan ++> can-return-nan-for-a-cosine-of-positive-infinity
+  pinf.cosine?.is-nan ++> can-return-nan-for-a-cosine-of-positive-infinity
 
-  lt. ++> can-take-a-cosine-of-a-hundred-million
-    abs.
-      100000000.cosine.minus -0.3633850893556905
+  lt?. ++> can-take-a-cosine-of-a-hundred-million
+    abs?.
+      100000000.cosine?.minus -0.3633850893556905
     1.0e-14
 
-  lt. ++> can-take-a-cosine-of-a-million
-    abs.
-      1000000.cosine.minus 0.9367521275331447
+  lt?. ++> can-take-a-cosine-of-a-million
+    abs?.
+      1000000.cosine?.minus 0.9367521275331447
     1.0e-14
 
-  lt. ++> can-take-a-cosine-of-a-quadrillion
-    abs.
-      1000000000000000.cosine.minus -0.5131937377869703
+  lt?. ++> can-take-a-cosine-of-a-quadrillion
+    abs?.
+      1000000000000000.cosine?.minus -0.5131937377869703
     1.0e-14
 
-  lt. ++> can-take-a-cosine-of-pi
-    abs.
-      minus.
-        pi.cosine.times 1000
+  lt?. ++> can-take-a-cosine-of-pi
+    abs?.
+      minus?.
+        pi.cosine?.times 1000
         -1000
     1
 
-  lt. ++> can-take-a-cosine-of-pi-halves
-    abs.
-      times.
+  lt?. ++> can-take-a-cosine-of-pi-halves
+    abs?.
+      times?.
         cosine.
           pi.div 2
         1000
     1
 
-  lt. ++> can-take-a-cosine-of-pi-thirds
-    abs.
-      minus.
-        times.
+  lt?. ++> can-take-a-cosine-of-pi-thirds
+    abs?.
+      minus?.
+        times?.
           cosine.
             pi.div 3
           1000
         500
     1
 
-  lt. ++> can-take-a-cosine-of-seventeen-radians
-    abs.
-      minus.
-        17.cosine.times 1000
+  lt?. ++> can-take-a-cosine-of-seventeen-radians
+    abs?.
+      minus?.
+        17.cosine?.times 1000
         -275
     1
 
-  lt. ++> can-take-a-cosine-of-ten-billion
-    abs.
-      10000000000.cosine.minus 0.873119622676856
+  lt?. ++> can-take-a-cosine-of-ten-billion
+    abs?.
+      10000000000.cosine?.minus 0.873119622676856
     1.0e-14
 
-  lt. ++> can-take-a-cosine-of-zero
-    abs.
-      minus.
-        0.cosine.times 1000
+  lt?. ++> can-take-a-cosine-of-zero
+    abs?.
+      minus?.
+        0.cosine?.times 1000
         1000
     1
 

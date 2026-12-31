@@ -399,6 +399,25 @@ final class Emit {
     }
 
     /**
+     * Add the {@code @alternative=""} attribute to the most recently
+     * opened {@code <o>} — marks the {@code <T} alternative of the
+     * expression it sits in (R-3.17), which the {@code wrap-recoveries}
+     * reshape turns into an application of {@code Φ.recovered}.
+     */
+    void alternative() {
+        this.append(new Directives().attr("alternative", ""));
+    }
+
+    /**
+     * Add the {@code @alternative=""} attribute to the object that holds
+     * the most recently opened {@code <o>} — the formation of an only-phi
+     * {@code <T} alternative, whose open {@code <o>} is its φ (R-3.17).
+     */
+    void outerAlternative() {
+        this.append(new Directives().push().up().attr("alternative", "").pop());
+    }
+
+    /**
      * Add the {@code @star=""} attribute to the most recently opened
      * {@code <o>} (§9.4 compact-tuple wrapper marker and §9.4.2 star
      * head).
@@ -493,7 +512,7 @@ final class Emit {
 
     /**
      * Emit a void parameter child that may carry a file-local handle —
-     * the {@code @local="handle"} marker of a receiver written as
+     * the {@code @local="handle"} marker of a parent written as
      * {@code ^handle} (R-3.4.13 / R-3.10.12). An empty handle emits no
      * marker, the same child {@link #voidParam(String, int, int)} emits.
      *
@@ -509,6 +528,23 @@ final class Emit {
             dirs.attr("local", handle);
         }
         this.append(dirs.attr("line", line).attr("pos", pos).up());
+    }
+
+    /**
+     * Report a void of a nameless formation if it is the parent
+     * {@code ^}, since only a formation with a name has one (R-3.4.14).
+     * The formation is intact, so the error is not thrown: a throw would
+     * drop its body and leave the {@code .method} line that continues it
+     * with nothing to attach to.
+     *
+     * @param raw The void, as the source wrote it
+     * @param line Source line of the void
+     * @param pos Source column of the void
+     */
+    void orphan(final String raw, final int line, final int pos) {
+        if (raw.startsWith("^")) {
+            this.error(line, pos, "a formation that declares ^ must have a name");
+        }
     }
 
     /**

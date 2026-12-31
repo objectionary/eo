@@ -61,7 +61,7 @@
   <!--
   Every reference to a cactus name, by the name it resolves to, and by the
   head segment of that name, which is the same thing for a bare reference
-  ("ξ.ρ.a🌵4-2") and the receiver for a method dispatch ("ξ.ρ.a🌵4-2.seg").
+  ("ξ.ρ.a🌵4-2") and the target for a method dispatch ("ξ.ρ.a🌵4-2.seg").
   The functions below used to answer "which references name this binding?"
   with a "$target/..//o[...]" subtree scan, from template patterns Saxon
   evaluates against every "o" node, which made a print quadratic in the size
@@ -169,22 +169,43 @@
   "merge-monikers" rewrites the surviving reference back to the readable handle
   ("eo:kept-local-ref") — exactly as the multi-referenced spelling of the same
   shape is — rather than strand it on a synthetic "vL_P" placeholder (#5995).
+  A reference counts as nested also when it sits in another handle of the same
+  owner that "inline-cactoos" folds into a nested formation, carrying the
+  reference there with it (see "eo:carried", #10178).
   -->
   <xsl:function name="eo:nested-referenced" as="xs:boolean">
     <xsl:param name="target" as="element()"/>
     <xsl:param name="name" as="xs:string?"/>
-    <xsl:sequence select="exists(eo:references($target, $name)) and empty(eo:references($target, $name)[ancestor::o[eo:abstract(.)][1] is $target/..])"/>
+    <xsl:sequence select="exists(eo:references($target, $name)) and empty(eo:references($target, $name)[not(eo:carried(., $target/.., $target))])"/>
+  </xsl:function>
+  <!--
+  Whether the reference "$ref" ends up inside a formation nested in "$scope":
+  either it already sits in one, or it sits in a "&gt;&gt;" handle of "$scope"
+  whose only reference is a bare one, with no arguments, that ends up there
+  too, so "inline-cactoos" folds that handle, and "$ref" with it, into the
+  nested formation (#10178). A handle reached through a method dispatch or
+  applied to arguments is never folded, so it keeps "$ref" in "$scope". The
+  handles passed so far come along in "$seen", since two handles may read each
+  other.
+  -->
+  <xsl:function name="eo:carried" as="xs:boolean">
+    <xsl:param name="ref" as="element()"/>
+    <xsl:param name="scope" as="element()"/>
+    <xsl:param name="seen" as="element()*"/>
+    <xsl:variable name="holder" select="$ref/ancestor::o[parent::o is $scope][@local][empty(. intersect $seen)]"/>
+    <xsl:variable name="uses" select="if (exists($holder)) then eo:references($holder, $holder/@name/string()) else ()"/>
+    <xsl:sequence select="not($ref/ancestor::o[eo:abstract(.)][1] is $scope) or (count($uses) = 1 and empty($uses/o) and eo:resolved-name($uses/@base) = $holder/@name and eo:carried($uses, $scope, ($seen, $holder)))"/>
   </xsl:function>
   <!--
   Whether the auto-named abstract formation "$target" is applied by a reference
-  that stands as a dispatch receiver rather than a following sibling. Such a
+  that stands as a dispatch target rather than a following sibling. Such a
   reference resolves to "$name", carries its own argument children or a
   result-binding "@name" (so a fresh bare-reference inline would drop them,
   #5834), yet does not sit as a following sibling of the formation, the one
   shape a "| args &gt; name" pipe (#5834) or its adjacent relocation (#5840)
-  already covers. A dispatch receiver "(bar 55).a" is exactly this: its
-  "bar 55" receiver is buried as the "ρ" of the ".a" node. "inline-cactoos"
-  relocates a copy of the formation into the receiver slot and turns the "ρ"
+  already covers. A dispatch target "(bar 55).a" is exactly this: its
+  "bar 55" target is buried as the "ρ" of the ".a" node. "inline-cactoos"
+  relocates a copy of the formation into the target slot and turns the "ρ"
   into a "| 55" pipe (#5844); unlike the sibling pipe, that relocated
   predecessor sits inside the dispatch block, so its readable "&gt;&gt; name"
   handle is kept here — its "@local" marker survives, though (unlike a
@@ -193,7 +214,7 @@
   excluded, so a self-referential (recursive) helper is not mistaken for an
   external use.
   -->
-  <xsl:function name="eo:applied-receiver" as="xs:boolean">
+  <xsl:function name="eo:applied-target" as="xs:boolean">
     <xsl:param name="target" as="element()"/>
     <xsl:param name="name" as="xs:string?"/>
     <xsl:sequence select="eo:abstract($target) and exists(key('local-ref', $name, root($target))[contains(@base, $auto-dot)][ancestor::*[. is $target/..]][o or @name][not(ancestor-or-self::o[. is $target])][not(preceding-sibling::o[. is $target])][eo:owned-by(., $target/..)])"/>
@@ -210,7 +231,7 @@
   ("eo:kept-local-ref"), so it reads as `b 42` rather than a synthetic "vL_P"
   placeholder (#5952). A const handle (`@const`) and the dataized-const shell
   (`.as-bytes`) are excluded — they carry their name through a bare inline
-  already (#5828) — and an abstract formation, handled by "eo:applied-receiver".
+  already (#5828) — and an abstract formation, handled by "eo:applied-target".
   -->
   <xsl:function name="eo:reapplied" as="xs:boolean">
     <xsl:param name="target" as="element()"/>
@@ -221,7 +242,7 @@
   Whether a reference in the auto-named binding's owner reaches it through a
   method dispatch "ξ.&lt;name&gt;.&lt;seg&gt;" — its base carries the binding's name
   followed by a further segment. "inline-cactoos" refuses to inline such a
-  reference (its receiver is not a bare cactus name) and keeps the binding
+  reference (its target is not a bare cactus name) and keeps the binding
   for "merge-monikers" instead (see "eo:dispatched" there, #6015); this sheet
   must agree, or the binding survives with its readable "@local" handle
   dropped and "to-eo-tree" prints the bare cactus reference with no
@@ -303,7 +324,7 @@
   its handle would nest its body deeper than the `too-deep-object` lint accepts
   (#9891). Without "@local" the value lands at the reference anonymously, either
   inlined by "inline-cactoos" into a bare reference or hosted by "merge-monikers"
-  as the receiver of a dispatch "ξ.&lt;name&gt;.&lt;seg&gt;", one level below every
+  as the target of a dispatch "ξ.&lt;name&gt;.&lt;seg&gt;", one level below every
   reversed dispatch the segments turn into; the parser leaves such a value where
   it is written. With "@local" kept, the value lands as `... &gt;&gt; name`, which
   the parser hoists back to its owner, and its references read the handle, so the
@@ -321,39 +342,13 @@
   <xsl:key name="kept-handle" match="o[@local and (eo:recursive(., @name/string()) or @pipe)]" use="@name"/>
   <xsl:key name="cactus-declaration" match="o[starts-with(@name, $auto)]" use="@name"/>
   <!--
-  Whether some formation of this file names its receiver, "[^s …]"
-  (R-3.4.13, #8227). Most files name none, so "eo:receiver-handled" below
-  hands their references back untouched without climbing their ancestors.
-  -->
-  <xsl:variable name="eo:receivers" as="xs:boolean" select="exists(//o[@name=$eo:rho and @base=$eo:empty and @local])"/>
-  <!--
-  The segments of a reference with the receiver handle put back (#8227). A
-  receiver written as "^s" is the void "ρ" carrying the handle "s" in
-  "@local", and it keeps the name "ρ", so the head still declares the
-  receiver. A reference reaches it through a run of "ρ" hops: "ξ.ρ" from the
-  formation that declares it, one "ρ" more from each formation nested inside
-  that one. The hop that leaves such a formation becomes its handle, so
-  "ξ.ρ.ρ.bar" reads "ξ.s.ρ.bar" where it is declared and "ξ.ρ.s.bar" one
-  formation further in, the way a nested reference to any other handle keeps
-  its "ρ" hops in front of the handle. When the run leaves several formations
-  that name their receivers, each of them takes its own handle, so
-  "ξ.ρ.ρ.bar" reads "ξ.t.s.bar" from a formation "[^t]" inside "[^s]": the
-  parser reads a chain of handles back one formation per handle (#9245).
-  -->
-  <xsl:function name="eo:receiver-handled" as="xs:string*">
-    <xsl:param name="ref" as="element()"/>
-    <xsl:param name="segments" as="xs:string*"/>
-    <xsl:variable name="scopes" as="element()*" select="if ($eo:receivers and $segments[1] = $eo:xi and $segments[2] = $eo:rho) then reverse($ref/ancestor::o[not(@base)]) else ()"/>
-    <xsl:sequence select="if (empty($scopes)) then $segments else for $at in 1 to count($segments) return if ($at gt 1 and $at le count($scopes) + 1 and (every $seg in subsequence($segments, 2, $at - 1) satisfies $seg = $eo:rho) and exists($scopes[$at - 1]/o[@name=$eo:rho and @base=$eo:empty and @local])) then string($scopes[$at - 1]/o[@name=$eo:rho and @base=$eo:empty and @local][1]/@local) else $segments[$at]"/>
-  </xsl:function>
-  <!--
   References: rewrite each cactus segment that names a recursive formation or
   a pipe-application handle (`| args &gt;&gt; name`, §3.14 / #6015) back into
   the readable handle. A pipe object carries the "@pipe" marker, so neither
   "inline-cactoos" nor "merge-monikers" ever folds it or rewrites its
   references (both skip "@pipe" bindings); its references are therefore
   restored here, exactly as a recursive formation's are. A formation applied as a
-  dispatch receiver (#5844) is deliberately excluded: its cactus name must
+  dispatch target (#5844) is deliberately excluded: its cactus name must
   survive so "inline-cactoos" still recognises the reference and pipes it.
 
   Both branches hand back a string (#6650). The handle branch is an attribute
@@ -363,16 +358,16 @@
   "DOMNodeWrapper cannot be cast to AtomicValue". Wrapping the node in
   "string()" leaves nothing mixed to type, as in "eo:signature".
 
-  A "ρ" hop onto a receiver that carries a handle is put back first (see
-  "eo:receiver-handled"); the handle it leaves is no cactus name, so the
-  segment rewrite after it passes the handle through unchanged.
+  A "ρ" hop onto a parent that carries a handle stays a "ρ" here, since the
+  passes below may still move the reference to another formation. The handle
+  is put back at the end, by "restore-parent-names" (#10496).
 
   When a cactus name is shared, only its first occurrence can be an own read.
   Use the actual declaration there and leave later dispatches of that name alone.
   -->
   <xsl:template match="@base">
     <xsl:variable name="name" select="eo:own-name(..)"/>
-    <xsl:variable name="parts" select="eo:receiver-handled(.., tokenize(., '\.'))"/>
+    <xsl:variable name="parts" select="tokenize(., '\.')"/>
     <xsl:variable name="binding" select="if (exists(key('cactus-declaration', $name)[2])) then eo:own-formation(..)/o[@name=$name] else ()"/>
     <xsl:variable name="doc" select="root(.)"/>
     <xsl:variable name="restored" as="xs:string*">
@@ -386,24 +381,24 @@
     <xsl:attribute name="base" select="string-join($restored, '.')"/>
   </xsl:template>
   <!--
-  Recursive formation: promote the handle to the visible name. A formation applied as a dispatch receiver (#5844) and a
+  Recursive formation: promote the handle to the visible name. A formation applied as a dispatch target (#5844) and a
   pipe-application handle (#6015) are not promoted — only their "@local" marker
-  is kept (below) — so their cactus name survives: the dispatch receiver for
+  is kept (below) — so their cactus name survives: the dispatch target for
   "inline-cactoos" to pipe against, the pipe handle to read as a `|` line whose
   "&gt;&gt; name" comes from "@local" rather than a promoted "@name". Nor is a
-  receiver that carries a handle (#8227), which is a void and so never
+  parent that carries a handle (#8227), which is a void and so never
   recursive: it stays the void "ρ", which is what makes its head declare the
-  receiver.
+  parent.
   -->
   <xsl:template match="o[@local and eo:recursive(., @name/string())]/@name">
     <xsl:attribute name="name" select="../@local"/>
   </xsl:template>
   <!--
-  Keep the marker on a receiver void (#8227), on recursive formations, on a pipe-application
+  Keep the marker on a parent void (#8227), on recursive formations, on a pipe-application
   handle (`| args &gt;&gt; name`, §3.14 / #6015) — never inlined or merged (it
   carries "@pipe", which both later passes skip), so its readable handle lives
   or dies here and must be kept at every use count — on a formation applied as
-  a dispatch receiver (#5844) — so its relocated pipe predecessor prints its
+  a dispatch target (#5844) — so its relocated pipe predecessor prints its
   readable "&gt;&gt; name" handle — on a multi-referenced binding of any shape
   (an abstract formation, #5876, or a based handle, #5944) — kept whole by
   "inline-cactoos" and hosted by "merge-monikers" — on an
@@ -423,7 +418,7 @@
   with its name, so the handle reaches "to-eo-tree" there; drop it on the other
   non-void formations, whose handle is inlined away by "inline-cactoos".
   -->
-  <xsl:template match="o[not(@base=$eo:empty) and not(@pipe) and not(eo:recursive(., @name/string())) and not(eo:dispatched(., @name/string())) and not(eo:applied-receiver(., @name/string())) and not(eo:multi-referenced(., @name/string())) and not(eo:unreferenced(., @name/string())) and not(eo:nested-referenced(., @name/string())) and not(eo:reapplied(., @name/string())) and not(eo:const-valued(., @name/string())) and not(eo:const-handle(parent::o/parent::o)) and not(eo:too-deep(., @name/string()))]/@local"/>
+  <xsl:template match="o[not(@base=$eo:empty) and not(@pipe) and not(eo:recursive(., @name/string())) and not(eo:dispatched(., @name/string())) and not(eo:applied-target(., @name/string())) and not(eo:multi-referenced(., @name/string())) and not(eo:unreferenced(., @name/string())) and not(eo:nested-referenced(., @name/string())) and not(eo:reapplied(., @name/string())) and not(eo:const-valued(., @name/string())) and not(eo:const-handle(parent::o/parent::o)) and not(eo:too-deep(., @name/string()))]/@local"/>
   <!--
   When a recursive "&gt;&gt; name" handle is restored, its cactus name is
   promoted to the visible "@name" and every reference is rewritten from the

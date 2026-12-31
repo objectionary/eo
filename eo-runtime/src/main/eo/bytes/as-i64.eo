@@ -17,13 +17,13 @@
       "Can't convert non 8 length bytes to i64, bytes are %x".printf
         * data
 
-  00-00-00-00-00-00-00-2A.as-i64.eq 42.as-i64 ++> can-convert-bytes-to-i64
+  00-00-00-00-00-00-00-2A.as-i64?.eq 42.as-i64 ++> can-convert-bytes-to-i64
 
-  eq. ++> can-convert-bytes-to-i64-and-back
-    00-00-00-00-00-00-00-33.as-i64.as-bytes
+  eq?. ++> can-convert-bytes-to-i64-and-back
+    00-00-00-00-00-00-00-33.as-i64?.as-bytes
     00-00-00-00-00-00-00-33
 
-  eq. ++> can-convert-bytes-to-i64-with-a-terminator-for-the-error
+  eq?. ++> can-convert-bytes-to-i64-with-a-terminator-for-the-error
     00-00-00-00-00-00-00-2A.as-i64 T
     42.as-i64
 
@@ -32,7 +32,7 @@
     01-01-01-01.as-i64
       i64 00-00-00-00-00-00-00-2A > [x]
 
-  not. ++> can-tell-it-does-not-match-the-bytes-of-the-same-number
-    00-00-00-00-00-00-00-2A.as-i64.as-bytes.eq 42.as-bytes
+  not?. ++> can-tell-it-does-not-match-the-bytes-of-the-same-number
+    00-00-00-00-00-00-00-2A.as-i64?.as-bytes?.eq 42.as-bytes
 
   01-01-01-01.as-i64 --> stops-on-bytes-of-wrong-size-when-converting-to-i64

@@ -18,7 +18,7 @@ final class MsgUnderlinedTest {
     @Test
     void underlinesWholeLineWhenFromIsNegative() {
         MatcherAssert.assertThat(
-            "a negative from must underline every character of the origin",
+            "a negative starting position leaves part of the line without an underline",
             new MsgUnderlined("hello", -1, 3).formatted(),
             Matchers.equalTo(String.format("hello%n^^^^^"))
         );
@@ -27,7 +27,7 @@ final class MsgUnderlinedTest {
     @Test
     void clampsCaretRunToLineLengthRemainingAfterFrom() {
         MatcherAssert.assertThat(
-            "a length reaching past the line end must be clamped to what remains from position",
+            "the underline extends past the end of the line",
             new MsgUnderlined("0123456789", 8, 5).formatted(),
             Matchers.equalTo(String.format("0123456789%n        ^^"))
         );
@@ -36,7 +36,7 @@ final class MsgUnderlinedTest {
     @Test
     void leavesUnderlineEmptyWhenFromReachesLineEnd() {
         MatcherAssert.assertThat(
-            "a from at the line length must draw no caret since no position is left to underline",
+            "a starting position at the end of the line produces a caret",
             new MsgUnderlined("abc", 3, 2).formatted(),
             Matchers.equalTo(String.format("abc%n"))
         );

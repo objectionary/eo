@@ -29,7 +29,8 @@ import java.util.List;
  * <li>Params inside the brackets become void children of the
  * formation, emitted before the φ slot.</li>
  * <li>The right-hand suffix names the formation (or auto-names with
- * {@code >>}).</li>
+ * {@code >>}). Without one the formation is anonymous, and then the
+ * parent {@code ^} may not be among its params (R-3.4.14).</li>
  * </ul>
  *
  * <p>Outer kind: {@link Kind#ONLY_PHI}. Openness depends on
@@ -38,12 +39,15 @@ import java.util.List;
  * vertical application arguments (§4.5) — {@code foo > [x] > bar} with
  * a body block is {@code [x] > bar} whose φ is {@code foo} applied to
  * that block. With horizontal args the φ is already a full application
- * and the line is {@link Openness#HCOMPLETED} — no body is accepted.
+ * and the line is {@link Openness#HCOMPLETED} — no body is accepted but
+ * a {@code <T} alternative of the φ (§3.17), which is why the φ
+ * {@code <o>} stays open until the level closes, whatever its openness.
  * A parenthesised φ counts as a full application too, so that a pair of
  * parentheses cannot turn a closed φ into an open one: {@code (foo x) >
  * [y] > bar} accepts no body, exactly as {@code foo x > [y] > bar} does
  * not. A chain after the group reopens it, since the φ is then the last
- * link and not the group.
+ * link and not the group. The identity object {@code I} is closed the same
+ * way, since it takes no arguments (R-3.16.1).
  * An only-phi argument may not carry a name suffix (the
  * formation binds only φ); the {@link Stack} flags such arguments and
  * the close-time check in {@link Eo} rejects a name on them.</p>
@@ -53,7 +57,7 @@ import java.util.List;
  * {@link Openness#OPEN} and flags the level {@link Level#star()}, so its
  * deeper-indent lines are absorbed into a {@code Φ.tuple} as §3.9 does
  * for a bare {@link LnCompactTuple} rather than
- * {@link Lhs#bare(Tokens, Value, boolean)} reading the {@code *} as a
+ * {@link Lhs#bare()} reading the {@code *} as a
  * completed empty-tuple argument.</p>
  *
  * <p>This iteration accepts identifier and root LHS heads with
@@ -161,8 +165,8 @@ final class LnOnlyPhi implements Line {
             this.span.line(), this.span.indent()
         );
         new Marked(emit, suffix).apply();
-        this.emitVoids(emit, params, origin);
-        this.emitPhi(emit, tokens, stack.top().openness() == Openness.OPEN);
+        this.emitVoids(emit, suffix, params, origin);
+        this.emitPhi(emit, tokens);
     }
 
     private Tokens slot(
@@ -170,27 +174,16 @@ final class LnOnlyPhi implements Line {
     ) {
         final Lhs lhs = new Lhs(inner);
         final int stars = lhs.stars();
-        final Tokens tokens = lhs.tokens(stars);
-        final boolean open;
-        final boolean reversed;
-        if (stars >= 0) {
-            open = true;
-            reversed = false;
-        } else {
-            final Value head = tokens.readValue();
-            reversed = tokens.reversedAhead(head);
-            open = lhs.bare(tokens, head, reversed);
+        final Level level = this.transition(stack, suffix, stars >= 0 || lhs.bare(), emit);
+        if (stars >= 0 || !lhs.reversed()) {
+            level.consumeTarget();
         }
-        final Level level = this.transition(stack, suffix, open, emit);
-        if (!reversed) {
-            level.consumeReceiver();
-        }
-        tokens.seek(0);
         if (stars >= 0) {
+            lhs.callee().check();
             level.compact(stars);
             level.markStar();
         }
-        return tokens;
+        return lhs.tokens(stars);
     }
 
     private static int shorthandArrow(final String body) {
@@ -201,9 +194,14 @@ final class LnOnlyPhi implements Line {
         return idx;
     }
 
-    private void emitVoids(final Emit emit, final List<String> params, final int origin) {
+    private void emitVoids(
+        final Emit emit, final Suffix suffix, final List<String> params, final int origin
+    ) {
         int column = this.span.indent() + origin;
         for (final String param : params) {
+            if (!suffix.present()) {
+                emit.orphan(param, this.span.line(), column);
+            }
             emit.voidParam(
                 new VoidName(param).asString(), new VoidHandle(param).asString(),
                 this.span.line(), column
@@ -212,16 +210,13 @@ final class LnOnlyPhi implements Line {
         }
     }
 
-    private void emitPhi(final Emit emit, final Tokens tokens, final boolean open) {
+    private void emitPhi(final Emit emit, final Tokens tokens) {
         Emissions.expression(emit, "φ", tokens, this.span.line());
         if (!tokens.atEnd()) {
             throw new ParseError(
                 this.span.line(), this.span.indent() + tokens.cursor(),
                 "unexpected content in the body of an only-phi formation"
             );
-        }
-        if (!open) {
-            emit.close();
         }
     }
 

@@ -190,4 +190,31 @@ final class TableTest {
             Matchers.equalTo(0)
         );
     }
+
+    @Test
+    void readsTheLeastObjectOfAVoid() {
+        MatcherAssert.assertThat(
+            "the least object a row names must be read, but it wasnt",
+            new Table(
+                new Xnav(
+                    "<answers><o loc='Φ.kiln.v' copies='7'>",
+                    "<set copies='4'><is loc='Φ.number'/></set>",
+                    "<set copies='3'><is loc='Φ.kiln.ash'/></set>",
+                    "<least loc='Φ.number'/></o></answers>"
+                )
+            ).least("Φ.kiln.v"),
+            Matchers.equalTo("Φ.number")
+        );
+    }
+
+    @Test
+    void readsNoLeastObjectOfARowThatNamesNone() {
+        MatcherAssert.assertThat(
+            "a row that names no least object must have none, but it had one",
+            new Table(
+                new Xnav("<answers><o loc='Φ.kiln.s' copies='2'><data/></o></answers>")
+            ).least("Φ.kiln.s"),
+            Matchers.emptyString()
+        );
+    }
 }

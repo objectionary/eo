@@ -8,7 +8,8 @@
 # fork is what the run sees when a branch is taken. The fork holds its
 # condition and its two sides under the names phino gives the copies it
 # fabricates when a join fails, so that one entry of the table answers a
-# planted fork and a fabricated one alike.
+# planted fork and a fabricated one alike. It has the void `site🌵` too,
+# which every `if` binds to the bytes of its place.
 # `app` hands `both` a `true`, so the engine says that `a` holds a bool.
 eo:
   both.eo: |
@@ -24,6 +25,8 @@ xmir:
     /o[@name='v🌵left' and @base='∅']"
   - "//o[@as='v🌵a' and @base='Φ.bool']/o[@as='v🌵fork']\
     /o[@name='v🌵right' and @base='∅']"
+  - "//o[@as='v🌵a' and @base='Φ.bool']/o[@as='v🌵fork']\
+    /o[@name='site🌵' and @base='∅']"
   - "//o[@as='v🌵a' and @base='Φ.bool']/o[@as='v🌵fork']/o[@name='on🌵']\
     /o[@name='λ' and text()='𝜎1']"
   - "//o[@as='v🌵a' and @base='Φ.bool']/o[@as='v🌵fork']\

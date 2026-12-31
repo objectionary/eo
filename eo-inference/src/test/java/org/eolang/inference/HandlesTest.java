@@ -24,7 +24,7 @@ final class HandlesTest {
     void spellsAMadeSegmentByTheNameItsAuthorGaveIt() throws ParserConfigurationException {
         MatcherAssert.assertThat(
             "a segment the parser made must be spelled by the name the author gave, but it wasnt",
-            HandlesTest.spelled(Map.of("Φ.oven.a🌵7-3", "hatch"), "Φ.oven.a🌵7-3.door"),
+            HandlesTest.spelled("said", Map.of("Φ.oven.a🌵7-3", "hatch"), "Φ.oven.a🌵7-3.door"),
             XhtmlMatchers.hasXPath(
                 "/page/said/name[@loc='Φ.oven.a🌵7-3.door']/handle[@hidden='a🌵7-3' and .='hatch']"
             )
@@ -36,7 +36,7 @@ final class HandlesTest {
         MatcherAssert.assertThat(
             "the words around a spelled name must stay as they were, but they didnt",
             HandlesTest.spelled(
-                Map.of("Φ.oven.a🌵7-3", "hatch"), "[^ ∅] → Φ.oven.a🌵7-3.door or Φ.bool"
+                "said", Map.of("Φ.oven.a🌵7-3", "hatch"), "[^ ∅] → Φ.oven.a🌵7-3.door or Φ.bool"
             ),
             XhtmlMatchers.hasXPath("/page/said[.='[^ ∅] → Φ.oven.hatch.door or Φ.bool']")
         );
@@ -46,17 +46,27 @@ final class HandlesTest {
     void leavesAVoidItsAuthorNamedAsTheLocatorSaysIt() throws ParserConfigurationException {
         MatcherAssert.assertThat(
             "a void the author named must keep its locator, since the parser made no name, but it didnt",
-            HandlesTest.spelled(Map.of("Φ.oven.ρ", "stove"), "Φ.oven.ρ.heat"),
+            HandlesTest.spelled("said", Map.of("Φ.oven.ρ", "stove"), "Φ.oven.ρ.heat"),
             XhtmlMatchers.hasXPath("/page/said[not(name) and .='Φ.oven.ρ.heat']")
         );
     }
 
-    private static Document spelled(final Map<String, String> names, final String words)
-        throws ParserConfigurationException {
+    @Test
+    void spellsTheLeastObjectByTheNameItsAuthorGaveIt() throws ParserConfigurationException {
+        MatcherAssert.assertThat(
+            "the least object must be spelled by the name the author gave, but it wasnt",
+            HandlesTest.spelled("least", Map.of("Φ.grill.a🌵4-6", "rack"), "Φ.grill.a🌵4-6"),
+            XhtmlMatchers.hasXPath("/page/least/name/handle[@hidden='a🌵4-6' and .='rack']")
+        );
+    }
+
+    private static Document spelled(
+        final String tag, final Map<String, String> names, final String words
+    ) throws ParserConfigurationException {
         final Document page = DocumentBuilderFactory.newInstance().newDocumentBuilder()
             .newDocument();
         final Element root = page.createElement("page");
-        final Element said = page.createElement("said");
+        final Element said = page.createElement(tag);
         said.appendChild(page.createTextNode(words));
         root.appendChild(said);
         page.appendChild(root);

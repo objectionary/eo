@@ -175,14 +175,14 @@
     <xs:attribute name="as" type="attribute-name"/>
     <xs:attribute name="local" type="attribute-name">
       <xs:annotation>
-        <xs:appinfo>The file-local handle of an anonymous "&gt;&gt; name" object or of a "^name" receiver</xs:appinfo>
+        <xs:appinfo>The file-local handle of an anonymous "&gt;&gt; name" object or of a "^name" parent</xs:appinfo>
         <xs:documentation>
           The readable file-local handle declared with the "&gt;&gt; name" suffix
           (R-3.10.12). The object's externally visible "name" is a synthetic
           cactus identifier, unreachable from outside the file; this attribute
           preserves the human-written handle so that references to it can be
           resolved within the file and the object can be printed back to EO
-          under its original name. A receiver void written as "^name"
+          under its original name. A parent void written as "^name"
           (R-3.4.13) carries it as well, while its "name" stays "ρ".
         </xs:documentation>
       </xs:annotation>
@@ -207,7 +207,7 @@
         <xs:appinfo>The marker of a fragile dispatch "?." (R-3.5.3a)</xs:appinfo>
         <xs:documentation>
           Set on the dispatch node that a "?." link parses into, in a method
-          chain as well as in a reversed dispatch, and says that the receiver
+          chain as well as in a reversed dispatch, and says that the target
           may be ⊥ and the dispatch is to answer ⊥ rather than terminate.
           A regular "." dispatch straight after such a link is reported by
           the "fragile-dispatch" check.
@@ -215,6 +215,35 @@
       </xs:annotation>
     </xs:attribute>
     <xs:attribute name="loc" type="locator"/>
+    <xs:attribute name="lowered" type="locator">
+      <xs:annotation>
+        <xs:appinfo>The original formation locator of a generated atom</xs:appinfo>
+        <xs:documentation>
+          Lowering puts this locator on a generated atom under an anonymous
+          argument, so the transpiler can refer to its Java class after
+          lifting the argument out of its original location.
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="numeric" type="empty">
+      <xs:annotation>
+        <xs:appinfo>A lowered atom that can compute data from a known number</xs:appinfo>
+        <xs:documentation>
+          Marks the generated atom whose data can be computed from the numeric
+          parent alone, without constructing its EO object graph.
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="choice" type="empty">
+      <xs:annotation>
+        <xs:appinfo>A lowered atom that only chooses one of two objects</xs:appinfo>
+        <xs:documentation>
+          Marks the generated atom that computes no data for its result and
+          only makes a lazy object, which chooses one of two objects when it
+          is read for the first time. All readers may share that lazy object.
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attribute name="atom" type="signature">
       <xs:annotation>
         <xs:appinfo>The return-type signature of an atom</xs:appinfo>

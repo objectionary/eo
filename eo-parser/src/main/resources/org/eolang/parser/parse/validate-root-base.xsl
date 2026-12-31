@@ -10,7 +10,7 @@
 
   A file holds one object and that object is the program. There is no
   formation around it, so '$' points at nothing and '^' has no parent to
-  reach. Inner formations do provide a receiver, so their references remain
+  reach. Inner formations do provide a parent, so their references remain
   valid. The transpiler used to accept such a program and write Java that
   does not compile, like 'Phi r = ;' (#9345).
 

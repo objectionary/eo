@@ -8,7 +8,7 @@
 # an abstract formation (not just a based binding) is now an eligible
 # "eo:moniker-binding", and a single-segment dispatch may host onto a named
 # reference — the reversed dispatch keeps the reference's own "@name". So the
-# formation is inlined as the receiver of the reversed dispatch "q." (base
+# formation is inlined as the target of the reversed dispatch "q." (base
 # ".q", still named "φ"), keeping its "5" argument, and the standalone binding
 # with its forward "ξ.a🌵….q" reference disappears. Without the fix the binding
 # reached the printer standalone and its reference dangled on a synthetic
@@ -35,12 +35,12 @@ asserts:
   # No forward "ξ.a🌵….q" reference survives: the dispatch was un-rolled.
   - /object[count(//o[starts-with(@base, 'ξ.a🌵')])=0]
   # The dispatch is now a reversed "q." (base '.q') that keeps its own "@name"
-  # ("φ", i.e. "> @"); its receiver is the inlined anonymous formation. The
+  # ("φ", i.e. "> @"); its target is the inlined anonymous formation. The
   # merge spends the formation's cactus name — nothing refers to it any more —
-  # so the receiver carries none, rather than the nameless ">>" a surviving
+  # so the target carries none, rather than the nameless ">>" a surviving
   # cactus name printed and "redundant-attachment" refused (#8655).
   - /object/o[@name='bar']/o[@name='φ' and @base='.q']/o[not(@name) and not(@base)]
-  # The reversed dispatch keeps its own "5" argument after the receiver.
+  # The reversed dispatch keeps its own "5" argument after the target.
   - /object/o[@name='bar']/o[@base='.q']/o[not(@name) and not(@base)]/following-sibling::o[@as='α0' and @base='Φ.number']
   # The formation's "$"-recursion stays a bare "ξ".
   - /object/o[@name='bar']/o[@base='.q']/o[not(@name) and not(@base)]/o[@name='φ' and @base='ξ']

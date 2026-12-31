@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The value of recovered says /A? and its alternative says /A, so the atom
+# gives back what goes into either of them, but a termination in the value is
+# caught there and never comes back. So safe, whose value is T and whose
+# alternative is an oak, is an oak and never T (#10281).
+sources:
+  recovered.eo: |
+    [] > recovered /A
+      ? > value /A?
+      ? > alternative /A
+  oak.eo: |
+    [] > oak
+  app.eo: |
+    [] > app
+      recovered T oak > safe
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+facts:
+  - /facts/objects/type[@id='Φ.recovered' and @fragile='v🌵value']
+answers:
+  - /answers/o[@loc='Φ.app.safe']//is[@loc='Φ.oak']
+  - /answers[not(o[@loc='Φ.app.safe']//terminator)]

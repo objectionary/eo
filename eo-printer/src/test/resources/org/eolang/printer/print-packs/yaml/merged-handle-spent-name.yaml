@@ -9,7 +9,8 @@
 # dropped the readable "@local". Carrying the cactus "@name" to the use site
 # printed the merged formation as a nameless "&gt;&gt;", which
 # "redundant-attachment" refuses, so no spelling of the handle was both
-# canonical and lint-clean (#8655). It is unnamed now.
+# canonical and lint-clean (#8655). It is unnamed now. Only a formation that
+# declares no "^" loses its name this way, see "merged-handle-with-parent".
 penalties:
   INDENT: 3
   BRACKET: 7
@@ -23,11 +24,11 @@ origin: |
   [] > bar
     Q.stdout > @
       as-bytes.
-        42.plus 1 > [^] >> shifted
+        42.plus x > [x] >> shifted
 
 printed: |
   +package foo
 
   stdout > [] > bar
     as-bytes.
-      42.plus 1 > [^]
+      42.plus x > [x]

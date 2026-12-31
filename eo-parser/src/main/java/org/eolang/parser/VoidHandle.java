@@ -9,7 +9,7 @@ import org.cactoos.Text;
 /**
  * The file-local handle a void parameter carries, if any.
  *
- * <p>The receiver of a formation is a void named {@code ρ}, written as
+ * <p>The parent of a formation is a void named {@code ρ}, written as
  * {@code ^} in the bracket head (R-3.4.11). Written as {@code ^name}
  * instead, it also gets a readable name (R-3.4.13): {@code name} becomes a
  * file-local handle (R-3.10.12) that the body may use wherever it would

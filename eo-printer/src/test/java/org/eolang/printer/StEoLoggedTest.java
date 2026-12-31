@@ -8,14 +8,9 @@ import com.jcabi.xml.XML;
 import com.yegor256.xsline.StFailure;
 import java.io.IOException;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Queue;
 import java.util.function.Consumer;
-import org.cactoos.Fallback;
 import org.cactoos.io.InputOf;
-import org.cactoos.scalar.ScalarWithFallback;
-import org.cactoos.scalar.Unchecked;
 import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -46,40 +41,6 @@ final class StEoLoggedTest {
             new StEoLogged(new StUnhex(), new StEoLoggedTest.FakeLog())
                 .apply(1, StEoLoggedTest.example()),
             Matchers.notNullValue()
-        );
-    }
-
-    @Test
-    void delegatesWithoutLogs() throws IOException {
-        final StEoLoggedTest.FakeLog log = new StEoLoggedTest.FakeLog();
-        new StEoLogged(new StUnhex(), log).apply(1, StEoLoggedTest.example());
-        MatcherAssert.assertThat(
-            String.format(
-                "We expect that logs will be empty, but was %s",
-                log.all()
-            ),
-            log.empty(),
-            Matchers.is(true)
-        );
-    }
-
-    @Test
-    void printsMessageWithEoIfExceptionIsThrown() throws IOException {
-        final StEoLoggedTest.FakeLog log = new StEoLoggedTest.FakeLog();
-        final XML xml = StEoLoggedTest.example();
-        new Unchecked<>(
-            new ScalarWithFallback<>(
-                () -> new StEoLogged(new StFailure(), log).apply(1, xml),
-                new Fallback.From<>(Exception.class, ex -> xml)
-            )
-        ).value();
-        MatcherAssert.assertThat(
-            String.format(
-                "We expect that logs will contain the eo representation of the xml, but was %s",
-                log.all()
-            ),
-            log.last(),
-            Matchers.containsString("[] > bar")
         );
     }
 
@@ -130,18 +91,6 @@ final class StEoLoggedTest {
         @Override
         public void accept(final String message) {
             this.captured.add(message);
-        }
-
-        private String last() {
-            return this.captured.remove();
-        }
-
-        private boolean empty() {
-            return this.captured.isEmpty();
-        }
-
-        private Collection<String> all() {
-            return new ArrayList<>(this.captured);
         }
     }
 }

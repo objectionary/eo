@@ -24,7 +24,7 @@
     buffer "Hello"
     "Hello"
 
-  eq. ++> can-decorate-a-string-after-building
+  eq?. ++> can-decorate-a-string-after-building
     length.
       with.
         buffer "Hi, "

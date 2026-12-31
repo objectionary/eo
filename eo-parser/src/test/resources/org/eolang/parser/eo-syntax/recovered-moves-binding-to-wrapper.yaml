@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - //o[@base='Φ.bar']/o[@as='v🌵a' and @base='Φ.recovered' and count(o)=2]
+  - //o[@base='Φ.recovered']/o[1][@base='Φ.baz' and @as='α0']
+input: |
+  [] > foo
+    bar > @
+      baz:a
+        1 <T

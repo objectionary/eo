@@ -2,9 +2,10 @@
 # reads one specifier of the format, starting at the `%` found by `walk`,
 # and tells `walk` how to go on: `next` is the position right after the
 # specifier, `counter` is the index of the next sequential argument, and
-# `piece` is the text the specifier turns into, which is the argument `arg`
-# converted and padded. `idx` is the index of the argument the specifier
-# picks, so that `walk` can find `arg` before handing it over. Its receiver
+# `piece` is the text the specifier turns into, which is `arg`, the bytes of
+# the argument, converted and padded. `idx` is the index of the argument the
+# specifier picks, so that `walk` can find it before handing its bytes over.
+# Its parent
 # is the `printf` it works for, so it reads the bytes of the format and the
 # count of arguments through it.
 #
@@ -38,7 +39,7 @@
 # The `%d` and `%f` conversions refuse an argument whose bytes are not eight
 # wide, naming the argument and the conversion the way `%b` does. Without that
 # guard the bytes were read as a number anyway and whatever met them answered
-# for itself: `%d` came back naming the receiver of the comparison it fell
+# for itself: `%d` came back naming the parent of the comparison it fell
 # into (#9036), and `%f` called a text a non-finite number, naming what the
 # reading made of the argument instead of the argument (#9037). Eight bytes
 # is as far as the check reaches, since the bytes of a number are the bytes
@@ -115,7 +116,7 @@
           to
           plus.
             acc.times 10
-            minus.
+            minus?.
               code from
               48
       | (index.plus 1) (number dollar) 0
@@ -165,7 +166,7 @@
               " "
               I
           zero.as-bool.if
-            as-bytes. >> filled!
+            as-bytes?. >> filled!
               padded-zeros.
                 string
                   if. >> value!
@@ -232,7 +233,7 @@
                                                       index.plus 1
                                           1
                                       number dot
-                              as-bytes. > [^format text] >> capped
+                              as-bytes?. > [^format text] >> capped
                                 precise.as-bool.if
                                   (string text).truncated (number precision) I
                                   text
@@ -240,13 +241,13 @@
                                 seq *
                                   length.
                                     string
-                                      arg.as-bytes >> datum!
+                                      arg?.as-bytes >> datum!
                                   capped (string datum)
                               if.
                                 64-.eq conv
                                 if.
                                   datum.size.eq 8
-                                  as-decimal.
+                                  as-decimal?.
                                     if.
                                       or.
                                         gte.
@@ -280,6 +281,7 @@
                                               0
                                             0
                                         6
+                                      T
                                     T
                                       "The argument %x is not a number, the %%f conversion takes an eight-byte number".printf
                                         * datum
@@ -388,7 +390,7 @@
         "second"
         3
 
-  eq. ++> can-format-a-piece
+  eq?. ++> can-format-a-piece
     piece.
       spec.
         "%s".printf
@@ -446,7 +448,7 @@
   eq. ++> can-print-an-i64-as-a-number
     "42"
     "%d".printf
-      * 42.as-i64.as-number
+      * 42.as-i64?.as-number
 
   eq. ++> can-print-an-i64-as-a-string
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000*"
@@ -489,47 +491,41 @@
     "%f".printf
       * 0.9999999
 
-  eq. ++> can-stop-formatting-a-huge-number-as-a-fixed-point
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-huge-number-as-a-fixed-point
+    "stopped".eq > @
       "%f".printf
         * 1.0e30
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-formatting-a-non-finite-number-as-a-fixed-point
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-non-finite-number-as-a-fixed-point
+    "stopped".eq > @
       "value=%f".printf
         * nan
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-formatting-a-number-as-a-boolean
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-number-as-a-boolean
+    "stopped".eq > @
       "%b".printf
         * 0
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-formatting-a-string-as-a-boolean
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-string-as-a-boolean
+    "stopped".eq > @
       "%b".printf
         * "x"
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-formatting-a-text-as-a-fixed-point
-    "stopped"
-    recovered
+  ++> can-stop-formatting-a-text-as-a-fixed-point
+    "stopped".eq > @
       "%f".printf
         * "x"
-      "stopped"
+        "stopped" <T
 
-  eq. ++> can-stop-on-an-unsupported-format
-    "stopped"
-    recovered
+  ++> can-stop-on-an-unsupported-format
+    "stopped".eq > @
       "%o".printf
         * 8
-      "stopped"
+        "stopped" <T
 
   eq. ++> can-truncate-a-negative-float-toward-zero
     "-7"

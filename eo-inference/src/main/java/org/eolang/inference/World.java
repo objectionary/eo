@@ -145,6 +145,16 @@ final class World {
     }
 
     /**
+     * The arguments of the call at a place, in order.
+     *
+     * @param place The place
+     * @return The arguments, none when it is not a call
+     */
+    List<Argument> arguments(final String place) {
+        return this.program.args(place);
+    }
+
+    /**
      * Whether a name is a place the facts answer: a read, a chain or a call.
      *
      * @param name The name
@@ -244,6 +254,20 @@ final class World {
      */
     boolean atom(final String form) {
         return this.roles.atom(form);
+    }
+
+    /**
+     * Whether a formation is an atom that may ask anything of the object in
+     * its void of this name, since inference cannot see into Java, unless
+     * the void carries a bare type variable, which says the atom hands the
+     * object back as it is (#10243).
+     *
+     * @param form The formation
+     * @param name The void
+     * @return TRUE if it is
+     */
+    boolean opaque(final String form, final String name) {
+        return this.roles.opaque(form, name);
     }
 
     /**

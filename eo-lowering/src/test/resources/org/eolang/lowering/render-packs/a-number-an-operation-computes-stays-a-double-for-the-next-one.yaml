@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# plus computes a double, dataized hands it on as it is, and times reads
+# two doubles, so the atom can keep the intermediates in local doubles
+# and reuse the value the multiplication reads twice.
+locator: Φ.sum
+number: 5
+eo:
+  sum.eo: |
+    [x] > sum
+      (x.plus 1).times (x.plus 1) > @
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+  app.eo: |
+    [] > app
+      sum 5 > used
+voids:
+  - "𝜎1\t5\tv🌵x\tnumber"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e5">
+      <evaluate λ="L_number_plus" by="morph" at="Φ.a🌵1">
+        <dataize at="ξ.ρ">
+          <manufactured meta="𝛿·1·1">𝜎1</manufactured>
+        </dataize>
+        <dataize at="ξ.v🌵b">
+          <dataized meta="𝛿·1·2" number="1.0">3F-F0-00-00-00-00-00-00</dataized>
+        </dataize>
+        <minted symbol="𝜎2">𝜎1 3F-F0-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_dataized" by="morph" at="Φ.a🌵2">
+        <minted symbol="𝜎3">𝜎2</minted>
+      </evaluate>
+      <evaluate λ="L_number_times" by="morph" at="Φ.a🌵3">
+        <minted symbol="𝜎4">𝜎3 𝜎3</minted>
+      </evaluate>
+      <manufactured meta="𝛿·4·1">𝜎4</manufactured>
+    </dataize>
+    <msec>188</msec>
+    <firings>3</firings>
+    <fps>21</fps>
+  </protocol>
+file: org/eolang/EOsum$EOφ.java
+fragment: |2
+          final double 𝜎2 = new BytesOf(this.𝜎1()).asNumber() + 1.0d;
+          return new Data.ToPhi(𝜎2 * 𝜎2);

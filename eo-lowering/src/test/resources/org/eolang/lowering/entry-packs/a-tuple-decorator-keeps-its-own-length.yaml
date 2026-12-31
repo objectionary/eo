@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# The synthetic tables let a string decorate a tuple. The least object
+# cannot establish which length the receiver supplies.
+eo:
+  first.eo: |
+    [t] > first
+      t.length > @
+  string.eo: |
+    [@] > string
+  tuple.eo: |
+    [prior last count] > tuple
+      last > head
+      count > length
+      prior > tail
+  app.eo: |
+    [] > app
+      first (tuple (tuple 0 0 0) 2 1) > one
+      first (string (tuple (tuple 0 0 0) 3 1)) > two
+      first (string (tuple (tuple 0 0 0) 4 1)) > three
+facts: |
+  <?xml version="1.0" encoding="UTF-8"?>
+  <facts>
+    <objects>
+      <type bare="true" complete="false" id="Φ.first">
+        <attr name="v🌵t" type="Φ.first.v🌵t" void="true"/>
+        <attr name="φ" type="Φ.first.φ"/>
+      </type>
+      <type bare="true" complete="false" id="Φ.string">
+        <attr name="φ" type="Φ.string.φ" void="true"/>
+      </type>
+      <type bare="false" complete="true" id="Φ.tuple">
+        <attr name="v🌵prior" type="Φ.tuple.v🌵prior" void="true"/>
+        <attr name="v🌵last" type="Φ.tuple.v🌵last" void="true"/>
+        <attr name="v🌵count" type="Φ.tuple.v🌵count" void="true"/>
+        <attr name="head" type="Φ.tuple.head"/>
+        <attr name="length" type="Φ.tuple.length"/>
+        <attr name="tail" type="Φ.tuple.tail"/>
+      </type>
+    </objects>
+  </facts>
+answers: |
+  <?xml version="1.0" encoding="UTF-8"?>
+  <answers>
+    <o loc="Φ.first.v🌵t" copies="3">
+      <set copies="2">
+        <is loc="Φ.string"/>
+      </set>
+      <set copies="1">
+        <is loc="Φ.tuple"/>
+      </set>
+      <least loc="Φ.tuple"/>
+    </o>
+    <o loc="Φ.first.φ" copies="3">
+      <is loc="Φ.number"/>
+    </o>
+    <o loc="Φ.string.φ" copies="2">
+      <is loc="Φ.tuple"/>
+      <least loc="Φ.tuple"/>
+    </o>
+    <o loc="Φ.tuple.v🌵count" copies="6">
+      <is loc="Φ.number"/>
+      <least loc="Φ.number"/>
+    </o>
+    <o loc="Φ.tuple.v🌵last" copies="6">
+      <is loc="Φ.number"/>
+      <least loc="Φ.number"/>
+    </o>
+    <o loc="Φ.tuple.v🌵prior" copies="6">
+      <set copies="3">
+        <is loc="Φ.number"/>
+      </set>
+      <set copies="3">
+        <is loc="Φ.tuple"/>
+      </set>
+    </o>
+  </answers>
+xmir:
+  - "/object/o[@name='l🌵'][not(.//o[@as='v🌵t' and @base='Φ.tuple'])]"

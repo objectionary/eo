@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.now
+number: 4
+eo:
+  now.eo: |
+    [] > now
+      packet posix.gettimeofday.seconds.as-bytes > @
+  packet.eo: |
+    [payload] > packet
+      payload > @
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.packet">
+        <attr name="v🌵payload" void="true" holds="Φ.bytes"/>
+      </type>
+    </objects>
+  </facts>
+answers: |
+  <answers>
+    <o loc="Φ.now.φ"><is loc="Φ.packet"/></o>
+  </answers>
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e4">
+      <evaluate λ="L_posix_gettimeofday" by="evaluate"
+        at="Φ.posix.gettimeofday">
+        <minted symbol="𝜎1"/>
+        <minted symbol="𝜎2"/>
+        <minted symbol="𝜎3"/>
+      </evaluate>
+      <boxed meta="𝑛·0·1">Φ.l🌵.e4.φ</boxed>
+      <morph at="𝑛·0·1">
+        <formed meta="𝑛·0·2" of="Φ.packet">
+          <symbol attr="v🌵payload">𝜎2</symbol>
+        </formed>
+        <morphed meta="𝑛·0·3">𝑛·0·2</morphed>
+      </morph>
+      <manufactured meta="𝛿·2·1">𝜎2</manufactured>
+    </dataize>
+    <msec>21</msec>
+    <firings>1</firings>
+    <fps>47</fps>
+  </protocol>

@@ -7,7 +7,7 @@
 # into a single "ξ.z.y.q". R-6.2.2 puts the chain's naming line on the
 # last link, so "?.q" carries "> w" while ".y" stays an intermediate hop
 # and "z" stays the intermediate name of the head R-6.2.3 allows. The
-# whole run then prints as one head line carrying its receiver, and the
+# whole run then prints as one head line carrying its target, and the
 # fragile marker of the run sits on the hop that dispatches fragilely,
 # so the line reads back as this very object.
 penalties:

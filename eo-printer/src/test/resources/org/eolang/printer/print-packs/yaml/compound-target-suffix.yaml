@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The origin dispatches off a compound target in suffix form, which would
+# open the line with a group. With the default LEADING factor of 4 (issue
+# #5880) that line-leading `(` is charged four times as much, so the target
+# is broken out onto its own indented lines instead of standing at the head of
+# the line.
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+origin: |
+  [input] > input-length
+    (input.read 4096).read.^ > chunk
+
+printed: |
+  [input] > input-length
+    ^. > chunk
+      read.
+        input.read 4096

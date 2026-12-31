@@ -17,9 +17,9 @@
       "Can't convert non 1 length bytes to i8, bytes are %x".printf
         * data
 
-  2A-.as-i8.as-bytes.eq 2A- ++> can-convert-bytes-to-i8-and-back
+  2A-.as-i8?.as-bytes?.eq 2A- ++> can-convert-bytes-to-i8-and-back
 
-  eq. ++> can-convert-bytes-to-i8-with-a-terminator-for-the-error
+  eq?. ++> can-convert-bytes-to-i8-with-a-terminator-for-the-error
     2A-.as-i8 T
     i8 2A-
 

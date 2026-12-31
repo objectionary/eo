@@ -44,7 +44,10 @@ number. The first, `facts.xml`, has four parts:
   whether a type is declared (`holds`, from `? > code /Q.number`) and
   whether an atom calls it back (`args`, from `? > scope /{Q.chunk}`). For an
   atom it says what it returns, a type tree as the parser writes it, such as
-  `Φ.posix.status-return(Φ.number,Φ.string)` or `Φ.bool`.
+  `Φ.posix.status-return(Φ.number,Φ.string)` or `Φ.bool`, and which of its
+  voids may hold a termination (`fragile`, from `? > value /A?`). The atom
+  catches a termination in such a void, so what it gives back from there is
+  never `T`, and `recovered` is `T` only when its `alternative` may be.
 - `reads`: every name read, and what it is read off.
 - `heads`: what each chain starts from: `Φ`, the formation around a bare
   `ξ`, a datum or a termination.
@@ -52,10 +55,9 @@ number. The first, `facts.xml`, has four parts:
 
 Every object is named by its locator, a path from `Φ` down: `φ` is the `@`,
 `ρ` is `^`, and `α0`, `α1` are the first and the second argument of a call.
-The `^` of a named formation is the formation around it, or `Φ` at the top.
-A formation with no name, written as an argument, takes as its `^` the object
-it goes into, an atom too, and one that goes into no object has a `^` nobody
-fills.
+The `^` of a formation is the formation around it, or `Φ` at the top, also
+when a call hands the formation to another object or to an atom. Only a
+formation with a name, `> name` or `>>`, may declare `^`.
 
 The second, `answers.xml`, is what the engine (`Walk`) works out from
 `facts.xml` alone. For every place it has the sets of objects the copies of
@@ -74,6 +76,46 @@ lands in:
 </o>
 ```
 
+The row of a void also says the least object, the one every object its sets
+name can be seen as: each of them walks the φ chain of its own through the
+rows of the φ attributes of the same table, itself being the first step of
+its own chain, and the nearest of these objects that every chain reaches is
+written as the least, here a number, since the number is what the callers
+pass and the `random` gives:
+
+```xml
+<o loc="Φ.directory.retried.v🌵fraction" copies="4">
+  <set copies="3">
+    <is loc="Φ.number"/>
+  </set>
+  <set copies="1">
+    <terminator/>
+    <is loc="Φ.number"/>
+    <is loc="Φ.number.random"/>
+  </set>
+  <least loc="Φ.number"/>
+</o>
+```
+
+When none of these objects is reached by every chain, the least is the
+nearest object that every chain reaches, though no copy binds it to the
+void. A number next to a string has bytes as the least, since both of them
+decorate bytes. Such an object comes second to one the sets name, even when
+it is nearer: every other object that all the chains reach is on the chain
+of the named one too, so the named one decorates them all. The least is
+absent when the chains share no object, as with a number next to an object
+that decorates nothing, and when two objects that no copy binds are equally
+near. It is absent as well when one of the named objects is a copy that
+leaves a void other than `φ` unbound, such as `42 > [x]`, a fallback a
+caller hands over with its `x` open, or `pair 3`, which binds the `a` of
+`[a b] > pair` and leaves its `b` open: such a copy is still a function of
+that void and cannot be seen as the object it decorates, even when every
+chain reaches it. A copy that binds every void, as `five 3` binds the `z`
+of `[z] > five`, is no function any more and can. It says what every bound
+object can be seen as, not that they all behave alike: an attribute that an
+object on the way down a chain overrides answers differently in the objects
+above it.
+
 A copy is named by its formation, but a copy of a decorator is named by what
 its `@` gives. Two rows are the exception and name the formation of each
 copy in them. One is the row of a `^`. The other is the row of the object a
@@ -85,9 +127,9 @@ what that `@` gives, as anywhere else. When the copies a row names reduce to
 something else, a `<reduced>` next to the names says what:
 
 ```xml
-<o loc="Φ.app.φ.α0.ρ" copies="1">
-  <is loc="Φ.foo"/>
-  <reduced copies="1">
+<o loc="Φ.app.a🌵3-4.ρ" copies="2">
+  <is loc="Φ.app"/>
+  <reduced copies="2">
     <is loc="Φ.number"/>
   </reduced>
 </o>
@@ -142,10 +184,14 @@ formation with a `study` ends with the line
 some of its copies are study copies. The marks of its attributes get no
 such line, and the bands and the tally ignore it. The goal logs how many objects
 fall in each band. An object that `answers.xml` says nothing of stops the
-report with an error that names its locator.
+report with an error that names its locator. Every page and the index end
+with a footer, such as
+`Drawn by eo-maven-plugin 0.71.0 at 2026-12-10T14:03:27Z`, that names the
+version of the plugin and the time of the run, in UTC, read once per run.
 
 `Report` draws the same bytes as the Python report it is ported from, with the
-same `page.xsl` and `index.xsl`. `ReportTest` compares the two
+same `page.xsl` and `index.xsl`, save the footer, which the Python report
+does not draw. `ReportTest` compares the two, leaving the footer out,
 on a whole run when given its files:
 
 ```bash

@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  plus.eo: |
+    [unused value] > plus
+      value.plus 17 > @
+facts: |
+  <facts>
+    <objects>
+      <type id="Φ.plus">
+        <attr name="v🌵unused" void="true"/>
+        <attr name="v🌵value" void="true" holds="Φ.number"/>
+      </type>
+    </objects>
+  </facts>
+voids:
+  - "𝜎1\t1\tv🌵unused\tunused"
+  - "𝜎2\t1\tv🌵value\tnumber"

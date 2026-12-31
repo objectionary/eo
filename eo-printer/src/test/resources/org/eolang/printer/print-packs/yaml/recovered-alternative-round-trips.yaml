@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# #10281: a <T alternative under a named expression prints back as it was
+# written, the name binding the whole recovered object.
+penalties:
+  INDENT: 2
+  BRACKET: 19
+  EXCESS: 3
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [] > main
+    x?.read > r
+      100
+      00-11-22 <T

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - /object[not(//o[@alternative])]
+  - //o[@name='φ' and @base='.plus']/o[1][@base='Φ.recovered' and count(o)=2]
+  - //o[@name='φ' and @base='.plus']/o[1]/o[1][contains(@base, 'checked-port')]
+  - //o[@name='φ' and @base='.plus']/o[1]/o[2][starts-with(@base, 'Φ.number')]
+input: |
+  [sock] > port
+    sock.checked-port
+      80 <T
+    .plus 1 > @

@@ -15,15 +15,16 @@ import java.util.List;
  * the shape has to settle before emitting it is a question about the text
  * alone: how many objects a compact-tuple {@code *N} marker asks for
  * (R-3.9.1), whether the head is a reversed dispatch, whether that
- * dispatch has a receiver at all, whether it is loaded with horizontal
+ * dispatch has a target at all, whether it is loaded with horizontal
  * arguments — the shape R-3.10.6 forbids as a φ — and whether the
- * expression is bare, a head with no chain and no horizontal arguments,
- * which is what leaves the φ {@link Openness#OPEN} for a deeper-indent
- * body to fill (§4.5).</p>
+ * expression is bare, with no horizontal arguments, which is what leaves
+ * the φ {@link Openness#OPEN} for a deeper-indent body to fill (§4.5). A
+ * paren group and the identity object {@code I} are bare only when a
+ * method is called on them.</p>
  *
  * <p>The head of the text ends at the first space that sits at paren depth
  * 0 and outside any string literal, which is what {@link #space()} finds,
- * the way {@code Eo.topLevelMarker} finds other top-level markers.</p>
+ * the way {@code Tokens.topLevelMarker} finds other top-level markers.</p>
  *
  * @since 0.75.0
  */
@@ -70,7 +71,7 @@ final class Lhs {
         return new Tokens(inner.body(), inner);
     }
 
-    boolean receiverless() {
+    boolean targetless() {
         return this.reversed() && this.rargs().isEmpty();
     }
 
@@ -78,7 +79,10 @@ final class Lhs {
         return this.reversed() && !this.rargs().isEmpty();
     }
 
-    boolean bare(final Tokens tokens, final Value head, final boolean reversed) {
+    boolean bare() {
+        final Tokens tokens = new Tokens(this.span.body(), this.span);
+        final Value head = tokens.readValue();
+        final boolean reversed = tokens.reversedAhead(head);
         final boolean chained;
         if (reversed) {
             tokens.consumeDispatch();
@@ -93,10 +97,15 @@ final class Lhs {
                 "only-phi formation body cannot be a reversed dispatch with horizontal arguments"
             );
         }
-        return empty && (chained || !head.group());
+        return empty && (chained || !head.group() && !head.identity());
     }
 
-    private boolean reversed() {
+    Callee callee() {
+        final Tokens tokens = new Tokens(this.span.body(), this.span);
+        return new Callee(tokens.readValue(), tokens.readChain(), this.span.line());
+    }
+
+    boolean reversed() {
         final Tokens tokens = new Tokens(this.span.body(), this.span);
         return tokens.reversedAhead(tokens.readValue());
     }

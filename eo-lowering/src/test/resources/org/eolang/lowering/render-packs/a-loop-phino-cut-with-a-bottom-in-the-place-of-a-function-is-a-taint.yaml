@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# phino cut a loop of "each" and wrote "⊥" where the call has the function
+# "twice", because it asked that function for its "φ" before anybody filled
+# "a". The protocol does not tell such a "⊥" from a terminator, and an atom
+# with a terminator there would fail where the object does not, so the entry
+# stays in EO.
+locator: Φ.app
+number: 7
+eo:
+  app.eo: |
+    [] > app
+      each twice > @
+      [func] > each
+        each func > @
+      [a] > twice
+        a > @
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <morph at="𝑛·0·4.v🌵func">
+        <morphed meta="𝑛·0·5">Φ.app.twice</morphed>
+      </morph>
+      <morph at="𝑛·0·4.v🌵func.φ">
+        <morphed meta="𝑛·0·6">⊥</morphed>
+      </morph>
+      <looped symbol="𝜎54" by="dataize" at="𝑛·0·3" of="𝑛·0·2" object="Φ.app.each"><with><bottom attr="v🌵func"/></with></looped>
+      <manufactured meta="𝛿·0·1">𝜎54</manufactured>
+    </dataize>
+    <msec>100</msec>
+    <firings>3</firings>
+    <fps>30</fps>
+  </protocol>

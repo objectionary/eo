@@ -9,131 +9,133 @@
 +version 0.0.0
 
 [bts] > u32
-  if. > @
-    as-bytes.size.eq 4
+  if?. > @
+    as-bytes?.size?.eq 4
     as-bytes
     T
       "A u32 needs exactly 4 bytes, got %d".printf
-        * as-bytes.size
+        * as-bytes?.size
   bts > as-bytes
   i64 > [^num] > as-i64
     00-00-00-00.concat num.as-bytes
   as-i64.as-number > as-number
   [^num b cant-divide] > div
-    if. > @
-      eq.
-        b.as-u32 >> other
+    if?. > @
+      eq?.
+        b?.as-u32 >> other
         00-00-00-00
       cant-divide
         "Can't divide %d by u32 zero".printf
           * num.as-number
       u32
-        slice.
-          as-bytes.
-            num.as-i64.div other.as-i64
+        slice?.
+          as-bytes?.
+            num.as-i64.div other?.as-i64
           4
           4
-  num.as-i64.gt b.as-u32.as-i64 > [^num b] > gt
-  num.as-i64.gte b.as-u32.as-i64 > [^num b] > gte
-  num.as-i64.lt b.as-u32.as-i64 > [^num b] > lt
-  num.as-i64.lte b.as-u32.as-i64 > [^num b] > lte
+  num.as-i64.gt b?.as-u32?.as-i64 > [^num b] > gt
+  num.as-i64.gte b?.as-u32?.as-i64 > [^num b] > gte
+  num.as-i64.lt b?.as-u32?.as-i64 > [^num b] > lt
+  num.as-i64.lte b?.as-u32?.as-i64 > [^num b] > lte
   u32 > [^num b] > minus
     slice.
       as-bytes.
-        num.as-i64.minus b.as-u32.as-i64
+        num.as-i64.minus b?.as-u32?.as-i64
       4
       4
   u32 > [^num b] > plus
     slice.
       as-bytes.
-        num.as-i64.plus b.as-u32.as-i64
+        num.as-i64.plus b?.as-u32?.as-i64
       4
       4
   u32 > [^num b] > times
-    slice.
-      as-bytes.
-        num.as-i64.times b.as-u32.as-i64
+    slice?.
+      as-bytes?.
+        num.as-i64.times b?.as-u32?.as-i64
       4
       4
 
-  eq. ++> can-add-one-to-one
-    00-00-00-01.as-u32.plus 00-00-00-01.as-u32
+  eq?. ++> can-add-one-to-one
+    00-00-00-01.as-u32?.plus 00-00-00-01.as-u32
     00-00-00-02.as-u32
 
-  eq. ++> can-add-with-overflow
-    FF-FF-FF-FF.as-u32.plus 00-00-00-01.as-u32
+  eq?. ++> can-add-with-overflow
+    FF-FF-FF-FF.as-u32?.plus 00-00-00-01.as-u32
     00-00-00-00.as-u32
 
-  gte. ++> can-be-greater-than-or-equal-to-an-equal-u32
+  gte?. ++> can-be-greater-than-or-equal-to-an-equal-u32
     00-00-00-32.as-u32
     00-00-00-32.as-u32
 
-  00-00-00-0A.as-u32.lt 00-00-00-32.as-u32 ++> can-be-less-than-a-larger-u32
+  00-00-00-0A.as-u32?.lt 00-00-00-32.as-u32 ++> can-be-less-than-a-larger-u32
 
-  lte. ++> can-be-less-than-or-equal-to-an-equal-u32
+  lte?. ++> can-be-less-than-or-equal-to-an-equal-u32
     00-00-00-32.as-u32
     00-00-00-32.as-u32
 
-  lt. ++> can-be-less-than-the-maximum-when-zero
+  lt?. ++> can-be-less-than-the-maximum-when-zero
     00-00-00-00.as-u32
     FF-FF-FF-FF.as-u32
 
-  FF-FF-FF-FF.as-u32.as-number.eq 4294967295 ++> can-convert-to-an-unsigned-number
+  eq?. ++> can-convert-to-an-unsigned-number
+    FF-FF-FF-FF.as-u32?.as-number
+    4294967295
 
-  eq. ++> can-divide-by-one
-    FF-FF-FF-FF.as-u32.div 00-00-00-01.as-u32
+  eq?. ++> can-divide-by-one
+    FF-FF-FF-FF.as-u32?.div 00-00-00-01.as-u32
     FF-FF-FF-FF.as-u32
 
-  eq. ++> can-divide-without-a-sign
-    FF-FF-FF-FF.as-u32.div 00-00-00-02.as-u32
+  eq?. ++> can-divide-without-a-sign
+    FF-FF-FF-FF.as-u32?.div 00-00-00-02.as-u32
     7F-FF-FF-FF.as-u32
 
-  00-00-00-2A.as-u32.eq 00-00-00-2A.as-u32 ++> can-equal-the-same-u32
+  00-00-00-2A.as-u32?.eq 00-00-00-2A.as-u32 ++> can-equal-the-same-u32
 
-  00-00-00-2A.as-u32.as-bytes.eq 00-00-00-2A ++> can-expose-valid-bytes
+  00-00-00-2A.as-u32?.as-bytes?.eq 00-00-00-2A ++> can-expose-valid-bytes
 
-  eq. ++> can-multiply
-    00-00-00-06.as-u32.times 00-00-00-07.as-u32
+  eq?. ++> can-multiply
+    00-00-00-06.as-u32?.times 00-00-00-07.as-u32
     00-00-00-2A.as-u32
 
   eq. ++> can-recover-from-division-by-zero
     u32 00-00-00-2A
-    00-00-00-02.as-u32.div
+    00-00-00-02.as-u32?.div
       00-00-00-00.as-u32
       u32 00-00-00-2A > [x]
 
-  eq. ++> can-subtract
-    00-00-00-05.as-u32.minus 00-00-00-03.as-u32
+  eq?. ++> can-subtract
+    00-00-00-05.as-u32?.minus 00-00-00-03.as-u32
     00-00-00-02.as-u32
 
-  eq. ++> can-subtract-with-underflow
-    00-00-00-00.as-u32.minus 00-00-00-01.as-u32
+  eq?. ++> can-subtract-with-underflow
+    00-00-00-00.as-u32?.minus 00-00-00-01.as-u32
     FF-FF-FF-FF.as-u32
 
-  not. ++> can-tell-it-does-not-equal-a-different-u32
-    00-00-00-2A.as-u32.eq 00-00-00-2B.as-u32
+  not?. ++> can-tell-it-does-not-equal-a-different-u32
+    00-00-00-2A.as-u32?.eq 00-00-00-2B.as-u32
 
-  not. ++> can-tell-it-is-not-greater-than-or-equal-to-a-larger-u32
-    00-00-00-00.as-u32.gte 00-00-00-0A.as-u32
+  not?. ++> can-tell-it-is-not-greater-than-or-equal-to-a-larger-u32
+    00-00-00-00.as-u32?.gte 00-00-00-0A.as-u32
 
-  not. ++> can-tell-it-is-not-less-than-an-equal-u32
-    00-00-00-0A.as-u32.lt 00-00-00-0A.as-u32
+  not?. ++> can-tell-it-is-not-less-than-an-equal-u32
+    00-00-00-0A.as-u32?.lt 00-00-00-0A.as-u32
 
-  not. ++> can-tell-it-is-not-less-than-one-with-a-high-bit
-    FF-FF-FF-FF.as-u32.lt 00-00-00-01.as-u32
+  not?. ++> can-tell-it-is-not-less-than-one-with-a-high-bit
+    FF-FF-FF-FF.as-u32?.lt 00-00-00-01.as-u32
 
-  gt. ++> can-treat-a-high-bit-as-magnitude-when-greater
+  gt?. ++> can-treat-a-high-bit-as-magnitude-when-greater
     FF-FF-FF-FF.as-u32
     00-00-00-01.as-u32
 
-  eq. ++> can-widen-to-i64-with-a-zero-prefix
-    FF-FF-FF-FF.as-u32.as-i64.as-bytes
+  eq?. ++> can-widen-to-i64-with-a-zero-prefix
+    FF-FF-FF-FF.as-u32?.as-i64?.as-bytes
     00-00-00-00-FF-FF-FF-FF
 
-  eq. ++> can-wrap-a-product-modulo-two-to-the-thirty-second
-    00-01-00-00.as-u32.times 00-01-00-00.as-u32
+  eq?. ++> can-wrap-a-product-modulo-two-to-the-thirty-second
+    00-01-00-00.as-u32?.times 00-01-00-00.as-u32
     00-00-00-00.as-u32
 
   u32 01-02-03 --> stops-on-bytes-of-the-wrong-width
 
-  00-00-00-02.as-u32.div 00-00-00-00.as-u32 --> stops-on-division-by-zero
+  00-00-00-02.as-u32?.div 00-00-00-00.as-u32 --> stops-on-division-by-zero

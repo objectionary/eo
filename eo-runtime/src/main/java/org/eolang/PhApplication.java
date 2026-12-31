@@ -40,9 +40,9 @@ public final class PhApplication extends PhOnce {
     private static final Pattern DASHES = Pattern.compile("-");
 
     /**
-     * Known bytes, absent in regular applications.
+     * Independent data, absent in regular applications.
      */
-    private final Snapshot data;
+    private final Optional<Data> data;
 
     /**
      * Ctor.
@@ -60,7 +60,7 @@ public final class PhApplication extends PhOnce {
                 return copy;
             },
             Optional.of(() -> PhApplication.applied(phi, binds)),
-            null
+            Optional.empty()
         );
     }
 
@@ -96,7 +96,17 @@ public final class PhApplication extends PhOnce {
      * @param data The known bytes
      */
     public PhApplication(final Phi phi, final byte[] data) {
-        this(() -> phi, Optional.empty(), new Snapshot(Objects.requireNonNull(data)));
+        this(() -> phi, new Snapshot(Objects.requireNonNull(data))::bytes);
+    }
+
+    /**
+     * Ctor with independently computed data.
+     *
+     * @param phi Supplier of the ordinary object graph
+     * @param data Equivalent data, returning fresh bytes on each read
+     */
+    public PhApplication(final Supplier<Phi> phi, final Data data) {
+        this(phi, Optional.empty(), Optional.of(data));
     }
 
     /**
@@ -104,11 +114,11 @@ public final class PhApplication extends PhOnce {
      *
      * @param sup Supplier of the wrapped object
      * @param phrase Supplier of the φ-term
-     * @param data Known bytes, or {@code null}
+     * @param data Independent data, if known
      */
     private PhApplication(
         final Supplier<Phi> sup, final Optional<Supplier<String>> phrase,
-        final Snapshot data
+        final Optional<Data> data
     ) {
         super(sup, phrase);
         this.data = data;
@@ -122,7 +132,7 @@ public final class PhApplication extends PhOnce {
     @Override
     public byte[] dataized() {
         final byte[] result;
-        if (this.data == null) {
+        if (this.data.isEmpty()) {
             result = super.dataized();
         } else {
             if (Thread.currentThread().isInterrupted()) {
@@ -130,7 +140,7 @@ public final class PhApplication extends PhOnce {
                     "Can't dataize an application, because the thread was interrupted"
                 );
             }
-            result = this.data.bytes();
+            result = this.data.get().delta();
         }
         return result;
     }

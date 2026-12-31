@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Five formations nested inside each other may all carry the same name, and a
+# dispatch chain through all of them must still parse. The shadowed-attribute
+# lint forbids such code in eo-runtime, so the check lives here.
+asserts:
+  - /object[not(errors)]
+  - /object[count(//o[@name='long-object-name'])=5]
+input: |
+  [] > main
+    eq. > @
+      long-object-name.long-object-name.long-object-name.long-object-name.long-object-name
+        42
+      42
+    [] > long-object-name
+      [] > long-object-name
+        [] > long-object-name
+          [] > long-object-name
+            I > long-object-name

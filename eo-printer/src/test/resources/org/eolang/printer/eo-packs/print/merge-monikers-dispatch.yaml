@@ -6,7 +6,7 @@
 # `gte. auto 0` parse to the same graph, so a file-local `>>` handle that is
 # used only through a single-segment method dispatch (`auto.gte`, never a bare
 # `auto`) can still become a moniker (#5782). The binding is inlined as the
-# receiver of a reversed dispatch `gte.` rather than as a plain bare
+# target of a reversed dispatch `gte.` rather than as a plain bare
 # reference, keeping the dispatch's own argument. Only one trailing segment is
 # hostable this way; a multi-segment chain stays expanded. Here the obfuscated
 # `number num.as-bytes >> auto` handle is merged onto its lone `auto.gte 0`
@@ -33,11 +33,11 @@ asserts:
   - /object/o[@name='abs' and not(o[starts-with(@name, 'a🌵')])]
   # No forward `ξ.a🌵….gte` reference survives: the dispatch was un-rolled.
   - /object[count(//o[starts-with(@base, 'ξ.a🌵')])=0]
-  # The dispatch is now a reversed `gte.` (base '.gte') whose receiver is the
+  # The dispatch is now a reversed `gte.` (base '.gte') whose target is the
   # inlined block, carrying the binding's base and child and its `@local`
   # handle so the readable name still prints.
   - /object/o[@name='abs']/o[@name='φ' and @base='.if']/o[@base='.gte']/o[starts-with(@name, 'a🌵') and @local='auto' and @base='Φ.number']/o[@base='ξ.num.as-bytes']
-  # The reversed dispatch keeps its own positional argument after the receiver.
+  # The reversed dispatch keeps its own positional argument after the target.
   - /object/o[@name='abs']/o[@name='φ']/o[@base='.gte']/o[starts-with(@name, 'a🌵')]/following-sibling::o[@as='α0']
 input: |
   +package number

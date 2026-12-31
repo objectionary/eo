@@ -9,6 +9,7 @@ import com.yegor256.MktmpResolver;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Pattern;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -43,6 +44,37 @@ final class MjRenderTest {
                 maven.targetPath().getParent().resolve("site/inference/foo/x/main.eo.html")
             ),
             Matchers.is(true)
+        );
+    }
+
+    @Test
+    void signsThePagesWithTheVersionOfThePluginAndTheTimeInUtc(@Mktmp final Path temp)
+        throws IOException {
+        final FakeMaven maven = new FakeMaven(temp).withProgram(
+            String.join(System.lineSeparator(), "[] > app", "  [] > t", "")
+        );
+        maven.execute(MjParse.class).execute(MjInfer.class);
+        Files.writeString(
+            maven.targetPath().resolve(maven.dirName("inference")).resolve("answers.xml"),
+            String.join(
+                "",
+                "<answers><o loc='Φ.app' copies='1'><is loc='Φ.app'/></o>",
+                "<o loc='Φ.app.t' copies='3'><is loc='Φ.app.t'/></o></answers>"
+            )
+        );
+        maven.execute(MjRender.class);
+        MatcherAssert.assertThat(
+            "a page must name the plugin version and the UTC time it was drawn, but it didnt",
+            Files.readString(
+                maven.targetPath().getParent().resolve("site/inference/foo/x/main.eo.html")
+            ),
+            Matchers.matchesPattern(
+                String.format(
+                    "(?s).*<footer>Drawn by eo-maven-plugin %s at %s</footer></body>.*",
+                    Pattern.quote(FakeMaven.pluginVersion()),
+                    "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z"
+                )
+            )
         );
     }
 

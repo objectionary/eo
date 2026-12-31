@@ -120,13 +120,13 @@ final class LevelTest {
     }
 
     @Test
-    void consumesReceiverOnce() {
+    void consumesTargetOnce() {
         final Level level = new Level(
             0, 1, Kind.BARE_REVERSED, Openness.OPEN, Kind.TOP_LEVEL, false
         );
-        level.consumeReceiver();
+        level.consumeTarget();
         MatcherAssert.assertThat(
-            "taken() must flip true after consumeReceiver()",
+            "taken() must flip true after consumeTarget()",
             level.taken(),
             Matchers.is(true)
         );

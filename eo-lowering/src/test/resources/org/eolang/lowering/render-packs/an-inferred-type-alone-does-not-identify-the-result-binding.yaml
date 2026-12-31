@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.joined
+number: 1
+eo:
+  joined.eo: |
+    [text] > joined
+      packet (dataized text).as-bytes > @
+  packet.eo: |
+    [payload] > packet
+      payload > @
+      payload > raw
+voids:
+  - "𝜎1\t1\tv🌵text\tobject"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <morph at="Φ.l🌵.e1">
+        <evaluate λ="L_dataized" by="morph" at="Φ.a🌵1.φ">
+          <dataize at="Φ.a🌵2">
+            <manufactured meta="𝛿·2·1">𝜎1</manufactured>
+          </dataize>
+          <bound meta="𝛿1·2">𝛿·2·1</bound>
+          <minted symbol="𝜎2">𝜎1</minted>
+        </evaluate>
+      </morph>
+      <manufactured meta="𝛿·3·1">𝜎2</manufactured>
+    </dataize>
+    <msec>11</msec>
+    <firings>2</firings>
+    <fps>273</fps>
+  </protocol>

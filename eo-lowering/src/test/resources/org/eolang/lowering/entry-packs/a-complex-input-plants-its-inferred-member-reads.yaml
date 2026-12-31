@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  increment.eo: |
+    [sample] > increment
+      sample.metrics.load.plus 17 > @
+  sensor.eo: |
+    [] > sensor
+      [] > metrics
+        41 > load
+        "untouched" > label
+  app.eo: |
+    [] > app
+      increment sensor > @
+  forward.eo: |
+    [item] > forward
+      item.payload > @
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+dealpha:
+  Φ.increment.φ.α0: v🌵b
+  Φ.app.φ.α0: v🌵sample
+xmir:
+  - "//o[@base='Φ.increment']/o[@as='v🌵sample']/o[@name='metrics']/\
+    o[@name='load' and @base='Φ.number']/o[@base='Φ.bytes']/o/o[@name='λ']"
+  - "//o[@base='Φ.increment']/o[@as='v🌵sample'][not(.//o[@name='label'])]"
+  - "//o[starts-with(@name, 'e')]/o[@name='φ' and @base='ξ.result🌵']"

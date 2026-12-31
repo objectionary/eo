@@ -243,6 +243,20 @@ final class LnMethodTest {
         );
     }
 
+    @Test
+    void rejectsContinuationOnVoidAttribute() {
+        final Stack stack = new Stack();
+        final Globals globals = new Globals();
+        stack.push(0, 1, Kind.BARE_FORMATION, Openness.OPEN);
+        new LnVoid(new Span("  ? > v", 2)).into(stack, globals, new Emit());
+        Assertions.assertThrows(
+            ParseError.class,
+            () -> new LnMethod(new Span("  .foo > y", 3))
+                .into(stack, globals, new Emit()),
+            "a `.method` continuation on a void attribute must be rejected, since a void declares an attribute and is not an expression to dispatch on"
+        );
+    }
+
     private static String render(final Emit emit) {
         return new Xembler(
             new Directives().add("object").append(emit.directives())

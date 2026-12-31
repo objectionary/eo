@@ -6,7 +6,6 @@
 # the run stopped right after it took the "φ" of the entry.
 locator: Φ.wide.as-number
 number: 11
-taint: The body of the entry 11 reduced to ⊥ before phino computed anything
 eo:
   wide.eo: |
     [as-bytes] > wide

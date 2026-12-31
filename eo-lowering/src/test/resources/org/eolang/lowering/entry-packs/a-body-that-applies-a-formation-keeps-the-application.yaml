@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# The body binds the argument of "build", so phino must run the copy.
+eo:
+  app.eo: |
+    [] > app
+      build 1 > @
+      [x] > build
+        x > @
+xmir:
+  - "//o[@name='e1' and @base='Φ.app']"

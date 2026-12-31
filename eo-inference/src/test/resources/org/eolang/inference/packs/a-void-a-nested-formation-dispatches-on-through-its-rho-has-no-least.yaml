@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of keep gets an oak in x and another gets a pine. Keep returns x,
+# yet peek, which lives inside keep, reads size off the x of keep through its
+# own ^. That is keep asking x something, and x has no least.
+sources:
+  oak.eo: |
+    [] > oak
+      1 > size
+  pine.eo: |
+    [] > pine
+      2 > size
+  keep.eo: |
+    [x] > keep
+      x > @
+      [^] > peek
+        ^.x.size > @
+  app.eo: |
+    [] > app
+      keep oak > first
+      keep pine > second
+      first.peek > third
+answers:
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.pine']
+  - /answers[not(o[@loc='Φ.keep.v🌵x']/least)]

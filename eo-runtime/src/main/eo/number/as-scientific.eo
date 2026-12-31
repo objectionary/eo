@@ -25,7 +25,7 @@
         num.lt 0
         "-infinity".as-bytes
         "infinity".as-bytes
-    [^num scaled tiny] >> written
+    [^owner scaled tiny] >> written
       if. > @
         or.
           eq.
@@ -34,6 +34,7 @@
                 10.power
                   number raw
               6
+              T
             "10.000000".as-bytes
           as-bool.
             mantissa.eq "-10.000000".as-bytes >> carried!
@@ -63,7 +64,7 @@
           1.div boost
         not.
           num.eq 0
-  if. > [^num m count] >> rec-exponent
+  if. > [^scientific m count] >> rec-exponent
     or.
       m.eq 0
       and.
@@ -72,14 +73,14 @@
     count
     if.
       m.lt 1
-      num.rec-exponent
+      scientific.rec-exponent
         m.times 10
-        as-number.
-          count.minus 1
-      num.rec-exponent
+        as-number?.
+          count?.minus 1
+      scientific.rec-exponent
         m.div 10
-        as-number.
-          count.plus 1
+        as-number?.
+          count?.plus 1
 
   eq. ++> can-carry-a-rounded-mantissa-into-the-next-power-of-ten
     "1.000000e1"

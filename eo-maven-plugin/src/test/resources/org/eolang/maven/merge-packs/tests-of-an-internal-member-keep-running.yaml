@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# The tests of an internal member are lifted to the object like the tests of
+# any other member, and keep the name of the file that wrote them in front of
+# their own, not the hidden name. A test that calls the member by its bare name
+# reads it under the hidden name. The member becomes an attribute of the class
+# of its object under the hidden name.
+eo:
+  number.eo: |
+    [as-bytes] > number
+      as-bytes > @
+  number/lt.eo: |
+    +internal
+    +package number
+
+    [n x] > lt
+      n.gt x > @
+
+      lt 2 1 ++> can-be-reached-through-the-object
+xmir:
+  number.eo:
+    - "/object/o[@name='number']/o[@name='p🌵lt-can-be-reached-through-the-object']//o[@base='Φ.number.a🌵lt']"
+    - "/object[not(//o[@base='Φ.number.lt'])]"
+java:
+  number.eo:
+    - 'this.add("a🌵lt"'
+tests:
+  number.eo:
+    - 'void lt_can_be_reached_through_the_object()'

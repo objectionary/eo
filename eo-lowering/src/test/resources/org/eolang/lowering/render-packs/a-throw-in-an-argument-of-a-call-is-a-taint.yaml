@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# phino cuts a loop and first works out the arguments of the call it cuts.
+# One of them is the right side of the "if", a copy of "throw", which phino is
+# never told how to answer, so the run stops there. The flow never dataized
+# that copy, as "evaluate" says in the record, so nobody knows that the body
+# throws, and an atom that always throws would be wrong when the condition
+# is true (#10407).
+locator: Φ.picky
+number: 1
+eo:
+  picky.eo: |
+    [ok] > picky
+      ok.if 42 (T "oops") > @
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <morph at="Φ.l🌵.e1">
+        <morphed meta="𝑛·0·1">Φ.picky</morphed>
+      </morph>
+      <boxed meta="𝑛·0·2">Φ.picky.φ</boxed>
+      <morph at="𝑛·0·2.v🌵left">
+        <applied meta="𝑛·0·3" by="morph" at="𝑛·0·2.v🌵left" of="Φ.number"><datum attr="φ">40-45-00-00-00-00-00-00</datum></applied>
+        <morphed meta="𝑛·0·4">𝑛·0·3</morphed>
+      </morph>
+      <morph at="𝑛·0·2.v🌵right">
+        <applied meta="𝑛·0·5" of="Φ.bytes"><datum attr="φ">6F-6F-70-73</datum></applied>
+        <applied meta="𝑛·0·6" of="Φ.string"><meta attr="φ">𝑛·0·5</meta></applied>
+        <applied meta="𝑛·0·7" by="morph" at="𝑛·0·2.v🌵right" of="Φ.l🌵.throw"><meta attr="x">𝑛·0·6</meta></applied>
+        <morphed meta="𝑛·0·8">𝑛·0·7</morphed>
+      </morph>
+      <unanswered λ="L_throw" by="evaluate">𝑛·0·7</unanswered>
+    </dataize>
+    <msec>13</msec>
+    <firings>0</firings>
+    <fps>0</fps>
+  </protocol>

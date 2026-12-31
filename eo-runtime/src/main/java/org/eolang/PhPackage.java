@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>A package is a namespace, so its attributes are the objects the
  * package holds and nothing else: the only attribute a caller may bind
- * into one is {@link Phi#RHO}, the receiver a dispatch sets. Everything
+ * into one is {@link Phi#RHO}, the parent a dispatch sets. Everything
  * else a package answers it loads by name, caching it under the fully
  * qualified name {@link #take(String)} looks it up by, which is not the
  * name the caller writes — so an object bound under a plain attribute
@@ -160,8 +160,8 @@ final class PhPackage implements Phi {
             } catch (final ClassNotFoundException pckg) {
                 final ExFailure failure = new ExFailure(
                     String.format(
-                        "Couldn't find object '%s' because there's no class '%s' or package-info class: '%s', at least one of them must exist",
-                        fqn, target, pinfo
+                        "Couldn't find object '%s' because there's no class '%s' or package-info class: '%s', at least one of them must exist%s",
+                        fqn, target, pinfo, new ObjectSuggestions().forObject(fqn)
                     ),
                     pckg
                 );

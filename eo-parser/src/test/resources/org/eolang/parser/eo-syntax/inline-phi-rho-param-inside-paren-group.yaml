@@ -4,8 +4,7 @@
 # yamllint disable rule:line-length
 sheets: []
 asserts:
-  - /object[not(errors)]
-  - //o[@name='ρ' and @base='∅']
+  - /object/errors[count(error)=1]/error[@line='2' and @pos='12' and contains(text(),'a formation that declares ^ must have a name')]
 input: |
   [] > foo
     q.f (a > [^ x]) > z

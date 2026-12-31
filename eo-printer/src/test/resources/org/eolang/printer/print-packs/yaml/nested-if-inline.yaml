@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # A chain of nested "if" dispatches stays in prefix form ("if. ..."): even
-# though the compound comparison receivers could fold into suffix position and
+# though the compound comparison targets could fold into suffix position and
 # collapse the whole expression onto a single line (#5650), the suffix "if"
 # penalty (#5665) makes prefix notation cheaper, so "if" is never dispatched
 # after its object. The inner "if" keeps its arguments on separate lines too,

@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The formation app hands to foo has an automatic name, so it is an attribute
+# of app, and its ^ is app, where it is written. foo has a size of its own, a
+# string, but the call never gives foo to that ^: the ^.size there is the size
+# of app, a number, and so is the y foo reads off its x.
+sources:
+  app.eo: |
+    [] > app
+      7 > size
+      foo > @
+        [^] >>
+          ^.size > y
+  foo.eo: |
+    [x] > foo
+      "big" > size
+      x.y > z
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+answers:
+  - /answers/o[@loc='Φ.app.φ.α0' and @lands='v🌵x']/is[@loc='Φ.app.a🌵4-4']
+  - /answers/o[@loc='Φ.app.a🌵4-4.ρ' and count(*)=1]/is[@loc='Φ.app']
+  - /answers/o[@loc='Φ.app.a🌵4-4.y' and count(*)=1]/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.foo.z' and count(*)=1]/is[@loc='Φ.number']

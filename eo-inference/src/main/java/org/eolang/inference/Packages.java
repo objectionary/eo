@@ -5,6 +5,7 @@
 package org.eolang.inference;
 
 import com.jcabi.xml.XML;
+import com.yegor256.tojos.Tojo;
 import com.yegor256.tojos.Tojos;
 import java.util.Collection;
 import java.util.HashSet;
@@ -36,6 +37,12 @@ import java.util.HashSet;
  * {@code number > pinf}, gets nothing added, since it has no row to add
  * to.</p>
  *
+ * <p>A member whose file says {@code +internal} is kept to its package, so
+ * its row says it is internal, and the object it belongs to may still be a
+ * decorator, as if the member were a {@code >>} helper of its own (#10172).
+ * The name stays the one its file gives, because that is the name every
+ * other file of the package reads it by.</p>
+ *
  * @since 0.76.0
  */
 final class Packages {
@@ -51,14 +58,23 @@ final class Packages {
     private final Collection<XML> roots;
 
     /**
+     * The locators of the objects whose files say {@code +internal}.
+     */
+    private final Collection<String> internals;
+
+    /**
      * Ctor.
      *
      * @param made The locators of the formations of the program
      * @param tops The object every file is about
+     * @param kept The locators of the objects whose files say {@code +internal}
      */
-    Packages(final Collection<String> made, final Collection<XML> tops) {
+    Packages(
+        final Collection<String> made, final Collection<XML> tops, final Collection<String> kept
+    ) {
         this.owners = made;
         this.roots = tops;
+        this.internals = kept;
     }
 
     /**
@@ -82,10 +98,13 @@ final class Packages {
         final boolean folder = !objects.contains(owner);
         if (folder || this.owners.contains(owner)) {
             final String name = member.substring(member.lastIndexOf('.') + 1);
-            rows.add(String.join(" ", owner, name))
+            final Tojo row = rows.add(String.join(" ", owner, name))
                 .set("owner", owner)
                 .set("name", name)
                 .set("type", member);
+            if (this.internals.contains(member)) {
+                row.set("internal", "true");
+            }
         }
         if (folder && owner.contains(".")) {
             rows.add(owner).set("complete", "true");

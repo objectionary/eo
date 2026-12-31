@@ -1,0 +1,478 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The helper has no name and makes sixteen bytes of two byte sequences.
+# The entry is `wide`, and it uses the helper twice, with different arguments,
+# so the protocol spells the work of the helper out twice. The atom of
+# `wide` calls the static method of the helper twice, and holds none of it.
+locator: Φ.bytes.wide
+number: 1
+eo:
+  bytes.eo: |
+    [@] > bytes
+      [] > concat /Q.bytes
+        ? > ^
+        ? > b
+      [] > slice /Q.bytes
+        ? > ^
+        ? > start
+        ? > len
+      [^data] > wide
+        concat. > @
+          joined data data
+          joined data (data.concat data)
+        # The helper.
+        [x y] >> joined
+          (u.times r).as-bytes.concat u.as-bytes > @
+          number (x.slice 0 8) > a
+          number (y.slice 0 8) > c
+          (a.times c).plus (a.plus c) > r
+          (r.times a).plus c > u
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+  app.eo: |
+    [] > app
+      CA-FE.wide > used
+voids:
+  - "𝜎1\t1\tρ\tbytes"
+  - "𝜎2\t2\tv🌵x\tbytes"
+  - "𝜎3\t2\tv🌵y\tbytes"
+answers: |
+  <answers>
+    <o loc="Φ.bytes.wide.φ" copies="1"><is loc="Φ.bytes"/></o>
+    <o loc="Φ.bytes.wide.a🌵14-4.φ" copies="1"><is loc="Φ.bytes"/></o>
+  </answers>
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <morph at="Φ.l🌵.e1">
+        <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎1</symbol></applied>
+        <formed meta="𝑛·0·3" of="𝑒·0·1.wide"/>
+        <morphed meta="𝑛·0·90">𝑛·0·3</morphed>
+      </morph>
+      <boxed meta="𝑛·0·91">𝑛·0·90.φ</boxed>
+      <evaluate λ="L_bytes_concat" by="dataize" at="𝑛·0·91">
+        <dataize at="𝑛·1·1">
+          <evaluate λ="L_bytes_concat" by="dataize" at="𝑛·1·1">
+            <dataize at="𝑛·2·1">
+              <evaluate λ="L_number_times" by="dataize" at="𝑛·2·1">
+                <dataize at="𝑛·3·1">
+                  <evaluate λ="L_number_plus" by="dataize" at="𝑛·3·1">
+                    <dataize at="𝑛·4·1">
+                      <evaluate λ="L_number_times" by="dataize" at="𝑛·4·1">
+                        <dataize at="𝑛·5·1">
+                          <evaluate λ="L_number_plus" by="dataize" at="𝑛·5·1">
+                            <dataize at="𝑛·6·1">
+                              <evaluate λ="L_number_times" by="dataize" at="𝑛·6·1">
+                                <dataize at="𝑛·7·1">
+                                  <evaluate λ="L_bytes_slice" by="dataize" at="𝑛·7·1">
+                                    <dataize at="𝑛·8·1">
+                                      <manufactured meta="𝛿·8·1">𝜎1</manufactured>
+                                    </dataize>
+                                    <bound meta="𝛿1·8">𝛿·8·1</bound>
+                                    <dataize at="𝑛·8·2">
+                                      <dataized meta="𝛿·8·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿2·8">𝛿·8·2</bound>
+                                    <dataize at="𝑛·8·3">
+                                      <dataized meta="𝛿·8·3" number="8.0">40-20-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿3·8">𝛿·8·3</bound>
+                                    <minted symbol="𝜎20">𝜎1 00-00-00-00-00-00-00-00 40-20-00-00-00-00-00-00</minted>
+                                  </evaluate>
+                                  <manufactured meta="𝛿·7·1">𝜎20</manufactured>
+                                </dataize>
+                                <bound meta="𝛿1·7">𝛿·7·1</bound>
+                                <dataize at="𝑛·7·2">
+                                  <evaluate λ="L_bytes_slice" by="dataize" at="𝑛·7·2">
+                                    <dataize at="𝑛·9·1">
+                                      <manufactured meta="𝛿·9·1">𝜎1</manufactured>
+                                    </dataize>
+                                    <bound meta="𝛿1·9">𝛿·9·1</bound>
+                                    <dataize at="𝑛·9·2">
+                                      <dataized meta="𝛿·9·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿2·9">𝛿·9·2</bound>
+                                    <dataize at="𝑛·9·3">
+                                      <dataized meta="𝛿·9·3" number="8.0">40-20-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿3·9">𝛿·9·3</bound>
+                                    <minted symbol="𝜎21">𝜎1 00-00-00-00-00-00-00-00 40-20-00-00-00-00-00-00</minted>
+                                  </evaluate>
+                                  <manufactured meta="𝛿·7·2">𝜎21</manufactured>
+                                </dataize>
+                                <bound meta="𝛿2·7">𝛿·7·2</bound>
+                                <minted symbol="𝜎22">𝜎20 𝜎21</minted>
+                              </evaluate>
+                              <manufactured meta="𝛿·6·1">𝜎22</manufactured>
+                            </dataize>
+                            <bound meta="𝛿1·6">𝛿·6·1</bound>
+                            <dataize at="𝑛·6·2">
+                              <evaluate λ="L_number_plus" by="dataize" at="𝑛·6·2">
+                                <dataize at="𝑛·10·1">
+                                  <manufactured meta="𝛿·10·1">𝜎20</manufactured>
+                                </dataize>
+                                <bound meta="𝛿1·10">𝛿·10·1</bound>
+                                <dataize at="𝑛·10·2">
+                                  <manufactured meta="𝛿·10·2">𝜎21</manufactured>
+                                </dataize>
+                                <bound meta="𝛿2·10">𝛿·10·2</bound>
+                                <minted symbol="𝜎23">𝜎20 𝜎21</minted>
+                              </evaluate>
+                              <manufactured meta="𝛿·6·2">𝜎23</manufactured>
+                            </dataize>
+                            <bound meta="𝛿2·6">𝛿·6·2</bound>
+                            <minted symbol="𝜎24">𝜎22 𝜎23</minted>
+                          </evaluate>
+                          <manufactured meta="𝛿·5·1">𝜎24</manufactured>
+                        </dataize>
+                        <bound meta="𝛿1·5">𝛿·5·1</bound>
+                        <dataize at="𝑛·5·2">
+                          <manufactured meta="𝛿·5·2">𝜎20</manufactured>
+                        </dataize>
+                        <bound meta="𝛿2·5">𝛿·5·2</bound>
+                        <minted symbol="𝜎25">𝜎24 𝜎20</minted>
+                      </evaluate>
+                      <manufactured meta="𝛿·4·1">𝜎25</manufactured>
+                    </dataize>
+                    <bound meta="𝛿1·4">𝛿·4·1</bound>
+                    <dataize at="𝑛·4·2">
+                      <manufactured meta="𝛿·4·2">𝜎21</manufactured>
+                    </dataize>
+                    <bound meta="𝛿2·4">𝛿·4·2</bound>
+                    <minted symbol="𝜎26">𝜎25 𝜎21</minted>
+                  </evaluate>
+                  <manufactured meta="𝛿·3·1">𝜎26</manufactured>
+                </dataize>
+                <bound meta="𝛿1·3">𝛿·3·1</bound>
+                <dataize at="𝑛·3·2">
+                  <manufactured meta="𝛿·3·2">𝜎24</manufactured>
+                </dataize>
+                <bound meta="𝛿2·3">𝛿·3·2</bound>
+                <minted symbol="𝜎27">𝜎26 𝜎24</minted>
+              </evaluate>
+              <manufactured meta="𝛿·2·1">𝜎27</manufactured>
+            </dataize>
+            <bound meta="𝛿1·2">𝛿·2·1</bound>
+            <dataize at="𝑛·2·2">
+              <manufactured meta="𝛿·2·2">𝜎26</manufactured>
+            </dataize>
+            <bound meta="𝛿2·2">𝛿·2·2</bound>
+            <minted symbol="𝜎28">𝜎27 𝜎26</minted>
+          </evaluate>
+          <manufactured meta="𝛿·1·1">𝜎28</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <dataize at="𝑛·1·2">
+          <evaluate λ="L_bytes_concat" by="dataize" at="𝑛·1·2">
+            <dataize at="𝑛·11·1">
+              <evaluate λ="L_number_times" by="dataize" at="𝑛·11·1">
+                <dataize at="𝑛·12·1">
+                  <evaluate λ="L_number_plus" by="dataize" at="𝑛·12·1">
+                    <dataize at="𝑛·13·1">
+                      <evaluate λ="L_number_times" by="dataize" at="𝑛·13·1">
+                        <dataize at="𝑛·14·1">
+                          <evaluate λ="L_number_plus" by="dataize" at="𝑛·14·1">
+                            <dataize at="𝑛·15·1">
+                              <evaluate λ="L_number_times" by="dataize" at="𝑛·15·1">
+                                <dataize at="𝑛·16·1">
+                                  <evaluate λ="L_bytes_slice" by="dataize" at="𝑛·16·1">
+                                    <dataize at="𝑛·17·1">
+                                      <manufactured meta="𝛿·17·1">𝜎1</manufactured>
+                                    </dataize>
+                                    <bound meta="𝛿1·17">𝛿·17·1</bound>
+                                    <dataize at="𝑛·17·2">
+                                      <dataized meta="𝛿·17·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿2·17">𝛿·17·2</bound>
+                                    <dataize at="𝑛·17·3">
+                                      <dataized meta="𝛿·17·3" number="8.0">40-20-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿3·17">𝛿·17·3</bound>
+                                    <minted symbol="𝜎30">𝜎1 00-00-00-00-00-00-00-00 40-20-00-00-00-00-00-00</minted>
+                                  </evaluate>
+                                  <manufactured meta="𝛿·16·1">𝜎30</manufactured>
+                                </dataize>
+                                <bound meta="𝛿1·16">𝛿·16·1</bound>
+                                <dataize at="𝑛·16·2">
+                                  <evaluate λ="L_bytes_slice" by="dataize" at="𝑛·16·2">
+                                    <dataize at="𝑛·18·1">
+                                      <evaluate λ="L_bytes_concat" by="dataize" at="𝑛·18·1">
+                                        <dataize at="𝑛·19·1">
+                                          <manufactured meta="𝛿·19·1">𝜎1</manufactured>
+                                        </dataize>
+                                        <bound meta="𝛿1·19">𝛿·19·1</bound>
+                                        <dataize at="𝑛·19·2">
+                                          <manufactured meta="𝛿·19·2">𝜎1</manufactured>
+                                        </dataize>
+                                        <bound meta="𝛿2·19">𝛿·19·2</bound>
+                                        <minted symbol="𝜎10">𝜎1 𝜎1</minted>
+                                      </evaluate>
+                                      <manufactured meta="𝛿·18·1">𝜎10</manufactured>
+                                    </dataize>
+                                    <bound meta="𝛿1·18">𝛿·18·1</bound>
+                                    <dataize at="𝑛·18·2">
+                                      <dataized meta="𝛿·18·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿2·18">𝛿·18·2</bound>
+                                    <dataize at="𝑛·18·3">
+                                      <dataized meta="𝛿·18·3" number="8.0">40-20-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿3·18">𝛿·18·3</bound>
+                                    <minted symbol="𝜎31">𝜎10 00-00-00-00-00-00-00-00 40-20-00-00-00-00-00-00</minted>
+                                  </evaluate>
+                                  <manufactured meta="𝛿·16·2">𝜎31</manufactured>
+                                </dataize>
+                                <bound meta="𝛿2·16">𝛿·16·2</bound>
+                                <minted symbol="𝜎32">𝜎30 𝜎31</minted>
+                              </evaluate>
+                              <manufactured meta="𝛿·15·1">𝜎32</manufactured>
+                            </dataize>
+                            <bound meta="𝛿1·15">𝛿·15·1</bound>
+                            <dataize at="𝑛·15·2">
+                              <evaluate λ="L_number_plus" by="dataize" at="𝑛·15·2">
+                                <dataize at="𝑛·20·1">
+                                  <manufactured meta="𝛿·20·1">𝜎30</manufactured>
+                                </dataize>
+                                <bound meta="𝛿1·20">𝛿·20·1</bound>
+                                <dataize at="𝑛·20·2">
+                                  <manufactured meta="𝛿·20·2">𝜎31</manufactured>
+                                </dataize>
+                                <bound meta="𝛿2·20">𝛿·20·2</bound>
+                                <minted symbol="𝜎33">𝜎30 𝜎31</minted>
+                              </evaluate>
+                              <manufactured meta="𝛿·15·2">𝜎33</manufactured>
+                            </dataize>
+                            <bound meta="𝛿2·15">𝛿·15·2</bound>
+                            <minted symbol="𝜎34">𝜎32 𝜎33</minted>
+                          </evaluate>
+                          <manufactured meta="𝛿·14·1">𝜎34</manufactured>
+                        </dataize>
+                        <bound meta="𝛿1·14">𝛿·14·1</bound>
+                        <dataize at="𝑛·14·2">
+                          <manufactured meta="𝛿·14·2">𝜎30</manufactured>
+                        </dataize>
+                        <bound meta="𝛿2·14">𝛿·14·2</bound>
+                        <minted symbol="𝜎35">𝜎34 𝜎30</minted>
+                      </evaluate>
+                      <manufactured meta="𝛿·13·1">𝜎35</manufactured>
+                    </dataize>
+                    <bound meta="𝛿1·13">𝛿·13·1</bound>
+                    <dataize at="𝑛·13·2">
+                      <manufactured meta="𝛿·13·2">𝜎31</manufactured>
+                    </dataize>
+                    <bound meta="𝛿2·13">𝛿·13·2</bound>
+                    <minted symbol="𝜎36">𝜎35 𝜎31</minted>
+                  </evaluate>
+                  <manufactured meta="𝛿·12·1">𝜎36</manufactured>
+                </dataize>
+                <bound meta="𝛿1·12">𝛿·12·1</bound>
+                <dataize at="𝑛·12·2">
+                  <manufactured meta="𝛿·12·2">𝜎34</manufactured>
+                </dataize>
+                <bound meta="𝛿2·12">𝛿·12·2</bound>
+                <minted symbol="𝜎37">𝜎36 𝜎34</minted>
+              </evaluate>
+              <manufactured meta="𝛿·11·1">𝜎37</manufactured>
+            </dataize>
+            <bound meta="𝛿1·11">𝛿·11·1</bound>
+            <dataize at="𝑛·11·2">
+              <manufactured meta="𝛿·11·2">𝜎36</manufactured>
+            </dataize>
+            <bound meta="𝛿2·11">𝛿·11·2</bound>
+            <minted symbol="𝜎38">𝜎37 𝜎36</minted>
+          </evaluate>
+          <manufactured meta="𝛿·1·2">𝜎38</manufactured>
+        </dataize>
+        <bound meta="𝛿2·1">𝛿·1·2</bound>
+        <minted symbol="𝜎50">𝜎28 𝜎38</minted>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎50</manufactured>
+    </dataize>
+    <msec>10</msec>
+    <firings>20</firings>
+    <fps>400</fps>
+  </protocol>
+helpers:
+  - locator: Φ.bytes.wide.a🌵14-4
+    number: 2
+    protocol: |
+      <protocol>
+        <dataize at="Φ.l🌵.e2">
+          <morph at="Φ.l🌵.e2">
+            <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎2</symbol></applied>
+            <applied meta="𝑒·0·3" of="Φ.bytes"><symbol attr="φ">𝜎3</symbol></applied>
+            <formed meta="𝑛·0·3" of="Φ.bytes.wide.a🌵14-4"><meta attr="v🌵x">𝑒·0·1</meta><meta attr="v🌵y">𝑒·0·3</meta></formed>
+            <morphed meta="𝑛·0·90">𝑛·0·3</morphed>
+          </morph>
+          <boxed meta="𝑛·0·91">𝑛·0·90.φ</boxed>
+          <evaluate λ="L_bytes_concat" by="dataize" at="𝑛·0·91">
+            <dataize at="𝑛·1·1">
+              <evaluate λ="L_number_times" by="dataize" at="𝑛·1·1">
+                <dataize at="𝑛·2·1">
+                  <evaluate λ="L_number_plus" by="dataize" at="𝑛·2·1">
+                    <dataize at="𝑛·3·1">
+                      <evaluate λ="L_number_times" by="dataize" at="𝑛·3·1">
+                        <dataize at="𝑛·4·1">
+                          <evaluate λ="L_number_plus" by="dataize" at="𝑛·4·1">
+                            <dataize at="𝑛·5·1">
+                              <evaluate λ="L_number_times" by="dataize" at="𝑛·5·1">
+                                <dataize at="𝑛·6·1">
+                                  <evaluate λ="L_bytes_slice" by="dataize" at="𝑛·6·1">
+                                    <dataize at="𝑛·7·1">
+                                      <manufactured meta="𝛿·7·1">𝜎2</manufactured>
+                                    </dataize>
+                                    <bound meta="𝛿1·7">𝛿·7·1</bound>
+                                    <dataize at="𝑛·7·2">
+                                      <dataized meta="𝛿·7·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿2·7">𝛿·7·2</bound>
+                                    <dataize at="𝑛·7·3">
+                                      <dataized meta="𝛿·7·3" number="8.0">40-20-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿3·7">𝛿·7·3</bound>
+                                    <minted symbol="𝜎20">𝜎2 00-00-00-00-00-00-00-00 40-20-00-00-00-00-00-00</minted>
+                                  </evaluate>
+                                  <manufactured meta="𝛿·6·1">𝜎20</manufactured>
+                                </dataize>
+                                <bound meta="𝛿1·6">𝛿·6·1</bound>
+                                <dataize at="𝑛·6·2">
+                                  <evaluate λ="L_bytes_slice" by="dataize" at="𝑛·6·2">
+                                    <dataize at="𝑛·8·1">
+                                      <manufactured meta="𝛿·8·1">𝜎3</manufactured>
+                                    </dataize>
+                                    <bound meta="𝛿1·8">𝛿·8·1</bound>
+                                    <dataize at="𝑛·8·2">
+                                      <dataized meta="𝛿·8·2" number="0.0">00-00-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿2·8">𝛿·8·2</bound>
+                                    <dataize at="𝑛·8·3">
+                                      <dataized meta="𝛿·8·3" number="8.0">40-20-00-00-00-00-00-00</dataized>
+                                    </dataize>
+                                    <bound meta="𝛿3·8">𝛿·8·3</bound>
+                                    <minted symbol="𝜎21">𝜎3 00-00-00-00-00-00-00-00 40-20-00-00-00-00-00-00</minted>
+                                  </evaluate>
+                                  <manufactured meta="𝛿·6·2">𝜎21</manufactured>
+                                </dataize>
+                                <bound meta="𝛿2·6">𝛿·6·2</bound>
+                                <minted symbol="𝜎22">𝜎20 𝜎21</minted>
+                              </evaluate>
+                              <manufactured meta="𝛿·5·1">𝜎22</manufactured>
+                            </dataize>
+                            <bound meta="𝛿1·5">𝛿·5·1</bound>
+                            <dataize at="𝑛·5·2">
+                              <evaluate λ="L_number_plus" by="dataize" at="𝑛·5·2">
+                                <dataize at="𝑛·9·1">
+                                  <manufactured meta="𝛿·9·1">𝜎20</manufactured>
+                                </dataize>
+                                <bound meta="𝛿1·9">𝛿·9·1</bound>
+                                <dataize at="𝑛·9·2">
+                                  <manufactured meta="𝛿·9·2">𝜎21</manufactured>
+                                </dataize>
+                                <bound meta="𝛿2·9">𝛿·9·2</bound>
+                                <minted symbol="𝜎23">𝜎20 𝜎21</minted>
+                              </evaluate>
+                              <manufactured meta="𝛿·5·2">𝜎23</manufactured>
+                            </dataize>
+                            <bound meta="𝛿2·5">𝛿·5·2</bound>
+                            <minted symbol="𝜎24">𝜎22 𝜎23</minted>
+                          </evaluate>
+                          <manufactured meta="𝛿·4·1">𝜎24</manufactured>
+                        </dataize>
+                        <bound meta="𝛿1·4">𝛿·4·1</bound>
+                        <dataize at="𝑛·4·2">
+                          <manufactured meta="𝛿·4·2">𝜎20</manufactured>
+                        </dataize>
+                        <bound meta="𝛿2·4">𝛿·4·2</bound>
+                        <minted symbol="𝜎25">𝜎24 𝜎20</minted>
+                      </evaluate>
+                      <manufactured meta="𝛿·3·1">𝜎25</manufactured>
+                    </dataize>
+                    <bound meta="𝛿1·3">𝛿·3·1</bound>
+                    <dataize at="𝑛·3·2">
+                      <manufactured meta="𝛿·3·2">𝜎21</manufactured>
+                    </dataize>
+                    <bound meta="𝛿2·3">𝛿·3·2</bound>
+                    <minted symbol="𝜎26">𝜎25 𝜎21</minted>
+                  </evaluate>
+                  <manufactured meta="𝛿·2·1">𝜎26</manufactured>
+                </dataize>
+                <bound meta="𝛿1·2">𝛿·2·1</bound>
+                <dataize at="𝑛·2·2">
+                  <manufactured meta="𝛿·2·2">𝜎24</manufactured>
+                </dataize>
+                <bound meta="𝛿2·2">𝛿·2·2</bound>
+                <minted symbol="𝜎27">𝜎26 𝜎24</minted>
+              </evaluate>
+              <manufactured meta="𝛿·1·1">𝜎27</manufactured>
+            </dataize>
+            <bound meta="𝛿1·1">𝛿·1·1</bound>
+            <dataize at="𝑛·1·2">
+              <manufactured meta="𝛿·1·2">𝜎26</manufactured>
+            </dataize>
+            <bound meta="𝛿2·1">𝛿·1·2</bound>
+            <minted symbol="𝜎28">𝜎27 𝜎26</minted>
+          </evaluate>
+          <manufactured meta="𝛿·0·1">𝜎28</manufactured>
+        </dataize>
+        <msec>10</msec>
+        <firings>9</firings>
+        <fps>400</fps>
+      </protocol>
+file: org/eolang/EObytes$EOwide$EOφ.java
+fragment: |2
+      public Phi lambda() {
+          return new Data.ToPhi(this.𝜎50());
+      }
+
+      private byte[] 𝜎1;
+
+      private byte[] 𝜎1() {
+          if (this.𝜎1 != null) {
+              return this.𝜎1;
+          }
+          return this.𝜎1 = new Dataized(this.take("ρ").take("ρ")).take();
+      }
+
+      private byte[] 𝜎10;
+
+      private byte[] 𝜎10() {
+          if (this.𝜎10 != null) {
+              return this.𝜎10;
+          }
+          return this.𝜎10 = java.nio.ByteBuffer.allocate(this.𝜎1().length + this.𝜎1().length).put(this.𝜎1()).put(this.𝜎1()).array();
+      }
+
+      private byte[] 𝜎50;
+
+      private byte[] 𝜎50() {
+          if (this.𝜎50 != null) {
+              return this.𝜎50;
+          }
+          return this.𝜎50 = java.nio.ByteBuffer.allocate(this.𝜎28().length + this.𝜎38().length).put(this.𝜎28()).put(this.𝜎38()).array();
+      }
+
+      private byte[] 𝜎28;
+
+      private byte[] 𝜎28() {
+          if (this.𝜎28 != null) {
+              return this.𝜎28;
+          }
+          return this.𝜎28 = EObytes$EOwide$EOa$u01F33514_4$EOφ.bytes(this.𝜎1(), this.𝜎1());
+      }
+
+      private byte[] 𝜎38;
+
+      private byte[] 𝜎38() {
+          if (this.𝜎38 != null) {
+              return this.𝜎38;
+          }
+          return this.𝜎38 = EObytes$EOwide$EOa$u01F33514_4$EOφ.bytes(this.𝜎1(), this.𝜎10());
+      }

@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  app.eo: |
+    [] > app
+      (invoice 41).total 17 > @
+  invoice.eo: |
+    [rate payload] > invoice
+      [^owner amount] > total
+        owner.adjust amount > @
+      [^owner amount] > adjust
+        owner.rate.plus amount > @
+      [^owner] > refused
+        owner.uncertain > @
+      [^owner] > uncertain
+        owner.payload.plus 1 > @
+      [^owner] > leaked
+        owner > @
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+dealpha:
+  Φ.app.φ.ρ.α0: v🌵rate
+  Φ.app.φ.α0: v🌵amount
+  Φ.invoice.total.φ.α0: v🌵amount
+  Φ.invoice.adjust.φ.α0: v🌵b
+  Φ.invoice.uncertain.φ.α0: v🌵b
+xmir:
+  - "//o[@base='.total']/o[@base='Φ.invoice']/\
+    o[@as='v🌵rate' and @base='Φ.number']/o/o/o[@name='λ']"
+  - "//o[@base='.total']/o[@base='Φ.invoice']/\
+    o[@as='v🌵payload']/o[@name='λ']"
+  - "/object/o[@name='l🌵']\
+    [not(o[@base=('.refused', '.uncertain', '.leaked')])]"

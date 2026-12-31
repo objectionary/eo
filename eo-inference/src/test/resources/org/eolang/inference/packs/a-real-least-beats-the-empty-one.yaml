@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of keep gets an oak in x and another gets a box that holds an
+# oak. Keep never asks x anything, yet the oak is a real least of x, since
+# the chain of each object bound there reaches it, and a real least always
+# wins over the empty formation.
+sources:
+  oak.eo: |
+    [] > oak
+  box.eo: |
+    [@] > box
+  keep.eo: |
+    [x] > keep
+      x > @
+  app.eo: |
+    [] > app
+      keep oak > first
+      keep (box oak) > second
+answers:
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.keep.v🌵x']/set[@copies='1']/is[@loc='Φ.box']
+  - /answers/o[@loc='Φ.keep.v🌵x' and count(least)=1]/least[@loc='Φ.oak']

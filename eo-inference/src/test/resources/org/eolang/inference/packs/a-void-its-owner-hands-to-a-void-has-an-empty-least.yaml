@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of pass gets an oak in x and another gets a pine, and both give
+# the formation same to f. Pass hands x to f and never asks x anything
+# itself. Handing an object to a void asks nothing of it, since pass cannot
+# know what f does, so the least of x is the empty formation.
+sources:
+  oak.eo: |
+    [] > oak
+  pine.eo: |
+    [] > pine
+  same.eo: |
+    [y] > same
+      y > @
+  pass.eo: |
+    [x f] > pass
+      f x > @
+  app.eo: |
+    [] > app
+      pass oak same > first
+      pass pine same > second
+answers:
+  - /answers/o[@loc='Φ.pass.v🌵x']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.pass.v🌵x']/set[@copies='1']/is[@loc='Φ.pine']
+  - /answers/o[@loc='Φ.pass.v🌵x']/least[@loc='[]']

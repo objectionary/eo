@@ -7,12 +7,19 @@ package org.eolang.maven;
 import io.github.sekator778.seqdir.Seqdir;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
+import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.Mapped;
+import org.cactoos.list.ListOf;
 import org.eolang.inference.Names;
 
 /**
@@ -62,9 +69,17 @@ import org.eolang.inference.Names;
  * objects: the canon is made only when every kind of it is there, and the
  * other names then match nothing.</p>
  *
+ * <p>Kinds that share no object get one made up for them, but only the
+ * kinds of objects the program wrote itself, not those discovered as its
+ * dependencies (#10228). The XMIR the later goals compile stays as it is.</p>
+ *
  * <p>The prepared XMIR is saved in {@link #prepared}, and {@code facts.xml}
  * and {@code answers.xml} in {@link #tables}. Nothing of it fails the
  * build.</p>
+ *
+ * <p>All of it is kept in the global cache, under a fingerprint of the XMIR,
+ * the names above and the plugin version, so that an unchanged program is
+ * not inferred again (#10331).</p>
  *
  * @since 0.67.0
  */
@@ -73,7 +88,7 @@ import org.eolang.inference.Names;
     defaultPhase = LifecyclePhase.PROCESS_SOURCES,
     threadSafe = true
 )
-public final class MjInfer extends MjSafe {
+public final class MjInfer extends MjOptions {
 
     /**
      * The canon of eo-runtime, taken when {@link #canon} is unset
@@ -161,7 +176,7 @@ public final class MjInfer extends MjSafe {
             inference = this.tables.toPath();
         }
         try (TjsForeign tojos = this.tojos()) {
-            new Inferring(
+            final Step inferring = new Inferring(
                 new Mapped<>(
                     tojo -> new Place(tojo.identifier()).make(parsed, MjAssemble.XMIR),
                     tojos.withXmir()
@@ -173,9 +188,53 @@ public final class MjInfer extends MjSafe {
                     MjInfer.orElse(this.canon, MjInfer.RUNTIME_CANON),
                     MjInfer.orElse(this.roots, MjInfer.RUNTIME_ROOTS),
                     MjInfer.orElse(this.scalars, MjInfer.RUNTIME_SCALARS)
+                ),
+                new ListOf<>(
+                    new Mapped<>(
+                        tojo -> String.join(".", "Φ", tojo.identifier()),
+                        new Filtered<>(tojo -> !tojo.discovered(), tojos.withXmir())
+                    )
                 )
-            ).exec();
+            );
+            if (Files.exists(parsed)) {
+                this.caching("inferred").together(
+                    this.key(tojos.withXmir(), parsed),
+                    Map.of(
+                        "prepared", prepped,
+                        "facts.xml", inference.resolve("facts.xml"),
+                        "answers.xml", inference.resolve("answers.xml"),
+                        "decoratees.xml", inference.resolve("decoratees.xml"),
+                        "decorated", inference.resolve("decorated")
+                    ),
+                    () -> {
+                        inferring.exec();
+                        return inference;
+                    }
+                );
+            } else {
+                inferring.exec();
+            }
         }
+    }
+
+    // WpaCacheKey fits here too: it hashes XMIR files, settings and a version.
+    private Supplier<String> key(final Collection<TjForeign> sources, final Path parsed) {
+        final Map<String, Path> xmirs = sources.stream().collect(
+            Collectors.toMap(
+                tojo -> String.format("%s %b", tojo.identifier(), tojo.discovered()),
+                tojo -> new Place(tojo.identifier()).make(parsed, MjAssemble.XMIR)
+            )
+        );
+        xmirs.values().removeIf(xmir -> !Files.isRegularFile(xmir));
+        return new WpaCacheKey(
+            xmirs,
+            List.of(
+                String.format("canon=%s", this.canon),
+                String.format("roots=%s", this.roots),
+                String.format("scalars=%s", this.scalars)
+            ),
+            false, this.plugin.getVersion()
+        );
     }
 
     private static List<String> orElse(final List<String> list, final List<String> fallback) {

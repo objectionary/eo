@@ -4,7 +4,7 @@
 # yamllint disable rule:line-length
 # The identity glyph is a value wherever a value is expected and may
 # carry a method chain (R-3.16.1), in argument position as well as at the
-# head of a line. It is the receiver of the chain here, not the subject of
+# head of a line. It is the target of the chain here, not the subject of
 # an application, which R-3.16.1 still forbids.
 sheets: []
 asserts:

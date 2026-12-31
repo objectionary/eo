@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  packet.eo: |
+    [payload] > packet
+      payload.concat -- > raw
+      [^num] > read
+        num.raw > @
+      [^num b] > same
+        num.raw.eq b.raw > @
+  app.eo: |
+    [] > app
+      (packet 00-01-02-03).same (packet 10-20-30-40) > used
+voids:
+  - "𝜎1\t1\tρ.v🌵payload\tbytes"
+xmir:
+  - "/*[not(//o[@base='.same'])]"

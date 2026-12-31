@@ -92,9 +92,9 @@ final class RowsTest {
             "a marked value must keep its reduced value and its source copy on the holder",
             Map.of(
                 "value", stamped.base(),
-                "receiver", state.row(stamped.origin(), "ρ").frozen().toString()
+                "parent", state.row(stamped.origin(), "ρ").frozen().toString()
             ),
-            Matchers.equalTo(Map.of("value", Values.DATA, "receiver", new Ids(holder).toString()))
+            Matchers.equalTo(Map.of("value", Values.DATA, "parent", new Ids(holder).toString()))
         );
     }
 

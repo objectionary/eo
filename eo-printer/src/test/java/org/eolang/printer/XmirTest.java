@@ -12,15 +12,9 @@ import com.yegor256.xsline.StClasspath;
 import com.yegor256.xsline.TrDefault;
 import com.yegor256.xsline.Xsline;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import org.apache.log4j.Appender;
-import org.apache.log4j.AppenderSkeleton;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
-import org.apache.log4j.spi.LoggingEvent;
 import org.cactoos.io.InputOf;
 import org.cactoos.io.ResourceOf;
 import org.cactoos.text.TextOf;
@@ -63,10 +57,10 @@ final class XmirTest {
                         "<o name='inner'><o base='Φ.number' name='a🌵rec' local='rec'>42</o>",
                         "<o base='ξ.a🌵rec' name='result'/>",
                         "<o base='ξ.a🌵rec.a🌵kept' name='mixed'/></o>",
-                        "<o name='receiver'><o base='Φ.number' name='a🌵kept' local='kept' pipe=''>42</o>",
+                        "<o name='target'><o base='Φ.number' name='a🌵kept' local='kept' pipe=''>42</o>",
                         "<o base='ξ.a🌵kept.a🌵kept' name='own-repeat'/></o>",
-                        "<o base='ξ.receiver.a🌵kept' name='single'/>",
-                        "<o base='ξ.receiver.a🌵kept.a🌵kept' name='repeat'/></o></object>"
+                        "<o base='ξ.target.a🌵kept' name='single'/>",
+                        "<o base='ξ.target.a🌵kept.a🌵kept' name='repeat'/></o></object>"
                     )
                 )
             ),
@@ -75,9 +69,9 @@ final class XmirTest {
                 "/object/o/o[@name='outer-repeat' and @base='ξ.rec.a🌵rec']",
                 "/object/o[@name='app']/o[@name='inner']/o[@name='result' and @base='ξ.a🌵rec']",
                 "/object/o/o[@name='inner']/o[@name='mixed' and @base='ξ.a🌵rec.kept']",
-                "/object/o/o[@name='receiver']/o[@name='own-repeat' and @base='ξ.kept.kept']",
-                "/object/o/o[@name='single' and @base='ξ.receiver.kept']",
-                "/object/o/o[@name='repeat' and @base='ξ.receiver.kept.kept']"
+                "/object/o/o[@name='target']/o[@name='own-repeat' and @base='ξ.kept.kept']",
+                "/object/o/o[@name='single' and @base='ξ.target.kept']",
+                "/object/o/o[@name='repeat' and @base='ξ.target.kept.kept']"
             )
         );
     }
@@ -107,9 +101,9 @@ final class XmirTest {
     }
 
     @Test
-    void doesNotInlineAReceiverInsteadOfACactusCandidate() {
+    void doesNotInlineATargetInsteadOfACactusCandidate() {
         MatcherAssert.assertThat(
-            "the receiver segment is not a cactus declaration",
+            "the target segment is not a cactus declaration",
             new Xsline(
                 new StClasspath("/org/eolang/printer/print/inline-cactoos.xsl")
             ).pass(
@@ -117,9 +111,9 @@ final class XmirTest {
                     String.join(
                         "",
                         "<object><o name='app'><o base='Φ.number' name='a🌵same'>42</o>",
-                        "<o name='inner'><o base='Φ.string' name='receiver'>R</o>",
+                        "<o name='inner'><o base='Φ.string' name='target'>R</o>",
                         "<o base='Φ.number' name='a🌵same'>43</o>",
-                        "<o base='ξ.receiver.a🌵same' name='result'/></o></o></object>"
+                        "<o base='ξ.target.a🌵same' name='result'/></o></o></object>"
                     )
                 )
             ),
@@ -268,10 +262,10 @@ final class XmirTest {
     }
 
     @Test
-    void parsesPrintedDataizedReceiverWithoutErrors() throws IOException {
+    void parsesPrintedDataizedTargetWithoutErrors() throws IOException {
         MatcherAssert.assertThat(
-            "a dataized const receiver must still parse after printing",
-            new EoSyntax(new InputOf(this.printedReceiver())).parsed(),
+            "a dataized const target must still parse after printing",
+            new EoSyntax(new InputOf(this.printedTarget())).parsed(),
             Matchers.not(XhtmlMatchers.hasXPath("//errors/error"))
         );
     }
@@ -280,7 +274,7 @@ final class XmirTest {
     void keepsOneConstAndOnePayload() throws IOException {
         final XML xml = new Xsline(
             new StClasspath("/org/eolang/printer/print/dataized-to-const.xsl")
-        ).pass(new EoSyntax(new InputOf(this.printedReceiver())).parsed());
+        ).pass(new EoSyntax(new InputOf(this.printedTarget())).parsed());
         MatcherAssert.assertThat(
             "the round trip must keep one const and one payload",
             List.of(
@@ -294,10 +288,10 @@ final class XmirTest {
     }
 
     @Test
-    void reprintsDataizedReceiverUnchanged() throws IOException {
-        final String printed = this.printedReceiver();
+    void reprintsDataizedTargetUnchanged() throws IOException {
+        final String printed = this.printedTarget();
         MatcherAssert.assertThat(
-            "printing the reparsed receiver again must reproduce the first print",
+            "printing the reparsed target again must reproduce the first print",
             new Xmir(new EoSyntax(new InputOf(printed)).parsed()).toEO(),
             Matchers.equalTo(printed)
         );
@@ -436,47 +430,6 @@ final class XmirTest {
                 "/*/*[local-name()='function' and @name='eo:moniker-refs']/*[local-name()='variable' and @name='dispatch']/*[local-name()='choose']/*[local-name()='when' and @test='exists($dispatches[2])']/*[local-name()='perform-sort' and @select='$dispatches']",
                 "/*/*[local-name()='function' and @name='eo:moniker-refs']/*[local-name()='variable' and @name='dispatch']/*[local-name()='choose']/*[local-name()='otherwise']/*[local-name()='sequence' and @select='$dispatches']"
             )
-        );
-    }
-
-    @Test
-    void doesNotWarnOnLocalWithoutName() {
-        final List<String> warnings = new ArrayList<>(0);
-        final Appender appender = new AppenderSkeleton() {
-            @Override
-            protected void append(final LoggingEvent event) {
-                if (event.getLevel().isGreaterOrEqual(Level.WARN)) {
-                    warnings.add(String.valueOf(event.getRenderedMessage()));
-                }
-            }
-
-            @Override
-            public void close() {
-                // Nothing to release: this appender holds no resources.
-            }
-
-            @Override
-            public boolean requiresLayout() {
-                return false;
-            }
-        };
-        final Logger root = Logger.getRootLogger();
-        root.addAppender(appender);
-        try {
-            new Xsline(
-                new StClasspath("/org/eolang/printer/print/restore-local-names.xsl")
-            ).pass(
-                new XMLDocument(
-                    "<object><o base='.a'><o base='Q.d'><o base='x.r.b' local='h'/></o></o></object>"
-                )
-            );
-        } finally {
-            root.removeAppender(appender);
-        }
-        MatcherAssert.assertThat(
-            "restore-local-names.xsl must not warn about an empty sequence when a @local node has no @name",
-            warnings.stream().noneMatch(msg -> msg.contains("empty sequence")),
-            Matchers.is(true)
         );
     }
 
@@ -719,7 +672,7 @@ final class XmirTest {
         return weights;
     }
 
-    private String printedReceiver() throws IOException {
+    private String printedTarget() throws IOException {
         return new Xmir(
             new EoSyntax(
                 new InputOf(

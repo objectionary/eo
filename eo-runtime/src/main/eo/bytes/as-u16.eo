@@ -17,9 +17,9 @@
       "Can't convert non 2 length bytes to u16, bytes are %x".printf
         * data
 
-  00-33.as-u16.as-bytes.eq 00-33 ++> can-convert-bytes-to-u16-and-back
+  00-33.as-u16?.as-bytes?.eq 00-33 ++> can-convert-bytes-to-u16-and-back
 
-  eq. ++> can-convert-bytes-to-u16-with-a-terminator-for-the-error
+  eq?. ++> can-convert-bytes-to-u16-with-a-terminator-for-the-error
     00-2A.as-u16 T
     u16 00-2A
 

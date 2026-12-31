@@ -3,10 +3,10 @@
 ---
 # yamllint disable rule:line-length
 # The carry cluster of "i64.eo": a const handle whose value reaches two more of
-# them, one in its receiver and one in its argument. Both travel with
-# `both-negative` when it folds onto `φ` (#5918) — the receiver one as the
-# reversed `and.` dispatch's receiver, keeping its name, the argument one as the
-# anonymous inline const a single-use argument folds to (#5821). The receiver
+# them, one in its target and one in its argument. Both travel with
+# `both-negative` when it folds onto `φ` (#5918) — the target one as the
+# reversed `and.` dispatch's target, keeping its name, the argument one as the
+# anonymous inline const a single-use argument folds to (#5821). The target
 # carries a name of its own, so the two cannot share a line and the argument
 # lands on one of its own, where the bare `!` marker has no spelling: written
 # behind the arguments it marks the last one instead of the application. So it

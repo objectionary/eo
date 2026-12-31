@@ -43,7 +43,9 @@ import org.xembly.Xembler;
  * The type is the annotation of the void in {@code facts.xml}, when the
  * source wrote one, and otherwise the only object {@code answers.xml} names
  * for the void. So an object gets an entry only when every void of it
- * holds a number, a string, a bool, bytes or a tuple. When a void holds
+ * holds a number, a string, a bool, bytes, a tuple or a formation with
+ * one byte input exposed through a direct alias. The atom reads the
+ * alias to obtain the symbol. When a void holds
  * any other object, or when {@code eo:infer} does not know what it
  * holds, the object gets no entry at all and stays in EO as it was
  * written. A void left empty would not stop phino: it drops the part of
@@ -58,21 +60,25 @@ import org.xembly.Xembler;
  * it.</p>
  *
  * <p>This stage asks {@code eo:infer} about the body for one thing
- * only: whether the object becomes a "row" of the table of operations,
- * {@code atoms.yaml}. Without rows, phino folds the whole tree of calls
+ * only: whether the object becomes a "stub" of the table of operations,
+ * {@code atoms.yaml}. Without stubs, phino folds the whole tree of calls
  * under a body into one atom, and the atom of {@code floor} computes
  * {@code is-finite} inside itself. So every object whose body gives a
  * number, a string, a bool or bytes, and whose voids all hold such data,
- * gets a row, and every reference to that object makes phino fire the row
- * instead of folding the body: the row dataizes the inputs of the object
- * once and answers a fresh symbol wrapped in the type the body gives. In
+ * gets a stub, unless it holds an attribute of its own beside its voids and
+ * its body, such as {@code as-number} of {@code i16}. Firing a stub puts
+ * its answer where the object stood, and that answer is plain data, which
+ * knows nothing of such an attribute. Every reference to an object with a
+ * stub makes phino fire the stub instead of folding the body: the stub
+ * dataizes the inputs of the object once and answers a fresh symbol
+ * wrapped in the type the body gives. In
  * the copy of the source, the body of such an object moves under the name
  * {@code body🌵} and a λ named after the object stands beside it, so
  * phino takes the object for an atom, while the entry of the object itself
- * reaches its body by that name and still spells it out. The rows are
- * written into {@code rows.tsv} for {@link Rendering}, which turns every
+ * reaches its body by that name and still spells it out. The stubs are
+ * written into {@code stubs.tsv} for {@link Rendering}, which turns every
  * symbol such a λ made into a call of the object in Java, and into
- * {@code atoms.yaml}, after the rows of the atoms of the library, for
+ * {@code atoms.yaml}, after the stubs of the atoms of the library, for
  * {@link Morphing}.</p>
  *
  * <p>All the sources of the build are handled by one XSL transformation,
@@ -80,8 +86,8 @@ import org.xembly.Xembler;
  * list of all the sources, and not one source. The transformation returns
  * one document, and this class saves the files from it:
  * {@code entries.xmir}, {@code voids.tsv}, {@code entries.tsv},
- * {@code rows.tsv}, {@code atoms.yaml}, and every copy of a source that
- * holds an object with a row, written over the copy it was made from.</p>
+ * {@code stubs.tsv}, {@code atoms.yaml}, and every copy of a source that
+ * holds an object with a stub, written over the copy it was made from.</p>
  *
  * @since 0.64.0
  */
@@ -105,6 +111,17 @@ final class Planting implements Proc<Path> {
 
     @Override
     public void exec(final Path home) throws IOException {
+        this.plant(home);
+    }
+
+    /**
+     * Plant the entries and describe the formations that were skipped.
+     *
+     * @param home The lowering directory
+     * @return The skipped counts and formations for the summary
+     * @throws IOException If a planting output cannot be written
+     */
+    Directives plant(final Path home) throws IOException {
         for (final String table : new ListOf<>("facts.xml", "answers.xml")) {
             if (!Files.exists(this.tables.resolve(table))) {
                 throw new IllegalStateException(
@@ -134,7 +151,7 @@ final class Planting implements Proc<Path> {
             String.join("", planted.xpath("/planted/entries/text()"))
         );
         Planting.save(
-            home.resolve("rows.tsv"), String.join("", planted.xpath("/planted/rows/text()"))
+            home.resolve("stubs.tsv"), String.join("", planted.xpath("/planted/stubs/text()"))
         );
         Planting.save(
             home.resolve("atoms.yaml"),
@@ -157,21 +174,39 @@ final class Planting implements Proc<Path> {
             String.join(
                 "",
                 "Planted %s entries of %d files with %s symbols into %[file]s, ",
-                "gave %s of them a row of the table of operations, ",
+                "gave %s of them a stub of the table of operations, ",
                 "and left out %s atoms, %s formations without a body, ",
                 "%s formations under an argument without a name, ",
-                "and %s formations with a void that holds no number, string, bool, bytes or tuple"
+                "and %s formations with a void that cannot be planted"
             ),
             planted.xpath("/planted/@entries").get(0),
             sources.size(),
             planted.xpath("/planted/@symbols").get(0),
             home,
-            planted.xpath("/planted/@rows").get(0),
+            planted.xpath("/planted/@stubs").get(0),
             planted.xpath("/planted/@atom").get(0),
             planted.xpath("/planted/@bodiless").get(0),
             planted.xpath("/planted/@placed").get(0),
             planted.xpath("/planted/@opaque").get(0)
         );
+        for (final String locator : planted.xpath("/planted/formation[@reason='opaque']/@loc")) {
+            Logger.info(this, "Skipped %s because a void cannot be planted", locator);
+        }
+        final Directives report = new Directives().add("skipped");
+        for (final String reason : new ListOf<>(
+            "atom", "bodiless", "placed", "opaque", "canonical"
+        )) {
+            report.attr(
+                reason, planted.nodes(String.format("/planted/formation[@reason='%s']", reason))
+                    .size()
+            );
+        }
+        report.up();
+        for (final XML formation : planted.nodes("/planted/formation")) {
+            report.add("formation").attr("loc", formation.xpath("@loc").get(0))
+                .attr("status", "skipped").attr("reason", formation.xpath("@reason").get(0)).up();
+        }
+        return report;
     }
 
     private static XML manifest(final Collection<Path> sources) {

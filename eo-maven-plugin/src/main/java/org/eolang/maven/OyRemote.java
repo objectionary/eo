@@ -4,7 +4,6 @@
  */
 package org.eolang.maven;
 
-import com.jcabi.aspects.RetryOnFailure;
 import com.jcabi.log.Logger;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,7 +15,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.concurrent.TimeUnit;
 import org.cactoos.Input;
 import org.cactoos.iterable.IterableOf;
 
@@ -61,6 +59,11 @@ final class OyRemote implements Objectionary {
      * Token for the GitHub API, may be empty.
      */
     private final String token;
+
+    /**
+     * Handler for the body of a downloaded program.
+     */
+    private final HttpResponse.BodyHandler<InputStream> handler;
 
     /**
      * Constructor.
@@ -114,14 +117,41 @@ final class OyRemote implements Objectionary {
      * @param timeout Connection and request timeout
      * @param token Token for the GitHub API, may be null
      * @param proxies Proxies to use
-     * @checkstyle ConstructorsCodeFreeCheck (15 lines)
      */
     OyRemote(final UrlOy program, final UrlOy directory, final Duration timeout,
         final String token, final MvnProxy... proxies) {
+        this(
+            program, directory, timeout, token,
+            HttpResponse.BodyHandlers.ofInputStream(), proxies
+        );
+    }
+
+    /**
+     * Ctor with a token and a body handler, for testing.
+     *
+     * <p>A test that wants to know whether {@link #fetch(String, URL)} released
+     * the body of a rejected response can hand over a handler of its own and
+     * watch the stream it returns, instead of waiting for the server to find
+     * out that the client went away. The release is then seen where it
+     * happens, which makes the check independent of the platform and of the
+     * socket buffers of the day.</p>
+     *
+     * @param program Address template to program
+     * @param directory Address template to directory
+     * @param timeout Connection and request timeout
+     * @param token Token for the GitHub API, may be null
+     * @param body Handler for the body of a downloaded program
+     * @param proxies Proxies to use
+     * @checkstyle ConstructorsCodeFreeCheck (20 lines)
+     */
+    OyRemote(final UrlOy program, final UrlOy directory, final Duration timeout,
+        final String token, final HttpResponse.BodyHandler<InputStream> body,
+        final MvnProxy... proxies) {
         this.program = program;
         this.directory = directory;
         this.timeout = timeout;
         this.token = token;
+        this.handler = body;
         this.http = OyRemote.client(timeout, proxies);
     }
 
@@ -169,7 +199,6 @@ final class OyRemote implements Objectionary {
         return new IterableOf<>();
     }
 
-    @RetryOnFailure(delay = 1L, unit = TimeUnit.SECONDS)
     private boolean exists(final URL url) throws IOException {
         final int code = this.send(url, HttpResponse.BodyHandlers.discarding()).statusCode();
         if (code == HttpURLConnection.HTTP_CLIENT_TIMEOUT || code == 429
@@ -189,11 +218,10 @@ final class OyRemote implements Objectionary {
         return code >= HttpURLConnection.HTTP_OK && code < HttpURLConnection.HTTP_BAD_REQUEST;
     }
 
-    @RetryOnFailure(delay = 1L, unit = TimeUnit.SECONDS)
     private InputStream fetch(final String name, final URL url) throws IOException {
         final HttpResponse<InputStream> response;
         try {
-            response = this.send(url, HttpResponse.BodyHandlers.ofInputStream());
+            response = this.send(url, this.handler);
         } catch (final IOException ex) {
             throw new IOException(
                 String.format("Failed to download EO object '%s' from %s", name, url),
@@ -231,7 +259,7 @@ final class OyRemote implements Objectionary {
     }
 
     private <T> HttpResponse<T> send(
-        final URL url, final HttpResponse.BodyHandler<T> handler
+        final URL url, final HttpResponse.BodyHandler<T> reader
     ) throws IOException {
         final HttpRequest.Builder request = HttpRequest.newBuilder()
             .uri(URI.create(url.toString()))
@@ -241,7 +269,7 @@ final class OyRemote implements Objectionary {
             request.header("Authorization", String.format("Bearer %s", this.token));
         }
         try {
-            return this.http.send(request.build(), handler);
+            return this.http.send(request.build(), reader);
         } catch (final InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new IOException(ex);

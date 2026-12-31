@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+locator: Φ.number.adjusted
+number: 4
+eo:
+  number.eo: |
+    [@] > number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > times /Q.number
+        ? > ^
+        ? > b /Q.number
+      [^] > adjusted
+        ^.plus 3 > shared
+        if. > @
+          ^.gt 0
+          shared.times 2
+          shared
+  app.eo: |
+    [] > app
+      5.adjusted > used
+voids:
+  - "𝜎1\t4\tρ\tnumber"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e4">
+      <evaluate λ="L_number_gt" by="morph" at="Φ.a🌵1">
+        <dataize at="ξ.v🌵b">
+          <dataized meta="𝛿·1·1" number="0.0">00-00-00-00-00-00-00-00</dataized>
+        </dataize>
+        <minted symbol="𝜎2">𝜎1 00-00-00-00-00-00-00-00</minted>
+      </evaluate>
+      <evaluate λ="L_fork" by="dataize" at="Φ.a🌵2">
+        <dataize at="Φ.a🌵3">
+          <manufactured meta="𝛿·2·1">𝜎2</manufactured>
+        </dataize>
+        <bound meta="𝛿1·2">𝛿·2·1</bound>
+        <evaluate λ="L_number_plus" by="morph" at="Φ.a🌵4">
+          <dataize at="ξ.v🌵b">
+            <dataized meta="𝛿·3·1" number="3.0">40-08-00-00-00-00-00-00</dataized>
+          </dataize>
+          <minted symbol="𝜎3">𝜎1 40-08-00-00-00-00-00-00</minted>
+        </evaluate>
+        <evaluate λ="L_number_times" by="morph" at="Φ.a🌵5">
+          <dataize at="ξ.v🌵b">
+            <dataized meta="𝛿·4·1" number="2.0">40-00-00-00-00-00-00-00</dataized>
+          </dataize>
+          <minted symbol="𝜎4">𝜎3 40-00-00-00-00-00-00-00</minted>
+        </evaluate>
+        <joined symbol="𝜎5" on="𝛿1·2" left="𝜎4" right="𝜎3"/>
+      </evaluate>
+      <manufactured meta="𝛿·0·1">𝜎5</manufactured>
+    </dataize>
+    <msec>1</msec>
+    <firings>4</firings>
+    <fps>4000</fps>
+  </protocol>
+file: org/eolang/EOnumber$EOadjusted$EOφ.java
+numeric: true
+fragment: |2
+      private static double number(final double 𝜎1) {
+          final double 𝜎3 = 𝜎1 + 3.0d;
+          if (𝜎1 > 0.0d) {
+              return 𝜎3 * 2.0d;
+          }
+          return 𝜎3;
+      }

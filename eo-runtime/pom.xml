@@ -42,6 +42,19 @@
     file, which wins over the system property.
     -->
     <eo.maxmem>1G</eo.maxmem>
+    <!--
+    The time budget and the memory and nested step limits for each Phino
+    run of 'eo:lower'. An entry with an exact primitive result type gets a
+    second run with a stricter loop limit, when the first one fires more
+    atoms than 'eo.lower.firings' allows. Time never decides on the second
+    run, so the budget is a few times larger than what the slowest first run
+    needs. An entry without a renderable trace stays in EO as written. These
+    properties can be raised on the command line, for example with
+    -Deo.lower.budget=60.
+    -->
+    <eo.lower.budget>20</eo.lower.budget>
+    <eo.lower.memory>2G</eo.lower.memory>
+    <eo.lower.steps>1000</eo.lower.steps>
   </properties>
   <dependencies>
     <dependency>
@@ -65,7 +78,7 @@
       -->
       <groupId>com.google.errorprone</groupId>
       <artifactId>error_prone_annotations</artifactId>
-      <version>2.53.0</version>
+      <version>2.54.0</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
@@ -83,7 +96,7 @@
     <dependency>
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-classic</artifactId>
-      <version>1.6.8</version>
+      <version>1.6.10</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -222,7 +235,7 @@
     <dependency>
       <groupId>codes.ivanov</groupId>
       <artifactId>ephpo</artifactId>
-      <version>1.0.4</version>
+      <version>1.0.5</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -232,6 +245,12 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <skipTests>${skipUTs}</skipTests>
+          <!--
+          Unlike the other modules, the methods of a class here run one after
+          another: in parallel they gain nothing, since the classes already
+          fill every core, and twice as many tests outlive "eo.deadline" and
+          are skipped.
+          -->
           <runOrder>random</runOrder>
           <argLine>
             @{argLine} -Xmx${heap-size} -Xss${stack-size} -Duser.language=ru -Duser.region=RU
@@ -288,16 +307,109 @@
           <!-- The same limits that surefire gives the hand-written tests above. -->
           <transpile.deadline>${eo.deadline}</transpile.deadline>
           <transpile.memory>${eo.maxmem}</transpile.memory>
-          <!-- The seconds one run of phino may take on one entry of 'eo:lower'. -->
-          <lower.budget>30</lower.budget>
-          <!-- The largest memory one run of phino may take in 'eo:lower'. -->
-          <lower.memory>2G</lower.memory>
-          <!-- The largest number of nested steps one run of phino may take in 'eo:lower'. -->
-          <lower.steps>1000</lower.steps>
+          <!-- The time per entry and the limits per Phino run, set in the properties above. -->
+          <lower.budget>${eo.lower.budget}</lower.budget>
+          <lower.memory>${eo.lower.memory}</lower.memory>
+          <lower.never>Φ\.string\.(last-index-of|scanf\.fold-digits)(\..*)?</lower.never>
+          <lower.steps>${eo.lower.steps}</lower.steps>
+          <!-- Every object listed here must lower to a Java atom; the build fails otherwise. -->
+          <lower.mandatory>
+            <object>number.abs</object>
+            <object>number.arc-cosine</object>
+            <object>number.arc-sine</object>
+            <object>number.as-char</object>
+            <object>number.as-decimal</object>
+            <object>number.cosine</object>
+            <object>number.degrees</object>
+            <object>number.exp</object>
+            <object>number.floor</object>
+            <object>number.gte</object>
+            <object>number.is-finite</object>
+            <object>number.is-integer</object>
+            <object>number.is-nan</object>
+            <object>number.ln</object>
+            <object>number.lt</object>
+            <object>number.lte</object>
+            <object>number.minus</object>
+            <object>number.neg</object>
+            <object>number.radians</object>
+            <object>number.random</object>
+            <object>number.sine</object>
+            <object>number.sqrt</object>
+            <object>string.contains</object>
+            <object>string.ends-with</object>
+            <object>string.english</object>
+            <object>string.index-of</object>
+            <object>string.nsplit</object>
+            <object>string.printf</object>
+            <object>string.regex</object>
+            <object>string.truncated</object>
+            <object>string.turkish</object>
+            <object>tuple.front</object>
+            <object>tuple.is-empty</object>
+            <object>tuple.shifted</object>
+            <!--
+            These objects do not lower yet. A change that makes one of them lower
+            must move its line from this comment to the list above.
+            <object>number.as-fixed</object>
+            <object>number.as-i64</object>
+            <object>number.as-scientific</object>
+            <object>number.as-u64</object>
+            <object>number.eq</object>
+            <object>number.mod</object>
+            <object>number.power</object>
+            <object>string.as-ascii</object>
+            <object>string.as-number</object>
+            <object>string.at</object>
+            <object>string.chained</object>
+            <object>string.contains-all</object>
+            <object>string.contains-any</object>
+            <object>string.is-alpha</object>
+            <object>string.is-alphanumeric</object>
+            <object>string.is-ascii</object>
+            <object>string.is-digit</object>
+            <object>string.joined</object>
+            <object>string.last-index-of</object>
+            <object>string.length</object>
+            <object>string.lower</object>
+            <object>string.padded-left</object>
+            <object>string.padded-right</object>
+            <object>string.padded-zeros</object>
+            <object>string.regex.pattern</object>
+            <object>string.repeated</object>
+            <object>string.replaced</object>
+            <object>string.scanf</object>
+            <object>string.slice</object>
+            <object>string.split</object>
+            <object>string.starts-with</object>
+            <object>string.trimmed</object>
+            <object>string.trimmed-left</object>
+            <object>string.trimmed-right</object>
+            <object>string.upper</object>
+            <object>tuple.at</object>
+            <object>tuple.back</object>
+            <object>tuple.concat</object>
+            <object>tuple.each</object>
+            <object>tuple.eachi</object>
+            <object>tuple.filtered</object>
+            <object>tuple.filteredi</object>
+            <object>tuple.mapped</object>
+            <object>tuple.mappedi</object>
+            <object>tuple.reduced</object>
+            <object>tuple.reducedi</object>
+            <object>tuple.reversed</object>
+            <object>tuple.slice</object>
+            <object>tuple.with</object>
+            <object>tuple.withi</object>
+            <object>tuple.withouti</object>
+            -->
+          </lower.mandatory>
           <!-- Save every phino protocol of 'eo:lower' as indented text too, for a reader to study. -->
           <lower.minutes>true</lower.minutes>
           <!-- Every positional argument must be named by 'eo:dealpha'; none may be left. -->
           <dealpha.rigid>true</dealpha.rigid>
+          <!-- No void may be bound to more than one kind of object; 'eo:vet' fails the build otherwise. -->
+          <vet.rigid>true</vet.rigid>
         </configuration>
         <executions>
           <execution>
@@ -307,6 +419,7 @@
               <goal>format</goal>
               <goal>compile</goal>
               <goal>infer</goal>
+              <goal>vet</goal>
               <goal>dealpha</goal>
               <goal>render</goal>
               <goal>lower</goal>
@@ -317,10 +430,10 @@
             </goals>
             <configuration>
               <!--
-              A package is named here once its members reach their receiver
+              A package is named here once its members reach their parent
               through '^' instead of through a first void, since the two only
               work together: with the void still there the merged member never
-              gets a receiver, and with '^' but no merge it has no rho to read.
+              gets a parent, and with '^' but no merge it has no rho to read.
               -->
               <keepBinaries>
                 <glob>org/eolang/package-info.class</glob>
@@ -529,7 +642,7 @@
               <dependency>
                 <groupId>org.apache.groovy</groupId>
                 <artifactId>groovy-xml</artifactId>
-                <version>6.0.0</version>
+                <version>6.0.1</version>
               </dependency>
             </dependencies>
           </plugin>
@@ -543,7 +656,7 @@
           <plugin>
             <groupId>org.eolang</groupId>
             <artifactId>hone-maven-plugin</artifactId>
-            <version>0.32.0</version>
+            <version>0.33.0</version>
             <executions>
               <execution>
                 <goals>

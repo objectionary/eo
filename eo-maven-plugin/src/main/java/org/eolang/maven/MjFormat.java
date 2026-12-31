@@ -12,16 +12,20 @@ import io.github.sekator778.seqdir.Seqdir;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.cactoos.io.InputOf;
 import org.cactoos.text.UncheckedText;
+import org.eolang.cache.GlobalCache;
 import org.eolang.cache.Saved;
 import org.eolang.parser.Canonical;
 import org.eolang.parser.EoSyntax;
 import org.eolang.parser.Utf8;
+import org.eolang.printer.PenaltyKey;
 import org.eolang.printer.Xmir;
 
 /**
@@ -86,20 +90,24 @@ public final class MjFormat extends MjPenalties {
                 this.caching(Parsing.CACHE).with("raws"),
                 new Seqdir(this.target.toPath(), 2).dirs().once("raw")
             );
+            final GlobalCache canonicals = this.caching("canonical");
+            final Path dir = new Seqdir(this.target.toPath(), 2).dirs().once("canonical");
             this.report(
                 sources.size(),
-                new Threaded<>(sources, tojo -> this.reformat(tojo, raws)).total(),
+                new Threaded<>(sources, tojo -> this.reformat(tojo, raws, canonicals, dir)).total(),
                 System.currentTimeMillis() - start
             );
         }
     }
 
-    private int reformat(final TjForeign tojo, final Raws raws) throws IOException {
+    private int reformat(
+        final TjForeign tojo, final Raws raws, final GlobalCache canonicals, final Path dir
+    ) throws IOException {
         final Path source = tojo.source();
         final String actual = new UncheckedText(
             new Utf8(new InputOf(source), source.toString())
         ).asString();
-        final String canonical = this.canonical(tojo, actual, raws);
+        final String canonical = this.canonical(tojo, raws, canonicals, dir);
         final Diff diff = new Diff(actual, canonical);
         final int diverged;
         if (diff.same()) {
@@ -121,9 +129,48 @@ public final class MjFormat extends MjPenalties {
         return diverged;
     }
 
+    // The canonical form of the source, from the global cache when the
+    // bytes of the source and the weights are the ones the cached form
+    // was computed with, and computed again otherwise. The version of
+    // the plugin, which is the version of the formatter, is already part
+    // of the path the cache keeps its entries at, and
+    // <code>eo.cache.bypass</code> leaves the cache out.
     private String canonical(
-        final TjForeign tojo, final String source, final Raws raws
+        final TjForeign tojo, final Raws raws, final GlobalCache canonicals, final Path dir
     ) throws IOException {
+        final Path target = new Place(tojo.identifier()).make(dir, "eo");
+        return new UncheckedText(
+            new Utf8(
+                new InputOf(
+                    canonicals.footprint(
+                        dir.relativize(target),
+                        () -> String.format(
+                            "%s;%s",
+                            new TojoHash(tojo).get(),
+                            MjFormat.spelled(this.weights())
+                        ),
+                        src -> this.computed(tojo, raws, src)
+                    ).apply(tojo.source(), target)
+                )
+            )
+        ).asString();
+    }
+
+    // The weights, spelled the way the key of a cache entry names them.
+    private static String spelled(final Map<PenaltyKey, Integer> weights) {
+        return weights.entrySet().stream()
+            .map(entry -> String.format("%s=%d", entry.getKey(), entry.getValue()))
+            .collect(Collectors.joining(";"));
+    }
+
+    // The canonical form the cache misses: what the source costs when it
+    // is parsed and printed until the text stops changing.
+    private String computed(
+        final TjForeign tojo, final Raws raws, final Path src
+    ) throws IOException {
+        final String source = new UncheckedText(
+            new Utf8(new InputOf(src), src.toString())
+        ).asString();
         String structure = source;
         XML tree = MjFormat.checked(
             tojo.source(), structure, new Canonical().apply(raws.of(tojo))

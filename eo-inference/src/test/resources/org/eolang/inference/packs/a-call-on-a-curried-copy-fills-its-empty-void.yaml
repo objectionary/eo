@@ -28,4 +28,4 @@ answers:
   - /answers/o[@loc='Φ.bar.ff']/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.bar.f']/is[@loc='Φ.foo']
   - /answers/o[@loc='Φ.foo' and @copies='1']
-  - /answers/o[@loc='Φ.foo.v🌵y' and count(*)=1]/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.foo.v🌵y' and count(*)=2]/is[@loc='Φ.number']

@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# One copy of cell gets an oak in item and another gets a pine. Cell shows
+# item as content and never reads anything off item there. Yet peek, which
+# lives inside cell, reads size off the content of another cell, the one it
+# gets in its void other. That is item again, seen through the attribute
+# cell shows it as, so cell does ask item something, and item has no least.
+sources:
+  oak.eo: |
+    [] > oak
+      1 > size
+  pine.eo: |
+    [] > pine
+      2 > size
+  cell.eo: |
+    [item] > cell
+      item > content
+      [other] > peek
+        other.content.size > @
+  app.eo: |
+    [] > app
+      cell oak > first
+      cell pine > second
+      first.peek second > third
+answers:
+  - /answers/o[@loc='Φ.cell.v🌵item']/set[@copies='1']/is[@loc='Φ.oak']
+  - /answers/o[@loc='Φ.cell.v🌵item']/set[@copies='1']/is[@loc='Φ.pine']
+  - /answers[not(o[@loc='Φ.cell.v🌵item']/least)]

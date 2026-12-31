@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  app.eo: |
+    [] > app
+      foo I > @
+rendered:
+  - "1\tΦ.app"
+patched:
+  app.xmir:
+    - "/object/o[@name='app'][count(o)=1]/o[@name='φ']/o[@name='λ']"

@@ -116,13 +116,13 @@ final class BytesRaw implements Bytes {
         final Object res;
         final ByteBuffer buf = ByteBuffer.wrap(ret);
         if (Long.class.equals(type)) {
-            res = BytesRaw.whenFit(buf, ret, Long.class).getLong();
+            res = BytesRaw.whenFit(buf, ret, Long.class, Long.BYTES).getLong();
         } else if (Integer.class.equals(type)) {
-            res = BytesRaw.whenFit(buf, ret, Integer.class).getInt();
+            res = BytesRaw.whenFit(buf, ret, Integer.class, Integer.BYTES).getInt();
         } else if (Double.class.equals(type)) {
-            res = BytesRaw.whenFit(buf, ret, Double.class).getDouble();
+            res = BytesRaw.whenFit(buf, ret, Double.class, Double.BYTES).getDouble();
         } else if (Short.class.equals(type)) {
-            res = BytesRaw.whenFit(buf, ret, Short.class).getShort();
+            res = BytesRaw.whenFit(buf, ret, Short.class, Short.BYTES).getShort();
         } else {
             throw new ExFailure(
                 "Can't convert %d bytes to \"%s\"",
@@ -251,16 +251,8 @@ final class BytesRaw implements Bytes {
 
     private static ByteBuffer whenFit(
         final ByteBuffer buf, final byte[] bytes,
-        final Class<?> type
+        final Class<?> type, final int expected
     ) {
-        final int expected;
-        try {
-            expected = type.getField("BYTES").getInt(null);
-        } catch (final NoSuchFieldException | IllegalAccessException ex) {
-            throw new ExFailure(
-                String.format("cannot read the BYTES field of %s", type.getName()), ex
-            );
-        }
         if (bytes.length != expected) {
             throw new ExFailure(
                 "Can't convert %d bytes to %s, exactly %d bytes expected",

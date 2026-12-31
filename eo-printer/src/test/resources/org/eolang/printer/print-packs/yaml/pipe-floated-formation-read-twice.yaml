@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule-line-length
+# A formation that a `|` pipe and one more object read (#5732): the formation
+# stays lifted in the owner's body, since the second reader would lose it
+# from inside the argument block the pipe sits in, and the pipe prints as an
+# ordinary application.
+penalties:
+  INDENT: 3
+  BRACKET: 7
+  EXCESS: 1
+  WIDTH: 80
+  STEP: 2
+  SPACE: 7
+origin: |
+  [] > foo
+    bar > @
+      [] > hello
+      | 5
+      hello 6
+printed: |
+  [] > foo
+    bar > @
+      hello 5
+      hello 6
+    [] > hello

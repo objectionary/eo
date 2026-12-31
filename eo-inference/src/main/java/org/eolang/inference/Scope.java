@@ -20,7 +20,7 @@ import java.util.Collection;
  *
  * <p>Every name after the head is a dispatch and is no business of this
  * object: which attribute {@code ξ.x} turns out to be, and whether {@code ^}
- * names a receiver the formation declares, is answered from the tables once
+ * names a parent the formation declares, is answered from the tables once
  * the head is known. The checker is allowed to know less; it is not allowed
  * to guess, because a wrong link would make every later answer wrong with
  * it.</p>

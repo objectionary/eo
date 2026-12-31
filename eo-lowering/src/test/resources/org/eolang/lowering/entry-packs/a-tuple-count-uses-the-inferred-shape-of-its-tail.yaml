@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  app.eo: |
+    [] > app
+      size (tuple (tuple (tuple 0 0 0) 7 1) 3 2) > result
+  size.eo: |
+    [items] > size
+      items.tail.length.plus 19 > @
+  tuple.eo: |
+    [rest item span] > tuple
+      rest > tail
+      item > head
+      span > length
+  number.eo: |
+    [@] > number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+dealpha:
+  Φ.app.result.α0: v🌵items
+  Φ.size.φ.α0: v🌵b
+xmir:
+  - "//o[@base='Φ.size']/o[@as='v🌵items']/o[@name='tail']/\
+    o[@name='length' and @base='Φ.number']/o/o/o[@name='λ']"
+voids:
+  - "𝜎1\t1\tv🌵items.tail.length\tnumber"

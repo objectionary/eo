@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - /object[not(//o[@base='Φ.recovered'])]
+  - //o[@name='φ' and @base='Φ.string']
+input: |
+  [] > foo
+    "a <T" > @

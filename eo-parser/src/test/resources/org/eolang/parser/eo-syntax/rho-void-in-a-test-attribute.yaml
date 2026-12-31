@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+sheets: []
+asserts:
+  - /object[not(errors)]
+  - /object/o[@name='app']/o[@name='p🌵works']/o[@name='ρ' and @base='∅']
+input: |
+  [] > app
+    foo > z
+
+    [^] +> works
+      true > @

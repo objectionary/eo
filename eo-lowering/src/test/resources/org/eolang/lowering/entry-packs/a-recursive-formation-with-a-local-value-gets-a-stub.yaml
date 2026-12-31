@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  count.eo: |
+    [n] > count
+      n.plus ((n.gt 0).if (count next) 0) > @
+      n.minus 1 > next
+  exposed.eo: |
+    [n] > exposed
+      n.plus ((n.gt 0).if (exposed step) 0) > @
+      n.minus 1 > step
+  start.eo: |
+    [] > start
+      (count 7).plus (exposed 5).step > @
+  number.eo: |
+    [@] > number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+      [] > plus /Q.number
+        ? > ^
+        ? > b /Q.number
+      [] > minus /Q.number
+        ? > ^
+        ? > b /Q.number
+stubs:
+  - "L_count\tΦ.count\tΦ.count\tv🌵n:number"
+copies:
+  - "//o[@loc='Φ.count'][o[@name='next🌵🌵']]/o[@name='body🌵']\
+    //o[@base='ξ.next🌵🌵']"
+  - "//o[@loc='Φ.exposed'][not(o[@name='λ'])]/o[@name='step']"
+entries:
+  - "2\tΦ.exposed\tΦ.number"

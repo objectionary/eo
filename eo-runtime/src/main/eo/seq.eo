@@ -30,15 +30,15 @@
       gt.
         size.
           dataized
-            if. > [^chain rest] >> ran
-              rest.length.eq 0
+            if?. > [^chain rest] >> ran
+              rest?.length?.eq 0
               0
               if.
                 gt.
                   size.
-                    dataized (chain.ran rest.tail)
+                    dataized (chain.ran rest?.tail)
                   -1
-                rest.head
+                rest?.head
                 T "A dataized size can't be negative"
             | steps.tail
         -1
@@ -63,11 +63,11 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
-            gt.
+          owner.b.put > [^owner x] >>
+            gt?.
               seq *
                 x.put
-                  x.as-number.plus 1
+                  x.as-number?.plus 1
                 x.as-number
               0.9
 
@@ -77,11 +77,11 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
-            lt.
+          owner.b.put > [^owner x] >>
+            lt?.
               seq *
                 x.put
-                  x.as-number.plus 1
+                  x.as-number?.plus 1
                 x.as-number
               1.1
 
@@ -91,12 +91,12 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
-            eq.
+          owner.b.put > [^owner x] >>
+            eq?.
               seq *
                 x.put 0
                 x.put
-                  x.as-number.plus 1
+                  x.as-number?.plus 1
                 x.as-number
               1
 
@@ -106,14 +106,14 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
-            eq.
+          owner.b.put > [^owner x] >>
+            eq?.
               seq *
                 at.
                   * 0 1
-                  x
+                  x.as-number
                 x.put
-                  x.as-number.plus 1
+                  x.as-number?.plus 1
                 x
               1
 
@@ -123,11 +123,11 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
-            lt.
+          owner.b.put > [^owner x] >>
+            lt?.
               seq *
                 x.put
-                  x.as-number.plus 1
+                  x.as-number?.plus 1
                 x.as-number
               2
 
@@ -137,11 +137,11 @@
       [b]
         malloc.for > @
           0
-          ^.b.put > [^ x] >>
-            lte.
+          owner.b.put > [^owner x] >>
+            lte?.
               seq *
                 x.put
-                  x.as-number.plus 1
+                  x.as-number?.plus 1
                 x.as-number
               1
 

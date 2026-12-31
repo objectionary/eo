@@ -15,7 +15,7 @@
   source text mean one thing here and another one level down, so
   the hops are the author's to write now. A cactus name - what a
   '&gt;&gt;' handle resolves to - never reaches this rule at all: it
-  arrives from "resolve-local-names.xsl" with its receiver, ξ or the
+  arrives from "resolve-local-names.xsl" with its target, ξ or the
   right number of '.ρ' hops, already built, the same way an explicit
   "^.foo" a real author wrote does, so no name is resolved across a
   scope the author did not write. Those objects which are skipped

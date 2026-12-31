@@ -276,7 +276,7 @@ final class Population {
     }
 
     /**
-     * Note the copy containing a new copy, independently of its receiver.
+     * Note the copy containing a new copy, independently of its parent.
      *
      * @param copy The new copy
      * @param outer The containing copy

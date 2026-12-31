@@ -53,6 +53,26 @@ final class AtWithRhoTest {
     }
 
     @Test
+    void sharesALazyObjectAmongItsReaders() {
+        final Attribute attr = this.choice(new PhDefault());
+        MatcherAssert.assertThat(
+            "AtWithRho must give the same lazy object to every reader, but it didnt",
+            attr.get(),
+            Matchers.sameInstance(attr.get())
+        );
+    }
+
+    @Test
+    void makesAnotherLazyObjectForACopyOfTheOwner() {
+        final Attribute attr = this.choice(new PhDefault());
+        MatcherAssert.assertThat(
+            "AtWithRho must make a new lazy object for a copy of its owner, but it didnt",
+            attr.copy(new PhDefault()).get(),
+            Matchers.not(Matchers.sameInstance(attr.get()))
+        );
+    }
+
+    @Test
     void putsObjectToOriginalAttribute() {
         final Attribute attr = new AtVoid("void");
         final Phi obj = new PhDefault();
@@ -138,11 +158,11 @@ final class AtWithRhoTest {
     }
 
     @Test
-    void leavesADeclaredReceiverUnwrapped() {
+    void leavesADeclaredParentUnwrapped() {
         final PhDefault host = new PhDefault();
         host.add("kid", new AtComposite(host, rho -> this.formation()));
         MatcherAssert.assertThat(
-            "a declared receiver must hand out the host itself, but it didnt",
+            "a declared parent must hand out the host itself, but it didnt",
             host.take("kid").take(Phi.RHO),
             Matchers.is(host)
         );
@@ -167,14 +187,14 @@ final class AtWithRhoTest {
     }
 
     @RepeatedTest(20)
-    void bindsOneReceiverOntoEveryConcurrentCopy() {
+    void bindsOneParentOntoEveryConcurrentCopy() {
         final Phi rho = new PhDefault();
         final Attribute attr = new AtWithRho(
             new AtOnce(new AtComposite(new PhDefault(), phi -> this.formation())),
             rho
         );
         MatcherAssert.assertThat(
-            "every concurrent copy must carry the very same receiver, but some carried another",
+            "every concurrent copy must carry the very same parent, but some carried another",
             new HashSet<>(
                 new Together<>(16, thread -> attr.get().take(Phi.RHO))
                     .withTimeout(1L, TimeUnit.MINUTES)
@@ -194,6 +214,12 @@ final class AtWithRhoTest {
             "the second call took the copy the first one took, but each call must take its own",
             attr.get(),
             Matchers.not(Matchers.sameInstance(attr.get()))
+        );
+    }
+
+    private Attribute choice(final Phi rho) {
+        return new AtWithRho(
+            new AtOnce(new AtComposite(rho, phi -> new PhLazy(PhDefault::new))), rho
         );
     }
 

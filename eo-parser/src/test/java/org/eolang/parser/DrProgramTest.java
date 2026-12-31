@@ -19,20 +19,23 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
-import org.junit.jupiter.api.parallel.ResourceAccessMode;
-import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Isolated;
 import org.xembly.Directives;
 import org.xembly.Xembler;
 
 /**
  * Test case for {@link DrProgram}.
  *
+ * <p>Other parser tests capture the schema URI when they generate XMIR.
+ * An override from this class would point them at its temporary file,
+ * which may already be gone when they validate the document.</p>
+ *
  * @since 0.49
  */
+@Isolated
 final class DrProgramTest {
 
     @Test
-    @ResourceLock(value = "xmir.xsd", mode = ResourceAccessMode.READ)
     void buildsProgramElement() throws Exception {
         MatcherAssert.assertThat(
             "XMIR program element is built",
@@ -46,7 +49,6 @@ final class DrProgramTest {
     }
 
     @Test
-    @ResourceLock(value = "xmir.xsd", mode = ResourceAccessMode.READ)
     void setsSchemaLocation() throws Exception {
         MatcherAssert.assertThat(
             "XSD location is set",
@@ -57,7 +59,6 @@ final class DrProgramTest {
     }
 
     @Test
-    @ResourceLock(value = "xmir.xsd", mode = ResourceAccessMode.READ)
     void checksThatSchemaLocationPointToFile() throws Exception {
         MatcherAssert.assertThat(
             "URL of XSD is set to file",
@@ -68,7 +69,6 @@ final class DrProgramTest {
     }
 
     @Test
-    @ResourceLock(value = "xmir.xsd", mode = ResourceAccessMode.READ)
     void checksThatSchemaLocationPointToExistingFile() throws Exception {
         MatcherAssert.assertThat(
             "XSD file exists",
@@ -84,7 +84,6 @@ final class DrProgramTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    @ResourceLock(value = "xmir.xsd", mode = ResourceAccessMode.READ)
     void doesNotDuplicateSlashesInSchemaLocation() throws Exception {
         MatcherAssert.assertThat(
             "URL of XSD has no redundant slash after the scheme",
@@ -95,59 +94,40 @@ final class DrProgramTest {
     }
 
     @Test
-    @ResourceLock(value = "xmir.xsd", mode = ResourceAccessMode.READ_WRITE)
     void honorsExplicitXmirXsdProperty() throws Exception {
         final Path file = Files.createTempFile("xmir", ".xsd");
-        Files.write(file, "<xsd/>".getBytes(StandardCharsets.UTF_8));
-        System.setProperty("xmir.xsd", file.toString());
         try {
+            Files.write(file, "<xsd/>".getBytes(StandardCharsets.UTF_8));
             MatcherAssert.assertThat(
                 "explicit xmir.xsd property overrides the relative guesses",
-                new Xnav(new XMLDocument(new Xembler(new DrProgram()).xml()).inner())
-                    .element("object").attribute("xsi:noNamespaceSchemaLocation").text().get(),
+                DrProgramTest.schemaWith(file.toString()),
                 Matchers.equalTo(file.toUri().toString())
             );
         } finally {
-            System.clearProperty("xmir.xsd");
             Files.delete(file);
         }
     }
 
     @Test
-    @ResourceLock(value = "xmir.xsd", mode = ResourceAccessMode.READ_WRITE)
     void ignoresMissingXmirXsdProperty() throws Exception {
         final Path missing = Paths.get("does-not-exist-1234567890.xsd").toAbsolutePath();
-        System.setProperty("xmir.xsd", missing.toString());
-        try {
-            MatcherAssert.assertThat(
-                "schema location falls back to a guess when the xmir.xsd property does not exist",
-                new Xnav(new XMLDocument(new Xembler(new DrProgram()).xml()).inner())
-                    .element("object").attribute("xsi:noNamespaceSchemaLocation").text().get(),
-                Matchers.not(Matchers.equalTo(missing.toUri().toString()))
-            );
-        } finally {
-            System.clearProperty("xmir.xsd");
-        }
+        MatcherAssert.assertThat(
+            "schema location falls back to a guess when the xmir.xsd property does not exist",
+            DrProgramTest.schemaWith(missing.toString()),
+            Matchers.not(Matchers.equalTo(missing.toUri().toString()))
+        );
     }
 
     @Test
-    @ResourceLock(value = "xmir.xsd", mode = ResourceAccessMode.READ_WRITE)
     void ignoresEmptyXmirXsdProperty() throws Exception {
-        System.setProperty("xmir.xsd", "");
-        try {
-            MatcherAssert.assertThat(
-                "schema location falls back to a guess when the xmir.xsd property is empty",
-                new Xnav(new XMLDocument(new Xembler(new DrProgram()).xml()).inner())
-                    .element("object").attribute("xsi:noNamespaceSchemaLocation").text().get(),
-                Matchers.not(Matchers.emptyString())
-            );
-        } finally {
-            System.clearProperty("xmir.xsd");
-        }
+        MatcherAssert.assertThat(
+            "schema location falls back to a guess when the xmir.xsd property is empty",
+            DrProgramTest.schemaWith(""),
+            Matchers.not(Matchers.emptyString())
+        );
     }
 
     @Test
-    @ResourceLock(value = "xmir.xsd", mode = ResourceAccessMode.READ)
     void validatesAgainstSchema() {
         Assertions.assertDoesNotThrow(
             new StrictXML(
@@ -161,5 +141,19 @@ final class DrProgramTest {
             )::inner,
             "XMIR document validates correctly"
         );
+    }
+
+    private static String schemaWith(final String override) throws Exception {
+        final String previous = System.setProperty("xmir.xsd", override);
+        try {
+            return new Xnav(new XMLDocument(new Xembler(new DrProgram()).xml()).inner())
+                .element("object").attribute("xsi:noNamespaceSchemaLocation").text().get();
+        } finally {
+            if (previous == null) {
+                System.clearProperty("xmir.xsd");
+            } else {
+                System.setProperty("xmir.xsd", previous);
+            }
+        }
     }
 }

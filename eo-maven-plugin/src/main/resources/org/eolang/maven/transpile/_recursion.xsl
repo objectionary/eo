@@ -14,7 +14,7 @@
   Is the object in a tail position of the expression rooted at $root? It is
   when every step from $root down to it is one of two: a branch of an ".if"
   that may belong to a "bool" (its first or second argument, never the
-  receiver, see "eo:choice"), or the last element of
+  target, see "eo:choice"), or the last element of
   the tuple that a "seq" is applied to, which after "stars-to-tuples" is the
   second argument of the "Φ.tuple" standing as the first argument of the
   "Φ.seq". The arguments are counted by "eo:arg", so it makes no difference
@@ -22,7 +22,7 @@
   "seq" answer exactly that element, so the value of the whole expression is
   the value of the object whenever the object is forced. The operands of
   ".or" and ".and" are not tail positions: "bytes.or" is strict, and the
-  receiver is not known here to be a "bool".
+  target is not known here to be a "bool".
   -->
   <xsl:function name="eo:tail" as="xs:boolean">
     <xsl:param name="o" as="element()"/>
@@ -47,23 +47,23 @@
     </xsl:choose>
   </xsl:function>
   <!--
-  May the dispatch $o be the ".if" of a "bool"? Not when its receiver, "ξ.ρ.w"
-  in "ξ.ρ.w.if" or the receiver of ".if", names a formation in this program
+  May the dispatch $o be the ".if" of a "bool"? Not when its target, "ξ.ρ.w"
+  in "ξ.ρ.w.if" or the target of ".if", names a formation in this program
   that declares an "if" of its own, which does not have to return its
-  argument as is. A receiver that is a void or comes from another program
+  argument as is. A target that is a void or comes from another program
   can't be told apart from a "bool" here, so it is taken for one.
   -->
   <xsl:function name="eo:choice" as="xs:boolean">
     <xsl:param name="o" as="element()"/>
-    <xsl:variable name="receiver" select="if ($o/@base = '.if') then string($o/o[not(@as)][1]/@base) else replace($o/@base, '\.if$', '')"/>
-    <xsl:variable name="steps" select="tokenize($receiver, '\.')"/>
-    <xsl:sequence select="ends-with($o/@base, '.if') and not(matches($receiver, '^ξ(\.ρ)*\.[^.]+$') and exists($o/ancestor::*[self::class or self::abstract or self::o[not(@base)]][count($steps) - 1]/(o[not(@base)] | attr/abstract)[@name = $steps[last()]]/(o | attr)[@name = 'if']))"/>
+    <xsl:variable name="target" select="if ($o/@base = '.if') then string($o/o[not(@as)][1]/@base) else replace($o/@base, '\.if$', '')"/>
+    <xsl:variable name="steps" select="tokenize($target, '\.')"/>
+    <xsl:sequence select="ends-with($o/@base, '.if') and not(matches($target, '^ξ(\.ρ)*\.[^.]+$') and exists($o/ancestor::*[self::class or self::abstract or self::o[not(@base)]][count($steps) - 1]/(o[not(@base)] | attr/abstract)[@name = $steps[last()]]/(o | attr)[@name = 'if']))"/>
   </xsl:function>
   <!--
   The place of the object among the arguments of its parent, counted from
   zero, or -1 when the object is no argument at all. Every argument carries
   an @as, "α0" as the parser writes it or "left" once "eo:dealpha" has named
-  it after its void, and the receiver of a dispatch carries none, so the
+  it after its void, and the target of a dispatch carries none, so the
   place is the number of the siblings with an @as before it. Reading the
   place off the name instead would stop working as soon as it is named.
   -->

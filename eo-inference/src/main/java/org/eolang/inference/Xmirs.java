@@ -92,6 +92,24 @@ final class Xmirs {
     }
 
     /**
+     * The locator of the object of every file that says {@code +internal}.
+     *
+     * <p>Such a file is a member its package keeps to itself, the way an
+     * attribute written with {@code >>} is kept to its file, and the merge
+     * hides it from every reader outside the package (#10172).</p>
+     *
+     * @return The locators of the internal objects
+     * @throws IOException If a file cannot be read
+     */
+    Collection<String> internals() throws IOException {
+        final Collection<String> found = new HashSet<>(0);
+        for (final XML root : this.matching("/object[metas/meta[head='internal']]/o[@name]")) {
+            found.add(new Noted(root).says("loc"));
+        }
+        return found;
+    }
+
+    /**
      * Every datum of the program.
      *
      * <p>A datum has no {@code @base}, like a formation, and carries its

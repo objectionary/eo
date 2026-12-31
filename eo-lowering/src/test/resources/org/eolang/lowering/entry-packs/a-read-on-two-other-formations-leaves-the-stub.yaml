@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  countdown.eo: |
+    [n] > countdown
+      (n.gt 0).if (countdown remaining) 7 > @
+      n.minus 1 > remaining
+  start.eo: |
+    [] > start
+      countdown 5 > @
+      pick left > first
+      pick right > second
+      [] > left
+        13 > remaining
+      [] > right
+        29 > remaining
+  pick.eo: |
+    [item] > pick
+      item.remaining > @
+  number.eo: |
+    [@] > number
+      [] > gt /Q.bool
+        ? > ^
+        ? > b /Q.number
+      [] > minus /Q.number
+        ? > ^
+        ? > b /Q.number
+stubs:
+  - "L_countdown\tΦ.countdown\tΦ.countdown\tv🌵n:number"

@@ -7,16 +7,6 @@
 # dividend is taken once, since the restoring loop reads one bit of it
 # per step and negating a negative dividend costs a full carry chain.
 # When unbound, the fallback terminates with the error message.
-#
-# @todo #8385:60min Make an i64 division affordable. Starting the loop at the
-#  highest bit of the dividend brought `42 / 10` from 234MB to 85MB, but what
-#  is left is not in this loop. Measured on their own, `i64.plus` allocates
-#  4MB while `i64.neg` allocates 168MB, and `minus`, `gt` and `lt` cost
-#  170-220MB each because they are built on `neg`. A division of small
-#  numbers still costs tens of megabytes, so `1.5.as-fixed 2` still cannot
-#  run under a 300MB heap. Until that is cheaper, the tests below stay over
-#  the one second that `Deadline` allows and are recorded as skipped instead
-#  of being run.
 
 +architect yegor256@gmail.com
 +home https://github.com/objectionary/eo
@@ -26,21 +16,21 @@
 +version 0.0.0
 
 [^num b cant-divide] > div
-  if. > @
-    b.as-bytes.eq 00-00-00-00-00-00-00-00
+  if?. > @
+    b?.as-bytes?.eq 00-00-00-00-00-00-00-00
     cant-divide
       "Can't divide %s by i64 zero".printf
         *
           string num.as-decimal
-    if.
-      and.
-        num.as-bytes.eq 80-00-00-00-00-00-00-00
-        b.as-bytes.eq FF-FF-FF-FF-FF-FF-FF-FF
+    if?.
+      and?.
+        num.as-bytes?.eq 80-00-00-00-00-00-00-00
+        b?.as-bytes?.eq FF-FF-FF-FF-FF-FF-FF-FF
       cant-divide "the smallest i64 divided by minus one is past the largest i64"
-      if.
-        eq.
-          and.
-            num.as-bytes.xor b.as-bytes
+      if?.
+        eq?.
+          and?.
+            num.as-bytes?.xor b?.as-bytes
             80-00-00-00-00-00-00-00
           80-00-00-00-00-00-00-00
         plus.
@@ -55,7 +45,7 @@
                       if.
                         shifted.eq 00-00-00-00-00-00-00-00 >> empty
                         m
-                        m.right step >> shifted!
+                        m?.right step >> shifted!
                       empty.if acc (acc.plus step)
                       step.div 2
                 |
@@ -76,8 +66,8 @@
             and.
               shifted.and subtrahend
               80-00-00-00-00-00-00-00
-            and.
-              and.
+            and?.
+              and?.
                 shifted.xor subtrahend
                 80-00-00-00-00-00-00-00
               trial.xor 80-00-00-00-00-00-00-00
@@ -94,65 +84,65 @@
           index.minus 1
           or. >> shifted!
             remainder.left 1
-            and.
-              dividend.right index
+            and?.
+              dividend?.right index
               00-00-00-00-00-00-00-01
           quot
     00-00-00-00-00-00-00-01.left i > [i] >> bit
   as-bytes. >> subtrahend!
     plus.
       i64
-        not.
-          if. > [value] >> magnitude
-            eq.
-              value.and 80-00-00-00-00-00-00-00
+        not?.
+          if?. > [value] >> magnitude
+            eq?.
+              value?.and 80-00-00-00-00-00-00-00
               80-00-00-00-00-00-00-00
             as-bytes.
               plus.
-                i64 value.not
+                i64 value?.not
                 i64 00-00-00-00-00-00-00-01
             value
-          | b.as-bytes
+          | b?.as-bytes
       i64 00-00-00-00-00-00-00-01
 
-  eq. ++> can-divide-a-large-dividend
-    4611686018427387904.as-i64.div 2.as-i64
+  eq?. ++> can-divide-a-large-dividend
+    4611686018427387904.as-i64?.div 2.as-i64
     2305843009213693952.as-i64
 
   ++> can-divide-by-one
-    eq. > @
-      dividend.div 1.as-i64
-      dividend
-    -235.as-i64 > dividend
+    eq?. > @
+      numerator?.div 1.as-i64
+      numerator
+    -235.as-i64 > numerator
 
-  eq. ++> can-divide-i64-with-a-terminator-for-the-error
+  eq?. ++> can-divide-i64-with-a-terminator-for-the-error
     div.
       i64 00-00-00-00-00-00-00-0D
       i64 FF-FF-FF-FF-FF-FF-FF-FB
       T
     i64 FF-FF-FF-FF-FF-FF-FF-FE
 
-  lt. ++> can-divide-into-less-than-one
-    1.as-i64.div 5.as-i64
+  lt?. ++> can-divide-into-less-than-one
+    1.as-i64?.div 5.as-i64
     1.as-i64
 
-  eq. ++> can-divide-min-by-one
+  eq?. ++> can-divide-min-by-one
     div.
       i64 80-00-00-00-00-00-00-00
       1.as-i64
     i64 80-00-00-00-00-00-00-00
 
-  eq. ++> can-divide-two-negatives
-    -13.as-i64.div -5.as-i64
+  eq?. ++> can-divide-two-negatives
+    -13.as-i64?.div -5.as-i64
     2.as-i64
 
-  eq. ++> can-divide-with-a-remainder
-    13.as-i64.div -5.as-i64
+  eq?. ++> can-divide-with-a-remainder
+    13.as-i64?.div -5.as-i64
     -2.as-i64
 
   eq. ++> can-recover-from-division-by-zero
     i64 00-00-00-00-00-00-00-2A
-    2.as-i64.div
+    2.as-i64?.div
       0.as-i64
       i64 00-00-00-00-00-00-00-2A > [x]
 
@@ -172,11 +162,11 @@
       -1.as-i64
       i64 00-00-00-00-00-00-00-2A > [x]
 
-  eq. ++> can-truncate-toward-zero
-    -13.as-i64.div 5.as-i64
+  eq?. ++> can-truncate-toward-zero
+    -13.as-i64?.div 5.as-i64
     -2.as-i64
 
-  2.as-i64.div 0.as-i64 --> stops-on-division-by-zero
+  2.as-i64?.div 0.as-i64 --> stops-on-division-by-zero
 
   div. --> stops-on-min-divided-by-minus-one
     i64 80-00-00-00-00-00-00-00

@@ -30,7 +30,7 @@
   from a bare "ξ" or a bare "Φ", unless it starts from something that is
   not a reference at all.
   Arguments belong to the outermost dispatch ("x.next.foo 5" applies the
-  5 to "foo", not to "x"), so they stay where they were. The receiver of
+  5 to "foo", not to "x"), so they stay where they were. The target of
   a base that already starts with a dot is its first child, so that child
   moves down into the shorter base together with it.
   A rolled base carries one line and one column, the ones of the name the
@@ -39,8 +39,8 @@
   document holds in full, so that every step comes out where its own name
   is written: a dot at the column means the step before it ends on the
   same line just to the left of that dot, and a name standing alone on
-  its line with a dot after it means the receiver is the block below, at
-  its indent. A step whose receiver the source never wrote, such as the
+  its line with a dot after it means the target is the block below, at
+  its indent. A step whose target the source never wrote, such as the
   package an aliased object is taken from, keeps what it was given and
   shares the word before it, since a reader has nothing else to hang it
   on. The bare "ξ" or "Φ" under the first name is never written in the
@@ -82,7 +82,7 @@
     <xsl:sequence select="if ($start &gt; 0 and substring($text, $start, 1) = '.') then $start - 1 else $start"/>
   </xsl:function>
   <!--
-  The line and the column of the receiver of this dispatch, or nothing
+  The line and the column of the target of this dispatch, or nothing
   when the source never wrote it.
   -->
   <xsl:function name="eo:place" as="xs:integer*">
@@ -101,7 +101,7 @@
   <xsl:template match="o[contains(replace(@base, '\.[^.]*$', ''), '.')]">
     <xsl:variable name="dotted" select="starts-with(@base, '.')"/>
     <xsl:variable name="place" as="xs:integer*" select="eo:place(.)"/>
-    <xsl:variable name="receiver" as="element()">
+    <xsl:variable name="target" as="element()">
       <o base="{replace(@base, '\.[^.]*$', '')}">
         <xsl:choose>
           <xsl:when test="count($place) = 2">
@@ -120,7 +120,7 @@
     <o>
       <xsl:apply-templates select="@* except @base"/>
       <xsl:attribute name="base" select="concat('.', tokenize(@base, '\.')[last()])"/>
-      <xsl:apply-templates select="$receiver"/>
+      <xsl:apply-templates select="$target"/>
       <xsl:apply-templates select="o[not($dotted) or position() &gt; 1]"/>
     </o>
   </xsl:template>

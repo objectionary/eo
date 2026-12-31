@@ -31,7 +31,7 @@ sources:
     [@] > string
 answers:
   - /answers/o[@loc='Φ.scoped.recv.v🌵cant-receive' and count(*)=1]/unknown[@kind='empty']
-  - /answers/o[@loc='Φ.scoped.recv.v🌵size' and count(*)=1]/is[@loc='Φ.number']
+  - /answers/o[@loc='Φ.scoped.recv.v🌵size' and count(*)=2]/is[@loc='Φ.number']
   - /answers/o[@loc='Φ.scoped.recv.got' and count(*)=1]/is[@loc='Φ.number']
   - /answers[not(o[starts-with(@loc, 'Φ.scoped.recv')]//unknown[@kind='study'])]
   - /answers/o[@loc='Φ.as-input.read.φ']/is[@loc='Φ.number']

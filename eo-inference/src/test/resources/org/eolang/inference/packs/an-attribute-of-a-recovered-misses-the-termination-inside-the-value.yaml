@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An attribute read off recovered is read off its value, a copy of slice,
+# whose @ may call fail, a void that nobody fills, and so may be T.
+# recovered catches that termination before the read, so safe is the leaf
+# of an oak and never T, since the alternative never is (#10281).
+sources:
+  recovered.eo: |
+    [] > recovered /A
+      ? > value /A?
+      ? > alternative /A
+  bool.eo: |
+    [] > bool
+      [left right] > if /A
+  oak.eo: |
+    [] > oak
+      [] > leaf
+      [^num b fail] > slice
+        b.if > @
+          fail oak
+          oak
+  app.eo: |
+    [] > app
+      leaf. > safe
+        recovered (oak.slice oak) oak
+  bytes.eo: |
+    [@] > bytes
+  number.eo: |
+    [@] > number
+  string.eo: |
+    [@] > string
+answers:
+  - /answers/o[@loc='Φ.app.safe']/is[@loc='Φ.oak.leaf']
+  - /answers[not(o[@loc='Φ.app.safe']/terminator)]
+  - /answers[not(o[@loc='Φ.app.safe']/set/terminator)]

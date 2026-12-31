@@ -30,7 +30,7 @@
   <!--
   Every reference to a cactus name, by the name it resolves to and by the
   head segment of that name, which is the same thing for a bare reference
-  ("ξ.ρ.a🌵4-2") and the receiver for a method dispatch
+  ("ξ.ρ.a🌵4-2") and the target for a method dispatch
   ("ξ.ρ.a🌵4-2.seg"). The functions below used to answer "which references
   name this binding?" with a "$target/..//o[...]" subtree scan, reached from
   template patterns Saxon evaluates against every "o" node, which made a
@@ -128,7 +128,10 @@
   const argument cannot spell (see "eo:vertical-const" below). A const read
   from inside a deeper formation is kept for a fourth (#9122): folded there, it
   is dataized again in every copy of that formation, while its `!` promises a
-  single dataization in its owner (see "eo:nested-const" below).
+  single dataization in its owner (see "eo:nested-const" below). A handle read
+  from inside a deeper formation is kept for a fifth when its value reads an
+  anonymous sibling that stays behind, such as a vertical const (see
+  "eo:tethered" below, #10182).
 
   The inlined value keeps the target's obfuscated cactus `@name` only when
   the name is still meaningful downstream: an abstract formation, whose name
@@ -150,7 +153,7 @@
     <xsl:variable name="target" select="eo:owned-target(.)"/>
     <xsl:variable name="keep-name" as="xs:boolean" select="exists($target) and (eo:abstract($target) or ($target/@base = '.as-bytes' and $target/o[1]/@base = 'Φ.dataized' and eo:abstract($target/o[1]/o[1])))"/>
     <xsl:choose>
-      <xsl:when test="exists($target) and not(eo:recursive($target, $name)) and not(eo:vertical-const($target)) and not(eo:nested-const($target, $name)) and not(eo:multi-referenced($target, $name) and eo:rebuilt($target)) and not(eo:reapplied($target, $name)) and not(eo:too-deep($target, $name))">
+      <xsl:when test="exists($target) and not(eo:recursive($target, $name)) and not(eo:vertical-const($target)) and not(eo:nested-const($target, $name)) and not(eo:multi-referenced($target, $name) and eo:rebuilt($target)) and not(eo:reapplied($target, $name)) and not(eo:too-deep($target, $name)) and not(eo:tethered($target, $name))">
         <xsl:choose>
           <!--
           The reference is the base of an application — it carries its own
@@ -180,7 +183,7 @@
           <!--
           The same applied reference standing in a positional argument slot
           (`@as` is `αN`) of an application, rather than in a body-binding
-          sibling slot (#5840) or a dispatch receiver (#5844). The relocation
+          sibling slot (#5840) or a dispatch target (#5844). The relocation
           branch below would emit the formation copy and the `| args` pipe as
           two children in place of this reference, but an argument list has no
           room for the relocated predecessor a pipe binds: the copy would become
@@ -192,7 +195,7 @@
           keeps the binding and "merge-monikers" rewrites its cactus base to the
           handle (`eo:kept-local-ref`), the kept-handle path of #5876 and #5944.
           Restricted to a single-use formation reached through a positional
-          argument: the sibling and receiver relocations still fire for #5840
+          argument: the sibling and target relocations still fire for #5840
           and #5844, whose references carry no positional `@as`.
           -->
           <xsl:when test="eo:arg-applied($target, $name) and (o or @name) and starts-with(@as, $eo:alpha)">
@@ -218,7 +221,7 @@
           "merge-monikers" rewrites the reference back to the handle
           (`eo:kept-local-ref`), shedding the `ρ` climb (#5893/#5917). Gated on
           the reference's nearest formation ancestor not being the handle's
-          owner, so the sibling (#5840) and receiver (#5844) relocations below,
+          owner, so the sibling (#5840) and target (#5844) relocations below,
           whose references share the handle's own scope, still fire.
           -->
           <xsl:when test="eo:abstract($target) and (o or @name) and not(eo:multi-referenced($target, $name)) and not(ancestor::o[eo:abstract(.)][1] is $target/..)">
@@ -233,14 +236,14 @@
           exactly as #5834 did. Two shapes reach here: another binding sits
           between the formation and this use (`67 &gt; t` in #5840, the
           formation still a preceding sibling), or the use is a dispatch
-          receiver buried as the `ρ` of a `.method` node (`(bar 55).a` in
+          target buried as the `ρ` of a `.method` node (`(bar 55).a` in
           #5844), which shares no sibling slot with the formation at all. A `|`
           pipe binds the immediately-preceding sibling, so in both we relocate
           the single-use formation to sit directly above this reference — emit
           a fresh copy of it here (its children inlined as usual) and then the
-          pipe continuation. For the receiver case the copy and the pipe land
+          pipe continuation. For the target case the copy and the pipe land
           inside the dispatch block, so `to-eo-tree` renders them as the
-          reversed dispatch's receiver (`[t] &gt;&gt; bar` then `| 55`). The
+          reversed dispatch's target (`[t] &gt;&gt; bar` then `| 55`). The
           formation's original binding is dropped by the drop template below (it
           is not `eo:piped`, having a non-reference following sibling, or no
           following sibling at all), so the relocation moves it rather than
@@ -341,16 +344,22 @@
               wrapper also carries whether the value is a formation, so its
               children are counted one level deeper, the way any nested
               formation is (see `eo:dropped-base`).
+
+              A formation folded into a nested formation leaves its `@local`
+              behind. Its only reader was the reference it replaces, and the
+              next print would drop the handle anyway, since it would find it
+              read once and right where it is written (#10496).
               -->
+              <xsl:variable name="drop" as="xs:integer" select="eo:host-drop($target, .)"/>
               <xsl:variable name="folded" as="element()">
                 <o>
-                  <xsl:apply-templates select="$value/@*[$keep-name or (name() != 'name' and name() != 'local')]"/>
+                  <xsl:apply-templates select="$value/@*[($keep-name and ($drop = 0 or name() != 'local')) or (name() != 'name' and name() != 'local')]"/>
                   <xsl:apply-templates select="$value/node()"/>
                 </o>
               </xsl:variable>
               <xsl:variable name="rebased" as="element()">
                 <xsl:apply-templates select="$folded" mode="dropped">
-                  <xsl:with-param name="drop" select="eo:host-drop($target, .)" tunnel="yes"/>
+                  <xsl:with-param name="drop" select="$drop" tunnel="yes"/>
                 </xsl:apply-templates>
               </xsl:variable>
               <xsl:copy-of select="$rebased/@*"/>
@@ -403,12 +412,14 @@
   into that scope where its pipe's `ρ` climb would orphan the reference
   (#6021), keep a based application handle reached by a further
   application (see `eo:reapplied`), which has no inline spelling as the head of
-  another application and is left standing rather than folded (#5952), and keep
+  another application and is left standing rather than folded (#5952), keep a
+  handle read from a deeper formation whose value reads an anonymous sibling
+  that stays behind (see `eo:tethered`, #10182), and keep
   a binding that a surviving method dispatch still reaches through its name.
   Such a dispatch reference (`ξ.<name>.<seg>`) is not
-  inlined above — its receiver is buried in a dotted base — so dropping the
+  inlined above — its target is buried in a dotted base — so dropping the
   binding would strand the reference on a synthetic "vL_P" placeholder. Keeping
-  it lets "merge-monikers" host the binding as the receiver of a reversed
+  it lets "merge-monikers" host the binding as the target of a reversed
   dispatch instead (#5782). An unreferenced binding is kept because inlining
   never moved its value anywhere: dropping it deletes the declaration from the
   printed source, so a private helper formation or const cache that nothing
@@ -518,7 +529,7 @@
   <!--
   Whether a reference in the auto-named binding's owner reaches it through a
   method dispatch `ξ.<name>.<seg>` — its base carries the binding's name
-  followed by a further segment. Such a reference is not inlined (its receiver
+  followed by a further segment. Such a reference is not inlined (its target
   is not a bare cactus name), so the binding is kept for "merge-monikers"
   rather than dropped (#5782). The binding's own subtree is excluded so a
   helper that merely dispatches on itself is not mistaken for an external use.
@@ -647,7 +658,7 @@
   reference that stands in a positional argument slot of an application — a
   reference resolving to `$name`, carrying its own argument children or a
   result-binding `@name`, whose own positional `@as` is `αN`. Unlike the sibling
-  (#5840) and receiver (#5844) relocations, an argument list has no spare slot
+  (#5840) and target (#5844) relocations, an argument list has no spare slot
   for the formation copy a `| args` pipe binds: relocating there would turn the
   copy into a stray extra argument and leave the pipe carrying the reference's
   `@as`, which `to-eo-tree` spells as the unparsable `|:N` (#5983). The
@@ -679,7 +690,7 @@
   (#5893/#5917). A multi-referenced formation is excluded — it is already kept
   whole by the outer guard above — and references inside the formation itself
   are not counted. The nearest formation ancestor of the reference is compared
-  against the handle's owner (`$target/..`): the sibling (#5840) and receiver
+  against the handle's owner (`$target/..`): the sibling (#5840) and target
   (#5844) relocations, whose references share the handle's own scope, are
   deliberately not matched here.
   -->
@@ -722,7 +733,33 @@
   <xsl:function name="eo:kept-binding" as="xs:boolean">
     <xsl:param name="target" as="element()"/>
     <xsl:param name="name" as="xs:string"/>
-    <xsl:sequence select="eo:recursive($target, $name) or eo:dispatched($target, $name) or eo:vertical-const($target) or eo:nested-const($target, $name) or eo:unreferenced($target, $name) or (eo:multi-referenced($target, $name) and eo:rebuilt($target)) or eo:piped($target, $name) or eo:arg-applied($target, $name) or eo:nested-applied($target, $name) or eo:reapplied($target, $name) or eo:too-deep($target, $name)"/>
+    <xsl:sequence select="eo:recursive($target, $name) or eo:dispatched($target, $name) or eo:vertical-const($target) or eo:nested-const($target, $name) or eo:unreferenced($target, $name) or (eo:multi-referenced($target, $name) and eo:rebuilt($target)) or eo:piped($target, $name) or eo:arg-applied($target, $name) or eo:nested-applied($target, $name) or eo:reapplied($target, $name) or eo:too-deep($target, $name) or eo:tethered($target, $name)"/>
+  </xsl:function>
+  <!--
+  Whether the based handle `$target` is read bare from inside a formation
+  deeper than its owner while its value reads an anonymous sibling that stays
+  behind in the owner. The parser lifts an anonymous const such as `b.size!`
+  out of `number b.size! &gt;&gt; n` as a sibling with no "@local", so no
+  readable name (a named const carries it on the value it wraps), which a
+  vertical const keeps standing (#5910) for
+  "merge-monikers" to host on its one reference inside the handle. A fold
+  carries that reference into the deeper formation, where it climbs a `ρ`
+  back to the owner, and "merge-monikers" hosts a binding only onto a
+  reference in its own scope: the const stayed behind as a nameless `&gt;&gt;!`
+  line and its reader printed as a "vL_P" nothing declares (#10182). The const
+  cannot follow the handle either, since it would be dataized again in every
+  copy of that formation (see `eo:nested-const`, #9122). The handle is kept
+  in its owner instead, and "merge-monikers" hosts the const under it and
+  rewrites the deeper reference back to the handle, the way it does for a
+  handle reached through a dispatch. The test for a deeper reader comes first
+  and guards the rest, which asks `eo:kept-binding` about the sibling: an
+  anonymous sibling is read only where it was written, so it has no deeper
+  reader and the question never comes back here.
+  -->
+  <xsl:function name="eo:tethered" as="xs:boolean">
+    <xsl:param name="target" as="element()"/>
+    <xsl:param name="name" as="xs:string"/>
+    <xsl:sequence select="if (eo:abstract($target) or empty(eo:references($target, $name)[eo:resolved-name(@base) = $name][eo:host-drop($target, .) gt 0])) then false() else some $ref in eo:alias-target($target, ())//o[contains(@base, $auto-dot)] satisfies (let $sibling := $target/../o[@name = substring-before(concat(eo:resolved-name($ref/@base), '.'), '.')] return exists($sibling) and not($sibling is $target) and empty(($sibling, $sibling[eo:dataized-const(.)]/o[1]/o[1])/@local) and eo:kept-binding($sibling, string($sibling/@name)))"/>
   </xsl:function>
   <!--
   Whether folding the based binding `$target` into one of its bare references

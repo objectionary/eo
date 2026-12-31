@@ -8,9 +8,12 @@ import com.jcabi.log.Logger;
 import io.github.sekator778.seqdir.Seqdir;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -58,6 +61,12 @@ import org.eolang.lowering.Scope;
  * from build to build, so only a copy listed in {@code patched.tsv}, one
  * patched in this very build, is handed to the transpiler.</p>
  *
+ * <p>After a successful run, {@code summary.xml} beside {@code entries.tsv}
+ * lists atoms, taints and skipped formations. The {@code reason} codes are
+ * independent of the diagnostic text. The budget is in seconds.
+ * Each entry's {@code msec} measures time spent obtaining its protocol,
+ * including retries and cache access, and is zero for entries outside the scope.</p>
+ *
  * <p>With {@code -Deo.lower.minutes=true} the lowering also keeps the
  * protocol of every entry as indented text, called its "minutes", in the
  * numbered {@code minutes} directory, beside {@code 2-protocols}, so a person
@@ -71,7 +80,7 @@ import org.eolang.lowering.Scope;
     defaultPhase = LifecyclePhase.PROCESS_SOURCES,
     threadSafe = true
 )
-public final class MjLower extends MjSafe {
+public final class MjLower extends MjOptions {
 
     /**
      * Whether the goal is bypassed, lowering no formation at all.
@@ -100,7 +109,7 @@ public final class MjLower extends MjSafe {
     @Parameter(
         alias = "lower.pin",
         property = "eo.lower.pin",
-        defaultValue = "0.0.170"
+        defaultValue = "0.0.184"
     )
     private String pin;
 
@@ -116,10 +125,8 @@ public final class MjLower extends MjSafe {
     private boolean optional;
 
     /**
-     * The seconds one run of phino may take on one entry, after which it
-     * stops itself and closes the protocol with a {@code timeout} element.
-     * Nothing kills phino, so the protocol of an entry that ran out of
-     * time is whole and can be read.
+     * The time budget in seconds for one run of phino on one entry. An
+     * entry that runs out of it stays in EO as written.
      */
     @Parameter(
         alias = "lower.budget",
@@ -140,8 +147,8 @@ public final class MjLower extends MjSafe {
     private int steps;
 
     /**
-     * How many times one run of phino may enter the same formation again,
-     * with other data, before it decides that the run loops and cuts it.
+     * How many times the first Phino run may enter the same formation again
+     * with other data before cutting the loop. A retry cuts the first repeat.
      */
     @Parameter(
         alias = "lower.loops",
@@ -149,6 +156,19 @@ public final class MjLower extends MjSafe {
         defaultValue = "2"
     )
     private int loops;
+
+    /**
+     * How many atoms the first run of phino may fire on an entry with an
+     * exact primitive result type, before a retry with loop re-entry
+     * disabled. This number, unlike time, stops the run at the same place in
+     * every build. Zero means no limit and no retry.
+     */
+    @Parameter(
+        alias = "lower.firings",
+        property = "eo.lower.firings",
+        defaultValue = "600"
+    )
+    private int firings;
 
     /**
      * The largest memory one run of phino may take, such as {@code 4G} or
@@ -176,6 +196,18 @@ public final class MjLower extends MjSafe {
     private boolean minutes;
 
     /**
+     * Whether the lowering renders every atom without comments and empty
+     * lines, and with two-space indentation, for atoms that are read or
+     * measured by size at once.
+     */
+    @Parameter(
+        alias = "lower.terse",
+        property = "eo.lower.terse",
+        defaultValue = "false"
+    )
+    private boolean terse;
+
+    /**
      * The regular expression that the whole locator of an entry, such as
      * {@code Φ.string.printf}, must match for phino to run on it.
      */
@@ -196,6 +228,14 @@ public final class MjLower extends MjSafe {
         defaultValue = "(?!)"
     )
     private String never;
+
+    /**
+     * Objects that must become Java atoms in this run, such as
+     * {@code string.printf}. Nothing is checked when the goal skips the
+     * lowering, because of {@code lower.bypass} or {@code lower.optional}.
+     */
+    @Parameter(alias = "lower.mandatory", property = "eo.lower.mandatory")
+    private List<String> mandatory;
 
     /**
      * The directory with the tables of {@code eo:infer}. When it is not
@@ -228,43 +268,74 @@ public final class MjLower extends MjSafe {
             } else {
                 inference = this.tables.toPath();
             }
+            Files.deleteIfExists(home.resolve("summary.xml"));
+            final Collection<Path> sources;
             try (TjsForeign tojos = this.tojos()) {
-                final Lowering pipeline = new Lowering(
-                    new ListOf<>(new Mapped<>(TjForeign::xmir, tojos.standalone())),
-                    inference,
-                    home,
-                    this.binary,
-                    this.pin,
-                    this.memory,
-                    this.caching("lowered"),
-                    new Scope(this.only, this.never),
-                    this.steps,
-                    this.loops,
-                    Duration.ofSeconds(this.budget),
-                    this.minutes
+                sources = new ListOf<>(new Mapped<>(TjForeign::xmir, tojos.standalone()));
+            }
+            final Lowering pipeline = new Lowering(
+                sources,
+                inference,
+                home,
+                this.binary,
+                this.pin,
+                this.memory,
+                this.caching("lowered"),
+                new Scope(this.only, this.never),
+                this.steps,
+                this.loops,
+                this.firings,
+                Duration.ofSeconds(this.budget),
+                this.minutes,
+                this.terse
+            );
+            if (this.optional && !pipeline.available()) {
+                Logger.warn(
+                    this,
+                    "Lowering is skipped, since phino '%s' cannot be started, set -Deo.lower.optional=false to fail instead",
+                    this.binary
                 );
-                if (this.optional && !pipeline.available()) {
-                    Logger.warn(
-                        this,
-                        "Lowering is skipped, since phino '%s' cannot be started, set -Deo.lower.optional=false to fail instead",
-                        this.binary
-                    );
-                } else {
-                    pipeline.exec();
-                    final Path atoms = new Seqdir(home, 1).dirs().find("atoms").orElseThrow(
-                        () -> new IllegalStateException(
-                            String.format(
-                                "There are no atoms in '%s', while the lowering always makes them",
-                                home
-                            )
-                        )
-                    );
-                    MjLower.repoint(tojos, home);
-                    this.project.addCompileSourceRoot(atoms.toString());
-                    Logger.info(
-                        this, "The directory added to Maven 'compile-source-root': %[file]s", atoms
-                    );
-                }
+            } else {
+                pipeline.exec(this::finish);
+            }
+        }
+    }
+
+    private void finish(final Path home) throws IOException {
+        this.verify(home);
+        final Path atoms = new Seqdir(home, 1).dirs().find("atoms").orElseThrow(
+            () -> new IllegalStateException(
+                String.format(
+                    "There are no atoms in '%s', while the lowering always makes them",
+                    home
+                )
+            )
+        );
+        try (TjsForeign tojos = this.tojos()) {
+            MjLower.repoint(tojos, home);
+        }
+        this.project.addCompileSourceRoot(atoms.toString());
+        Logger.info(
+            this,
+            "The directory added to Maven 'compile-source-root': %[file]s", atoms
+        );
+    }
+
+    private void verify(final Path home) throws IOException {
+        if (this.mandatory != null && !this.mandatory.isEmpty()) {
+            final Collection<String> missing = new LinkedHashSet<>(this.mandatory);
+            for (final String row : Files.readAllLines(home.resolve("rendered.tsv"))) {
+                final String locator = row.split("\t", 3)[1];
+                missing.remove(locator);
+                missing.remove(locator.substring("Φ.".length()));
+            }
+            if (!missing.isEmpty()) {
+                throw new IllegalStateException(
+                    String.format(
+                        "Mandatory objects did not lower to Java atoms: %s",
+                        String.join(", ", missing)
+                    )
+                );
             }
         }
     }

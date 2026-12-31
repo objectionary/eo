@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  nothing.eo: |
+    [] > nothing
+      true > is-empty
+  element.eo: |
+    [rest] > element
+      false > is-empty
+      rest > next
+  shorter.eo: |
+    [x y] > shorter
+      if?. > @
+        y?.is-empty
+        false
+        if?.
+          x?.is-empty
+          true
+          shorter x?.next y?.next
+  app.eo: |
+    [] > app
+      shorter nothing (element nothing) > @
+      shorter (element nothing) nothing > reverse
+      shorter (element nothing) (element nothing) > equal
+dealpha:
+  Φ.shorter.φ.α1.α1.α0: v🌵x
+  Φ.shorter.φ.α1.α1.α1: v🌵y
+xmir:
+  - "//o[@base='Φ.shorter']/o[@as='v🌵x']\
+    /o[@name='is-empty' and @base='Φ.bool']//o[.='L_fork']"
+  - "//o[@base='Φ.shorter']/o[@as='v🌵y']\
+    /o[@name='next' and not(@as)]/o[@name='λ']"
+voids:
+  - "𝜎1\t2\tv🌵x.is-empty\tbool"
+  - "𝜎2\t2\tv🌵x.next\tobject"
+  - "𝜎3\t2\tv🌵y.is-empty\tbool"
+  - "𝜎4\t2\tv🌵y.next\tobject"

@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.UnaryOperator;
 import org.cactoos.Scalar;
-import org.cactoos.io.InputOf;
 import org.cactoos.io.ResourceOf;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.IoCheckedText;
@@ -25,8 +24,6 @@ import org.eolang.inference.Facts;
 import org.eolang.inference.Names;
 import org.eolang.inference.Prepared;
 import org.eolang.inference.Walk;
-import org.eolang.parser.Canonical;
-import org.eolang.parser.EoSyntax;
 
 /**
  * The tables of {@code eo:infer} for a small program, as the engine
@@ -92,7 +89,6 @@ final class Inferred implements Scalar<Path> {
             }
         }
         final Path pre = this.home.resolve("pre-inference");
-        final UnaryOperator<XML> canonical = new Canonical();
         final UnaryOperator<XML> prepared = new Prepared();
         for (final Map.Entry<String, String> source : all.entrySet()) {
             final Path xmir = pre.resolve(source.getKey().replaceAll("\\.eo$", ".xmir"));
@@ -101,8 +97,7 @@ final class Inferred implements Scalar<Path> {
                 xmir,
                 prepared.apply(
                     new XMLDocument(
-                        new EoSyntax(new InputOf(source.getValue()), canonical).parsed()
-                            .toString()
+                        new FixtureSyntax(source.getValue()).parsed().toString()
                     )
                 ).toString().getBytes(StandardCharsets.UTF_8)
             );
