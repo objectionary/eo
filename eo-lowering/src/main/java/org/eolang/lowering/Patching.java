@@ -30,9 +30,10 @@ import org.cactoos.iterable.Sorted;
  * whose run was stopped because of the time limit, keeps its body, and
  * the transpiler compiles it as usual.</p>
  *
- * <p>This stage reads two things: the XMIR files of the build, with their
- * tests, and the file {@code rendered.tsv}, which lists the entries that
- * {@link Rendering} turned into atoms. It never reads the result of phino.
+ * <p>This stage reads the original XMIR files with their tests. The file
+ * {@code versions.xml} lists the copies and the calls that can use them.
+ * Only entries listed in {@code rendered.tsv} have Java atoms, so a call
+ * keeps its original target if its copy is missing from this list.
  * The change of one file is done by the stylesheet
  * {@code patching.xsl}. In an object whose entry was rendered, the
  * stylesheet replaces the body of the object, which is its {@code φ}
@@ -114,7 +115,7 @@ final class Patching implements Proc<Path> {
             final List<String> locs = out.xpath(
                 "//o[@name='φ'][o[@name='λ' and not(@atom)]]/../@loc"
             );
-            if (!locs.isEmpty()) {
+            if (!locs.isEmpty() || !out.nodes("//o[contains(@base, '.s🌵')]").isEmpty()) {
                 final Path file = patched.resolve(source.getFileName().toString());
                 Files.write(file, out.toString().getBytes(StandardCharsets.UTF_8));
                 files.add(String.format("%s%n", file.getFileName()));

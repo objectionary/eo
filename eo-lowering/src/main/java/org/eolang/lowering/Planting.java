@@ -42,15 +42,11 @@ import org.xembly.Xembler;
  * bool, because the body of the object needs the attributes of that type.
  * The type is the annotation of the void in {@code facts.xml}, when the
  * source wrote one, and otherwise the only object {@code answers.xml} names
- * for the void. So an object gets an entry only when every void of it
- * holds a number, a string, a bool, bytes, a tuple or a formation with
- * one byte input exposed through a direct alias. The atom reads the
- * alias to obtain the symbol. When a void holds
- * any other object, or when {@code eo:infer} does not know what it
- * holds, the object gets no entry at all and stays in EO as it was
- * written. A void left empty would not stop phino: it drops the part of
- * the body that reads that void, and the Java atom would quietly lose that
- * part.</p>
+ * for the void. When callers disagree, a complete call may still
+ * identify every input. Calls with the same exact bindings share one
+ * entry. A closed receiver goes into that entry as the object itself
+ * so that dispatch can find its own attributes. The original formation
+ * remains available to callers with unknown inputs.</p>
  *
  * <p>An object gets an entry whatever its body gives, because the Java
  * atom may give back the result of the body as the object it is, for
@@ -86,7 +82,7 @@ import org.xembly.Xembler;
  * list of all the sources, and not one source. The transformation returns
  * one document, and this class saves the files from it:
  * {@code entries.xmir}, {@code voids.tsv}, {@code entries.tsv},
- * {@code stubs.tsv}, {@code atoms.yaml}, and every copy of a source that
+ * {@code stubs.tsv}, {@code versions.xml}, {@code atoms.yaml}, and every copy of a source that
  * holds an object with a stub, written over the copy it was made from.</p>
  *
  * @since 0.64.0
@@ -162,6 +158,9 @@ final class Planting implements Proc<Path> {
                 ).asString(),
                 String.join("", planted.xpath("/planted/table/text()"))
             )
+        );
+        Planting.save(
+            home.resolve("versions.xml"), planted.nodes("/planted/versions").get(0).toString()
         );
         for (final XML copy : planted.nodes("/planted/copies/copy")) {
             Planting.save(

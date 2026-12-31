@@ -28,3 +28,18 @@ stub minted becomes a dataization of the formation of the stub; and the
 sources are patched with those atoms into `4-patched`, which the transpiler
 reads. An entry the rendering cannot turn into Java is a taint: it keeps no
 atom and stays in EO exactly as it was written.
+
+## Calls with different receivers
+
+When a top-level formation has only voids and a body, a call can pin down
+the receiver even if the formation has no single answer across all its calls.
+The planting groups complete calls by the exact objects bound to their voids,
+in declaration order. It plants numbers, strings and bytes symbolically.
+A closed object such as `five` keeps its own attributes, so its `plus` can
+override the one on the number it decorates.
+
+Callers are processed first. Each copy of `forward` can pass its own binding
+of `y` to `foo y`. The shared body keeps the original lookup. A cycle stops
+this process, and a formation needing more than eight copies gets none.
+The planting records the copies and their calls in `versions.xml`. Patching
+redirects a call only when the corresponding atom was rendered.

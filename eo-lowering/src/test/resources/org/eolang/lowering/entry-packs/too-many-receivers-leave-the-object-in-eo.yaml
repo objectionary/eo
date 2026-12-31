@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  combine.eo: |
+    [a b] > combine
+      a.plus b > @
+  app.eo: |
+    [] > app
+      combine 7 11 > aa
+      combine 7 "b" > ab
+      combine 7 01-02 > ac
+      combine "a" 11 > ba
+      combine "a" "b" > bb
+      combine "a" 01-02 > bc
+      combine 03-04 11 > ca
+      combine 03-04 "b" > cb
+      combine 03-04 01-02 > cc
+dealpha:
+  Φ.app.aa.α0: v🌵a
+  Φ.app.aa.α1: v🌵b
+  Φ.app.ab.α0: v🌵a
+  Φ.app.ab.α1: v🌵b
+  Φ.app.ac.α0: v🌵a
+  Φ.app.ac.α1: v🌵b
+  Φ.app.ba.α0: v🌵a
+  Φ.app.ba.α1: v🌵b
+  Φ.app.bb.α0: v🌵a
+  Φ.app.bb.α1: v🌵b
+  Φ.app.bc.α0: v🌵a
+  Φ.app.bc.α1: v🌵b
+  Φ.app.ca.α0: v🌵a
+  Φ.app.ca.α1: v🌵b
+  Φ.app.cb.α0: v🌵a
+  Φ.app.cb.α1: v🌵b
+  Φ.app.cc.α0: v🌵a
+  Φ.app.cc.α1: v🌵b
+xmir:
+  - "/object/o[not(o[starts-with(@base,'Φ.combine')])]"
