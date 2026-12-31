@@ -454,7 +454,12 @@
         </entry>
       </xsl:for-each>
       <xsl:for-each select="$eo:versions">
-        <entry n="{count($eo:formations) + position()}" loc="{@loc}" base="{@loc}" λ="">
+        <entry n="{count($eo:formations) + position()}" loc="{@loc}" base="{if (@host = @owner) then @loc else '.' || @name}" λ="">
+          <xsl:if test="@host != @owner">
+            <parent>
+              <xsl:sequence select="eo:plant(@host, 'ρ')"/>
+            </parent>
+          </xsl:if>
           <xsl:for-each select="arg">
             <arg name="{@name}">
               <xsl:choose>
@@ -539,7 +544,7 @@
         <xsl:sequence select="$eo:versions, $eo:copies"/>
       </versions>
       <copies>
-        <xsl:for-each select="$eo:sources[document(.)/object/o/@loc = $eo:versions/@owner or exists(document(.)//o[eo:formation(.)][eo:stubbed(.)])]">
+        <xsl:for-each select="$eo:sources[document(.)/object/o/@loc = $eo:versions/@host or exists(document(.)//o[eo:formation(.)][eo:stubbed(.)])]">
           <copy href="{.}">
             <xsl:apply-templates select="document(.)/object" mode="eo:stubbing"/>
           </copy>

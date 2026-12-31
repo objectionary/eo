@@ -26,14 +26,14 @@
   <xsl:variable name="eo:choices" as="xs:string*" select="for $row in unparsed-text-lines($rendered) return tokenize($row, '\t')[3][. = 'choice'] ! tokenize($row, '\t')[2]"/>
   <xsl:variable name="eo:plan" select="if (exists($eo:locators[contains(., '.s🌵')])) then doc(resolve-uri('versions.xml', $rendered))/versions else ()"/>
   <xsl:variable name="eo:live" select="$eo:plan/version[@loc = $eo:locators]"/>
-  <xsl:template match="object/o[@loc = $eo:live/@owner]">
+  <xsl:template match="object/o[@loc = $eo:live/@host]">
     <xsl:copy>
       <xsl:apply-templates select="@* | node()"/>
-      <xsl:apply-templates select="$eo:plan/o[@loc = $eo:live[@owner = current()/@loc]/@loc]"/>
+      <xsl:apply-templates select="$eo:plan/o[@loc = $eo:live[@host = current()/@loc]/@loc]"/>
     </xsl:copy>
   </xsl:template>
   <xsl:template match="o[@loc = $eo:live/site[@caller = '']/@loc]/@base">
-    <xsl:attribute name="base" select="$eo:live[site[@caller = ''][@loc = current()/../@loc]]/@loc"/>
+    <xsl:attribute name="base" select="$eo:live/site[@caller = ''][@loc = current()/../@loc]/@base"/>
   </xsl:template>
   <xsl:template match="o[not(@base)][@loc = $eo:locators]/o[@name = 'φ']">
     <o>

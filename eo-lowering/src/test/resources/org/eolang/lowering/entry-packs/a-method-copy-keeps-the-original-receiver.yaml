@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  number.eo: |
+    [@] > number
+      [^num b] > eq
+        num.as-bytes.eq b.as-bytes > @
+  app.eo: |
+    [] > app
+      42.eq 42 > same
+      7.eq 8 > other
+      42.eq 40-45 > different
+dealpha:
+  Φ.app.same.α0: v🌵b
+  Φ.app.other.α0: v🌵b
+  Φ.app.different.α0: v🌵b
+xmir:
+  - "/object/o[count(o[starts-with(@base,'.s🌵eq-')])=2]"
+  - "//o[@base='.s🌵eq-1'][o[1][@base='Φ.number' and not(@as)]]\
+    /o[@as='v🌵b' and @base='Φ.number']"
+  - "//o[@base='.s🌵eq-2'][o[1][@base='Φ.number' and not(@as)]]\
+    /o[@as='v🌵b' and @base='Φ.bytes']"
+copies:
+  - "/object/o[@name='number']/o[@name='s🌵eq-1']/o[@name='ρ']"
+  - "/object/o[@name='number']/o[@name='eq']/o[@name='φ']"

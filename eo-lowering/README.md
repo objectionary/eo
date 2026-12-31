@@ -43,3 +43,9 @@ of `y` to `foo y`. The shared body keeps the original lookup. A cycle stops
 this process, and a formation needing more than eight copies gets none.
 The planting records the copies and their calls in `versions.xml`. Patching
 redirects a call only when the corresponding atom was rendered.
+
+For a method that declares `^`, the receiver must resolve to the top-level
+object that defines the method. The copy sits beside the original method
+so both see the same receiver. For example, `42.eq 42` can call
+`42.s🌵eq-1 42`. Only the explicit arguments determine which copy to use.
+A call with an ambiguous receiver keeps its original lookup.
