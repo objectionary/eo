@@ -115,15 +115,7 @@
                           eq?.
                             if?. >> exponent
                               eq?.
-                                index-of?. >> eloc
-                                  replaced?. >> esign
-                                    if?.
-                                      negative?.or ((token?.slice 0 1)?.eq "+")
-                                      token?.slice 1 (token?.length?.minus 1)
-                                      token
-                                    "/[eE]/".regex
-                                    "e"
-                                  "e"
+                                esign?.index-of "e" >> eloc
                                 -1
                               0
                               [^exp txt] >> exp-value
@@ -138,20 +130,32 @@
                                         txt
                                     -1
                                   folded
-                              | (esign?.slice (eloc?.plus 1) (esign?.length?.minus (eloc?.plus 1)))
+                              |
+                                slice?.
+                                  replaced?. >> esign
+                                    if?.
+                                      negative?.or ((token?.slice 0 1)?.eq "+")
+                                      token?.slice 1 (token?.length?.minus 1)
+                                      token
+                                    "/[eE]/".regex
+                                    "e"
+                                  eloc?.plus 1
+                                  esign?.length?.minus (eloc?.plus 1)
                             0
                           if?. >> magnitude
                             not?.
                               eq?.
-                                index-of?. >> dot
+                                mantissa?.index-of "." >> dot
+                                -1
+                            plus.
+                              owner.host.fmt.fold-digits
+                                slice?.
                                   if?. >> mantissa
                                     eloc?.eq -1
                                     esign
                                     esign?.slice 0 eloc
-                                  "."
-                                -1
-                            plus.
-                              owner.host.fmt.fold-digits (mantissa?.slice 0 dot)
+                                  0
+                                  dot
                               div.
                                 owner.host.fmt.fold-digits
                                   mantissa?.slice

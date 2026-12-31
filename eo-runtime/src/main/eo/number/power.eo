@@ -192,7 +192,9 @@
               left.foot.times right.top
             left.foot.times right.foot
           plus.
-            xh.times
+            times.
+              number >> xh
+                x.slice 0 8
               number
                 y.slice 8 8
             times.
@@ -201,9 +203,7 @@
               yh
         minus.
           plus. >> hi
-            times. >> product
-              number >> xh
-                x.slice 0 8
+            xh.times >> product
               number >> yh
                 y.slice 0 8
             slip
