@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Only the parent names the helper. Its body distinguishes it from
+# another local formation with the same arguments (#10448).
+locator: Φ.joined
+number: 54
+eo:
+  joined.eo: |
+    [items] > joined
+      step items.head items.tail > @
+      [^owner acc tup] > step
+        dataized acc > @
+      [^owner acc tup] > other
+        dataized tup > @
+voids:
+  - "𝜎54\t54\tv🌵items.head\tobject"
+  - "𝜎55\t54\tv🌵items.tail\ttuple"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e54">
+      <formed meta="𝑒·0·6"><ref attr="other">Φ.joined.other</ref><ref attr="step">Φ.joined.step</ref></formed>
+      <applied meta="𝑒·3·9" of="Φ.dataized"><ref attr="α0">v🌵acc</ref></applied>
+      <formed meta="𝑒·3·12"><meta attr="φ">𝑒·3·9</meta><meta attr="ρ">𝑒·0·6</meta><symbol attr="v🌵acc">𝜎54</symbol><symbol attr="v🌵tup">𝜎55</symbol></formed>
+      <deferred symbol="𝜎134" by="morph" at="𝑛12.φ" of="𝑒·3·12"/>
+      <manufactured meta="𝛿·5·1">𝜎134</manufactured>
+    </dataize>
+    <msec>400</msec>
+    <firings>2</firings>
+    <fps>7</fps>
+  </protocol>
+file: org/eolang/EOjoined$EOφ.java
+fragment: 'new PhApplication(this.take("ρ").take("step"), new Bind("acc", new PhLazy(() -> this.take("ρ").take("v🌵items").take("head"))), new Bind("tup", new PhLazy(() -> this.take("ρ").take("v🌵items").take("tail"))))'

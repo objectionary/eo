@@ -239,7 +239,17 @@
           <xsl:sequence select="eo:forked(($sides, eo:arguments($deferred)), $subject)"/>
         </xsl:when>
         <xsl:when test="$meta and not(contains($raw, '.')) and eo:path($raw) = '' and exists(eo:record($raw)) and empty(eo:record($raw)/(@of | @λ)) and empty(eo:prototype(eo:record($raw)))">
-          <xsl:sequence select="eo:taint('copy', concat($subject, ' copies the formation ', $of, ', which no object of the world declares'))"/>
+          <xsl:variable name="record" select="eo:record($raw)"/>
+          <xsl:variable name="local" select="if ($deferred/self::deferred and empty($bindings)) then eo:local-copy($record) else ()"/>
+          <xsl:choose>
+            <xsl:when test="exists($local)">
+              <xsl:variable name="bound" select="$record/*[starts-with(@attr, 'v🌵')]"/>
+              <xsl:sequence select="eo:calling('new PhApplication', (eo:dispatched($local, $subject), $bound ! eo:calling('new Bind', (eo:quoted(eo:unveiled(@attr)), eo:lazily(eo:bound(., $subject))))))"/>
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:sequence select="eo:taint('copy', concat($subject, ' copies the formation ', $of, ', which no object of the world declares'))"/>
+            </xsl:otherwise>
+          </xsl:choose>
         </xsl:when>
         <xsl:when test="$meta">
           <xsl:sequence select="eo:dispatched($raw, $subject)"/>
@@ -261,5 +271,21 @@
     <xsl:variable name="applied" select="if (exists($sides) or ($meta and empty($args))) then $object else eo:calling('new PhApplication', ($object, $args))"/>
     <xsl:variable name="projection" select="eo:projected($deferred)"/>
     <xsl:sequence select="if (exists($projection)) then eo:dispatched($projection, $subject) else fold-left(tokenize(replace(string($deferred/@dispatch), '(^|\.)φ(\.φ)*$', ''), '\.')[. != ''] ! eo:spelled(.), $applied, eo:take#2)"/>
+  </xsl:function>
+  <!--
+  A deferred formation without an explicit target may still have a
+  parent that names the helper. Take only a unique child of this entry
+  whose declared body and voids agree with the protocol (#10448).
+  -->
+  <xsl:function name="eo:local-copy" as="xs:string?">
+    <xsl:param name="record" as="element()"/>
+    <xsl:if test="$record[self::formed][meta[@attr = 'φ']][meta[@attr = 'ρ']][*[starts-with(@attr, 'v🌵')]][empty(void)]">
+      <xsl:variable name="parent" select="eo:record(normalize-space($record/meta[@attr = 'ρ']))"/>
+      <xsl:variable name="body" select="eo:written(normalize-space($record/meta[@attr = 'φ']), ())"/>
+      <xsl:variable name="args" select="sort($record/*[not(@attr = 'φ')]/@attr ! string(.))"/>
+      <xsl:variable name="children" select="$parent[eo:prototype(.) = $locator]/ref[normalize-space(.) = concat($locator, '.', @attr)] ! eo:formation(normalize-space(.))"/>
+      <xsl:variable name="matches" select="$children[deep-equal(sort(o[@base = '∅']/@name ! string(.)), $args)][o[@name = 'φ'][eo:declaration(.) = $body]]"/>
+      <xsl:sequence select="$matches[count($matches) = 1]/@loc ! string(.)"/>
+    </xsl:if>
   </xsl:function>
 </xsl:stylesheet>
