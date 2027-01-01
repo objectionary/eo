@@ -225,7 +225,7 @@
         </xsl:if>
         <xsl:sequence select="eo:unobserved()"/>
         <xsl:sequence select="eo:checked()"/>
-        <xsl:if test="exists($eo:payload) and empty($eo:wrapper)">
+        <xsl:if test="exists($eo:payload) and empty($eo:wrapper) and empty(eo:bound-root($eo:run))">
           <xsl:sequence select="eo:taint('result', concat('The result of the entry ', $number, ' dataizes ', $eo:applied/@of, ' without preserving its input ', $eo:payload))"/>
         </xsl:if>
         <xsl:variable name="reached" select="eo:reached()"/>

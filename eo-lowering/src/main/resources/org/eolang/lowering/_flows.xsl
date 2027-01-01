@@ -341,7 +341,7 @@
   <xsl:function name="eo:reached" as="xs:string*" cache="yes">
     <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped | fed | opaque)/@symbol, map:keys($eo:voids)))"/>
     <xsl:variable name="guards" select="eo:guards() ! (eo:route(.)/@on/string(), eo:condition(.), @raised ! eo:carried(.))[not(eo:constant(.))]"/>
-    <xsl:variable name="seeds" as="xs:string*" select="distinct-values(($guards, map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)), eo:branching(eo:object-root($eo:leaves(.))))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
+    <xsl:variable name="seeds" as="xs:string*" select="distinct-values(($guards, map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)), eo:branching(eo:object-root($eo:leaves(.))), eo:bound-root($eo:leaves(.)) ! eo:borne(string(@meta)))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
     <xsl:variable name="reached" select="map:keys(eo:closure(map:merge($seeds ! map:entry(string(.), true())), $seeds ! string(.), map:merge($all ! map:entry(string(.), true()))))"/>
     <xsl:for-each select="$reached[not(. = $all)][1]">
       <xsl:sequence select="eo:taint('flow', concat('The symbol ', ., ' of the entry ', $number, ' is read, while nothing defines it'))"/>

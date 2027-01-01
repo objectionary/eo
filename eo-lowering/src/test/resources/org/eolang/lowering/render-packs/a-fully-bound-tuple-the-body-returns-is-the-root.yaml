@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The body of "with" is a tuple with prior, last and count bound, and a
+# tuple has no data, so dataizing the body comes to bottom. The atom
+# returns that tuple as the object it is, with the appended item taken
+# as it stands and never dataized. See #10444.
+locator: Φ.tuple.with
+number: 544
+eo:
+  tuple.eo: |
+    [prior last count] > tuple
+      count > length
+      prior > tail
+      last > head
+      tuple > [^items x] > with
+        items
+        x
+        as-number?.
+          items.length?.plus 1
+voids:
+  - "𝜎1997\t544\tρ.length\tnumber"
+  - "𝜎1998\t544\tρ.head\tobject"
+  - "𝜎1999\t544\tρ.tail\ttuple"
+  - "𝜎2000\t544\tv🌵x\tbytes"
+file: org/eolang/EOtuple$EOwith$EOφ.java
+fragment: 'new Bind("last", this.take("ρ").take("v🌵x"))'
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e544">
+      <morph at="Φ.l🌵.e544">
+        <normalized meta="𝑛·0·1" of="Φ.tuple">Φ.tuple</normalized>
+        <applied meta="𝑒·0·1" of="Φ.bytes"><symbol attr="φ">𝜎1997</symbol></applied>
+        <applied meta="𝑒·0·2" of="Φ.number"><meta attr="φ">𝑒·0·1</meta></applied>
+        <applied meta="𝑛·0·2" by="morph" at="Φ.l🌵.e544" of="Φ.tuple"><meta attr="v🌵count">𝑒·0·2</meta></applied>
+        <formed meta="𝑛·0·3" of="Φ.tuple"><meta attr="v🌵count">𝑒·0·2</meta></formed>
+        <applied meta="𝑛·0·4" by="morph" at="Φ.l🌵.e544" of="𝑛·0·2"><symbol attr="v🌵last">𝜎1998</symbol></applied>
+        <formed meta="𝑛·0·5" of="Φ.tuple"><meta attr="v🌵count">𝑒·0·2</meta><symbol attr="v🌵last">𝜎1998</symbol></formed>
+        <applied meta="𝑒·0·3" of="Φ.tuple"><symbol attr="v🌵last">𝜎1998</symbol><meta attr="v🌵count">𝑒·0·2</meta></applied>
+        <applied meta="𝑛·0·6" by="morph" at="Φ.l🌵.e544" of="𝑒·0·3"><symbol attr="v🌵prior">𝜎1999</symbol></applied>
+        <formed meta="𝑛·0·7" of="Φ.tuple"><meta attr="v🌵count">𝑒·0·2</meta><symbol attr="v🌵last">𝜎1998</symbol><symbol attr="v🌵prior">𝜎1999</symbol></formed>
+        <applied meta="𝑒·0·4" of="Φ.tuple"><symbol attr="v🌵prior">𝜎1999</symbol><symbol attr="v🌵last">𝜎1998</symbol><meta attr="v🌵count">𝑒·0·2</meta></applied>
+        <normalized meta="𝑛·0·8" of="𝑛·0·7.s🌵with-1">𝑒·0·4.with</normalized>
+        <applied meta="𝑒·0·5" of="Φ.bytes"><symbol attr="φ">𝜎2000</symbol></applied>
+        <applied meta="𝑛·0·9" by="morph" at="Φ.l🌵.e544" of="𝑒·0·4.with"><meta attr="v🌵x">𝑒·0·5</meta></applied>
+        <formed meta="𝑛·0·10" of="𝑒·0·4.with"><meta attr="v🌵x">𝑒·0·5</meta></formed>
+        <morphed meta="𝑛·0·11">𝑛·0·10</morphed>
+      </morph>
+      <boxed meta="𝑛·0·12">𝑛·0·11.φ</boxed>
+      <applied meta="𝑒·0·6" of="Φ.bytes"><datum attr="φ">3F-F0-00-00-00-00-00-00</datum></applied>
+      <applied meta="𝑒·0·7" of="Φ.number"><meta attr="φ">𝑒·0·6</meta></applied>
+      <applied meta="𝑒·0·8" of="𝑒·0·4.length.plus"><meta attr="v🌵b">𝑒·0·7</meta></applied>
+      <applied meta="𝑒·0·9" of="Φ.tuple"><meta attr="v🌵prior">𝑒·0·4</meta><meta attr="v🌵last">𝑒·0·5</meta><ref attr="v🌵count">𝑒·0·8.as-number</ref></applied>
+      <normalized meta="𝑛·0·13" of="𝑛·0·12">𝑒·0·9</normalized>
+      <morph at="𝑛·0·12">
+        <applied meta="𝑛·0·14" by="morph" at="𝑛·0·12" of="Φ.tuple"><meta attr="v🌵prior">𝑒·0·4</meta></applied>
+        <formed meta="𝑛·0·15" of="Φ.tuple"><meta attr="v🌵prior">𝑒·0·4</meta></formed>
+        <applied meta="𝑛·0·16" by="morph" at="𝑛·0·12" of="𝑛·0·14"><meta attr="v🌵last">𝑒·0·5</meta></applied>
+        <formed meta="𝑛·0·17" of="Φ.tuple"><meta attr="v🌵last">𝑒·0·5</meta><meta attr="v🌵prior">𝑒·0·4</meta></formed>
+        <shared meta="𝑛·1">𝑒·0·8.as-number</shared>
+        <applied meta="𝑛·0·18" by="morph" at="𝑛·0·12" of="𝑛·0·16"><meta attr="v🌵count">𝑛·1</meta></applied>
+        <formed meta="𝑛·0·19" of="Φ.tuple"><meta attr="v🌵count">𝑛·1</meta><meta attr="v🌵last">𝑒·0·5</meta><meta attr="v🌵prior">𝑒·0·4</meta></formed>
+        <morphed meta="𝑛·0·20">𝑛·0·19</morphed>
+      </morph>
+      <unanswered λ="⊥" by="dataize">⊥</unanswered>
+    </dataize>
+    <msec>272</msec>
+    <firings>0</firings>
+    <fps>0</fps>
+  </protocol>

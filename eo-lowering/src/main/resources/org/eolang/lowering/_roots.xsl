@@ -35,7 +35,7 @@
         </xsl:if>
         <xsl:sequence select="$symbol"/>
       </xsl:when>
-      <xsl:when test="exists(eo:stop($leaf)) or exists(eo:fixed($leaf)) or exists((eo:object-root($leaf), eo:choice-root($leaf)))"/>
+      <xsl:when test="exists(eo:stop($leaf)) or exists(eo:fixed($leaf)) or exists((eo:object-root($leaf), eo:choice-root($leaf), eo:bound-root($leaf)))"/>
       <xsl:otherwise>
         <xsl:sequence select="eo:rootless($leaf)"/>
       </xsl:otherwise>
@@ -58,6 +58,26 @@
       <xsl:if test="count($formed) = 1 and empty($formed/(@of | @λ | @Δ | *[@attr = 'φ'])) and eo:data-free($fork/morph[@at = 'ξ.left🌵'], string($fabric/@left)) and eo:data-free($fork/morph[@at = 'ξ.right🌵'], string($fabric/@right))">
         <xsl:sequence select="eo:sides(string($answer/@of))"/>
       </xsl:if>
+    </xsl:if>
+  </xsl:function>
+  <!--
+  The record of the fully bound formation the body of the entry came to,
+  when dataizing it reached bottom because the formation has no "φ", "Δ"
+  or "λ" to give data, as the tuple "tuple.with" constructs does. The
+  protocol records every void of the formation bound before it reaches
+  bottom, so the atom returns that formation with those bindings as the
+  object it is, and no argument is dataized to build it. A formation
+  that is only partly bound, or one that could give data, is no such
+  root, and neither is a run that stopped anywhere else.
+  -->
+  <xsl:function name="eo:bound-root" as="element()?" cache="yes">
+    <xsl:param name="leaf" as="element()"/>
+    <xsl:variable name="stop" select="$leaf/*[last()][self::unanswered][@by = 'dataize'][@λ = '⊥'][normalize-space(.) = '⊥']"/>
+    <xsl:variable name="record" select="key('eo:recorded', normalize-space($eo:answer), $eo:doc)[self::formed][empty(@λ | @Δ)][starts-with(@of, 'Φ.')][. &lt;&lt; $eo:answer]"/>
+    <xsl:variable name="formation" select="$record/@of ! eo:formation(.)"/>
+    <xsl:variable name="voids" select="$formation/o[@base = '∅'][@name != 'ρ']/@name ! string(.)"/>
+    <xsl:if test="$leaf is $eo:run and count($leaf/boxed) = 1 and exists($stop) and count($leaf//unanswered) = 1 and empty($leaf//(stuck | looped)) and empty(eo:rooted($leaf)) and count($record) = 1 and exists($formation) and empty($formation/o[@name = ('φ', 'Δ', 'λ')]) and empty($record/void) and deep-equal(sort(eo:binds($record)/@attr ! string(.)), sort($voids))">
+      <xsl:sequence select="$record"/>
     </xsl:if>
   </xsl:function>
   <!--
