@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The parser makes an attribute out of "!" and names it itself. An attribute of
+# the object goes as an argument through a method.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'private Phi aα6_15;')]
+  - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'case "a🌵6-15" -> this.aα6_15();')]
+  - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'this.aα6_15 = Phi.Φ.take("dataized").with(0, this::arg3).take("as-bytes");')]
+  - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'private Phi arg1() { return Phi.Φ.take("number").with(0, this::arg2); }')]
+  - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'private Phi arg2() { return this.aα6_15(); }')]
+input: |
+  [n] > loop
+    if. > @
+      n.lt 1
+      42
+      loop
+        number (n.minus 1)!

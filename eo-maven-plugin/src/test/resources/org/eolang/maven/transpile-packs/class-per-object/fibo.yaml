@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The number of an argument is given before going inside of it: first "plus",
+# then both "fibo" together with what they are given. A void goes as its reader.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOfibo']/java[contains(normalize-space(.), 'this.φ = this._n().take("lt").with(0, Literal.number(2.0)).take("if").with(0, this::_n).with(1, this::arg0);')]
+  - //class[@java-name='org.eolang.EOfibo']/java[contains(normalize-space(.), 'private Phi arg0() { return Phi.Φ.take("fibo").with(0, this::arg1).take("plus").with(0, this::arg2); }')]
+  - //class[@java-name='org.eolang.EOfibo']/java[contains(normalize-space(.), 'private Phi arg1() { return this._n().take("minus").with(0, Literal.number(1.0)); }')]
+  - //class[@java-name='org.eolang.EOfibo']/java[contains(normalize-space(.), 'private Phi arg2() { return Phi.Φ.take("fibo").with(0, this::arg3); }')]
+  - //class[@java-name='org.eolang.EOfibo']/java[contains(normalize-space(.), 'private Phi arg3() { return this._n().take("minus").with(0, Literal.number(2.0)); }')]
+input: |
+  [n] > fibo
+    if. > @
+      n.lt 2
+      n
+      plus.
+        fibo (n.minus 1)
+        fibo (n.minus 2)

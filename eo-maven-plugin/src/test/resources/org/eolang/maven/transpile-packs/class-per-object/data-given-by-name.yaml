@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A build replaces positions of arguments with names before this train, and the
+# void of "number" and "bytes" is "@". The data has to be seen there too.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOdozen']/java[contains(normalize-space(.), 'this._size = Literal.number(12.0);')]
+  - //class[@java-name='org.eolang.EOdozen']/java[contains(normalize-space(.), 'this._code = Literal.bytes((byte) 0x0C, (byte) 0xA7);')]
+document: |
+  <?xml version="1.0" encoding="UTF-8"?>
+  <object>
+    <o name="dozen" loc="Φ.dozen">
+      <o name="size" base="Φ.number">
+        <o as="φ" base="Φ.bytes">
+          <o as="φ">40-28-00-00-00-00-00-00</o>
+        </o>
+      </o>
+      <o name="code" base="Φ.bytes">
+        <o as="φ">0C-A7</o>
+      </o>
+    </o>
+  </object>

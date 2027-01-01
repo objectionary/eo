@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Another name of a void is the void itself, wherever it is read, and so is
+# another name of "^".
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOshop$EOclerk']/java[contains(normalize-space(.), 'case "ρ", "boss" -> this.ρ; case "v🌵msg", "message" -> this._msg();')]
+  - //class[@java-name='org.eolang.EOshop$EOclerk']/java[contains(normalize-space(.), 'this._size = this._msg().take("size");')]
+  - //class[@java-name='org.eolang.EOshop$EOclerk']/java[contains(normalize-space(.), 'this._sent = Phi.Φ.take("mail").with(0, this::_msg);')]
+  - //class[@java-name='org.eolang.EOshop$EOclerk']/java[contains(normalize-space(.), 'this._name = this.ρ.take("title");')]
+  - //class[@java-name='org.eolang.EOshop$EOclerk']/java[not(contains(., '_message'))]
+  - //class[@java-name='org.eolang.EOshop$EOclerk']/java[not(contains(., '_boss'))]
+input: |
+  [] > shop
+    "Books" > title
+    [^ msg] > clerk
+      ^ > boss
+      msg > message
+      message.size > size
+      mail message > sent
+      boss.title > name

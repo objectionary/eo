@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An object inside is one for the whole program while nothing above it can be
+# copied. Below the void of "plant" it is not anymore.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOfarm']/java[contains(normalize-space(.), 'case "barn" -> EOfarm$EObarn.ORIGINAL;')]
+  - //class[@java-name='org.eolang.EOfarm']/java[contains(normalize-space(.), 'case "plant" -> EOfarm$EOplant.ORIGINAL;')]
+  - //class[@java-name='org.eolang.EOfarm$EObarn']/java[contains(normalize-space(.), 'static final Phi ORIGINAL = new EOfarm$EObarn(); private EOfarm$EObarn() { }')]
+  - //class[@java-name='org.eolang.EOfarm$EObarn']/java[contains(normalize-space(.), 'case "door" -> EOfarm$EObarn$EOdoor.ORIGINAL;')]
+  - //class[@java-name='org.eolang.EOfarm$EOplant']/java[contains(normalize-space(.), 'this._root = new EOfarm$EOplant$EOroot();')]
+  - //class[@java-name='org.eolang.EOfarm$EOplant$EOroot']/java[contains(normalize-space(.), 'this._tip = new EOfarm$EOplant$EOroot$EOtip();')]
+input: |
+  [] > farm
+    [] > barn
+      [width] > door
+        width > @
+    [seed] > plant
+      seed > @
+      [] > root
+        [] > tip
+          1 > size

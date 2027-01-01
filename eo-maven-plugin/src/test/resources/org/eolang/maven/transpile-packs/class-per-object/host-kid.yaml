@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The parent is the first field. It is the only one that is final, it is given
+# by the owner, and "with" hands it over to the new object.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object[count(class)=2]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'public final class EOhost$EOkid implements Phi { private final Phi ρ; private Later _y; private Phi φ; private Phi _parental;')]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), '{ this(ρ, null); }')]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'private EOhost$EOkid(final Phi ρ, final Later _y) { this.ρ = ρ; this._y = _y; }')]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'case "ρ" -> this.ρ; case "v🌵y" -> this._y();')]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'default -> Decorated.take(this, "host.kid", this.φ(), name);')]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'result = new EOhost$EOkid(this.ρ, obj);')]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'this.φ = this.ρ.take("seven").take("plus").with(0, this::_y);')]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'this._parental = this.ρ.take("seven");')]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[not(contains(., 'ORIGINAL'))]
+  - //class[@java-name='org.eolang.EOhost$EOkid']/java[not(contains(., 'private EOhost$EOkid(final Phi ρ) {'))]
+input: |
+  [x] > host
+    x > @
+    7 > seven
+    x > given
+    [^ y] > kid
+      ^.seven.plus y > @
+      ^.seven > parental
+    kid > same
+    kid 5 > ready

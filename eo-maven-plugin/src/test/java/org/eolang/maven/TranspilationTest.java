@@ -6,6 +6,8 @@ package org.eolang.maven;
 
 import com.yegor256.Mktmp;
 import com.yegor256.MktmpResolver;
+import com.yegor256.xsline.TrClasspath;
+import com.yegor256.xsline.Xsline;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -162,6 +164,24 @@ final class TranspilationTest {
                 Paths.get("target/eo/6-inference")
             ).forSource("foo"),
             "forSource() must not throw when eo.measures is a bare relative path with no parent directory"
+        );
+    }
+
+    @Test
+    void givesClassOfItsOwnToEveryObject() throws IOException {
+        MatcherAssert.assertThat(
+            "the new train must not leave an object inside the class of its owner",
+            new Xsline(
+                new TrClasspath<>(Transpilation.CLASS_PER_OBJECT).back()
+            ).pass(
+                new EoSyntax(
+                    String.join(
+                        System.lineSeparator(),
+                        "[] > zoo", "  [^ food] > lion", "    food.size > @", ""
+                    )
+                ).parsed()
+            ).xpath("/object/class[starts-with(java, '/* ')]/@java-name"),
+            Matchers.contains("org.eolang.EOzoo", "org.eolang.EOzoo$EOlion")
         );
     }
 

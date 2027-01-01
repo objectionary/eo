@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An object without voids refuses every argument. This one is made by a box, so
+# it has no original and its constructor is open to the box.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EObox$EOinner']/java[contains(normalize-space(.), 'public final class EObox$EOinner implements Phi { private Phi _six; EObox$EOinner() { }')]
+  - //class[@java-name='org.eolang.EObox$EOinner']/java[contains(normalize-space(.), 'public Phi with(final int pos, final Later obj) { return Voids.refused(pos, "box.inner"); }')]
+  - //class[@java-name='org.eolang.EObox$EOinner']/java[contains(normalize-space(.), 'public Phi with(final String name, final Later obj) { return Voids.refused(name, "box.inner"); }')]
+  - //class[@java-name='org.eolang.EObox$EOinner']/java[contains(normalize-space(.), 'this._six = Literal.number(5.0).take("plus").with(0, Literal.number(1.0));')]
+  - //class[@java-name='org.eolang.EObox$EOinner']/java[not(contains(., 'ORIGINAL'))]
+input: |
+  [x] > box
+    x > @
+    [] > inner
+      5.plus 1 > six

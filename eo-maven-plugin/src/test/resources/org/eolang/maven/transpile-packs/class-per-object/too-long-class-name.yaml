@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The name of a class is the name of its file, and no file system accepts one
+# over 255 bytes. What is cut off is replaced by a number made of the
+# complete name, so the two objects inside still have different classes, and
+# "house" names the same class as the object itself.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object[count(distinct-values(class/@java-name))=4]
+  - /object[every $c in class satisfies string-length(substring-after($c/@java-name, 'org.eolang.')) <= 240]
+  - //java[every $c in /object/class[@name='first' or @name='last'] satisfies contains(., concat('case "', $c/@name, '" -> ', substring-after($c/@java-name, 'org.eolang.'), '.ORIGINAL;'))]
+  - //java[contains(., 'part19.first", name)')]
+input: |
+  [] > house
+    [] > part0-part1-part2-part3-part4-part5-part6-part7-part8-part9-part10-part11-part12-part13-part14-part15-part16-part17-part18-part19-part0-part1-part2-part3-part4-part5-part6-part7-part8-part9-part10-part11-part12-part13-part14-part15-part16-part17-part18-part19
+      [] > first
+        1 > one
+      [] > last
+        2 > two

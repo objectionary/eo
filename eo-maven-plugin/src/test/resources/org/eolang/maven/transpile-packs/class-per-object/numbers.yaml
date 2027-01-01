@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A number is written the way Java reads it back without losing a bit. NaN and
+# infinity have no literal in Java, so they are given as bytes.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(3.141592653589793)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(-0.5)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(1.0E100)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(4.9E-324)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(1.7976931348623157E308)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(-0.0)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(1.234567E6)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(100.0)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'this._nan = Phi.Φ.take("number").with(0, Literal.bytes((byte) 0x7F, (byte) 0xF8, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00));')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'this._minus = Phi.Φ.take("number").with(0, Literal.bytes((byte) 0xFF, (byte) 0xF0,')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'this._none = Literal.bytes();')]
+input: |
+  [] > numbers
+    3.141592653589793 > pi
+    -0.5 > half
+    1.0e100 > googol
+    number 00-00-00-00-00-00-00-01 > smallest
+    number 7F-EF-FF-FF-FF-FF-FF-FF > biggest
+    number 80-00-00-00-00-00-00-00 > zero
+    1234567 > million
+    100 > hundred
+    number 7F-F8-00-00-00-00-00-00 > nan
+    number FF-F0-00-00-00-00-00-00 > minus
+    -- > none

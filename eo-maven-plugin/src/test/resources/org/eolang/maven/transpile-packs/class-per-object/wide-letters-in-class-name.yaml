@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A letter may take three or four bytes, and a name is never cut inside of it.
+# So a few bytes may stay unused, but fewer than a letter takes. Two names with
+# the same beginning are still different.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object[count(distinct-values(class/@java-name))=3]
+  - /object[every $c in class[position() > 1] satisfies string-length(replace(encode-for-uri(substring-after($c/@java-name, 'org.eolang.')), '%..', '.')) = (237 to 240)]
+  - /object[every $c in class[position() > 1] satisfies matches($c/@java-name, 'EOhall\$EOa[漢𠀀]+_\d+_\d+$')]
+  - //java[every $c in /object/class[position() > 1] satisfies exists(/object/class/java[contains(., concat('" -> ', substring-after($c/@java-name, 'org.eolang.'), '.ORIGINAL;'))])]
+input: |
+  [] > hall
+    [] > a漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀b
+      1 > one
+    [] > a漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀c
+      2 > two

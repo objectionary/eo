@@ -69,6 +69,26 @@ final class Transpilation {
     };
 
     /**
+     * The XSL steps of the train that makes a Java class out of every object,
+     * for the runtime where {@code Phi} is an interface. It will replace
+     * {@link #XSLS} together with the old runtime. Until then only tests use it,
+     * and no build depends on it.
+     */
+    static final String[] CLASS_PER_OBJECT = {
+        "/org/eolang/maven/transpile/name-classes.xsl",
+        "/org/eolang/maven/transpile/owners.xsl",
+        "/org/eolang/maven/transpile/flat-classes.xsl",
+        "/org/eolang/maven/transpile/members.xsl",
+        "/org/eolang/maven/transpile/void-names.xsl",
+        "/org/eolang/maven/transpile/literals.xsl",
+        "/org/eolang/maven/transpile/arguments.xsl",
+        "/org/eolang/maven/transpile/expressions.xsl",
+        "/org/eolang/maven/transpile/take-cases.xsl",
+        "/org/eolang/maven/transpile/take-groups.xsl",
+        "/org/eolang/maven/transpile/print-classes.xsl",
+    };
+
+    /**
      * Classpath resources {@code xsl:import}-ed by one or more of
      * {@link #XSLS}, so their content must also be folded into the
      * cache-key fingerprint in {@link #version()} — editing one of these

@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Linux counts bytes in the name of a file, and "α" takes two of them. Each
+# object here adds one "α" to the name of its class. The deepest names are far
+# over the limit, and still every class has a name of its own, by which its
+# owner calls it.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object[count(distinct-values(class/@java-name))=41]
+  - /object[every $c in class satisfies string-length(replace(encode-for-uri(substring-after($c/@java-name, 'org.eolang.')), '%..', '.')) <= 240]
+  - //java[every $c in /object/class[position() > 1] satisfies exists(/object/class/java[contains(., concat('" -> ', substring-after($c/@java-name, 'org.eolang.'), '.ORIGINAL;'))])]
+input: |
+  [] > deep
+    [] >>
+      [] >>
+        [] >>
+          [] >>
+            [] >>
+              [] >>
+                [] >>
+                  [] >>
+                    [] >>
+                      [] >>
+                        [] >>
+                          [] >>
+                            [] >>
+                              [] >>
+                                [] >>
+                                  [] >>
+                                    [] >>
+                                      [] >>
+                                        [] >>
+                                          [] >>
+                                            [] >>
+                                              [] >>
+                                                [] >>
+                                                  [] >>
+                                                    [] >>
+                                                      [] >>
+                                                        [] >>
+                                                          [] >>
+                                                            [] >>
+                                                              [] >>
+                                                                [] >>
+                                                                  [] >>
+                                                                    [] >>
+                                                                      [] >>
+                                                                        [] >>
+                                                                          [] >>
+                                                                            [] >>
+                                                                              [] >>
+                                                                                [] >>
+                                                                                  [] >>

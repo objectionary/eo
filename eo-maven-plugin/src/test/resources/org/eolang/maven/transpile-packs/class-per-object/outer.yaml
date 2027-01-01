@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A void is given to another object as it is, and its result is decorated.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOouter']/java[contains(normalize-space(.), 'this.φ = Phi.Φ.take("host").with(0, this::_x);')]
+  - //class[@java-name='org.eolang.EOouter']/java[contains(normalize-space(.), 'case "seven" -> this._seven(); default -> Decorated.take(this, "outer", this.φ(), name);')]
+  - //class[@java-name='org.eolang.EOouter']/java[not(contains(., 'arg0'))]
+input: |
+  [x] > outer
+    host x > @
+    9 > seven
