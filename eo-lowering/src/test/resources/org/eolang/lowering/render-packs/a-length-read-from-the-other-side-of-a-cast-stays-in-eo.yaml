@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.app
+number: 1
+eo:
+  app.eo: |
+    [items other] > app
+      items.length > @
+voids:
+  - "𝜎1\t1\tv🌵items\tbytes"
+  - "𝜎2\t1\tv🌵other\tnumber"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <formed meta="𝑒·2·1">
+        <symbol attr="φ">𝜎2</symbol>
+      </formed>
+      <formed meta="𝑒·2·2">
+        <meta attr="length">𝑒·2·1</meta>
+        <symbol attr="φ">𝜎1</symbol>
+      </formed>
+      <cast meta="𝑛19·2" of="𝜎1" up-to="𝑛·2·1">𝑒·2·2</cast>
+      <remembered meta="𝑒·2·1" as="𝑒·2·2.length"/>
+      <manufactured meta="𝛿·0·1">𝜎2</manufactured>
+    </dataize>
+    <msec>55</msec>
+    <firings>1</firings>
+    <fps>18</fps>
+  </protocol>
