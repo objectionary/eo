@@ -167,15 +167,20 @@ final class WatchedTest {
     }
 
     @Test
-    void skipsBodyWhoseThreadAteTooMuchAndLeft() {
+    void skipsBodyWhoseLiveThreadExceedsBudget() {
         Assertions.assertThrows(
             TestAbortedException.class,
             () -> new Watched(1024L * 1024L).through(
                 () -> {
                     final byte[][] junk = new byte[1][];
-                    final Thread extra = new Thread(() -> junk[0] = new byte[8 * 1024 * 1024]);
+                    final Thread extra = new Thread(
+                        () -> {
+                            junk[0] = new byte[8 * 1024 * 1024];
+                            WatchedTest.rest(5000L);
+                        }
+                    );
                     extra.start();
-                    extra.join();
+                    extra.join(5000L);
                     return null;
                 }
             ),
