@@ -49,3 +49,10 @@ object that defines the method. The copy sits beside the original method
 so both see the same receiver. For example, `42.eq 42` can call
 `42.s🌵eq-1 42`. Only the explicit arguments determine which copy to use.
 A call with an ambiguous receiver keeps its original lookup.
+
+When a method has known inputs but its owner has no single input type,
+a complete call can specialize the whole owner. For example, a `list`
+built from a `tuple` gets its own `back` entry. The entry reads the tuple
+fields through the method's parent. Calls with unknown inputs or decorators
+keep the original owner. Patching uses the copy only if at least one of its
+methods became an atom.

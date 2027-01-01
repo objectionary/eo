@@ -40,6 +40,60 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class LoweringTest {
 
     @Test
+    void redirectsOnlyCallsWithAProvenOwnerInput(@Mktmp final Path temp) throws IOException {
+        final Path home = this.lower(
+            temp,
+            new MapOf<>(
+                new MapEntry<>(
+                    "box.eo", String.format("[val] > box%n  val > @%n  [^b] > inc%n    b.val.plus 1 > @%n")
+                ),
+                new MapEntry<>(
+                    "five.eo", String.format("[] > five%n  5 > @%n  [^ b] > plus%n    100 > @%n")
+                ),
+                new MapEntry<>(
+                    "app.eo", String.join(
+                        System.lineSeparator(), "[] > app", "  box 7 > first",
+                        "  box five > second",
+                        "  choose 8 > left", "  choose five > right", "  [y] > choose",
+                        "    box y > result", ""
+                    )
+                ),
+                new MapEntry<>(
+                    "number.eo", String.join(
+                        System.lineSeparator(), "[@] > number", "  [] > plus /Q.number",
+                        "    ? > ^", "    ? > b /Q.number", ""
+                    )
+                ),
+                new MapEntry<>("bytes.eo", String.format("[@] > bytes%n"))
+            ),
+            new MapOf<>(
+                new MapEntry<>("Φ.app.first.α0", "v🌵val"),
+                new MapEntry<>("Φ.app.second.α0", "v🌵val"),
+                new MapEntry<>("Φ.app.choose.result.α0", "v🌵val"),
+                new MapEntry<>("Φ.app.left.α0", "v🌵y"),
+                new MapEntry<>("Φ.app.right.α0", "v🌵y"),
+                new MapEntry<>("Φ.box.inc.φ.α0", "v🌵b")
+            )
+        );
+        MatcherAssert.assertThat(
+            "the specialized method lost its parent or bypassed an override",
+            new ListOf<>(
+                String.join(
+                    " ", new XMLDocument(home.resolve("4-patched/app.xmir"))
+                        .xpath("//o[starts-with(@base,'Φ.box')]/@base")
+                ),
+                Files.readString(
+                    home.resolve("3-atoms/org/eolang/EObox$EOs$u01F3351$EOinc$EOφ.java")
+                )
+            ),
+            Matchers.contains(
+                Matchers.equalTo("Φ.box.s🌵1 Φ.box Φ.box"),
+                Matchers.containsString("take(\"ρ\").take(\"v🌵val\")")
+            )
+        );
+    }
+
+    @Test
     void keepsTheReceiverWhenSpecializingAMethod(@Mktmp final Path temp) throws IOException {
         final Path home = this.lower(
             temp,

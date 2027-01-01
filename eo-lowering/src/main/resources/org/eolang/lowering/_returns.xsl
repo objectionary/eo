@@ -43,7 +43,7 @@
   -->
   <xsl:function name="eo:returns" as="xs:string*">
     <xsl:param name="loc" as="xs:string"/>
-    <xsl:variable name="owner" select="replace(replace($loc, '\.s🌵[0-9]+$', ''), '\.s🌵(.+)-[0-9]+$', '.$1')"/>
+    <xsl:variable name="owner" select="replace(replace($loc, '\.s🌵[0-9]+(\.|$)', '$1'), '\.s🌵(.+)-[0-9]+$', '.$1')"/>
     <xsl:sequence select="distinct-values(for $name in distinct-values(eo:labels(key('eo:row', concat($owner, '.φ'), $eo:answers))/self::is/@loc[. != $owner]) return eo:behaves($name))"/>
   </xsl:function>
   <!--
