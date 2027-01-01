@@ -121,7 +121,7 @@
   compute what the atom computes. The atom builds no copy and no number
   for any level then, and no object for what a level gives. That holds
   when every void of the entry, as "eo:own" finds them, is a number the
-  entry binds and every flow dataizes, as "eo:steady" tells, every cut
+  entry binds and every continuing flow dataizes, every cut
   that comes back to the entry is dataized by every reader, and every flow
   returns a number. The method takes the double of every void, as
   "eo:figure" reads the argument the cut binds to it. phino enters the
@@ -141,16 +141,36 @@
     <xsl:variable name="voids" select="eo:own()"/>
     <xsl:variable name="looped" select="$tree/tree/slot[.//next]/@name ! string(.)"/>
     <xsl:variable name="cuts" select="($looped, $tree/tree/slot[@type = 'double'][not(@name = $looped)][exists(eo:dataized(@name)[eo:again(eo:record(.))])]/@name ! string(.))"/>
-    <xsl:if test="eo:steady($voids) and exists($cuts) and (every $read in key('eo:reading', $looped, $tree) satisfies exists($read/parent::cast[@to = ('double', 'byte[]')])) and eo:doubling($tree)">
+    <xsl:if test="eo:numeric-voids($voids) and exists($cuts) and (every $read in key('eo:reading', $looped, $tree) satisfies exists($read/parent::cast[@to = ('double', 'byte[]')])) and eo:doubling($tree)">
       <xsl:variable name="level" select="eo:named(eo:unboxed($tree, $voids, $cuts ! eo:following(., eo:passing(., $voids))))"/>
-      <xsl:variable name="common" select="eo:common($level, 'ρ')"/>
-      <xsl:variable name="placed" select="eo:placed($level, $common)"/>
-      <xsl:if test="empty($placed//self[not(eo:unchanging(., 'ρ'))]) and empty(eo:owned($placed, 'ρ'))">
-        <xsl:variable name="capture" select="$placed/tree/main//read"/>
-        <xsl:variable name="signature" select="$placed/tree/slot[@name = $capture/@of][count(distinct-values($capture/@of)) = 1][@type = 'double' or (every $read in $capture satisfies exists($read/parent::cast[@from = 'byte[]'][@to = 'double']))][count($voids) = 1][empty($placed/tree/main//(take | self))] ! eo:signature(@name, 'ρ.')"/>
-        <xsl:variable name="args" select="$voids ! eo:cast(eo:object(.), 'Phi', 'double')"/>
-        <xsl:sequence select="if (exists($signature)) then eo:captured($level, $placed, $common, $signature, $voids, $args, $cuts) else eo:recurring($placed, $voids, $args)"/>
-      </xsl:if>
+      <xsl:variable name="certain" select="eo:certain(if (map:contains($eo:nodes, '')) then $eo:nodes('') else map:keys($eo:leaves) ! eo:root($eo:leaves(.)), ())"/>
+      <xsl:choose>
+        <xsl:when test="every $void in $voids satisfies $void = $certain">
+          <xsl:sequence select="eo:steady($level, $voids, $cuts)"/>
+        </xsl:when>
+        <xsl:when test="eo:rotating($tree, $voids, $cuts)">
+          <xsl:try>
+            <xsl:if test="exists(eo:exit($level, $cuts)) and (every $next in $level/tree/slot[@name = $cuts]/return/next satisfies count($next/*) = count($voids))">
+              <xsl:sequence select="eo:rotated($level, $voids, $cuts, 'ρ')"/>
+            </xsl:if>
+            <xsl:catch errors="eo:taint"/>
+          </xsl:try>
+        </xsl:when>
+      </xsl:choose>
+    </xsl:if>
+  </xsl:function>
+  <!-- The atom of a level whose inputs are read on every path. -->
+  <xsl:function name="eo:steady" as="element()*">
+    <xsl:param name="level" as="document-node()"/>
+    <xsl:param name="voids" as="xs:string*"/>
+    <xsl:param name="cuts" as="xs:string*"/>
+    <xsl:variable name="common" select="eo:common($level, 'ρ')"/>
+    <xsl:variable name="placed" select="eo:placed($level, $common)"/>
+    <xsl:if test="empty($placed//self[not(eo:unchanging(., 'ρ'))]) and empty(eo:owned($placed, 'ρ'))">
+      <xsl:variable name="capture" select="$placed/tree/main//read"/>
+      <xsl:variable name="signature" select="$placed/tree/slot[@name = $capture/@of][count(distinct-values($capture/@of)) = 1][@type = 'double' or (every $read in $capture satisfies exists($read/parent::cast[@from = 'byte[]'][@to = 'double']))][count($voids) = 1][empty($placed/tree/main//(take | self))] ! eo:signature(@name, 'ρ.')"/>
+      <xsl:variable name="args" select="$voids ! eo:cast(eo:object(.), 'Phi', 'double')"/>
+      <xsl:sequence select="if (exists($signature)) then eo:captured($level, $placed, $common, $signature, $voids, $args, $cuts) else eo:recurring($placed, $voids, $args)"/>
     </xsl:if>
   </xsl:function>
   <!-- Whether every flow returns a number the atom computes, and the atom keeps no record of a call. -->
@@ -365,17 +385,10 @@
   <xsl:function name="eo:own" as="xs:string*">
     <xsl:sequence select="sort(map:keys($eo:voids)[tokenize($eo:voids(.)[1], '\.')[1] != 'ρ'], (), eo:serial#1)"/>
   </xsl:function>
-  <!--
-  Whether a level can take these voids of the entry as doubles: each one
-  is a number the entry binds right on itself, the entry binds nothing
-  else, and every flow dataizes each of them, as "eo:certain" finds, so
-  that a level that dataizes them all before it starts computes nothing
-  that EO would not.
-  -->
-  <xsl:function name="eo:steady" as="xs:boolean">
+  <!-- Whether the entry binds exactly these numeric attributes directly on itself. -->
+  <xsl:function name="eo:numeric-voids" as="xs:boolean">
     <xsl:param name="voids" as="xs:string*"/>
-    <xsl:variable name="certain" select="eo:certain(if (map:contains($eo:nodes, '')) then $eo:nodes('') else map:keys($eo:leaves) ! eo:root($eo:leaves(.)), ())"/>
-    <xsl:sequence select="(every $void in $voids satisfies $eo:voids($void)[2] = 'number' and not(contains($eo:voids($void)[1], '.')) and $void = $certain) and deep-equal(sort($voids ! $eo:voids(.)[1]), sort(eo:binds($eo:entry ! eo:record(.))/@attr ! string(.)))"/>
+    <xsl:sequence select="(every $void in $voids satisfies $eo:voids($void)[2] = 'number' and not(contains($eo:voids($void)[1], '.'))) and deep-equal(sort($voids ! $eo:voids(.)[1]), sort(eo:binds($eo:entry ! eo:record(.))/@attr ! string(.)))"/>
   </xsl:function>
   <!--
   The symbols these ones read for sure, and the ones those read for sure
