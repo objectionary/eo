@@ -28,7 +28,7 @@ import java.util.logging.Logger;
  * example of this class usage is in the "sandbox/canonical" directory.</p>
  *
  * @since 0.1
- * @todo #0:90min Bring back what this class did with the old runtime. With
+ * @todo #10560:90min Bring back what this class did with the old runtime. With
  *  "--verbose" it printed every attribute that was taken, and when there was
  *  no object with the given name, it suggested the five names that looked
  *  like it. MainTest had a test for the suggestions, it is in the history of

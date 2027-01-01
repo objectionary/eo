@@ -14,7 +14,7 @@ package org.eolang;
  * until the JVM dies. This error stops it.</p>
  *
  * @since 0.64.0
- * @todo #0:60min Throw this error. The old runtime did it in every lookup of
+ * @todo #10560:60min Throw this error. The old runtime did it in every lookup of
  *  an attribute, and the new one must not, because it has to be fast. The
  *  places are Executed, before an atom runs, and the loop of Normalized.
  *  Executed has to let it through, otherwise it becomes a terminator and

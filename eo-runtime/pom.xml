@@ -53,7 +53,7 @@
     <!--
     The new runtime is not ready for lowered atoms yet, they still write Java
     for the old one.
-    @todo #0:60min Delete this property, so that "lower" makes Java atoms
+    @todo #10560:60min Delete this property, so that "lower" makes Java atoms
     again. It needs eo-lowering to write Java for the new runtime first.
     A lowered atom must be called the way a handwritten one is: as
     "EOx$EOyλ.lambda(self)", and not as a method of the object.
@@ -258,7 +258,7 @@
         <configuration>
           <!--
           Tests of atoms that are written for the old runtime.
-          @todo #0:90min Adapt these tests to the new runtime, take them out
+          @todo #10560:90min Adapt these tests to the new runtime, take them out
           of this list one by one, and delete the list when it is empty. They
           make objects with "copy" and "put" and read them with "new
           Dataized", now it is "with" and the static methods of "Dataized".
@@ -376,7 +376,7 @@
           <cache.bypass>true</cache.bypass>
           <!--
           Places in .eo files are not written into Java yet.
-          @todo #0:30min Set it to "true" when the new runtime can say where
+          @todo #10560:30min Set it to "true" when the new runtime can say where
           in .eo a computation failed, and bring back the tests that check
           the places in messages.
           -->
