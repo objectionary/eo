@@ -178,7 +178,7 @@ java: |
   package org.eolang;
   import org.eolang.*;
   @XmirObject(oname = "power.φ")
-  public final class EOpower$EOφ extends PhDefault implements Atom {
+  public final class EOpower$EOφ extends PhDefault implements Atom, Lowered {
     public EOpower$EOφ() {
       super(new Attrs(new Attr(Phi.RHO, new AtRho())));
     }

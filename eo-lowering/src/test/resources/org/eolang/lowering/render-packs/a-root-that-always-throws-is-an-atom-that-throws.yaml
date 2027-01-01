@@ -49,7 +49,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.broken}.
    */
   @XmirObject(oname = "broken.φ")
-  public final class EObroken$EOφ extends PhDefault implements Atom {
+  public final class EObroken$EOφ extends PhDefault implements Atom, Lowered {
       public EObroken$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

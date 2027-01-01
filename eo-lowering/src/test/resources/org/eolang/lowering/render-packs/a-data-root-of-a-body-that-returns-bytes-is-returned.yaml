@@ -59,7 +59,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.wrap}.
    */
   @XmirObject(oname = "wrap.φ")
-  public final class EOwrap$EOφ extends PhDefault implements Atom {
+  public final class EOwrap$EOφ extends PhDefault implements Atom, Lowered {
       public EOwrap$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

@@ -58,7 +58,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.masked}.
    */
   @XmirObject(oname = "masked.φ")
-  public final class EOmasked$EOφ extends PhDefault implements Atom {
+  public final class EOmasked$EOφ extends PhDefault implements Atom, Lowered {
       public EOmasked$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

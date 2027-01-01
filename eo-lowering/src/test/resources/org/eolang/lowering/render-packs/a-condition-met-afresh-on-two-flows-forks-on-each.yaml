@@ -138,7 +138,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.both}.
    */
   @XmirObject(oname = "both.φ")
-  public final class EOboth$EOφ extends PhDefault implements Atom {
+  public final class EOboth$EOφ extends PhDefault implements Atom, Lowered {
       public EOboth$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

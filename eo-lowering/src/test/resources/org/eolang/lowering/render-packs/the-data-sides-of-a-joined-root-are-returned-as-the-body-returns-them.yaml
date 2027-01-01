@@ -114,7 +114,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.horner}.
    */
   @XmirObject(oname = "horner.φ")
-  public final class EOhorner$EOφ extends PhDefault implements Atom {
+  public final class EOhorner$EOφ extends PhDefault implements Atom, Lowered {
       public EOhorner$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

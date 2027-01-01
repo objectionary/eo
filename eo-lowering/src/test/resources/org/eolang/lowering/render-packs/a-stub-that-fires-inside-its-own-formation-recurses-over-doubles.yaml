@@ -115,7 +115,7 @@ java: |
   package org.eolang;
   import org.eolang.*;
   @XmirObject(oname = "sum.φ")
-  public final class EOsum$EOφ extends PhDefault implements Atom {
+  public final class EOsum$EOφ extends PhDefault implements Atom, Lowered {
     public EOsum$EOφ() {
       super(new Attrs(new Attr(Phi.RHO, new AtRho())));
     }

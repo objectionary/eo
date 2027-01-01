@@ -81,7 +81,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.pick}.
    */
   @XmirObject(oname = "pick.φ")
-  public final class EOpick$EOφ extends PhDefault implements Atom {
+  public final class EOpick$EOφ extends PhDefault implements Atom, Lowered {
       public EOpick$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

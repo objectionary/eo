@@ -65,7 +65,7 @@ java: |
   package org.eolang;
   import org.eolang.*;
   @XmirObject(oname = "pick.φ")
-  public final class EOpick$EOφ extends PhDefault implements Atom {
+  public final class EOpick$EOφ extends PhDefault implements Atom, Lowered {
     public EOpick$EOφ() {
       super(new Attrs(new Attr(Phi.RHO, new AtRho())));
     }

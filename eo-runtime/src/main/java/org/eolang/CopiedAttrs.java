@@ -8,6 +8,7 @@ import java.util.AbstractMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 /**
  * The attributes of a copy, taken out of the origin one at a time.
@@ -110,6 +111,23 @@ final class CopiedAttrs extends AbstractMap<String, Attribute> implements Walkab
         synchronized (this) {
             this.taken.each(action);
         }
+    }
+
+    /**
+     * The attribute that keeps what {@code λ} answers for a lowered atom.
+     *
+     * <p>The answer sits in {@link AtOnce}, as the {@code φ} of a plain
+     * object does, so concurrent readers share the one successful
+     * computation, a failure leaves it empty for the next reader to
+     * retry, and a copy takes a fresh one out of here and starts
+     * empty.</p>
+     *
+     * @param self The lowered atom the attribute belongs to
+     * @param expr How {@code λ} is computed for the atom
+     * @return The keeping attribute
+     */
+    static Attribute kept(final Phi self, final Function<Phi, Phi> expr) {
+        return new AtOnce(new AtComposite(self, expr));
     }
 
     /**

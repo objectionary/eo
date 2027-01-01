@@ -57,7 +57,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.shifted}.
    */
   @XmirObject(oname = "shifted.φ")
-  public final class EOshifted$EOφ extends PhDefault implements Atom {
+  public final class EOshifted$EOφ extends PhDefault implements Atom, Lowered {
       public EOshifted$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }

@@ -49,7 +49,7 @@ java: |
    * The atom that took the place of the body of {@code Φ.shut}.
    */
   @XmirObject(oname = "shut.φ")
-  public final class EOshut$EOφ extends PhDefault implements Atom {
+  public final class EOshut$EOφ extends PhDefault implements Atom, Lowered {
       public EOshut$EOφ() {
           super(new Attrs(new Attr(Phi.RHO, new AtRho())));
       }
