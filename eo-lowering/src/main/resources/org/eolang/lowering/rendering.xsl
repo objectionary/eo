@@ -229,13 +229,6 @@
           <xsl:sequence select="eo:taint('result', concat('The result of the entry ', $number, ' dataizes ', $eo:applied/@of, ' without preserving its input ', $eo:payload))"/>
         </xsl:if>
         <xsl:variable name="reached" select="eo:reached()"/>
-        <xsl:for-each select="$eo:run//guarded">
-          <xsl:variable name="guard" select="."/>
-          <xsl:variable name="join" select="$eo:run[empty(.//forked[@on])] ! key('eo:joined', eo:root(.), $eo:doc)[1]"/>
-          <xsl:if test="empty($join[eo:condition(.) = eo:condition($guard)][@terminator = eo:branch(., $guard/@terminator)][string(@raised) = string($guard/@raised)])">
-            <xsl:sequence select="eo:taint('fork', concat('The entry ', $number, ' lost the guard on ', @on, ' that stops on the ', @terminator, ' side'))"/>
-          </xsl:if>
-        </xsl:for-each>
         <xsl:for-each select="($eo:doc//evaluate[@λ = $eo:callables]/minted[not(@symbol = $reached)])[1]">
           <xsl:sequence select="eo:taint('result', 'The entry ' || $number || ' lost the result of the application that minted ' || @symbol)"/>
         </xsl:for-each>
@@ -244,7 +237,7 @@
         </xsl:for-each>
         <xsl:variable name="tree" select="eo:named(eo:linked(eo:tree($reached)))"/>
         <xsl:variable name="java" select="eo:leveling($tree)"/>
-        <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
+        <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count(eo:guards()) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
           <xsl:sequence select="$java[1]/(@numeric | @choice)"/>
           <xsl:value-of select="$java[1]"/>
         </atom>

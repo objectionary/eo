@@ -122,7 +122,7 @@
   <xsl:function name="eo:fold" as="element()?">
     <xsl:variable name="lambda" select="eo:own-lambda()"/>
     <xsl:variable name="operands" select="$lambda ! subsequence($eo:stubs(.), 2)"/>
-    <xsl:variable name="root" select="if (exists($lambda) and empty($eo:operations[@λ = $lambda][empty(@proven)]) and map:size($eo:nodes) = 0 and empty(eo:thrown($eo:run))) then eo:root($eo:run) else ()"/>
+    <xsl:variable name="root" select="if (exists($lambda) and empty($eo:operations[@λ = $lambda][empty(@proven)]) and map:size($eo:nodes) = 0 and empty(eo:guards()) and empty(eo:thrown($eo:run))) then eo:root($eo:run) else ()"/>
     <xsl:variable name="type" select="$root[not(eo:constant(.))] ! eo:folding-as(.)"/>
     <xsl:variable name="body" select="$type ! eo:spelled-out($root, ., $operands)"/>
     <xsl:if test="exists($body)">

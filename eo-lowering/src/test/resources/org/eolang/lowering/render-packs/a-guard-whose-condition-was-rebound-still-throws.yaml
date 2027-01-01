@@ -85,19 +85,22 @@ protocol: |
         <bound meta="𝑛1·7">𝜎138</bound>
         <bound meta="𝑛2·7">𝑛·1·19</bound>
         <guarded on="𝛿1·7" left="𝑛·1·18" right="𝑛·1·19" terminator="right" raised="𝑛·1·19"/>
+        <dataize at="Φ.a🌵20">
+          <manufactured meta="𝛿·7·3">𝜎9</manufactured>
+        </dataize>
+        <bound meta="𝛿1·7">𝛿·7·3</bound>
         <joined symbol="𝜎140" on="𝛿1·7" left="𝜎138" right="𝜎139" terminator="𝜎139" raised="𝑛·1·19"/>
         <answered meta="𝑛·7·5">𝜎140</answered>
       </evaluate>
-      <forked on="𝜎9">
-        <left>
-          <manufactured meta="𝛿·0·1">𝜎140</manufactured>
-        </left>
-        <right>
-          <manufactured meta="𝛿·0·2">𝜎138</manufactured>
-        </right>
-      </forked>
+      <manufactured meta="𝛿·0·1">𝜎140</manufactured>
     </dataize>
     <msec>32</msec>
     <firings>8</firings>
     <fps>281</fps>
   </protocol>
+file: org/eolang/EObytes$EOxor$EOφ.java
+fragment: |
+  public Phi lambda() {
+          if (Double.doubleToRawLongBits((double) this.𝜎7().length) != Double.doubleToRawLongBits((double) this.𝜎8().length)) {
+              throw new ExFailure("%s", "bytes.xor requires operands of the same length");
+          }
