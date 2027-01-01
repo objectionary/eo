@@ -4,7 +4,9 @@
  */
 package org.eolang;
 
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.LongStream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -35,6 +37,43 @@ final class ConsumedTest {
             "The bytes of a thread that was born and gone between two readings must still be charged to its group, but they werent",
             ConsumedTest.missed(chunk),
             Matchers.greaterThan(chunk - 1024L * 1024L)
+        );
+    }
+
+    @Test
+    void excludesStrangerGrowthFromDepartedBytes() {
+        final AtomicLong stranger = new AtomicLong(40L);
+        MatcherAssert.assertThat(
+            "Stranger growth between readings must not inflate the initial departed count",
+            Consumed.initial(
+                () -> 20L, () -> 80L + stranger.getAndAdd(50L),
+                before -> before + stranger.getAndAdd(50L)
+            ),
+            Matchers.equalTo(10L)
+        );
+    }
+
+    @Test
+    void readsTotalAfterStrangerAllocates() {
+        final AtomicLong total = new AtomicLong(100L);
+        MatcherAssert.assertThat(
+            "The total must include the stranger bytes in the live reading",
+            Consumed.sample(
+                () -> Map.of(1L, total.addAndGet(50L) - 100L), total::get, taken -> 0L
+            ),
+            Matchers.equalTo(150L)
+        );
+    }
+
+    @Test
+    void discountsOnlyObserverOverhead() {
+        MatcherAssert.assertThat(
+            "Only the observer's increase during sampling should be discounted",
+            Consumed.sample(
+                () -> Map.of(Thread.currentThread().getId(), 20L), () -> 160L,
+                taken -> Consumed.overhead(taken, 30L)
+            ),
+            Matchers.equalTo(150L)
         );
     }
 
