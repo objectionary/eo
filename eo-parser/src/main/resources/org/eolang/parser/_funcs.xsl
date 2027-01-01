@@ -97,6 +97,21 @@
     <xsl:variable name="step" select="string($segments[$depth + 1])"/>
     <xsl:sequence select="if ($step = '') then () else if (eo:hop($scopes[$depth], $step)) then eo:climbed($scopes, $segments, $depth + 1) else $depth"/>
   </xsl:function>
+  <!-- A "ρ", or a receiver handle that is not also an attribute here. -->
+  <xsl:function name="eo:hop" as="xs:boolean">
+    <xsl:param name="scope" as="element(o)?"/>
+    <xsl:param name="step" as="xs:string"/>
+    <xsl:variable name="handle" select="string($scope/o[@name=$eo:rho][@base=$eo:empty][1]/@local)"/>
+    <xsl:sequence select="exists($scope) and ($step = $eo:rho or ($handle != '' and $step = $handle and empty($scope/o[@name=$step])))"/>
+  </xsl:function>
+  <!-- The index of the owning formation, nearest scope first in "$scopes". -->
+  <xsl:function name="eo:climbed" as="xs:integer?">
+    <xsl:param name="scopes" as="element(o)*"/>
+    <xsl:param name="segments" as="xs:string*"/>
+    <xsl:param name="depth" as="xs:integer"/>
+    <xsl:variable name="step" select="string($segments[$depth + 1])"/>
+    <xsl:sequence select="if ($step = '') then () else if (eo:hop($scopes[$depth], $step)) then eo:climbed($scopes, $segments, $depth + 1) else $depth"/>
+  </xsl:function>
   <!--
   The deepest nesting the `too-deep-object` lint accepts: an object with more
   ancestors than this, counted the way `eo:lint-depth` counts them, is reported.

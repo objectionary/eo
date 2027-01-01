@@ -42,6 +42,34 @@ import org.junit.jupiter.params.ParameterizedTest;
 final class XmirTest {
 
     @Test
+    void keepsNamedParentOfShadowedHandle() throws IOException {
+        final XML parsed = new EoSyntax(
+            String.join(
+                System.lineSeparator(),
+                "[^app] > app",
+                "  [n] >> rec",
+                "    rec n > @",
+                "  [^in] > inner",
+                "    [n] >> rec",
+                "      rec n > @",
+                "    rec > local",
+                "    in.rec > outer"
+            )
+        ).parsed();
+        MatcherAssert.assertThat(
+            "local and outer must reach their respective rec declarations before and after printing",
+            List.of(parsed, new EoSyntax(new Xmir(parsed).toEO()).parsed()),
+            Matchers.everyItem(
+                XhtmlMatchers.hasXPaths(
+                    "/object[not(.//error)]",
+                    "//o[@name='local' and @base=concat('ξ.', ../o[@local='rec']/@name)]",
+                    "//o[@name='outer' and @base=concat('ξ.ρ.', ../../o[@local='rec']/@name)]"
+                )
+            )
+        );
+    }
+
+    @Test
     void restoresOnlyTheReferencedRecursiveHandle() {
         MatcherAssert.assertThat(
             "restore unambiguous handles and keep the inner reference on its own binding",
