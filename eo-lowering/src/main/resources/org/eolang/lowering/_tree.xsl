@@ -182,21 +182,22 @@
     <xsl:param name="side" as="xs:string"/>
     <xsl:param name="object" as="xs:boolean"/>
     <xsl:variable name="name" select="($record/@symbol, $record/@on)[1]"/>
+    <xsl:variable name="raised" select="eo:raised($record)"/>
     <xsl:variable name="looped" select="($record/../morph[@at = concat('ξ.', $side, $eo:cactoos)]//looped)[1]"/>
     <xsl:choose>
       <xsl:when test="exists($looped)">
         <xsl:sequence select="eo:taint('loop', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of ', $name, ', because phino cut a loop at ', $looped/@of, ' there'))"/>
       </xsl:when>
-      <xsl:when test="empty($record/@raised) and $object">
+      <xsl:when test="empty($raised) and $object">
         <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of the object ', $name, ', which may only mean that the object there has no data'))"/>
       </xsl:when>
-      <xsl:when test="empty($record/@raised)">
+      <xsl:when test="empty($raised)">
         <throw>
           <xsl:sequence select="eo:quoted('The object ' || $locator || ' came to ⊥ on the ' || $side || ' side of ' || $name)"/>
         </throw>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:throwing(eo:raising(string($record/@raised), 'The symbol ' || $name || ' of the entry ' || $number || ' throws on its ' || $side || ' side, but '))"/>
+        <xsl:sequence select="eo:throwing(eo:raising(string($raised), 'The symbol ' || $name || ' of the entry ' || $number || ' throws on its ' || $side || ' side, but '))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>

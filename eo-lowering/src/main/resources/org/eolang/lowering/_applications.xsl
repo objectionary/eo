@@ -221,7 +221,7 @@
   -->
   <xsl:function name="eo:guards" as="element(joined)*">
     <xsl:param name="symbol" as="xs:string"/>
-    <xsl:variable name="guard" select="key('eo:joined', $symbol, $eo:doc)[1][@raised]"/>
+    <xsl:variable name="guard" select="key('eo:joined', $symbol, $eo:doc)[1][eo:raised(.)]"/>
     <xsl:sequence select="$guard, $guard/(@left, @right)[not(. = $guard/@terminator)] ! eo:guards(string(.))"/>
   </xsl:function>
   <!--
