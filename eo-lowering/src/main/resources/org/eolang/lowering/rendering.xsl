@@ -231,7 +231,8 @@
         <xsl:variable name="reached" select="eo:reached()"/>
         <xsl:for-each select="$eo:run//guarded">
           <xsl:variable name="guard" select="."/>
-          <xsl:if test="empty($eo:run//joined[@on = $guard/@on][@symbol = $reached][@terminator = @*[name() = $guard/@terminator]][string(@raised) = string($guard/@raised)])">
+          <xsl:variable name="join" select="$eo:run[empty(.//forked[@on])] ! key('eo:joined', eo:root(.), $eo:doc)[1]"/>
+          <xsl:if test="empty($join[eo:condition(.) = eo:condition($guard)][@terminator = eo:branch(., $guard/@terminator)][string(@raised) = string($guard/@raised)])">
             <xsl:sequence select="eo:taint('fork', concat('The entry ', $number, ' lost the guard on ', @on, ' that stops on the ', @terminator, ' side'))"/>
           </xsl:if>
         </xsl:for-each>
