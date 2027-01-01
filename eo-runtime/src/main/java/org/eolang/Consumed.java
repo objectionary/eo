@@ -7,18 +7,9 @@ package org.eolang;
 import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.LongSupplier;
-import java.util.function.LongUnaryOperator;
-import java.util.function.Supplier;
-import java.util.function.ToLongFunction;
-import javax.management.JMException;
-import javax.management.MBeanServer;
-import javax.management.ObjectName;
 
 /**
  * How much memory the threads of a single group have taken.
@@ -39,25 +30,12 @@ import javax.management.ObjectName;
  * to end takes a reading of itself before it goes, rather than leaving the
  * last word to a watcher that may look a moment too late.</p>
  *
- * <p>A thread that is born and dies between two readings is never asked at
- * all, and no map can keep what was never taken. The JVM, though, also
- * says how much every thread of this machine has allocated together, the
- * departed ones included, and that number cannot lose a thread. So the
- * bytes nobody can name are the whole of the machine less what was there
- * before the group was made and less every reading taken since, from the
- * threads of the group and from the strangers alike. They are charged to
- * the group, because a stranger that comes and goes within a test is a
- * rarity, while a test that starts a thread and joins it is not (#9468).
- * A stranger is read on every turn exactly so that it stops being a
- * stranger the moment it is seen, and leaves nothing behind when it
- * ends.</p>
+ * <p>Only observed allocations count. A child that exits between readings
+ * can leave some or all of its allocations uncounted. The JVM-wide total
+ * includes unrelated threads and cannot tell us which group allocated
+ * those bytes.</p>
  *
  * @since 0.75.0
- * @todo #9708:60min Stop charging a group for a thread of another group.
- *  The bytes of the threads that died between two readings are counted over
- *  the whole JVM, so {@link Watched} can abort a test for a thread it never
- *  started. The JVM can not narrow that tally to a group, so the way out is
- *  to learn when a thread of the group ends, for example through a factory.
  */
 final class Consumed {
 
@@ -65,23 +43,6 @@ final class Consumed {
      * The bean that counts bytes, empty if this JVM refuses to count them.
      */
     private static final Optional<ThreadMXBean> BEAN = Consumed.bean();
-
-    /**
-     * The name of the bean that says how much every thread of this
-     * machine has allocated together, empty if the name is refused.
-     *
-     * <p>The total is read through JMX and not through
-     * {@link ThreadMXBean}, where it also lives, because the method was
-     * added to that interface after Java 17, and this runtime is compiled
-     * for Java 17. A JVM too old to answer leaves the tally exactly where
-     * it was before, with the threads nobody sampled unaccounted for.</p>
-     */
-    private static final Optional<ObjectName> THREADING = Consumed.threading();
-
-    /**
-     * Initialize JMX before measuring the observer to exclude server startup allocations.
-     */
-    private static final MBeanServer SERVER = ManagementFactory.getPlatformMBeanServer();
 
     /**
      * The group whose threads are counted.
@@ -99,47 +60,13 @@ final class Consumed {
     private final Map<Long, Long> readings;
 
     /**
-     * The largest reading taken from every thread outside the group.
-     */
-    private final Map<Long, Long> strangers;
-
-    /**
-     * How much the threads that were already dead had allocated when the
-     * group was made.
-     */
-    private final long dead;
-
-    /**
      * Ctor.
      *
      * @param grp The group whose threads are counted
      */
     Consumed(final ThreadGroup grp) {
-        this(grp, new ConcurrentHashMap<>(0));
-    }
-
-    /**
-     * Ctor.
-     *
-     * @param grp The group whose threads are counted
-     * @param seen The readings of the threads alive right now
-     */
-    private Consumed(final ThreadGroup grp, final Map<Long, Long> seen) {
-        this(grp, Consumed.departed(seen), seen);
-    }
-
-    /**
-     * Ctor.
-     *
-     * @param grp The group whose threads are counted
-     * @param gone How much the threads already dead had allocated
-     * @param seen The readings of the threads alive right now
-     */
-    private Consumed(final ThreadGroup grp, final long gone, final Map<Long, Long> seen) {
         this.group = grp;
         this.readings = new ConcurrentHashMap<>(0);
-        this.strangers = seen;
-        this.dead = gone;
     }
 
     /**
@@ -157,109 +84,26 @@ final class Consumed {
      * @return Bytes allocated, or zero if this JVM does not count them
      */
     long bytes() {
-        final long whole = this.measure();
+        this.refresh();
         long mine = 0L;
         for (final long taken : this.readings.values()) {
             mine += taken;
         }
-        long named = this.dead + mine;
-        for (final long taken : this.strangers.values()) {
-            named += taken;
-        }
-        return mine + Math.max(0L, whole - named);
+        return mine;
     }
 
     /**
-     * Take a fresh reading from every thread of this machine.
+     * Take a fresh reading from every live thread in the group and its subgroups.
      */
     void refresh() {
-        this.measure();
-    }
-
-    /**
-     * Read live threads before the total and discount sampling overhead.
-     *
-     * @param live Per-thread counters
-     * @param total JVM counter
-     * @param recorder Store readings and report observer overhead
-     * @return Total excluding sampling overhead
-     */
-    static long sample(
-        final Supplier<Map<Long, Long>> live, final LongSupplier total,
-        final ToLongFunction<Map<Long, Long>> recorder
-    ) {
-        return Consumed.adjusted(live.get(), total.getAsLong(), recorder);
-    }
-
-    /**
-     * Find bytes allocated by the observer since its live reading.
-     *
-     * @param taken Live readings
-     * @param current Observer counter after sampling
-     * @return Sampling cost in bytes
-     */
-    static long overhead(final Map<Long, Long> taken, final long current) {
-        return Math.max(0L, current - taken.getOrDefault(Thread.currentThread().getId(), current));
-    }
-
-    /**
-     * Capture the initial total before sampling live threads so that new
-     * allocations cannot also be counted as bytes of departed threads.
-     *
-     * @param observer Observer counter before the JVM query
-     * @param total JVM counter
-     * @param live Live bytes adjusted for observer allocations
-     * @return Bytes attributed to previously departed threads
-     */
-    static long initial(
-        final LongSupplier observer, final LongSupplier total, final LongUnaryOperator live
-    ) {
-        return Consumed.difference(observer.getAsLong(), total.getAsLong(), live);
-    }
-
-    private long measure() {
-        long whole = 0L;
         if (Consumed.counting()) {
-            final Collection<Long> mine = new HashSet<>(0);
             for (final Thread thread : this.threads()) {
-                mine.add(thread.getId());
-            }
-            whole = Consumed.sample(
-                Consumed::alive, Consumed::whole,
-                taken -> {
-                    final long overhead = Consumed.overhead(
-                        taken, Consumed.BEAN.get().getCurrentThreadAllocatedBytes()
-                    );
-                    this.store(taken, mine);
-                    return overhead;
+                final long id = thread.getId();
+                final long bytes = Consumed.BEAN.get().getThreadAllocatedBytes(id);
+                if (bytes >= 0L) {
+                    this.readings.merge(id, bytes, Math::max);
                 }
-            );
-        }
-        return whole;
-    }
-
-    private static long difference(
-        final long before, final long whole, final LongUnaryOperator live
-    ) {
-        return Math.max(0L, whole - live.applyAsLong(before));
-    }
-
-    private static long adjusted(
-        final Map<Long, Long> taken, final long whole,
-        final ToLongFunction<Map<Long, Long>> recorder
-    ) {
-        return Math.max(0L, whole - recorder.applyAsLong(taken));
-    }
-
-    private void store(final Map<Long, Long> taken, final Collection<Long> mine) {
-        for (final Map.Entry<Long, Long> seen : taken.entrySet()) {
-            final Map<Long, Long> into;
-            if (mine.contains(seen.getKey())) {
-                into = this.readings;
-            } else {
-                into = this.strangers;
             }
-            into.merge(seen.getKey(), seen.getValue(), Math::max);
         }
     }
 
@@ -273,70 +117,6 @@ final class Consumed {
             count = this.group.enumerate(found, true);
         }
         return Arrays.copyOf(found, count);
-    }
-
-    private static long whole() {
-        long bytes = 0L;
-        if (Consumed.counting() && Consumed.THREADING.isPresent()) {
-            try {
-                bytes = ((Number) Consumed.SERVER.getAttribute(
-                    Consumed.THREADING.get(), "TotalThreadAllocatedBytes"
-                )).longValue();
-            } catch (final JMException ex) {
-                bytes = 0L;
-            }
-        }
-        return bytes;
-    }
-
-    private static Optional<ObjectName> threading() {
-        Optional<ObjectName> found;
-        try {
-            found = Optional.of(new ObjectName("java.lang:type=Threading"));
-        } catch (final JMException ex) {
-            found = Optional.empty();
-        }
-        return found;
-    }
-
-    private static long departed(final Map<Long, Long> seen) {
-        long bytes = 0L;
-        if (Consumed.counting()) {
-            bytes = Consumed.initial(
-                () -> Consumed.BEAN.get().getCurrentThreadAllocatedBytes(),
-                Consumed::whole, before -> Consumed.capture(seen, before)
-            );
-        }
-        return bytes;
-    }
-
-    private static long capture(final Map<Long, Long> seen, final long before) {
-        Consumed.read(seen);
-        long live = 0L;
-        for (final long taken : seen.values()) {
-            live += taken;
-        }
-        return live - Math.max(
-            0L, seen.getOrDefault(Thread.currentThread().getId(), before) - before
-        );
-    }
-
-    private static Map<Long, Long> alive() {
-        final Map<Long, Long> seen = new ConcurrentHashMap<>(0);
-        Consumed.read(seen);
-        return seen;
-    }
-
-    private static void read(final Map<Long, Long> seen) {
-        if (Consumed.counting()) {
-            final long[] ids = Consumed.BEAN.get().getAllThreadIds();
-            final long[] taken = Consumed.BEAN.get().getThreadAllocatedBytes(ids);
-            for (int idx = 0; idx < ids.length; ++idx) {
-                if (taken[idx] >= 0L) {
-                    seen.put(ids[idx], taken[idx]);
-                }
-            }
-        }
     }
 
     private static Optional<ThreadMXBean> bean() {

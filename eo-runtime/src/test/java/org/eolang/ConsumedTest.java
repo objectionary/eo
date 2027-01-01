@@ -4,10 +4,8 @@
  */
 package org.eolang;
 
-import java.util.Map;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.stream.LongStream;
+import java.util.concurrent.TimeUnit;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -21,6 +19,17 @@ import org.junit.jupiter.api.Test;
 final class ConsumedTest {
 
     @Test
+    void ignoresAllocationsOfDepartedStranger() throws InterruptedException {
+        MatcherAssert.assertThat(
+            "The empty group should not pay for a terminated thread outside it",
+            ConsumedTest.missed(
+                new ThreadGroup("consumed-alone"), Thread.currentThread().getThreadGroup()
+            ),
+            Matchers.equalTo(0L)
+        );
+    }
+
+    @Test
     void countsBytesOfThreadThatIsAlreadyGone() throws InterruptedException {
         final int chunk = 8 * 1024 * 1024;
         MatcherAssert.assertThat(
@@ -31,72 +40,35 @@ final class ConsumedTest {
     }
 
     @Test
-    void countsBytesOfThreadThatNobodySampled() throws InterruptedException {
-        final int chunk = 8 * 1024 * 1024;
+    void ignoresThreadThatNobodySampled() throws InterruptedException {
+        final ThreadGroup group = new ThreadGroup("consumed-missed");
         MatcherAssert.assertThat(
-            "The bytes of a thread that was born and gone between two readings must still be charged to its group, but they werent",
-            ConsumedTest.missed(chunk),
-            Matchers.greaterThan(chunk - 1024L * 1024L)
-        );
-    }
-
-    @Test
-    void excludesStrangerGrowthFromDepartedBytes() {
-        final AtomicLong stranger = new AtomicLong(40L);
-        MatcherAssert.assertThat(
-            "Stranger growth between readings must not inflate the initial departed count",
-            Consumed.initial(
-                () -> 20L, () -> 80L + stranger.getAndAdd(50L),
-                before -> before + stranger.getAndAdd(50L)
-            ),
-            Matchers.equalTo(10L)
-        );
-    }
-
-    @Test
-    void readsTotalAfterStrangerAllocates() {
-        final AtomicLong total = new AtomicLong(100L);
-        MatcherAssert.assertThat(
-            "The total must include the stranger bytes in the live reading",
-            Consumed.sample(
-                () -> Map.of(1L, total.addAndGet(50L) - 100L), total::get, taken -> 0L
-            ),
-            Matchers.equalTo(150L)
-        );
-    }
-
-    @Test
-    void discountsOnlyObserverOverhead() {
-        MatcherAssert.assertThat(
-            "Only the observer's increase during sampling should be discounted",
-            Consumed.sample(
-                () -> Map.of(Thread.currentThread().getId(), 20L), () -> 160L,
-                taken -> Consumed.overhead(taken, 30L)
-            ),
-            Matchers.equalTo(150L)
+            "A thread that ended before the first reading should not contribute bytes",
+            ConsumedTest.missed(group, group),
+            Matchers.equalTo(0L)
         );
     }
 
     @Test
     void countsNothingForEmptyGroup() {
         MatcherAssert.assertThat(
-            "A group with no threads in it must have allocated nothing, but it didnt",
-            LongStream.range(0L, 16L)
-                .map(idx -> new Consumed(new ThreadGroup("consumed-empty")).bytes())
-                .min()
-                .orElseThrow(),
+            "An empty group should not report any allocations",
+            new Consumed(new ThreadGroup("consumed-empty")).bytes(),
             Matchers.equalTo(0L)
         );
     }
 
-    private static long missed(final int chunk) throws InterruptedException {
-        final ThreadGroup group = new ThreadGroup("consumed-missed");
+    private static long missed(final ThreadGroup group, final ThreadGroup origin)
+        throws InterruptedException {
         final Consumed consumed = new Consumed(group);
         final byte[][] junk = new byte[1][];
-        final Thread thread = new Thread(group, () -> junk[0] = new byte[chunk]);
+        final Thread thread = new Thread(origin, () -> junk[0] = new byte[8 * 1024 * 1024]);
         thread.setDaemon(true);
         thread.start();
-        thread.join();
+        thread.join(5000L);
+        if (thread.isAlive()) {
+            throw new IllegalStateException("The allocating thread did not finish in time");
+        }
         return consumed.bytes();
     }
 
@@ -112,7 +84,7 @@ final class ConsumedTest {
                 junk[0] = new byte[chunk];
                 taken.countDown();
                 try {
-                    counted.await();
+                    counted.await(5L, TimeUnit.SECONDS);
                 } catch (final InterruptedException ex) {
                     Thread.currentThread().interrupt();
                 }
@@ -120,10 +92,12 @@ final class ConsumedTest {
         );
         thread.setDaemon(true);
         thread.start();
-        taken.await();
+        if (!taken.await(5L, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("The group thread did not allocate in time");
+        }
         consumed.refresh();
         counted.countDown();
-        thread.join();
+        thread.join(5000L);
         return consumed.bytes();
     }
 }
