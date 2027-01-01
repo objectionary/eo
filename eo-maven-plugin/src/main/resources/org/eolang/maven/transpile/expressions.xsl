@@ -11,7 +11,8 @@
   "x.plus 1" becomes "this._x().take("plus").with(0, Literal.number(1.0))".
 
   An object inside that is made once in each owner has to stay in a field, and
-  that is what an attribute does, so such a "nested" becomes an "attr".
+  that is what an attribute does, so such a "nested" becomes an "attr". One
+  without a name has no field, because whoever gets it as an argument keeps it.
   -->
   <xsl:import href="/org/eolang/parser/_funcs.xsl"/>
   <xsl:import href="/org/eolang/lowering/_class-names.xsl"/>
@@ -41,14 +42,17 @@
     <xsl:param name="object" as="element()"/>
     <xsl:variable name="names" select="tokenize($object/@base, '\.')"/>
     <xsl:choose>
-      <xsl:when test="$object/self::literal">
-        <xsl:sequence select="string($object)"/>
+      <xsl:when test="$object/(self::ready|@gives)">
+        <xsl:sequence select="string($object/(self::ready|@gives))"/>
       </xsl:when>
       <xsl:when test="$names[1] = ''">
         <xsl:sequence select="concat(eo:java($object/*[1]), eo:taken(tail($names)))"/>
       </xsl:when>
       <xsl:when test="$names[1] = $eo:program">
         <xsl:sequence select="concat('Phi.Φ', eo:taken(tail($names)))"/>
+      </xsl:when>
+      <xsl:when test="$names[1] = $eo:bottom">
+        <xsl:sequence select="concat('PhTerminator.ORIGINAL', eo:taken(tail($names)))"/>
       </xsl:when>
       <xsl:when test="$names[1] = $eo:xi">
         <xsl:sequence select="eo:own($object/ancestor::class, tail($names))"/>
@@ -73,8 +77,8 @@
   </xsl:template>
   <xsl:template match="class/nested">
     <xsl:element name="{if (@made = 'per-owner') then 'attr' else 'nested'}">
-      <xsl:copy-of select="@*"/>
-      <xsl:value-of select="if (@made = 'once') then concat(@class, '.ORIGINAL') else concat('new ', @class, if (@made = 'per-take') then '(this)' else '()')"/>
+      <xsl:copy-of select="@* except @gives"/>
+      <xsl:value-of select="@gives"/>
     </xsl:element>
   </xsl:template>
   <xsl:template match="node()|@*">

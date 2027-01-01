@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 ---
 # yamllint disable rule:line-length
-# A number is written the way Java reads it back without losing a bit. NaN and
-# infinity have no literal in Java, so they are given as bytes.
+# A number is written the way Java reads it back without losing a bit, and Saxon
+# loses one in some powers of two, such as 2^64. NaN and infinity have no literal
+# in Java, so they are given as bytes.
 sheets:
   - /org/eolang/maven/transpile/name-classes.xsl
   - /org/eolang/maven/transpile/owners.xsl
@@ -11,6 +12,8 @@ sheets:
   - /org/eolang/maven/transpile/members.xsl
   - /org/eolang/maven/transpile/void-names.xsl
   - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
   - /org/eolang/maven/transpile/arguments.xsl
   - /org/eolang/maven/transpile/expressions.xsl
   - /org/eolang/maven/transpile/take-cases.xsl
@@ -26,6 +29,8 @@ asserts:
   - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(-0.0)')]
   - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(1.234567E6)')]
   - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(100.0)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(1.8446744073709552E19)')]
+  - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'Literal.number(-1.1392378155556871E-305)')]
   - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'this._nan = Phi.Φ.take("number").with(0, Literal.bytes((byte) 0x7F, (byte) 0xF8, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00));')]
   - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'this._minus = Phi.Φ.take("number").with(0, Literal.bytes((byte) 0xFF, (byte) 0xF0,')]
   - //class[@java-name='org.eolang.EOnumbers']/java[contains(normalize-space(.), 'this._none = Literal.bytes();')]
@@ -39,6 +44,8 @@ input: |
     number 80-00-00-00-00-00-00-00 > zero
     1234567 > million
     100 > hundred
+    1.8446744073709552e19 > power
+    -1.1392378155556871e-305 > tiny
     number 7F-F8-00-00-00-00-00-00 > nan
     number FF-F0-00-00-00-00-00-00 > minus
     -- > none

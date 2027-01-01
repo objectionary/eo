@@ -7,7 +7,8 @@
   <!--
   Makes a "class" out of every formation and puts all of them right under the
   "object", an owner before what is inside of it. In the place where the
-  formation was, its owner keeps an "o" with @class, the name of that class.
+  formation was, its owner keeps an "o" with @gives, the Java that gives this
+  object: the one for the whole program, or a new one.
   -->
   <xsl:output encoding="UTF-8" method="xml"/>
   <xsl:template match="object">
@@ -21,7 +22,7 @@
     </xsl:copy>
   </xsl:template>
   <xsl:template match="o[@java]">
-    <o class="{@java}">
+    <o gives="{if (@made = 'once') then concat(@java, '.ORIGINAL') else concat('new ', @java, if (@made = 'per-take') then '(this)' else '()')}">
       <xsl:apply-templates select="@* except (@java, @eo)"/>
     </o>
   </xsl:template>

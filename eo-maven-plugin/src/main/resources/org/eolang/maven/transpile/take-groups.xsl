@@ -14,20 +14,19 @@
   without names is not written at all.
   -->
   <xsl:import href="/org/eolang/lowering/_class-names.xsl"/>
+  <xsl:import href="/org/eolang/maven/transpile/_java-text.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
   <!-- With more names in one "switch" a method is over 325 bytes, the limit of Java. -->
   <xsl:variable name="limit" as="xs:integer" select="7"/>
   <!--
-  The group of a name. Java counts the hash in two halves of a character that
-  doesn't fit into 16 bits, like the cactus, and not in whole characters. A
-  mask takes the last bits of the hash, so it doesn't matter that Java may
-  have a negative number there.
+  The group of a name. Java counts the hash in halves of characters. A mask
+  takes the last bits of the hash, so it doesn't matter that Java may have a
+  negative number there.
   -->
   <xsl:function name="eo:group" as="xs:integer">
     <xsl:param name="name" as="xs:string"/>
     <xsl:param name="mask" as="xs:integer"/>
-    <xsl:variable name="codes" select="for $code in string-to-codepoints($name) return if ($code lt 65536) then $code else (55296 + ($code - 65536) idiv 1024, 56320 + ($code - 65536) mod 1024)"/>
-    <xsl:sequence select="eo:hash($codes, 31, 4294967296) mod ($mask + 1)"/>
+    <xsl:sequence select="eo:hash(eo:halves(string-to-codepoints($name)), 31, 4294967296) mod ($mask + 1)"/>
   </xsl:function>
   <!-- The smallest mask, starting from the given one, that is good for these names. -->
   <xsl:function name="eo:mask" as="xs:integer">

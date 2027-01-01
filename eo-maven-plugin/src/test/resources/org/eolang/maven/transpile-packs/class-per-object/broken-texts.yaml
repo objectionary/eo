@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Bytes that are not UTF-8 have no Java string, so they stay bytes. In the order of
+# attributes: a lonely tail, a letter without its tail, a letter cut by another one, a
+# letter that is written longer than needed, a half of a pair, and a code that is too big.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EObroken']/java[contains(normalize-space(.), 'this._tail = Phi.Φ.take("string").with(0, Literal.bytes((byte) 0x41, (byte) 0x80));')]
+  - //class[@java-name='org.eolang.EObroken']/java[contains(normalize-space(.), 'this._cut = Phi.Φ.take("string").with(0, Literal.bytes((byte) 0xE2, (byte) 0x82));')]
+  - //class[@java-name='org.eolang.EObroken']/java[contains(normalize-space(.), 'this._mixed = Phi.Φ.take("string").with(0, Literal.bytes((byte) 0xC3, (byte) 0x41));')]
+  - //class[@java-name='org.eolang.EObroken']/java[contains(normalize-space(.), 'this._long = Phi.Φ.take("string").with(0, Literal.bytes((byte) 0xC0, (byte) 0x80));')]
+  - //class[@java-name='org.eolang.EObroken']/java[contains(normalize-space(.), 'this._half = Phi.Φ.take("string").with(0, Literal.bytes((byte) 0xED, (byte) 0xA0, (byte) 0x80));')]
+  - //class[@java-name='org.eolang.EObroken']/java[contains(normalize-space(.), 'this._big = Phi.Φ.take("string").with(0, Literal.bytes((byte) 0xF4, (byte) 0x90, (byte) 0x80, (byte) 0x80));')]
+  - //class[@java-name='org.eolang.EObroken']/java[contains(normalize-space(.), 'this._huge = Phi.Φ.take("string").with(0, Literal.bytes((byte) 0xF8, (byte) 0x88, (byte) 0x80, (byte) 0x80, (byte) 0x80));')]
+input: |
+  [] > broken
+    string 41-80 > tail
+    string E2-82 > cut
+    string C3-41 > mixed
+    string C0-80 > long
+    string ED-A0-80 > half
+    string F4-90-80-80 > big
+    string F8-88-80-80-80 > huge

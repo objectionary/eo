@@ -7,7 +7,7 @@
   <!--
   Turns every argument into a "with" that holds the Java of this argument:
 
-  a literal goes as it is, since it is ready
+  a "ready" goes as it is
   a void goes as its reader, "this::_x"
   everything else waits, so it moves to an "arg" at the end of the class, which
   becomes a method, and goes as "this::arg0"
@@ -49,12 +49,12 @@
     <xsl:param name="object" as="element(o)"/>
     <xsl:sequence select="concat('arg', $object/accumulator-before('met') - 1)"/>
   </xsl:function>
-  <xsl:template match="literal[@as]">
+  <xsl:template match="ready[@as]">
     <with as="{@as}">
       <xsl:value-of select="."/>
     </with>
   </xsl:template>
-  <xsl:template match="o[@as]">
+  <xsl:template match="o[ancestor::class and @as]">
     <with as="{@as}">
       <xsl:value-of select="concat('this::', if (eo:waits(.)) then eo:method(.) else eo:read-void(.)/@java)"/>
     </with>

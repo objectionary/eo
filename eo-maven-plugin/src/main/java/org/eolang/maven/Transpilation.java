@@ -81,6 +81,8 @@ final class Transpilation {
         "/org/eolang/maven/transpile/members.xsl",
         "/org/eolang/maven/transpile/void-names.xsl",
         "/org/eolang/maven/transpile/literals.xsl",
+        "/org/eolang/maven/transpile/long-bytes.xsl",
+        "/org/eolang/maven/transpile/ready-objects.xsl",
         "/org/eolang/maven/transpile/arguments.xsl",
         "/org/eolang/maven/transpile/expressions.xsl",
         "/org/eolang/maven/transpile/take-cases.xsl",

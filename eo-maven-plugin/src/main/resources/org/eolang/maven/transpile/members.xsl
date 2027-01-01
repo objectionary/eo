@@ -10,19 +10,24 @@
   "parent", the void "^"
   "void", any other void
   "nested", a formation inside, which has a class of its own
+  "lambda", the body of an atom, which a person writes
   "attr", everything else, with the object it is bound to
 
-  @name is the name in EO, and @java is the field and the method in Java.
+  @name is the name in EO, and @java is the field and the method in Java. The
+  body of an atom is a class, and its name is the one of the atom with "λ".
   -->
   <xsl:import href="/org/eolang/parser/_funcs.xsl"/>
   <xsl:import href="/org/eolang/lowering/_class-names.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
+  <xsl:template match="class/o[@name = $eo:lambda]" priority="1">
+    <lambda java="{../@java}λ"/>
+  </xsl:template>
   <xsl:template match="class/o">
-    <xsl:element name="{if (not(eo:void(.))) then if (@class) then 'nested' else 'attr' else if (@name = $eo:rho) then 'parent' else 'void'}">
+    <xsl:element name="{if (not(eo:void(.))) then if (@gives) then 'nested' else 'attr' else if (@name = $eo:rho) then 'parent' else 'void'}">
       <xsl:attribute name="java" select="eo:java-field(@name)"/>
       <xsl:copy-of select="@name"/>
       <xsl:choose>
-        <xsl:when test="eo:void(.) or @class">
+        <xsl:when test="eo:void(.) or @gives">
           <xsl:copy-of select="@* except @base"/>
         </xsl:when>
         <xsl:otherwise>

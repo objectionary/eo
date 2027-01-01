@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A top-level object may declare "^" too. Then it has no shared original, because
+# each time it is taken it gets a parent.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'private final Phi ρ; private Later _x; private Phi φ;')]
+  - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'EOnext(final Phi ρ) { this(ρ, null); } private EOnext(final Phi ρ, final Later _x) { this.ρ = ρ; this._x = _x; }')]
+  - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'case "ρ" -> this.ρ;')]
+  - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'result = new EOnext(this.ρ, obj);')]
+  - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'this.φ = this.ρ.take("inc").with(0, this::_x);')]
+  - //class[@java-name='org.eolang.EOnext']/java[not(contains(., 'ORIGINAL'))]
+input: |
+  [^ x] > next
+    ^.inc x > @

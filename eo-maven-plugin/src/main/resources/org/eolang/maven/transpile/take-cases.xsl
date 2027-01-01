@@ -9,9 +9,10 @@
   it answers to the rest. A "case" has one "name" or more, if it is a void with
   several names, and "gives" has the Java of the answer.
 
-  An unknown name is looked for in the object behind "@". If there is no "@",
-  the name is absent at once. But "^" is never looked for, so a class that has
-  "@" and doesn't declare "^" answers to "^" itself.
+  An unknown name is looked for in the object behind: the one that "@" is bound
+  to, or the result of an atom. If there is none, the name is absent at once.
+  But "^" is never looked for, so a class that has an object behind and doesn't
+  declare "^" answers to "^" itself.
   -->
   <xsl:import href="/org/eolang/parser/_funcs.xsl"/>
   <xsl:import href="/org/eolang/lowering/_class-names.xsl"/>
@@ -21,7 +22,7 @@
     <xsl:variable name="cases" as="element(case)*">
       <xsl:apply-templates select="parent|void|attr|nested" mode="case"/>
     </xsl:variable>
-    <xsl:variable name="behind" select="$cases[name = $eo:phi]/gives"/>
+    <xsl:variable name="behind" select="if (lambda) then 'this.lambda()' else $cases[name = $eo:phi]/gives"/>
     <xsl:copy>
       <xsl:apply-templates select="node()|@*"/>
       <take>

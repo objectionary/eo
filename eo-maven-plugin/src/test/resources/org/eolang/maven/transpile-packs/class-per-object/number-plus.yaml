@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The class of an atom is like any other, but the object behind it is the result of
+# a method that a person writes, in a class with "λ" at the end.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOnumber$EOplus']/java[contains(normalize-space(.), 'public final class EOnumber$EOplus implements Atom {')]
+  - //class[@java-name='org.eolang.EOnumber$EOplus']/java[contains(normalize-space(.), 'return switch (name) { case "ρ" -> this.ρ; case "v🌵b" -> this._b(); default -> Decorated.take(this, "number.plus", this.lambda(), name); };')]
+  - //class[@java-name='org.eolang.EOnumber$EOplus']/java[contains(normalize-space(.), '@Override public Phi lambda() { return Executed.phi(this, EOnumber$EOplusλ::lambda); }')]
+  - //class[@java-name='org.eolang.EOnumber']/java[contains(normalize-space(.), 'public final class EOnumber implements Phi {')]
+  - //class[@java-name='org.eolang.EOnumber']/java[not(contains(., 'lambda()'))]
+  - /object[count(class)=2]
+input: |
+  [@] > number
+    [] > plus /Q.number
+      ? > ^
+      ? > b /Q.number

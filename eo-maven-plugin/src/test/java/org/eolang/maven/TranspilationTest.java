@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
+import java.util.List;
 import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -171,18 +172,122 @@ final class TranspilationTest {
     void givesClassOfItsOwnToEveryObject() throws IOException {
         MatcherAssert.assertThat(
             "the new train must not leave an object inside the class of its owner",
-            new Xsline(
-                new TrClasspath<>(Transpilation.CLASS_PER_OBJECT).back()
-            ).pass(
-                new EoSyntax(
-                    String.join(
-                        System.lineSeparator(),
-                        "[] > zoo", "  [^ food] > lion", "    food.size > @", ""
-                    )
-                ).parsed()
-            ).xpath("/object/class[starts-with(java, '/* ')]/@java-name"),
+            TranspilationTest.classes(
+                "starts-with(java, '/* ')",
+                "[] > zoo", "  [^ food] > lion", "    food.size > @"
+            ),
             Matchers.contains("org.eolang.EOzoo", "org.eolang.EOzoo$EOlion")
         );
+    }
+
+    @Test
+    void keepsTextThatFitsIntoOneConstant() throws IOException {
+        MatcherAssert.assertThat(
+            "a text that javac accepts as one constant must not be cut",
+            TranspilationTest.cut(
+                "[] > poem", String.format("  \"%s\" > @", "z".repeat(65_534))
+            ),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void cutsTextTooLongForOneConstant() throws IOException {
+        MatcherAssert.assertThat(
+            "a text that javac refuses as one constant must not stay whole",
+            TranspilationTest.cut(
+                "[] > novel", String.format("  \"%s\" > @", "z".repeat(65_535))
+            ),
+            Matchers.contains("org.eolang.EOnovel")
+        );
+    }
+
+    @Test
+    void countsSixBytesForCharacterThatIsTwoInJava() throws IOException {
+        MatcherAssert.assertThat(
+            "the size of a text in a class file must not be taken for its size in UTF-8",
+            TranspilationTest.cut(
+                "[] > desert", String.format("  \"%s\" > @", "🌵".repeat(10_923))
+            ),
+            Matchers.contains("org.eolang.EOdesert")
+        );
+    }
+
+    @Test
+    void leavesNoHalfOfCharacterAtTheEndOfPiece() throws IOException {
+        MatcherAssert.assertThat(
+            "a cut text must not have one half of a cactus in one piece and the other in the next",
+            TranspilationTest.classes(
+                "contains(java, '\\uD83C\"')",
+                "[] > border", String.format("  \"x%s\" > @", "🌵".repeat(10_923))
+            ),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void keepsBytesThatFitIntoOneMethod() throws IOException {
+        MatcherAssert.assertThat(
+            "bytes that fit into one method of Java must not be cut",
+            TranspilationTest.cut("[] > icon", String.format("  %s > @", TranspilationTest.bytes(9000))),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void cutsBytesTooLongForOneMethod() throws IOException {
+        MatcherAssert.assertThat(
+            "bytes that leave no place in a method of Java must not stay in a list",
+            TranspilationTest.cut("[] > photo", String.format("  %s > @", TranspilationTest.bytes(9001))),
+            Matchers.contains("org.eolang.EOphoto")
+        );
+    }
+
+    @Test
+    void cutsBytesThatFitIntoOneMethodOnlyAlone() throws IOException {
+        MatcherAssert.assertThat(
+            "two arguments that are ready go to one method, so their bytes must not be counted apart",
+            TranspilationTest.cut(
+                "[] > album",
+                "  pair > @",
+                String.format("    %s", TranspilationTest.bytes(4500)),
+                String.format("    %s", TranspilationTest.bytes(4501))
+            ),
+            Matchers.contains("org.eolang.EOalbum")
+        );
+    }
+
+    @Test
+    void keepsBytesOfDifferentMethods() throws IOException {
+        MatcherAssert.assertThat(
+            "two arguments that wait have a method each, so their bytes must not be counted together",
+            TranspilationTest.cut(
+                "[] > shelf",
+                "  pair > @",
+                String.format("    photo %s", TranspilationTest.bytes(4500)),
+                String.format("    photo %s", TranspilationTest.bytes(4501))
+            ),
+            Matchers.empty()
+        );
+    }
+
+    private static String bytes(final int size) {
+        return String.join("-", Collections.nCopies(size, "A7"));
+    }
+
+    private static List<String> cut(final String... lines) throws IOException {
+        return TranspilationTest.classes("contains(java, 'String.join(')", lines);
+    }
+
+    private static List<String> classes(final String condition, final String... lines)
+        throws IOException {
+        return new Xsline(
+            new TrClasspath<>(Transpilation.CLASS_PER_OBJECT).back()
+        ).pass(
+            new EoSyntax(
+                String.format("%s%n", String.join(System.lineSeparator(), lines))
+            ).parsed()
+        ).xpath(String.format("/object/class[%s]/@java-name", condition));
     }
 
     private Transpilation transpilation(final Tracking tracking) {
