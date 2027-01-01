@@ -183,6 +183,34 @@
     <xsl:sequence select="exists($bindings) and (every $arg in $bindings satisfies starts-with($arg/@attr, 'v🌵')) and deep-equal(sort($bindings/@attr ! string(.)), sort($names ! string(.))) and ($of = $locator or eo:forwarded($of, $bindings))"/>
   </xsl:function>
   <!--
+  A loop cut while evaluating the decoration of a recorded fork side.
+  The memory at the cut names the branch result, and the fabrication
+  must bind that same result to the side named in the dispatch.
+  -->
+  <xsl:function name="eo:projected" as="xs:string?" cache="yes">
+    <xsl:param name="copy" as="element()"/>
+    <xsl:variable name="cut" select="$copy[self::looped][@by = 'evaluate'][matches(@dispatch, '^(φ\.)*(left|right)🌵\.φ$')]"/>
+    <xsl:variable name="side" select="tokenize($cut/@dispatch, '\.')[last() - 1]"/>
+    <xsl:variable name="path" select="$cut ! eo:path(string(@at))"/>
+    <xsl:if test="ends-with($path, '.φ')">
+      <xsl:variable name="branch" select="replace($path, '\.φ$', '')"/>
+      <xsl:variable name="memory" select="key('eo:aliased', $branch, $eo:doc)[self::remembered][@of = $branch][ends-with(@as, '.' || $side)][. &lt;&lt; $copy]"/>
+      <xsl:if test="exists($memory[eo:fabricated(replace(@as, '\.[^.]+$', ''))/@*[name() = substring-before($side, $eo:cactoos)] = $branch])">
+        <xsl:sequence select="eo:undecorated($branch)"/>
+      </xsl:if>
+    </xsl:if>
+  </xsl:function>
+  <!--
+  A decoration has the data of its owner. Follow those decorations back
+  through fabricated results to the copy the atom can actually build.
+  -->
+  <xsl:function name="eo:undecorated" as="xs:string">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="path" select="eo:path($meta)"/>
+    <xsl:variable name="firing" select="eo:fabricating($meta)"/>
+    <xsl:sequence select="if (ends-with($path, '.φ')) then eo:undecorated(replace($path, '(\.φ)+$', '')) else if (exists($firing)) then eo:undecorated($firing) else $meta"/>
+  </xsl:function>
+  <!--
   The tree of a copy phino deferred or cut, as "eo:copied" explains,
   when it stands for no copy "eo:entered" names. An "opaque" record
   names an attribute of a symbol, so the object itself does the lookup.
@@ -231,6 +259,7 @@
       </xsl:choose>
     </xsl:variable>
     <xsl:variable name="applied" select="if (exists($sides) or ($meta and empty($args))) then $object else eo:calling('new PhApplication', ($object, $args))"/>
-    <xsl:sequence select="fold-left(tokenize(replace(string($deferred/@dispatch), '(^|\.)φ(\.φ)*$', ''), '\.')[. != ''] ! eo:spelled(.), $applied, eo:take#2)"/>
+    <xsl:variable name="projection" select="eo:projected($deferred)"/>
+    <xsl:sequence select="if (exists($projection)) then eo:dispatched($projection, $subject) else fold-left(tokenize(replace(string($deferred/@dispatch), '(^|\.)φ(\.φ)*$', ''), '\.')[. != ''] ! eo:spelled(.), $applied, eo:take#2)"/>
   </xsl:function>
 </xsl:stylesheet>

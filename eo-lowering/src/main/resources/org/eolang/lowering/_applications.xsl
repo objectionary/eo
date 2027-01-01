@@ -66,6 +66,9 @@
       <xsl:when test="exists(eo:callable-input($record))">
         <xsl:sequence select="eo:callable-application($record, $prefix)"/>
       </xsl:when>
+      <xsl:when test="exists(eo:fabricating($meta))">
+        <xsl:sequence select="eo:computed(eo:fabricating($meta), $prefix)"/>
+      </xsl:when>
       <xsl:when test="empty($record)">
         <xsl:sequence select="eo:taint('application', concat($prefix, ' is built of ', $meta, ', which no record of the protocol spells out, so the atom cannot build it'))"/>
       </xsl:when>

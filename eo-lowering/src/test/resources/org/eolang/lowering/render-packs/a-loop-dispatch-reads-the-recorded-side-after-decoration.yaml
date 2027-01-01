@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+locator: Φ.app
+number: 7
+eo:
+  app.eo: |
+    [] > app
+      (keep 01-).ok > @
+      [v] > keep
+        v > ok
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <applied meta="𝑒·0·1" of="Φ.bytes"><datum attr="φ">01-</datum></applied>
+      <applied meta="𝑒·0·2" of="Φ.bytes"><datum attr="φ">02-</datum></applied>
+      <formed meta="𝑒·0·3"><meta attr="left🌵">𝑒·0·1</meta><meta attr="right🌵">𝑒·0·2</meta></formed>
+      <fabricated meta="𝑛·0·4" left="𝑒·0·1" right="𝑒·0·2">𝑒·0·3</fabricated>
+      <evaluated meta="𝑛·0·5" of="𝑛·0·3">𝑛·0·4</evaluated>
+      <remembered of="𝑒·0·2" as="𝑛·0·5.right🌵"/>
+      <remembered meta="𝑛·0·6" as="𝑒·0·2.φ"/>
+      <looped symbol="𝜎54" by="evaluate" at="𝑛·0·6" of="𝑛·0·3" object="Φ.app.keep" dispatch="φ.φ.right🌵.φ"><with><meta attr="v🌵v">𝑒·0·1</meta></with></looped>
+      <manufactured meta="𝛿·0·1">𝜎54</manufactured>
+    </dataize>
+    <msec>100</msec>
+    <firings>3</firings>
+    <fps>30</fps>
+  </protocol>
+file: org/eolang/EOapp$EOφ.java
+fragment: 'return this.𝜎54 = new Data.ToPhi(new byte[] {(byte) 0x02});'

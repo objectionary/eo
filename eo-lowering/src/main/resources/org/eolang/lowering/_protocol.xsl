@@ -17,6 +17,7 @@
   <xsl:key name="eo:joined" match="joined" use="@symbol"/>
   <xsl:key name="eo:number" match="dataized[@number] | symbolized[@number]" use="upper-case(normalize-space(.))"/>
   <xsl:key name="eo:deferred" match="deferred | looped[@symbol] | fed | opaque" use="@symbol"/>
+  <xsl:key name="eo:fabricated" match="fabricated" use="@meta"/>
   <xsl:key name="eo:recorded" match="applied | formed" use="@meta"/>
   <xsl:key name="eo:written" match="o[@loc]" use="@loc"/>
   <xsl:key name="eo:aliased" match="answered | morphed | bound | shared | evaluated | remembered[@meta]" use="@meta"/>
@@ -278,6 +279,18 @@
     <xsl:variable name="aliased" select="key('eo:aliased', $meta, $eo:doc)[1]"/>
     <xsl:variable name="alias" select="eo:alias($meta)"/>
     <xsl:sequence select="if ($aliased/self::evaluated/@of) then string($aliased/@of) else if (exists(key('eo:recorded', $meta, $eo:doc)) or $alias = '' or contains($alias, '.')) then '' else eo:fired($alias)"/>
+  </xsl:function>
+  <!-- The fabrication a meta names, directly or through an evaluation or another alias. -->
+  <xsl:function name="eo:fabricated" as="element(fabricated)?" cache="yes">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:variable name="fabric" select="key('eo:fabricated', $meta, $eo:doc)"/>
+    <xsl:variable name="alias" select="eo:alias($meta)"/>
+    <xsl:sequence select="if (exists($fabric)) then $fabric else if ($alias != '' and not(contains($alias, '.')) and empty(key('eo:recorded', $meta, $eo:doc))) then eo:fabricated($alias) else ()"/>
+  </xsl:function>
+  <!-- The object whose firing produced a fabricated result that has no application record. -->
+  <xsl:function name="eo:fabricating" as="xs:string?">
+    <xsl:param name="meta" as="xs:string"/>
+    <xsl:sequence select="if (empty(eo:record($meta)) and exists(eo:fabricated($meta))) then eo:fired($meta)[. != ''] else ()"/>
   </xsl:function>
   <!-- Whether the object a path names opens with a name only the formation around it knows. -->
   <xsl:function name="eo:scoped" as="xs:boolean">
