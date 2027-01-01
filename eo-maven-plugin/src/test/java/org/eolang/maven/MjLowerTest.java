@@ -37,6 +37,38 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class MjLowerTest {
 
     @Test
+    void repointsOnlyThePatchedPackage(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = new FakeMaven(temp);
+        for (final String pkg : new ListOf<>("foo", "bar")) {
+            maven.withProgram(
+                String.format("+package %s%n%n[] > app%n  42 > @%n", pkg),
+                String.format("%s.app", pkg), String.format("%s/app.eo", pkg)
+            );
+        }
+        maven.execute(MjParse.class);
+        final Path patched = new Seqdir(temp, 1).dirs().once("patched");
+        Files.writeString(temp.resolve("patched.tsv"), "foo/app.xmir\n");
+        try (TjsForeign tojos = maven.foreignTojos()) {
+            final Path original = tojos.find("bar.app").xmir();
+            for (final String pkg : new ListOf<>("foo", "bar")) {
+                Files.copy(
+                    tojos.find(String.format("%s.app", pkg)).xmir(),
+                    Files.createDirectories(patched.resolve(pkg)).resolve("app.xmir")
+                );
+            }
+            MjLower.repoint(tojos, temp);
+            MatcherAssert.assertThat(
+                "the fresh copy must be selected", tojos.find("foo.app").xmir(),
+                Matchers.equalTo(patched.resolve("foo/app.xmir"))
+            );
+            MatcherAssert.assertThat(
+                "the stale copy must be ignored", tojos.find("bar.app").xmir(),
+                Matchers.equalTo(original)
+            );
+        }
+    }
+
+    @Test
     void doesNothingWhenDisabled(@Mktmp final Path temp) throws IOException {
         new FakeMaven(temp)
             .with("bypass", true)

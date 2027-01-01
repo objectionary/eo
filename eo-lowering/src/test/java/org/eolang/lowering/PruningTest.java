@@ -33,6 +33,56 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class PruningTest {
 
     @Test
+    void plantsBothPackages(@Mktmp final Path temp) throws IOException {
+        final Path first = PruningTest.app(temp, "foo");
+        final Path second = PruningTest.app(temp, "bar");
+        new Pruning(new ListOf<>(first, second)).exec(temp);
+        final Path root = temp.resolve("1-planting");
+        MatcherAssert.assertThat(
+            "both copies must reach later stages", new Copies(temp),
+            Matchers.contains(root.resolve("bar/app.xmir"), root.resolve("foo/app.xmir"))
+        );
+        for (final String pkg : new ListOf<>("foo", "bar")) {
+            MatcherAssert.assertThat(
+                "the planted object must belong to its package",
+                new XMLDocument(root.resolve(pkg).resolve("app.xmir")).xpath("/object/o/@loc"),
+                Matchers.contains(String.format("Φ.%s.app", pkg))
+            );
+        }
+        new Pruning(Collections.singleton(first)).exec(temp);
+        MatcherAssert.assertThat(
+            "the surviving source must return to the flat layout", new Copies(temp),
+            Matchers.contains(root.resolve("app.xmir"))
+        );
+    }
+
+    @Test
+    void patchesBothPackages(@Mktmp final Path temp) throws IOException {
+        final Path first = PruningTest.app(temp, "foo");
+        final Path second = PruningTest.app(temp, "bar");
+        Files.writeString(temp.resolve("rendered.tsv"), "1\tΦ.foo.app\n2\tΦ.bar.app\n");
+        new Patching(new ListOf<>(first, second), temp).exec(temp);
+        MatcherAssert.assertThat(
+            "both paths must be listed", Files.readAllLines(temp.resolve("patched.tsv")),
+            Matchers.contains("bar/app.xmir", "foo/app.xmir")
+        );
+        for (final String pkg : new ListOf<>("foo", "bar")) {
+            MatcherAssert.assertThat(
+                "each atom must replace its own body",
+                new XMLDocument(temp.resolve("1-patched").resolve(pkg).resolve("app.xmir"))
+                    .xpath("/object/o[o[@name='φ']/o[@name='λ']]/@loc"),
+                Matchers.contains(String.format("Φ.%s.app", pkg))
+            );
+        }
+        Files.writeString(temp.resolve("rendered.tsv"), "1\tΦ.foo.app\n");
+        new Patching(new ListOf<>(second, first), temp).exec(temp);
+        MatcherAssert.assertThat(
+            "the stale sibling must disappear from the manifest",
+            Files.readAllLines(temp.resolve("patched.tsv")), Matchers.contains("foo/app.xmir")
+        );
+    }
+
+    @Test
     void prunesIntoThePlantingOfAnEarlierBuild(@Mktmp final Path temp) throws IOException {
         Files.createDirectories(temp.resolve("3-planting"));
         new Pruning(
@@ -338,6 +388,13 @@ final class PruningTest {
             "no if may take a site when another object has an if, but one does",
             new XMLDocument(temp.resolve("1-planting/pick.xmir")).nodes("//o[@as='site🌵']"),
             Matchers.empty()
+        );
+    }
+
+    private static Path app(final Path temp, final String pkg) throws IOException {
+        return PruningTest.parsed(
+            Files.createDirectories(temp.resolve(pkg)).resolve("app.xmir"),
+            String.format("+package %s%n%n[] > app%n  \"%s\" > @%n", pkg, pkg)
         );
     }
 
