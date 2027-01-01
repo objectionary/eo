@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+sheets: []
+asserts:
+  - /object/errors[count(error[@check='validate-attribute-names'])=1]
+  - /object/errors/error[@check='validate-attribute-names' and @severity='critical' and @line='2' and contains(text(),'Attribute "x" is declared more than once in the same formation')]
+  - /object[not(errors/error[@check='validate-voids'])]
+input: |
+  [x] > foo
+    5 > x
+    x > @
