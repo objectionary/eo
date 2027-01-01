@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.regex.Pattern;
 
 /**
  * Relative names shared by planting, patching and the Maven goal.
@@ -16,6 +17,11 @@ import java.util.HashSet;
  * @since 1.0
  */
 public final class CopyNames {
+
+    /**
+     * Characters that cannot appear in a package segment.
+     */
+    private static final Pattern INVALID = Pattern.compile("[/\\\\:\\s]");
 
     /**
      * Basenames appearing more than once.
@@ -48,7 +54,8 @@ public final class CopyNames {
             for (final String pkg : new XMLDocument(source).xpath(
                 "/object/metas/meta[head='package'][1]/part[1]/text()"
             )) {
-                if (!pkg.matches("[^./\\\\:\\s]+(?:\\.[^./\\\\:\\s]+)*")) {
+                if (pkg.isEmpty() || pkg.startsWith(".") || pkg.endsWith(".")
+                    || pkg.contains("..") || CopyNames.INVALID.matcher(pkg).find()) {
                     throw new IllegalStateException(String.format("Invalid package '%s'", pkg));
                 }
                 name = String.format("%s/%s", pkg.replace('.', '/'), name);
