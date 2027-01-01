@@ -284,7 +284,7 @@
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="sides" select="eo:sides($meta)"/>
     <xsl:variable name="record" select="eo:record($meta)"/>
-    <xsl:sequence select="if (matches($meta, '^𝜎\d+$')) then $meta else if (exists($sides)) then eo:branching($sides) else (eo:path($meta) ! tokenize(., '\.')[1][. != 'Φ'] ! eo:borne(.), $record/@of ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($record/*))"/>
+    <xsl:sequence select="if (matches($meta, '^𝜎\d+$')) then $meta else if (eo:path($meta) = '' and exists(eo:fabricating($meta))) then eo:borne(eo:fabricating($meta)) else if (exists($sides)) then eo:branching($sides) else (eo:path($meta) ! tokenize(., '\.')[1][. != 'Φ'] ! eo:borne(.), $record/@of ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($record/*))"/>
   </xsl:function>
   <xsl:function name="eo:route" as="element(step)*" cache="yes">
     <xsl:param name="guard" as="element(guarded)"/>
@@ -399,7 +399,8 @@
         <xsl:variable name="head" select="tokenize($raw, '\.')[1][. != 'Φ']"/>
         <xsl:variable name="sides" select="if (exists($head)) then eo:sides($raw) else ()"/>
         <xsl:variable name="forks" select="if (exists($sides)) then ($sides, eo:arguments($copy)) else ()"/>
-        <xsl:sequence select="($forks[@attr = 'on🌵'][last()][self::symbol] ! normalize-space(.), (if (exists($forks)) then eo:branching($forks) else (eo:origins(eo:arguments($copy)), $head ! eo:borne(.)))[not(map:contains($eo:voids, .))])"/>
+        <xsl:variable name="projection" select="eo:projected($copy)"/>
+        <xsl:sequence select="if (exists($projection)) then eo:borne($projection) else ($forks[@attr = 'on🌵'][last()][self::symbol] ! normalize-space(.), (if (exists($forks)) then eo:branching($forks) else (eo:origins(eo:arguments($copy)), $head ! eo:borne(.)))[not(map:contains($eo:voids, .))])"/>
       </xsl:when>
       <xsl:when test="map:contains($eo:voids, $symbol)"/>
       <xsl:when test="exists(eo:callable-firing($symbol))">
