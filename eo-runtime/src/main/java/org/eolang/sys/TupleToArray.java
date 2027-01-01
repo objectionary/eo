@@ -33,7 +33,7 @@ public final class TupleToArray implements Supplier<Phi[]> {
 
     @Override
     public Phi[] get() {
-        final double raw = new Dataized(this.tuple.take("length")).asNumber().doubleValue();
+        final double raw = Dataized.number(this.tuple.take("length"));
         if (!Double.isFinite(raw) || raw < 0.0 || Math.rint(raw) != raw
             || raw > Integer.MAX_VALUE) {
             throw new ExFailure(

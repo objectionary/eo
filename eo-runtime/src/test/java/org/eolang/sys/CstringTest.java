@@ -4,10 +4,8 @@
  */
 package org.eolang.sys;
 
-import org.eolang.Data;
 import org.eolang.ExFailure;
-import org.eolang.Expect;
-import org.eolang.PhTerminator;
+import org.eolang.Literal;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
@@ -24,28 +22,8 @@ final class CstringTest {
     void takesOrdinaryText() {
         MatcherAssert.assertThat(
             "text without a NUL must pass through unchanged, but it didnt",
-            new Cstring(
-                new Expect<>("the 'path' argument", () -> new Data.ToPhi("/tmp/file"))
-            ).it(),
+            new Cstring("the 'path' argument", Literal.text("/tmp/file")).it(),
             Matchers.equalTo("/tmp/file")
-        );
-    }
-
-    @Test
-    void namesTheConversionFailure() {
-        MatcherAssert.assertThat(
-            "an argument that is not a text must be named as such, but it wasnt",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Cstring(
-                    new Expect<>("the 'name' argument", () -> new PhTerminator("boom"))
-                ).it(),
-                "a non-text argument was expected to fail with ExFailure"
-            ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("the 'name' argument must be a text"),
-                Matchers.not(Matchers.containsString("NUL"))
-            )
         );
     }
 
@@ -56,10 +34,8 @@ final class CstringTest {
             Assertions.assertThrows(
                 ExFailure.class,
                 () -> new Cstring(
-                    new Expect<>(
-                        "the 'name' argument",
-                        () -> new Data.ToPhi(String.join(String.valueOf((char) 0), "PATH", "nope"))
-                    )
+                    "the 'name' argument",
+                    Literal.text(String.join(String.valueOf((char) 0), "PATH", "nope"))
                 ).it(),
                 "text with a NUL was expected to fail with ExFailure"
             ).getMessage(),

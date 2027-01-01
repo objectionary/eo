@@ -21,10 +21,9 @@ import org.opentest4j.TestAbortedException;
  * it. While it runs, the group is asked every few milliseconds how much it
  * has allocated. The moment the answer is over the limit, the group is
  * interrupted and given a bounded grace to actually stop: dataization gives
- * up on the very next attribute lookup of an interrupted thread (see
- * {@link ExInterrupted}), so the objects it was building become garbage and
- * the heap comes back to the tests that still need it, once the wait is
- * over.</p>
+ * up in an interrupted thread (see {@link ExInterrupted}), so the objects it
+ * was building become garbage and the heap comes back to the tests that
+ * still need it, once the wait is over.</p>
  *
  * <p>The wait is the whole point of the guard and not a courtesy. A skip
  * reported while the body still runs gives the heap back to nobody: JUnit
@@ -38,9 +37,8 @@ import org.opentest4j.TestAbortedException;
  * happened: a body that would not stop is worth naming, but it is not
  * worth failing a test over, since a budget a bigger box would never have
  * reached says nothing about the code under test whether the body noticed
- * the interrupt or not. The budget binds one test at a time, so it bounds
- * the heap only while the budget times the workers JUnit is given stays
- * under {@code -Xmx}.</p>
+ * the interrupt or not. A JVM runs one test at a time, so the budget bounds
+ * the heap as long as it stays under {@code -Xmx}.</p>
  *
  * <p>A body that ends between two readings is judged all the same, on the
  * reading it took of itself on the way out. A body that failed, though,

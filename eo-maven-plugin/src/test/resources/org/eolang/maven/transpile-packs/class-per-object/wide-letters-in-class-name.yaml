@@ -25,7 +25,8 @@ asserts:
   - /object[count(distinct-values(class/@java-name))=3]
   - /object[every $c in class[position() > 1] satisfies string-length(replace(encode-for-uri(substring-after($c/@java-name, 'org.eolang.')), '%..', '.')) = (237 to 240)]
   - /object[every $c in class[position() > 1] satisfies matches($c/@java-name, 'EOhall\$EOa[漢𠀀]+_\d+_\d+$')]
-  - //java[every $c in /object/class[position() > 1] satisfies exists(/object/class/java[contains(., concat('" -> ', substring-after($c/@java-name, 'org.eolang.'), '.ORIGINAL;'))])]
+  - >-
+    //java[every $c in /object/class[position() > 1] satisfies exists(/object/class/java[contains(normalize-space(.), concat('": return ', substring-after($c/@java-name, 'org.eolang.'), '.ORIGINAL;'))])]
 input: |
   [] > hall
     [] > a漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀漢𠀀b

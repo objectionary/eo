@@ -7,6 +7,7 @@ package org.eolang.sys;
 
 import com.sun.jna.Platform;
 import com.sun.jna.Structure;
+import org.eolang.BytesOf;
 import org.eolang.Dataized;
 import org.eolang.Phi;
 
@@ -41,10 +42,10 @@ public final class Sockaddr {
      * @return The structure, in the layout of the platform
      */
     public Structure it() {
-        final short family = new Dataized(this.origin.take("family")).take(Short.class);
-        final short port = new Dataized(this.origin.take("port")).take(Short.class);
-        final int addr = new Dataized(this.origin.take("address")).take(Integer.class);
-        final byte[] zero = new Dataized(this.origin.take("padding")).take();
+        final short family = this.field("family").asNumber(Short.class);
+        final short port = this.field("port").asNumber(Short.class);
+        final int addr = this.field("address").asNumber(Integer.class);
+        final byte[] zero = this.field("padding").take();
         final Structure found;
         if (Platform.isMac()) {
             found = new MacSockaddrIn(family, port, addr, zero);
@@ -52,5 +53,9 @@ public final class Sockaddr {
             found = new SockaddrIn(family, port, addr, zero);
         }
         return found;
+    }
+
+    private BytesOf field(final String name) {
+        return new BytesOf(Dataized.bytes(this.origin.take(name)));
     }
 }

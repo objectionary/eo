@@ -34,9 +34,8 @@ import org.eolang.parser.OnDetailed;
  * "transpile". The intermediate optimized XMIRs are stored in a directory
  * {@code Seqdir} numbers "pre-transpile".</p>
  *
- * <p>When every object becomes a class of its own, one more step goes after
- * all files: it makes {@code Q}, which knows the top object of every file, and
- * the classes of directories.</p>
+ * <p>One more step goes after all files: it makes {@code Q}, which knows the
+ * top object of every file, and the classes of directories.</p>
  *
  * @since 0.1
  */
@@ -104,13 +103,8 @@ final class Transpiling implements Step {
             this.sources,
             tojo -> this.transpiled(tojo, files, junit, xmirs)
         ).total();
-        final int common;
-        if (this.train.apart()) {
-            common = files.refresh(this.train.forTops().apply(new Tops(xmirs).xml()));
-            junit.removeStale();
-        } else {
-            common = this.written.packages(files);
-        }
+        final int common = files.refresh(this.train.forTops().apply(new Tops(xmirs).xml()));
+        junit.removeStale();
         files.removeStale();
         this.written.log(transpiled + common, this.sources.size());
     }
@@ -127,9 +121,7 @@ final class Transpiling implements Step {
         final Supplier<String> hsh = new TojoHash(tojo);
         final AtomicBoolean rewrite = new AtomicBoolean(false);
         final Function<XML, XML> transform = this.train.forSource(name);
-        final GlobalCache store = this.cache.with(
-            this.train.version(xmir.xpath("/object/o/@loc"))
-        );
+        final GlobalCache store = this.cache.with(this.train.version());
         store.footprint(
             base.relativize(dest),
             hsh,
@@ -139,12 +131,9 @@ final class Transpiling implements Step {
             }
         ).apply(source, dest);
         xmirs.add(dest);
-        if (this.train.apart() && this.written.tests(tojo)) {
+        if (this.written.tests(tojo)) {
             junit.save(dest);
         }
-        return files.total(
-            rewrite.get(), dest, hsh.get(), this.written.tests(tojo),
-            store
-        );
+        return files.total(rewrite.get(), dest, hsh.get(), store);
     }
 }

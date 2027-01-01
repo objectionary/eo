@@ -22,8 +22,10 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOhello$EOabs']/java[contains(normalize-space(.), 'public final class EOhello$EOabs implements Phi { static final Phi ORIGINAL = new EOhello$EOabs();')]
-  - //class[@java-name='org.eolang.EOhello$EOabs']/java[contains(normalize-space(.), 'case "ρ" -> PhTerminator.absent(this, "hello.abs", "ρ");')]
-  - //class[@java-name='org.eolang.EOhello$EOabs']/java[contains(normalize-space(.), 'default -> Decorated.take(this, "hello.abs", this.φ(), name);')]
+  - >-
+    //class[@java-name='org.eolang.EOhello$EOabs']/java[contains(normalize-space(.), 'case "ρ": return PhTerminator.absent(this, "hello.abs", "ρ");')]
+  - >-
+    //class[@java-name='org.eolang.EOhello$EOabs']/java[contains(normalize-space(.), 'default: return Decorated.take(this, "hello.abs", this.φ(), name);')]
   - //class[@java-name='org.eolang.EOhello$EOabs']/java[contains(normalize-space(.), 'result = Voids.refused(pos, "hello.abs");')]
   - //class[@java-name='org.eolang.EOhello$EOabs']/java[contains(normalize-space(.), 'result = Voids.empty("x", "hello.abs");')]
 input: |

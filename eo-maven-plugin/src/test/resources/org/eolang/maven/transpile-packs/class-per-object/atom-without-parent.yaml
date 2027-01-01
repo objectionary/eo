@@ -21,7 +21,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOtick']/java[contains(normalize-space(.), 'public final class EOtick implements Atom { static final Phi ORIGINAL = new EOtick();')]
-  - //class[@java-name='org.eolang.EOtick']/java[contains(normalize-space(.), 'return switch (name) { case "ρ" -> PhTerminator.absent(this, "tick", "ρ"); case "v🌵step" -> this._step(); default -> Decorated.take(this, "tick", this.lambda(), name); };')]
+  - >-
+    //class[@java-name='org.eolang.EOtick']/java[contains(normalize-space(.), 'switch (name) { case "ρ": return PhTerminator.absent(this, "tick", "ρ"); case "v🌵step": return this._step(); default: return Decorated.take(this, "tick", this.lambda(), name); }')]
   - //class[@java-name='org.eolang.EOtick']/java[contains(normalize-space(.), 'return Executed.phi(this, EOtickλ::lambda);')]
 input: |
   [] > tick /Q.number

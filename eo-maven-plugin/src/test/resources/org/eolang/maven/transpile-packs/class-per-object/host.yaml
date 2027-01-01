@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # An object inside that declares "^" is made each time it is taken. With eight
-# names "take" has two groups, and the names of one void share a line only
+# names "take" has two groups, and the names of one void are together only
 # inside one group.
 sheets:
   - /org/eolang/maven/transpile/name-classes.xsl
@@ -22,9 +22,12 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[not(errors)]
-  - //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'return switch (name.hashCode() & 1) { case 0 -> this.part0(name); default -> this.part1(name); };')]
-  - //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'private Phi part0(final String name) { return switch (name) { case "φ" -> this._x(); case "kid" -> new EOhost$EOkid(this); case "same" -> this._same(); default -> Decorated.take(this, "host", this._x(), name); }; }')]
-  - //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'private Phi part1(final String name) { return switch (name) { case "ρ" -> PhTerminator.absent(this, "host", "ρ"); case "v🌵x", "given" -> this._x(); case "seven" -> this._seven(); case "ready" -> this._ready(); default -> Decorated.take(this, "host", this._x(), name); }; }')]
+  - >-
+    //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'switch (name.hashCode() & 1) { case 0: return this.part0(name); default: return this.part1(name); }')]
+  - >-
+    //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'private Phi part0(final String name) { switch (name) { case "φ": return this._x(); case "kid": return new EOhost$EOkid(this); case "same": return this._same(); default: return Decorated.take(this, "host", this._x(), name); } }')]
+  - >-
+    //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'private Phi part1(final String name) { switch (name) { case "ρ": return PhTerminator.absent(this, "host", "ρ"); case "v🌵x": case "given": return this._x(); case "seven": return this._seven(); case "ready": return this._ready(); default: return Decorated.take(this, "host", this._x(), name); } }')]
   - //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'this._same = this.take("kid");')]
   - //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'this._ready = this.take("kid").with(0, Literal.number(5.0));')]
   - //class[@java-name='org.eolang.EOhost']/java[not(contains(., '_kid'))]

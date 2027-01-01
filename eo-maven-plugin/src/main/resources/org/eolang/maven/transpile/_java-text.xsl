@@ -9,7 +9,7 @@
   each character, as "_octets.xsl" gives it.
 
   A class file has 65535 bytes for one constant, and a longer text is made of
-  pieces when the program runs, as "data.xsl" does for bytes (#9344).
+  pieces when the program runs (#9344).
   -->
   <xsl:output encoding="UTF-8" method="xml"/>
   <!-- How many characters go into one piece. Each of them takes six bytes at most, so a piece always fits. -->

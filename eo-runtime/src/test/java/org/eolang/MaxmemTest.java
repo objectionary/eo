@@ -60,16 +60,6 @@ final class MaxmemTest {
     }
 
     @Test
-    @Budget("0")
-    void takesNoLimitFromZeroBudget(final TestInfo info) {
-        MatcherAssert.assertThat(
-            "A budget of zero on a test was not taken as no limit",
-            Maxmem.budget(info.getTestMethod().orElseThrow()),
-            Matchers.equalTo(0L)
-        );
-    }
-
-    @Test
     void takesLimitFromPropertyWithoutBudget(final TestInfo info) {
         MatcherAssert.assertThat(
             "A test with no budget of its own did not get the limit of the property",

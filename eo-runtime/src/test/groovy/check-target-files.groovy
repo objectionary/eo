@@ -13,6 +13,7 @@ List<String> expected = [
   'eo/NN-transpile/malloc.xmir',
   'generated-sources/org/eolang/EOseq.java',
   'generated-sources/org/eolang/EOsocket.java',
+  'generated-sources/org/eolang/Q.java',
   'generated-test-sources/org/eolang/TestEObytes.java',
   'classes/org/eolang/package-info.class',
 ]

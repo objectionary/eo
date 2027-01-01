@@ -22,7 +22,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOnumber$EOplus']/java[contains(normalize-space(.), 'public final class EOnumber$EOplus implements Atom {')]
-  - //class[@java-name='org.eolang.EOnumber$EOplus']/java[contains(normalize-space(.), 'return switch (name) { case "ρ" -> this.ρ; case "v🌵b" -> this._b(); default -> Decorated.take(this, "number.plus", this.lambda(), name); };')]
+  - >-
+    //class[@java-name='org.eolang.EOnumber$EOplus']/java[contains(normalize-space(.), 'switch (name) { case "ρ": return this.ρ; case "v🌵b": return this._b(); default: return Decorated.take(this, "number.plus", this.lambda(), name); }')]
   - //class[@java-name='org.eolang.EOnumber$EOplus']/java[contains(normalize-space(.), '@Override public Phi lambda() { return Executed.phi(this, EOnumber$EOplusλ::lambda); }')]
   - //class[@java-name='org.eolang.EOnumber']/java[contains(normalize-space(.), 'public final class EOnumber implements Phi {')]
   - //class[@java-name='org.eolang.EOnumber']/java[not(contains(., 'lambda()'))]

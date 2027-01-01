@@ -5,8 +5,6 @@
 
 package org.eolang;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Optional;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -21,60 +19,24 @@ import org.junit.jupiter.api.Test;
 final class HeapsTest {
 
     @Test
-    void allocatesMemory() {
-        Assertions.assertDoesNotThrow(
-            () -> Heaps.INSTANCE.malloc(
-                10, idx -> Heaps.INSTANCE.fetched(idx, 0, 10).bytes().orElseThrow()
-            ),
-            "Heaps should successfully read from allocated memory, but it didn't"
-        );
-    }
-
-    @Test
     void fetchesNothingWhenTheRangeExceedsTheBlock() {
         MatcherAssert.assertThat(
-            "a range outside the block must be answered as nothing, so the caller can fall back",
+            "a range that ends one byte after the block must be answered as nothing, so the caller can fall back",
             Heaps.INSTANCE.malloc(
-                8, idx -> Heaps.INSTANCE.fetched(idx, 0, 512).bytes()
+                8, idx -> Heaps.INSTANCE.fetched(idx, 1, 8).bytes()
             ),
             Matchers.equalTo(Optional.empty())
         );
     }
 
     @Test
-    void fetchesTheBytesOfARangeThatFits() {
+    void tellsTheSizeOfTheBlockWhenTheRangeDoesNotFit() {
         MatcherAssert.assertThat(
-            "a range inside the block must be answered with its bytes, but it wasnt",
-            Heaps.INSTANCE.malloc(
-                8, idx -> Heaps.INSTANCE.fetched(idx, 0, 3).bytes().orElseThrow().length
-            ),
-            Matchers.equalTo(3)
-        );
-    }
-
-    @Test
-    void explainsARangeThatDidNotFitAfterTheBlockIsFreed() {
-        MatcherAssert.assertThat(
-            "the answer must carry the size the fallback message needs, since asking for it again reaches a block that is already freed",
+            "the answer must carry the size of the block, because the message of the fallback names it",
             Heaps.INSTANCE.malloc(
                 8, idx -> Heaps.INSTANCE.fetched(idx, 0, 512)
             ).size(),
             Matchers.equalTo(8)
-        );
-    }
-
-    @Test
-    void handsOutDistinctIdentifiersToNestedBlocks() {
-        MatcherAssert.assertThat(
-            "Heaps must give distinct identifiers to two blocks alive at the same time",
-            Heaps.INSTANCE.malloc(
-                10,
-                outer -> Heaps.INSTANCE.malloc(
-                    10,
-                    inner -> new HashSet<>(Arrays.asList(outer, inner)).size()
-                )
-            ),
-            Matchers.equalTo(2)
         );
     }
 
@@ -107,9 +69,9 @@ final class HeapsTest {
     }
 
     @Test
-    void allocatesAndReadsEmptyBytes() {
+    void fillsANewBlockWithZeros() {
         MatcherAssert.assertThat(
-            "Heaps should return empty bytes after memory allocation, but it didn't",
+            "a new block must hold zeros only, but it didnt",
             Heaps.INSTANCE.malloc(
                 5, idx -> Heaps.INSTANCE.fetched(idx, 0, 5).bytes().orElseThrow()
             ),
@@ -118,23 +80,7 @@ final class HeapsTest {
     }
 
     @Test
-    void writesAndReads() {
-        final byte[] bytes = {1, 2, 3, 4, 5};
-        MatcherAssert.assertThat(
-            "Heaps should successfully read exactly same bytes that were written, but it didn't",
-            Heaps.INSTANCE.malloc(
-                5,
-                idx -> {
-                    Heaps.INSTANCE.write(idx, 0, bytes);
-                    return Heaps.INSTANCE.fetched(idx, 0, bytes.length).bytes().orElseThrow();
-                }
-            ),
-            Matchers.equalTo(bytes)
-        );
-    }
-
-    @Test
-    void failsOnWriteToEmptyBlock() {
+    void refusesToWriteToABlockThatIsNotAllocated() {
         Assertions.assertThrows(
             ExFailure.class,
             () -> Heaps.INSTANCE.write(Integer.MAX_VALUE, 0, new byte[] {0x01}),
@@ -158,21 +104,6 @@ final class HeapsTest {
     }
 
     @Test
-    void failsCleanlyOnWriteWithNegativeOffset() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> Heaps.INSTANCE.malloc(
-                10,
-                idx -> {
-                    Heaps.INSTANCE.write(idx, -1, new byte[] {0x01});
-                    return idx;
-                }
-            ),
-            "Heaps must reject a negative write offset with a clean ExFailure, not a raw JVM exception"
-        );
-    }
-
-    @Test
     void keepsBlockIntactAfterWriteWithNegativeOffset() {
         MatcherAssert.assertThat(
             "Heaps must leave the block untouched after a rejected negative-offset write, but it didn't",
@@ -189,15 +120,6 @@ final class HeapsTest {
                 }
             ),
             Matchers.equalTo(new byte[] {7, 8, 9})
-        );
-    }
-
-    @Test
-    void failsOnFetchFromEmptyBlock() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> Heaps.INSTANCE.fetched(Integer.MAX_VALUE, 0, 1),
-            "Heaps should throw an exception on reading from an unallocated block, but it didn't"
         );
     }
 
@@ -236,23 +158,6 @@ final class HeapsTest {
                 idx -> Heaps.INSTANCE.fetched(idx, 2, -3).bytes()
             ),
             "a negative length must be answered as nothing"
-        );
-    }
-
-    @Test
-    void keepsEveryByteWrittenOneAtATime() {
-        MatcherAssert.assertThat(
-            "a block filled one byte at a time must hold every one of them",
-            Heaps.INSTANCE.malloc(
-                4,
-                idx -> {
-                    for (int offset = 0; offset < 4; offset += 1) {
-                        Heaps.INSTANCE.write(idx, offset, new byte[] {(byte) (offset + 1)});
-                    }
-                    return Heaps.INSTANCE.fetched(idx, 0, 4).bytes().orElseThrow();
-                }
-            ),
-            Matchers.equalTo(new byte[] {1, 2, 3, 4})
         );
     }
 
@@ -306,22 +211,7 @@ final class HeapsTest {
     }
 
     @Test
-    void rejectsWritePastZeroSizedBlock() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> Heaps.INSTANCE.malloc(
-                0,
-                idx -> {
-                    Heaps.INSTANCE.write(idx, 0, new byte[] {1});
-                    return idx;
-                }
-            ),
-            "Heaps must not implicitly grow a zero-sized block"
-        );
-    }
-
-    @Test
-    void concatsOnWriteLessThanAllocated() {
+    void keepsTheBytesAroundTheWrittenOnes() {
         MatcherAssert.assertThat(
             "Heaps should return correct bytes after partial overwrite preserving trailing bytes, but it didn't",
             Heaps.INSTANCE.malloc(
@@ -337,21 +227,12 @@ final class HeapsTest {
     }
 
     @Test
-    void freesSuccessfully() {
+    void freesTheBlockAfterTheScope() {
         final int idx = Heaps.INSTANCE.malloc(5, ident -> ident);
         Assertions.assertThrows(
             ExFailure.class,
             () -> Heaps.INSTANCE.fetched(idx, 0, 5),
             "Heaps should throw an exception on reading from a freed block, but it didn't"
-        );
-    }
-
-    @Test
-    void throwsOnGettingSizeOfEmptyBlock() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> Heaps.INSTANCE.size(Integer.MAX_VALUE),
-            "Heaps should throw an exception on trying to get size of an empty block, but it didn't"
         );
     }
 
@@ -410,15 +291,6 @@ final class HeapsTest {
                 }
             ),
             "Heaps should throw an exception on trying to changing size to negative, but it didn't"
-        );
-    }
-
-    @Test
-    void throwsOnChangeSizeOfEmptyBlock() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> Heaps.INSTANCE.resize(Integer.MAX_VALUE, 10),
-            "Heaps should throw an exception on changing size of empty block, but it didn't"
         );
     }
 

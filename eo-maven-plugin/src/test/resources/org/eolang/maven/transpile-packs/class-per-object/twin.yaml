@@ -21,7 +21,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOtwin']/java[contains(normalize-space(.), 'this._both = Phi.Φ.take("pair").with(0, this).with(1, this::_x);')]
-  - //class[@java-name='org.eolang.EOtwin']/java[contains(normalize-space(.), 'case "v🌵x", "φ" -> this._x();')]
+  - >-
+    //class[@java-name='org.eolang.EOtwin']/java[contains(normalize-space(.), 'case "v🌵x": case "φ": return this._x();')]
   - //class[@java-name='org.eolang.EOtwin']/java[not(contains(., 'arg0'))]
 input: |
   [x] > twin

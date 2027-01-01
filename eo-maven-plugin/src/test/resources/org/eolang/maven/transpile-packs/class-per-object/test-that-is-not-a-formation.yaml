@@ -21,7 +21,8 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[not(errors)]
-  - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'case "can-hold" -> this._can_hold();')]
+  - >-
+    /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(normalize-space(.), 'case "can-hold": return this._can_hold();')]
   - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'private Phi _can_hold() {')]
   - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'void can_hold() {')]
   - /object/class[@java-name='org.eolang.EOhouse$arg0'][@for='tests']

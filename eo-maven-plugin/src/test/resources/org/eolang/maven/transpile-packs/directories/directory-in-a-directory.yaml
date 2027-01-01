@@ -18,10 +18,14 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[count(class)=4]
-  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'case "zoo" -> EOzoo.ORIGINAL; default')]
-  - //class[@java-name='org.eolang.EOzoo']/java[contains(normalize-space(.), 'case "big-cats" -> EOzoo$EObig_cats.ORIGINAL; case "door" -> EOzoo$EOdoor.ORIGINAL; default -> PhTerminator.absent(this, "zoo", name);')]
-  - //class[@java-name='org.eolang.EOzoo$EObig_cats']/java[contains(normalize-space(.), 'case "africa" -> EOzoo$EObig_cats$EOafrica.ORIGINAL; default -> PhTerminator.absent(this, "zoo.big-cats", name);')]
-  - //class[@java-name='org.eolang.EOzoo$EObig_cats$EOafrica']/java[contains(normalize-space(.), 'case "lion" -> EOzoo$EObig_cats$EOafrica$EOlion.ORIGINAL; default -> PhTerminator.absent(this, "zoo.big-cats.africa", name);')]
+  - >-
+    //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'case "zoo": return EOzoo.ORIGINAL; default')]
+  - >-
+    //class[@java-name='org.eolang.EOzoo']/java[contains(normalize-space(.), 'case "big-cats": return EOzoo$EObig_cats.ORIGINAL; case "door": return EOzoo$EOdoor.ORIGINAL; default: return PhTerminator.absent(this, "zoo", name);')]
+  - >-
+    //class[@java-name='org.eolang.EOzoo$EObig_cats']/java[contains(normalize-space(.), 'case "africa": return EOzoo$EObig_cats$EOafrica.ORIGINAL; default: return PhTerminator.absent(this, "zoo.big-cats", name);')]
+  - >-
+    //class[@java-name='org.eolang.EOzoo$EObig_cats$EOafrica']/java[contains(normalize-space(.), 'case "lion": return EOzoo$EObig_cats$EOafrica$EOlion.ORIGINAL; default: return PhTerminator.absent(this, "zoo.big-cats.africa", name);')]
 document: |
   <objects>
     <object>

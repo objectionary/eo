@@ -26,7 +26,8 @@ asserts:
   - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'private Later _x; private Phi φ;')]
   - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'private EOinc() { this(null); }')]
   - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'private EOinc(final Later _x) { this._x = _x; }')]
-  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'return switch (name) { case "ρ" -> PhTerminator.absent(this, "inc", "ρ"); case "v🌵x" -> this._x(); case "φ" -> this.φ(); default -> Decorated.take(this, "inc", this.φ(), name); };')]
+  - >-
+    //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'switch (name) { case "ρ": return PhTerminator.absent(this, "inc", "ρ"); case "v🌵x": return this._x(); case "φ": return this.φ(); default: return Decorated.take(this, "inc", this.φ(), name); }')]
   - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'if (pos == 0 && this._x == null) { result = new EOinc(obj); } else { result = Voids.refused(pos, "inc"); }')]
   - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'if ("v🌵x".equals(name) && this._x == null) { result = this.with(0, obj); } else { result = Voids.refused(name, "inc"); }')]
   - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'private Phi φ() { if (this.φ == null) { this.φ = this._x().take("plus").with(0, Literal.number(1.0)); } return this.φ; }')]

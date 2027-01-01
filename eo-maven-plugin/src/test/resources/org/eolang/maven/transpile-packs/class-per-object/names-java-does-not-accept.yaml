@@ -27,7 +27,7 @@ asserts:
   - //java[contains(., 'private Phi _x$u00005Fy;')]
   - //java[contains(., 'private Phi _b$u01F600c;')]
   - //java[contains(., 'private Phi _q$u000022w;')]
-  - //java[contains(., 'case "q\"w" ->')]
+  - //java[contains(., 'case "q\"w":')]
   - //java[contains(., 'PhTerminator.absent(this, "a-b_c$d%", name)')]
 input: |
   [] > a-b_c$d%

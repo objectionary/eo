@@ -4,396 +4,156 @@
  */
 package org.eolang;
 
+import java.util.Random;
+import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.stream.Stream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Test for {@link Expect}.
+ * Test case for {@link Expect}.
  *
- * @since 0.1.0
+ * @since 0.41.0
  */
+@SuppressWarnings("PMD.TooManyMethods")
 final class ExpectTest {
 
     @Test
-    void buildsAndChecksWithoutErrors() {
+    void takesNumber() {
+        final double number = new Random().nextGaussian();
         MatcherAssert.assertThat(
-            "Passes checks",
-            new Expect<>("something", () -> 42)
-                .must(i -> i > 0)
-                .otherwise("must be positive")
-                .that(i -> Integer.toString(i))
-                .must(s -> !s.isEmpty())
-                .it(),
-            Matchers.equalTo("42")
+            "the number was not the one that the object holds",
+            Expect.number("the 'größe' attribute", Literal.number(number)),
+            Matchers.equalTo(number)
         );
     }
 
     @Test
-    void failsWithCorrectTraceWithOneError() {
+    void takesText() {
+        final String text = String.format("straße %s", UUID.randomUUID());
         MatcherAssert.assertThat(
-            "Throw error in first 'must'. Error message is correct",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Expect<>("a number", () -> 42)
-                    .must(i -> i < 0)
-                    .otherwise("must be negative")
-                    .it(),
-                "fails on check"
-            ).getMessage(),
-            Matchers.equalTo("a number (42) must be negative")
+            "the text was not the one that the object holds",
+            Expect.text("the 'größe' attribute", Literal.text(text)),
+            Matchers.equalTo(text)
         );
     }
 
     @Test
-    void failsWithCorrectTraceWithTwoErrors() {
+    void refusesBytesThatAreNoText() {
         MatcherAssert.assertThat(
-            "Throw error in first 'must'. Not add error about second 'must'",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Expect<>("a number", () -> 42.2)
-                    .must(i -> i < 0)
-                    .otherwise("must be negative")
-                    .must(i -> i % 1 == 0)
-                    .otherwise("must be an integer")
-                    .it(),
-                "fails only for first 'must'"
-            ).getMessage(),
-            Matchers.equalTo("a number (42.2) must be negative")
-        );
-    }
-
-    @Test
-    void failsWithCorrectTraceWithOneOkAndOneError() {
-        MatcherAssert.assertThat(
-            "Throw error in second 'must'. First 'must' passes check",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Expect<>("a number", () -> 42.2)
-                    .must(i -> i > 0)
-                    .otherwise("must be positive")
-                    .must(i -> i % 1 == 0)
-                    .otherwise("must be an integer")
-                    .it(),
-                "fails on checking integer"
-            ).getMessage(),
-            Matchers.equalTo("a number (42.2) must be an integer")
-        );
-    }
-
-    @Test
-    void failsWithCorrectTraceWithExFailureInThat() {
-        MatcherAssert.assertThat(
-            "Take error message from 'otherwise', not from original error",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Expect<>("attr", () -> 42.2).that(
-                    i -> {
-                        throw new ExFailure("Some error in operation");
-                    }
-                )
-                .otherwise("must be converted to something")
-                .it(),
-                "fails on 'that' because of some internal error"
-            ).getMessage(),
-            Matchers.equalTo("attr must be converted to something")
-        );
-    }
-
-    @Test
-    void failsWithCorrectTraceWithExFailureInThatForParsing() {
-        MatcherAssert.assertThat(
-            "Take error message from 'otherwise', not from original error",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Expect<>("attr", () -> "string").that(
-                    i -> {
-                        try {
-                            return Integer.parseInt(i);
-                        } catch (final NumberFormatException ex) {
-                            throw new ExFailure("Can't parse to integer", ex);
-                        }
-                    }
-                )
-                .otherwise("must be an integer")
-                .it(),
-                "fails on 'that' because can not parse"
-            ).getMessage(),
-            Matchers.equalTo("attr must be an integer")
-        );
-    }
-
-    @Test
-    void failsWithCorrectTraceForMustAndThat() {
-        MatcherAssert.assertThat(
-            "Take error message from must",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Expect<>("attr", () -> "string")
-                    .must(i -> false)
-                    .otherwise("in must")
-                    .that(i -> i)
-                    .otherwise("in that")
-                    .it(),
-                "fails on 'must'"
-            ).getMessage(),
-            Matchers.equalTo("attr (string) in must")
-        );
-    }
-
-    @Test
-    void failsInTransformingToNumberForNotNumber() {
-        MatcherAssert.assertThat(
-            "inner class Numeric working throws error if attr is not a number",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Numeric(
-                    Expect.at(
-                        new PhApplication(
-                            this.formation(),
-                            Phi.RHO,
-                            new Data.ToPhi(true)
-                        ),
-                        Phi.RHO
-                    )
-                ).it(),
-                "fails with correct error message while transform Phi to Number"
-            ).getMessage(),
-            Matchers.equalTo("the 'ρ' attribute must be a number")
-        );
-    }
-
-    @Test
-    void namesAnExpectedVoidTheWayItsSourceSpellsIt() {
-        final PhDefault phi = new PhDefault(new Attrs(new Attr("left")));
-        phi.put(0, new Data.ToPhi(true));
-        MatcherAssert.assertThat(
-            "the message must name the void without its mark, but it didnt",
-            Assertions.assertThrows(
-                ExFailure.class,
-                new Numeric(phi.expected("left"))::it,
-                "a void that holds no number must fail the expectation"
-            ).getMessage(),
-            Matchers.equalTo("the 'left' attribute must be a number")
-        );
-    }
-
-    @Test
-    void failsInTransformingToIntegerForNotNumber() {
-        MatcherAssert.assertThat(
-            "inner class Integer throws error for not a number",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Int(
-                    Expect.at(
-                        new PhApplication(
-                            this.formation(),
-                            Phi.RHO,
-                            new Data.ToPhi(true)
-                        ),
-                        Phi.RHO
-                    )
-                ).it(),
-                "fails with correct error message while transform Phi to Integer"
-            ).getMessage(),
-            Matchers.equalTo("the 'ρ' attribute must be a number")
-        );
-    }
-
-    @Test
-    void failsInTransformingToIntegerForNotInteger() {
-        MatcherAssert.assertThat(
-            "inner class Integer throws error for not an integer number",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Int(
-                    Expect.at(
-                        new PhApplication(
-                            this.formation(),
-                            Phi.RHO,
-                            new Data.ToPhi(42.23)
-                        ),
-                        Phi.RHO
-                    )
-                ).it(),
-                "fails with correct error message while transform Phi to Integer"
-            ).getMessage(),
-            Matchers.equalTo("the 'ρ' attribute (42.23) must be an integer")
-        );
-    }
-
-    @Test
-    void failsInTransformingToNonNegativeIntegerForNotNumber() {
-        MatcherAssert.assertThat(
-            "inner class NonNegativeInteger throws error for not a number",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Natural(
-                    Expect.at(
-                        new PhApplication(
-                            this.formation(),
-                            Phi.RHO,
-                            new Data.ToPhi(true)
-                        ),
-                        Phi.RHO
-                    )
-                ).it(),
-                "fails with correct error message while transform Phi to NonNegativeInteger"
-            ).getMessage(),
-            Matchers.equalTo("the 'ρ' attribute must be a number")
-        );
-    }
-
-    @Test
-    void failsInTransformingToNonNegativeIntegerForNotInteger() {
-        MatcherAssert.assertThat(
-            "inner class NonNegativeInteger throws error for not an integer number",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Natural(
-                    Expect.at(
-                        new PhApplication(
-                            this.formation(),
-                            Phi.RHO,
-                            new Data.ToPhi(42.23)
-                        ),
-                        Phi.RHO
-                    )
-                ).it(),
-                "fails with correct error message while transform Phi to NonNegativeInteger"
-            ).getMessage(),
-            Matchers.equalTo("the 'ρ' attribute (42.23) must be an integer")
-        );
-    }
-
-    @Test
-    void failsInTransformingToNonNegativeIntegerForNegative() {
-        MatcherAssert.assertThat(
-            "inner class NonNegativeInteger throws error for a negative integer",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Natural(
-                    Expect.at(
-                        new PhApplication(
-                            this.formation(),
-                            Phi.RHO,
-                            new Data.ToPhi(-42)
-                        ),
-                        Phi.RHO
-                    )
-                ).it(),
-                "fails with correct error message while transform Phi to NonNegativeInteger"
-            ).getMessage(),
-            Matchers.equalTo("the 'ρ' attribute (-42) must be greater or equal to zero")
-        );
-    }
-
-    @Test
-    void failsInTransformingToIntegerForTooLarge() {
-        MatcherAssert.assertThat(
-            "inner class Integer throws error for a number outside int range, instead of saturating",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Int(
-                    Expect.at(
-                        new PhApplication(
-                            this.formation(),
-                            Phi.RHO,
-                            new Data.ToPhi(1.0e15)
-                        ),
-                        Phi.RHO
-                    )
-                ).it(),
-                "fails with correct error message while transform Phi to Integer"
-            ).getMessage(),
-            Matchers.equalTo("the 'ρ' attribute (1.0E15) must fit into int range")
-        );
-    }
-
-    @Test
-    void failsInTransformingToNonNegativeIntegerForTooLarge() {
-        MatcherAssert.assertThat(
-            "inner class NonNegativeInteger throws error for a number outside int range, instead of saturating",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Natural(
-                    Expect.at(
-                        new PhApplication(
-                            this.formation(),
-                            Phi.RHO,
-                            new Data.ToPhi(1.0e15)
-                        ),
-                        Phi.RHO
-                    )
-                ).it(),
-                "fails with correct error message while transform Phi to NonNegativeInteger"
-            ).getMessage(),
-            Matchers.equalTo("the 'ρ' attribute (1.0E15) must fit into int range")
+            "the bytes that are not UTF-8 were not refused",
+            ExpectTest.failure(
+                Expect::text, "the 'name' argument", new PhData(new byte[] {(byte) 0xC3})
+            ),
+            Matchers.equalTo("the 'name' argument must be a text")
         );
     }
 
     @ParameterizedTest
-    @ValueSource(
-        classes = {
-            EOnumber$EOdiv.class,
-            EOnumber$EOgt.class,
-            EOnumber$EOplus.class,
-            EOnumber$EOtimes.class
-        }
-    )
-    void failsInNumberAtomForNonNumericB(final Class<?> cls) {
+    @ValueSource(ints = {Integer.MIN_VALUE, -42, 0, 7, Integer.MAX_VALUE})
+    void takesIntegerUpToEdges(final int number) {
         MatcherAssert.assertThat(
-            "the message in the error is correct",
-            Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new PhApplication(
-                            (Phi) cls.getDeclaredConstructor().newInstance(),
-                            Phi.RHO,
-                            new Data.ToPhi(42)
-                        ),
-                        "b",
-                        new Data.ToPhi(true)
-                    )
-                ).take(),
-                "operation with TRUE fails with a proper message that explains what happened"
-            ).getMessage(),
-            Matchers.equalTo("the 'b' attribute must be a number")
+            "the whole number was not taken as it is",
+            Expect.integer("the 'pid' attribute", Literal.number(number)),
+            Matchers.equalTo(number)
+        );
+    }
+
+    @Test
+    void takesZeroAsNatural() {
+        MatcherAssert.assertThat(
+            "zero was not taken, though it is not negative",
+            Expect.natural("the 'size' attribute", Literal.number(0)),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    void takesHandleThatDoesNotFitIntoInt() {
+        final long handle = (long) Integer.MAX_VALUE + new Random().nextInt(1000) + 1L;
+        MatcherAssert.assertThat(
+            "the handle was not taken as it is",
+            Expect.handle("the socket", Literal.number(handle)),
+            Matchers.equalTo(handle)
         );
     }
 
     @ParameterizedTest
-    @ValueSource(
-        classes = {
-            EOnumber$EOdiv.class,
-            EOnumber$EOgt.class,
-            EOnumber$EOplus.class,
-            EOnumber$EOtimes.class
-        }
-    )
-    void failsInNumberAtomForNonNumericRho(final Class<?> cls) {
+    @MethodSource("refusals")
+    void explainsWhyItRefuses(
+        final BiFunction<String, Phi, Object> check, final Phi phi, final String message
+    ) {
         MatcherAssert.assertThat(
-            "the message in the error is correct",
-            Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        (Phi) cls.getDeclaredConstructor().newInstance(),
-                        Phi.RHO,
-                        new Data.ToPhi(true)
-                    )
-                ).take(),
-                "number atom with TRUE as ρ fails with a proper message"
-            ).getMessage(),
-            Matchers.equalTo("the 'ρ' attribute must be a number")
+            "the failure did not say what is wrong with the argument",
+            ExpectTest.failure(check, "the 'ρ' attribute", phi),
+            Matchers.equalTo(String.format("the 'ρ' attribute %s", message))
         );
     }
 
-    private Phi formation() {
-        return new PhDefault(new Attrs(new Attr(Phi.RHO, new AtRho())));
+    @Test
+    void keepsReasonOfTerminatedArgument() {
+        final String reason = UUID.randomUUID().toString();
+        MatcherAssert.assertThat(
+            "the failure of the argument itself was lost",
+            ExpectTest.failure(
+                Expect::natural, "the 'size' attribute", PhTerminator.sealed("%s", reason)
+            ),
+            Matchers.equalTo(reason)
+        );
+    }
+
+    private static Stream<Arguments> refusals() {
+        return Stream.of(
+            ExpectTest.refusal(Expect::number, Literal.bool(true), "must be a number"),
+            ExpectTest.refusal(Expect::integer, Literal.bool(true), "must be a number"),
+            ExpectTest.refusal(
+                Expect::integer, Literal.number(42.23), "(42.23) must be an integer"
+            ),
+            ExpectTest.refusal(
+                Expect::integer, Literal.number(1.0e15), "(1.0E15) must fit into int range"
+            ),
+            ExpectTest.refusal(
+                Expect::natural, Literal.number(42.23), "(42.23) must be an integer"
+            ),
+            ExpectTest.refusal(
+                Expect::natural, Literal.number(-42),
+                "(-42) must be greater or equal to zero"
+            ),
+            ExpectTest.refusal(Expect::handle, Literal.number(2.5), "(2.5) must be an integer"),
+            ExpectTest.refusal(
+                Expect::handle, Literal.number(Double.NaN), "(NaN) must be finite"
+            ),
+            ExpectTest.refusal(
+                Expect::handle, Literal.number(Double.POSITIVE_INFINITY),
+                "(Infinity) must be finite"
+            ),
+            ExpectTest.refusal(
+                Expect::handle, Literal.number(1.0e18),
+                "(1.0E18) must not exceed 2^53 in magnitude"
+            )
+        );
+    }
+
+    private static Arguments refusal(
+        final BiFunction<String, Phi, Object> check, final Phi phi, final String message
+    ) {
+        return Arguments.of(check, phi, message);
+    }
+
+    private static String failure(
+        final BiFunction<String, Phi, Object> check, final String subject, final Phi phi
+    ) {
+        return Assertions.assertThrows(
+            ExFailure.class,
+            () -> check.apply(subject, phi),
+            "the argument was not refused"
+        ).getMessage();
     }
 }

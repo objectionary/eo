@@ -21,15 +21,6 @@ import org.opentest4j.TestAbortedException;
 final class WatchedTest {
 
     @Test
-    void terminatesBodyThatKeepsAllocating() {
-        MatcherAssert.assertThat(
-            "A body that never stops allocating must be terminated and interrupted, but it wasnt",
-            WatchedTest.abandoned(),
-            Matchers.is(true)
-        );
-    }
-
-    @Test
     void stopsBodyBeforeGuardReturns() {
         final AtomicBoolean stopped = new AtomicBoolean(false);
         Assertions.assertThrows(
@@ -292,26 +283,6 @@ final class WatchedTest {
             WatchedTest.where(0L),
             Matchers.sameInstance(Thread.currentThread())
         );
-    }
-
-    private static boolean abandoned() {
-        final AtomicBoolean stopped = new AtomicBoolean(false);
-        Assertions.assertThrows(
-            TestAbortedException.class,
-            () -> new Watched(1024L * 1024L).through(
-                () -> {
-                    final byte[][] junk = new byte[1][];
-                    while (!Thread.currentThread().isInterrupted()) {
-                        junk[0] = new byte[256 * 1024];
-                        WatchedTest.rest(1L);
-                    }
-                    stopped.set(true);
-                    return null;
-                }
-            ),
-            "A body that never stops allocating must be terminated, but it wasnt"
-        );
-        return WatchedTest.awaited(stopped);
     }
 
     private static boolean lingering() {

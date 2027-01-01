@@ -21,10 +21,13 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[not(errors)]
-  - //class[@java-name='org.eolang.EOfarm']/java[contains(normalize-space(.), 'case "barn" -> EOfarm$EObarn.ORIGINAL;')]
-  - //class[@java-name='org.eolang.EOfarm']/java[contains(normalize-space(.), 'case "plant" -> EOfarm$EOplant.ORIGINAL;')]
+  - >-
+    //class[@java-name='org.eolang.EOfarm']/java[contains(normalize-space(.), 'case "barn": return EOfarm$EObarn.ORIGINAL;')]
+  - >-
+    //class[@java-name='org.eolang.EOfarm']/java[contains(normalize-space(.), 'case "plant": return EOfarm$EOplant.ORIGINAL;')]
   - //class[@java-name='org.eolang.EOfarm$EObarn']/java[contains(normalize-space(.), 'static final Phi ORIGINAL = new EOfarm$EObarn(); private EOfarm$EObarn() { }')]
-  - //class[@java-name='org.eolang.EOfarm$EObarn']/java[contains(normalize-space(.), 'case "door" -> EOfarm$EObarn$EOdoor.ORIGINAL;')]
+  - >-
+    //class[@java-name='org.eolang.EOfarm$EObarn']/java[contains(normalize-space(.), 'case "door": return EOfarm$EObarn$EOdoor.ORIGINAL;')]
   - //class[@java-name='org.eolang.EOfarm$EOplant']/java[contains(normalize-space(.), 'this._root = new EOfarm$EOplant$EOroot();')]
   - //class[@java-name='org.eolang.EOfarm$EOplant$EOroot']/java[contains(normalize-space(.), 'this._tip = new EOfarm$EOplant$EOroot$EOtip();')]
 input: |

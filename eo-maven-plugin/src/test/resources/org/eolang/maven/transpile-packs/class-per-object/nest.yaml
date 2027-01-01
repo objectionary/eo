@@ -23,7 +23,8 @@ asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOnest']/java[contains(normalize-space(.), 'this.φ = Phi.Φ.take("bool").with(0, this::arg0);')]
   - //class[@java-name='org.eolang.EOnest']/java[contains(normalize-space(.), 'private Phi arg0() { return new EOnest$arg0(); }')]
-  - //class[@java-name='org.eolang.EOnest']/java[contains(normalize-space(.), 'case "v🌵x", "given" -> this._x(); case "φ" -> this.φ(); case "egg" -> new EOnest$EOegg(this);')]
+  - >-
+    //class[@java-name='org.eolang.EOnest']/java[contains(normalize-space(.), 'case "v🌵x": case "given": return this._x(); case "φ": return this.φ(); case "egg": return new EOnest$EOegg(this);')]
 input: |
   [x] > nest
     x > given

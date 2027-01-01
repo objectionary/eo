@@ -21,9 +21,12 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[not(errors)]
-  - //class[@java-name='org.eolang.EOmultiples']/java[contains(normalize-space(.), 'return switch (name.hashCode() & 3) { case 1 -> this.part1(name); case 2 -> this.part2(name); default -> this.part3(name); };')]
-  - //class[@java-name='org.eolang.EOmultiples']/java[contains(normalize-space(.), 'private Phi part1(final String name) { return switch (name) { case "ρ" -> PhTerminator.absent(this, "multiples", "ρ"); case "v🌵x", "once" -> this._x(); case "double" -> this._double(); case "tenth" -> this._tenth(); default -> Decorated.take(this, "multiples", this._x(), name); }; }')]
-  - //class[@java-name='org.eolang.EOmultiples']/java[contains(normalize-space(.), 'private Phi part2(final String name) { return switch (name) { case "φ" -> this._x(); case "triple" -> this._triple();')]
+  - >-
+    //class[@java-name='org.eolang.EOmultiples']/java[contains(normalize-space(.), 'switch (name.hashCode() & 3) { case 1: return this.part1(name); case 2: return this.part2(name); default: return this.part3(name); }')]
+  - >-
+    //class[@java-name='org.eolang.EOmultiples']/java[contains(normalize-space(.), 'private Phi part1(final String name) { switch (name) { case "ρ": return PhTerminator.absent(this, "multiples", "ρ"); case "v🌵x": case "once": return this._x(); case "double": return this._double(); case "tenth": return this._tenth(); default: return Decorated.take(this, "multiples", this._x(), name); } }')]
+  - >-
+    //class[@java-name='org.eolang.EOmultiples']/java[contains(normalize-space(.), 'private Phi part2(final String name) { switch (name) { case "φ": return this._x(); case "triple": return this._triple();')]
   - //class[@java-name='org.eolang.EOmultiples']/java[not(contains(., 'part0'))]
 input: |
   [x] > multiples

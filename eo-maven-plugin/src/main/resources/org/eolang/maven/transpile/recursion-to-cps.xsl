@@ -5,11 +5,15 @@
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="recursion-to-cps" version="3.0">
   <!--
+  This sheet is turned off: no list in "Transpilation.java" has it, because
+  the tests of "eo-runtime" pass without it. It is here for the program that
+  runs out of stack.
+
   Here we rewrite every nested formation that calls itself outside of a tail
-  position into continuation-passing style, so that afterwards
-  "recursion-to-loop.xsl" finds nothing but tail calls in it and the
-  recursion runs as a loop at run time (see #5783). Nothing of this is
-  visible to an EO programmer: the rewrite happens on the way to Java only.
+  position into continuation-passing style, so that afterwards there is
+  nothing but tail calls in it and the recursion can run as a loop (see
+  #5783). Nothing of this is visible to an EO programmer: the rewrite happens
+  on the way to Java only.
 
   A formation "F" gets one more void, "k🌵", the continuation. Every tail
   leaf of its "φ" (in the sense of "eo:tail" from "_recursion.xsl") that is
@@ -40,12 +44,10 @@
   many files, each with its own "a🌵16-4"-like names for the ">>" handles.
 
   The calls to the continuation and the tail self-calls inside a
-  continuation are marked @again here, since "recursion-to-loop.xsl" only
-  recognises "ξ.ρ.F" at the level of "φ" itself; the markers are consumed
-  by "to-java.xsl". At run time the whole chain unwinds inside the "PhLoop"
-  of the first copy of "F": each marker throws, the loop takes the "φ" of
-  the next copy or continuation, and the Java stack stays flat while the
-  result is being built.
+  continuation are marked @again here. Nobody reads the marks now. The old
+  runtime made a loop of them: each mark threw an exception, the first copy
+  of "F" caught it and took the "φ" of the next copy or continuation, so the
+  Java stack stayed flat.
 
   The rewrite takes two passes: the first writes every continuation in
   place, as an argument marked @cont, and the second lifts each of them

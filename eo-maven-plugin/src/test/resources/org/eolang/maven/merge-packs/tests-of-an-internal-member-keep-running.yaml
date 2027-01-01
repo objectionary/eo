@@ -24,7 +24,7 @@ xmir:
     - "/object[not(//o[@base='Φ.number.lt'])]"
 java:
   number.eo:
-    - 'this.add("a🌵lt"'
+    - "case \"a🌵lt\":\n                return this.aαlt();"
 tests:
   number.eo:
     - 'void lt_can_be_reached_through_the_object()'

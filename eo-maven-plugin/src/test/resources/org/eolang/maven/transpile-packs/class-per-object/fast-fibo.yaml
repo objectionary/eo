@@ -21,7 +21,8 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[not(errors)]
-  - //class[@java-name='org.eolang.EOfast_fibo']/java[contains(normalize-space(.), 'case "a🌵2-2" -> new EOfast_fibo$aα2_2(this);')]
+  - >-
+    //class[@java-name='org.eolang.EOfast_fibo']/java[contains(normalize-space(.), 'case "a🌵2-2": return new EOfast_fibo$aα2_2(this);')]
   - //class[@java-name='org.eolang.EOfast_fibo']/java[contains(normalize-space(.), 'this.φ = this.take("a🌵2-2").with(0, this::_n).with(1, Literal.number(0.0)).with(2, Literal.number(1.0));')]
 input: |
   [n] > fast-fibo

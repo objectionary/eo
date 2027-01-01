@@ -22,7 +22,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'private Phi aα6_15;')]
-  - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'case "a🌵6-15" -> this.aα6_15();')]
+  - >-
+    //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'case "a🌵6-15": return this.aα6_15();')]
   - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'this.aα6_15 = Phi.Φ.take("dataized").with(0, this::arg3).take("as-bytes");')]
   - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'private Phi arg1() { return Phi.Φ.take("number").with(0, this::arg2); }')]
   - //class[@java-name='org.eolang.EOloop']/java[contains(normalize-space(.), 'private Phi arg2() { return this.aα6_15(); }')]

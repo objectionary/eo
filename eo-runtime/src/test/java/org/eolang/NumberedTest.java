@@ -8,6 +8,8 @@ import java.util.Optional;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test case for {@link Numbered}.
@@ -30,29 +32,12 @@ final class NumberedTest {
         );
     }
 
-    @Test
-    void refusesTooFewBytes() {
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 7, 9})
+    void refusesBytesThatAreNotEight(final int length) {
         MatcherAssert.assertThat(
-            "One byte spells no number and must come back empty, but it didnt",
-            new Numbered(new byte[] {(byte) 0x01}).get().isPresent(),
-            Matchers.is(false)
-        );
-    }
-
-    @Test
-    void refusesNoBytesAtAll() {
-        MatcherAssert.assertThat(
-            "An empty payload spells no number and must come back empty, but it didnt",
-            new Numbered(new byte[0]).get().isPresent(),
-            Matchers.is(false)
-        );
-    }
-
-    @Test
-    void refusesTooManyBytes() {
-        MatcherAssert.assertThat(
-            "Nine bytes spell no number and must come back empty, but they didnt",
-            new Numbered(new byte[9]).get().isPresent(),
+            "The bytes spell no number and must come back empty, but they didnt",
+            new Numbered(new byte[length]).get().isPresent(),
             Matchers.is(false)
         );
     }

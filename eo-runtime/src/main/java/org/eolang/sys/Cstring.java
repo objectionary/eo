@@ -5,27 +5,31 @@
 
 package org.eolang.sys;
 
-import org.eolang.Dataized;
+import org.eolang.ExFailure;
 import org.eolang.Expect;
-import org.eolang.Natural;
 import org.eolang.Phi;
 
 /**
- * Transform {@link Expect} to text a C function can be given.
+ * A text that a C function can be given.
  *
  * <p>A C string ends at the first NUL byte, so text carrying one cannot
  * cross that boundary intact: the native side would silently read a
  * prefix of what EO handed over. Such text is refused here instead,
- * the way {@link Natural} refuses a size that no syscall could mean.</p>
+ * the way {@link Expect} refuses a size that no syscall could mean.</p>
  *
  * @since 0.57.0
  */
 public final class Cstring {
 
     /**
-     * Expect.
+     * What the text is, for the failure message.
      */
-    private final Expect<Phi> expect;
+    private final String subject;
+
+    /**
+     * The object holding the text.
+     */
+    private final Phi origin;
 
     /**
      * Ctor.
@@ -34,16 +38,8 @@ public final class Cstring {
      * @param phi The object holding the text
      */
     public Cstring(final String subject, final Phi phi) {
-        this(new Expect<>(subject, () -> phi));
-    }
-
-    /**
-     * Ctor.
-     *
-     * @param expect Expect
-     */
-    public Cstring(final Expect<Phi> expect) {
-        this.expect = expect;
+        this.subject = subject;
+        this.origin = phi;
     }
 
     /**
@@ -52,11 +48,13 @@ public final class Cstring {
      * @return The text
      */
     public String it() {
-        return this.expect
-            .that(phi -> new Dataized(phi).asString())
-            .otherwise("must be a text")
-            .must(text -> text.indexOf('\0') < 0)
-            .otherwise("must not contain the NUL character, since a C string ends there")
-            .it();
+        final String text = Expect.text(this.subject, this.origin);
+        if (text.indexOf('\0') >= 0) {
+            throw new ExFailure(
+                "%s (%s) must not contain the NUL character, since a C string ends there",
+                this.subject, text
+            );
+        }
+        return text;
     }
 }

@@ -23,7 +23,8 @@ asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOfast_fibo$aα2_2']/java[contains(normalize-space(.), 'EOfast_fibo$aα2_2(final Phi ρ) { this(ρ, null, null, null); }')]
   - //class[@java-name='org.eolang.EOfast_fibo$aα2_2']/java[contains(normalize-space(.), 'private EOfast_fibo$aα2_2(final Phi ρ, final Later _left, final Later _now, final Later _next) {')]
-  - //class[@java-name='org.eolang.EOfast_fibo$aα2_2']/java[contains(normalize-space(.), 'default -> Decorated.take(this, "fast-fibo.step", this.φ(), name);')]
+  - >-
+    //class[@java-name='org.eolang.EOfast_fibo$aα2_2']/java[contains(normalize-space(.), 'default: return Decorated.take(this, "fast-fibo.step", this.φ(), name);')]
   - //class[@java-name='org.eolang.EOfast_fibo$aα2_2']/java[contains(normalize-space(.), 'if (pos == 0 && this._left == null) { result = new EOfast_fibo$aα2_2(this.ρ, obj, this._now, this._next); } else if (pos < 2 && this._now == null) { result = new EOfast_fibo$aα2_2(this.ρ, this._left, obj, this._next); } else if (pos < 3 && this._next == null) { result = new EOfast_fibo$aα2_2(this.ρ, this._left, this._now, obj); } else { result = Voids.refused(pos, "fast-fibo.step"); }')]
   - //class[@java-name='org.eolang.EOfast_fibo$aα2_2']/java[contains(normalize-space(.), 'else if ("v🌵next".equals(name) && this._next == null) { result = this.with(2, obj); } else { result = Voids.refused(name, "fast-fibo.step"); }')]
   - //class[@java-name='org.eolang.EOfast_fibo$aα2_2']/java[contains(normalize-space(.), 'private Phi arg0() { return this.ρ.take("a🌵2-2").with(0, this::arg1).with(1, this::_next).with(2, this::arg2); }')]

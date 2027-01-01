@@ -6,10 +6,9 @@
 package org.eolang.sys;
 
 import com.sun.jna.Pointer;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.eolang.ExFailure;
 
 /**
@@ -25,6 +24,9 @@ import org.eolang.ExFailure;
  *
  * <p>Public because the syscall adapters live in other packages, and both of
  * them, posix and win32, hold their streams here.</p>
+ *
+ * <p>EO has no threads, so nothing here is guarded against them. A JVM that
+ * runs tests of EO objects must run them one at a time.</p>
  *
  * @since 0.76.0
  */
@@ -43,19 +45,18 @@ public final class Handles {
     /**
      * The pointers being kept, by the number standing for each one.
      */
-    private final ConcurrentMap<Integer, Pointer> kept;
+    private final Map<Integer, Pointer> kept;
 
     /**
-     * The number the next pointer is given.
+     * The number the last pointer was given.
      */
-    private final AtomicInteger next;
+    private int last;
 
     /**
      * Ctor.
      */
     private Handles() {
-        this.kept = new ConcurrentHashMap<>(0);
-        this.next = new AtomicInteger();
+        this.kept = new HashMap<>(0);
     }
 
     /**
@@ -65,9 +66,9 @@ public final class Handles {
      * @return The number standing for it
      */
     public int add(final Pointer pointer) {
-        final int handle = this.next.incrementAndGet();
-        this.kept.put(handle, pointer);
-        return handle;
+        this.last += 1;
+        this.kept.put(this.last, pointer);
+        return this.last;
     }
 
     /**
@@ -88,9 +89,8 @@ public final class Handles {
     /**
      * Stop keeping the pointer a number stands for, and give it back.
      *
-     * <p>The pointer is taken out in one operation, so that two callers
-     * closing the same handle at once never both receive it and close it
-     * twice, which is undefined behaviour in C.</p>
+     * <p>The number stands for nothing afterwards, so nobody can close the
+     * same pointer twice, which is undefined behaviour in C.</p>
      *
      * @param subject What the number is, for the failure message
      * @param handle The number

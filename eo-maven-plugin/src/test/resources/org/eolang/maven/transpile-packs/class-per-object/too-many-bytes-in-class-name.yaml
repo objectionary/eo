@@ -25,7 +25,8 @@ asserts:
   - /object[not(errors)]
   - /object[count(distinct-values(class/@java-name))=41]
   - /object[every $c in class satisfies string-length(replace(encode-for-uri(substring-after($c/@java-name, 'org.eolang.')), '%..', '.')) <= 240]
-  - //java[every $c in /object/class[position() > 1] satisfies exists(/object/class/java[contains(., concat('" -> ', substring-after($c/@java-name, 'org.eolang.'), '.ORIGINAL;'))])]
+  - >-
+    //java[every $c in /object/class[position() > 1] satisfies exists(/object/class/java[contains(normalize-space(.), concat('": return ', substring-after($c/@java-name, 'org.eolang.'), '.ORIGINAL;'))])]
 input: |
   [] > deep
     [] >>

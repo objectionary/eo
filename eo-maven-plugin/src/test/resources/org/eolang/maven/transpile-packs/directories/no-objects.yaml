@@ -17,6 +17,7 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[count(class)=1]
-  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'public Phi take(final String name) { return switch (name) { default -> PhTerminator.sealed("The object \"%s\" is not found in Q", name); }; }')]
+  - >-
+    //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'public Phi take(final String name) { switch (name) { default: return PhTerminator.sealed("The object \"%s\" is not found in Q", name); } }')]
 document: |
   <objects/>

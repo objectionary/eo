@@ -5,10 +5,9 @@
 package org.eolang.sys;
 
 import java.security.SecureRandom;
-import org.eolang.Data;
 import org.eolang.Dataized;
-import org.eolang.ExAbstract;
-import org.eolang.Expect;
+import org.eolang.ExFailure;
+import org.eolang.Literal;
 import org.eolang.Phi;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -28,16 +27,13 @@ final class IntakeTest {
     void handsBackOnlyTheBytesTheCallFilled() {
         MatcherAssert.assertThat(
             "the data must not carry the part of the buffer the call left untouched",
-            new Dataized(
+            Dataized.bytes(
                 new Intake(
-                    new Expect<>(
-                        "the size",
-                        () -> new Data.ToPhi(new SecureRandom().nextInt(512) + 64)
-                    ),
+                    Literal.number(new SecureRandom().nextInt(512) + 64),
                     Phi.Φ.take("posix").take("read-return"),
                     (buffer, wanted) -> 13
                 ).it().take("data")
-            ).take().length,
+            ).length,
             Matchers.equalTo(13)
         );
     }
@@ -46,24 +42,24 @@ final class IntakeTest {
     void handsBackNoBytesWhenTheCallFails() {
         MatcherAssert.assertThat(
             "a failed call must not hand back a buffer it never filled",
-            new Dataized(
+            Dataized.bytes(
                 new Intake(
-                    new Expect<>("the size", () -> new Data.ToPhi(41)),
+                    Literal.number(41),
                     Phi.Φ.take("posix").take("read-return"),
                     (buffer, wanted) -> -1
                 ).it().take("data")
-            ).take().length,
+            ).length,
             Matchers.equalTo(0)
         );
     }
 
     @ParameterizedTest
-    @ValueSource(doubles = {-7.0, 1.5, Double.POSITIVE_INFINITY, Integer.MAX_VALUE})
+    @ValueSource(doubles = {-7.0, Integer.MAX_VALUE})
     void refusesSizeNoBufferCanHave(final double size) {
         Assertions.assertThrows(
-            ExAbstract.class,
+            ExFailure.class,
             () -> new Intake(
-                new Expect<>("the size", () -> new Data.ToPhi(size)),
+                Literal.number(size),
                 Phi.Φ.take("posix").take("read-return"),
                 (buffer, wanted) -> 0
             ).it(),

@@ -14,6 +14,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -31,24 +33,13 @@ final class MjTranspileIT {
 
     @Test
     void transpilesWithPackage(@Mktmp final Path temp) throws Exception {
-        final String java = "EOfoo.java";
-        final String pname = "EO_one";
-        final String pinfo = "package-info.java";
         new Farea(temp).together(
             f -> {
                 MjTranspileIT.transpile(f, "src/main/eo/one/foo.eo", MjTranspileIT.withPackage());
                 MatcherAssert.assertThat(
-                    String.format("The %s file must be generated, but it didn't", java),
-                    temp.resolve(MjTranspileIT.path(pname, java)).toFile().exists(),
-                    Matchers.is(true)
-                );
-                MatcherAssert.assertThat(
-                    String.format("The %s file must contain the %s package name", pinfo, pname),
-                    Files.readString(
-                        temp.resolve(MjTranspileIT.path(pname, pinfo)),
-                        StandardCharsets.UTF_8
-                    ),
-                    Matchers.containsString(String.format("package org.eolang.%s;", pname))
+                    "the root, the directory and the object in it must be classes, but they werent",
+                    MjTranspileIT.generated(temp),
+                    Matchers.hasItems("Q.java", "EOone.java", "EOone$EOfoo.java")
                 );
             }
         );
@@ -56,22 +47,13 @@ final class MjTranspileIT {
 
     @Test
     void transpilesSimpleApp(@Mktmp final Path temp) throws Exception {
-        final String java = "EOfoo.java";
-        final String pinfo = "package-info.java";
         new Farea(temp).together(
             f -> {
                 MjTranspileIT.transpile(f, "src/main/eo/foo.eo", MjTranspileIT.simpleApp());
                 MatcherAssert.assertThat(
-                    String.format("The %s file is re-generated", java),
-                    temp.resolve(String.format("target/generated-sources/org/eolang/%s", java))
-                        .toFile().exists(),
-                    Matchers.is(true)
-                );
-                MatcherAssert.assertThat(
-                    String.format("The %s file must exist, but it doesn't", pinfo),
-                    temp.resolve(String.format("target/generated-sources/org/eolang/%s", pinfo))
-                        .toFile().exists(),
-                    Matchers.is(true)
+                    "the root and the object must be classes, but they werent",
+                    MjTranspileIT.generated(temp),
+                    Matchers.hasItems("Q.java", "EOfoo.java")
                 );
             }
         );
@@ -144,8 +126,10 @@ final class MjTranspileIT {
         );
     }
 
-    private static String path(final String pname, final String file) {
-        return String.format("target/generated-sources/org/eolang/%s/%s", pname, file);
+    private static List<String> generated(final Path home) throws IOException {
+        try (Stream<Path> files = Files.list(home.resolve("target/generated-sources/org/eolang"))) {
+            return files.map(file -> file.getFileName().toString()).collect(Collectors.toList());
+        }
     }
 
     private static String withPackage() {

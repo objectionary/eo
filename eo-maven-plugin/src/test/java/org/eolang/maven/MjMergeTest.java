@@ -80,13 +80,15 @@ final class MjMergeTest {
 
     @Test
     void takesTheMergedMemberAwayFromTranspiling(@Mktmp final Path temp) throws Exception {
+        final FakeMaven maven = MjMergeTest.merged(temp);
         MatcherAssert.assertThat(
             "a member that now lives inside its package object must not be transpiled apart",
-            MjMergeTest.merged(temp)
-                .execute(MjTranspile.class)
-                .result()
-                .keySet(),
-            Matchers.not(Matchers.hasItem(Matchers.containsString("EObar.java")))
+            maven.execute(MjTranspile.class).result(),
+            Matchers.not(
+                Matchers.hasKey(
+                    String.format("target/%s/foo/bar.xmir", maven.dirName("transpile"))
+                )
+            )
         );
     }
 

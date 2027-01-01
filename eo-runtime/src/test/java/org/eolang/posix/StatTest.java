@@ -29,13 +29,13 @@ final class StatTest {
         final byte[] content = new byte[new SecureRandom().nextInt(4096) + 17];
         MatcherAssert.assertThat(
             "the size must sit on the answer itself, not on an object handed back beside the code",
-            new Dataized(
+            Dataized.number(
                 new Stat(
                     Files.write(temp.resolve("весы.bin"), content).toString(),
                     (path, buf) -> CStdLib.INSTANCE.stat(path, buf)
                 ).it().take("size")
-            ).asNumber().longValue(),
-            Matchers.equalTo((long) content.length)
+            ),
+            Matchers.equalTo((double) content.length)
         );
     }
 }

@@ -222,6 +222,41 @@ final class CoverageManifestTest {
         );
     }
 
+    @Test
+    void findsTheLocationOfAnObjectThatIsNotAFormation() throws Exception {
+        MatcherAssert.assertThat(
+            "a file whose object is a copy of another one has something to dataize on its first line, but it was not found",
+            new CoverageManifest().locations(
+                new EoSyntax(
+                    String.join(System.lineSeparator(), "42.plus 7 > foo", "")
+                ).parsed()
+            ),
+            Matchers.hasItem(Matchers.equalTo("Φ.foo:1:2"))
+        );
+    }
+
+    @Test
+    void namesOnlyObjectsThatAreInTheSource() throws Exception {
+        MatcherAssert.assertThat(
+            "a recursive formation is counted once more for its continuations, which nobody wrote",
+            new CoverageManifest().locations(
+                new EoSyntax(
+                    String.join(
+                        System.lineSeparator(),
+                        "[] > foo",
+                        "  [num] > sum",
+                        "    if. > @",
+                        "      num.eq 0",
+                        "      0",
+                        "      (^.sum (num.minus 1)).plus num",
+                        ""
+                    )
+                ).parsed()
+            ),
+            Matchers.everyItem(Matchers.not(Matchers.containsString("cps")))
+        );
+    }
+
     private Collection<String> simpleObject() throws Exception {
         return new CoverageManifest().locations(
             new EoSyntax(

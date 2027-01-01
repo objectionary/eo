@@ -21,7 +21,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EObox']/java[contains(normalize-space(.), 'private Later _x; private Phi _inner;')]
-  - //class[@java-name='org.eolang.EObox']/java[contains(normalize-space(.), 'case "v🌵x", "φ" -> this._x(); case "inner" -> this._inner(); default -> Decorated.take(this, "box", this._x(), name);')]
+  - >-
+    //class[@java-name='org.eolang.EObox']/java[contains(normalize-space(.), 'case "v🌵x": case "φ": return this._x(); case "inner": return this._inner(); default: return Decorated.take(this, "box", this._x(), name);')]
   - //class[@java-name='org.eolang.EObox']/java[contains(normalize-space(.), 'private Phi _inner() { if (this._inner == null) { this._inner = new EObox$EOinner(); } return this._inner; }')]
 input: |
   [x] > box

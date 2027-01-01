@@ -19,8 +19,7 @@ import java.util.stream.Stream;
 import org.eolang.cache.Saved;
 
 /**
- * The Java files that only tests of EO objects need, when every object
- * becomes a class of its own.
+ * The Java files that only tests of EO objects need.
  *
  * <p>These are the classes that JUnit runs, such as {@code TestEOnumber}, and
  * the classes of the objects inside the tests. {@code junit-class.xsl} marks
@@ -53,7 +52,8 @@ final class JunitFiles {
     private final Path[] roots;
 
     /**
-     * The files of this build, collected by many threads.
+     * The files of this build, collected by many threads. {@link JavaFiles}
+     * adds its files here too, because both may write into the same directory.
      */
     private final Collection<Path> fresh;
 
@@ -64,9 +64,20 @@ final class JunitFiles {
      * @param roots Directories with the sources of tests, this one may be among them
      */
     JunitFiles(final Path home, final Path... roots) {
+        this(home, ConcurrentHashMap.newKeySet(), roots);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param home Directory with the generated sources of tests
+     * @param fresh Where the files of this build are collected
+     * @param roots Directories with the sources of tests, this one may be among them
+     */
+    JunitFiles(final Path home, final Collection<Path> fresh, final Path... roots) {
         this.home = home;
+        this.fresh = fresh;
         this.roots = roots.clone();
-        this.fresh = ConcurrentHashMap.newKeySet();
     }
 
     /**

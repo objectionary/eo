@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A program may ask for Java 11 in its POM, and there a "switch" has no arrows,
+# gives nothing back, and takes one name in a "case". Both kinds of "switch" are
+# here: one chooses an attribute, and the other chooses a group of names.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //java[not(contains(., '->')) and not(contains(., 'return switch'))]
+  - //class[@java-name='org.eolang.EOyard$EOgarden']/java[matches(., '\n    public Phi take\(final String name\) \{\n        switch \(name\) \{\n            case "ρ":\n                return PhTerminator.absent\(this, "yard.garden", "ρ"\);\n            case "v🌵rose":\n            case "φ":\n                return this._rose\(\);\n')]
+  - //class[@java-name='org.eolang.EOyard$EOgarden']/java[matches(., '\n            default:\n                return Decorated.take\(this, "yard.garden", this._rose\(\), name\);\n        \}\n    \}\n')]
+  - //class[@java-name='org.eolang.EOyard$EOforest']/java[matches(., '\n    public Phi take\(final String name\) \{\n        switch \(name.hashCode\(\) & 1\) \{\n            case 0:\n                return this.part0\(name\);\n            default:\n                return this.part1\(name\);\n        \}\n    \}\n')]
+input: |
+  [] > yard
+    [rose] > garden
+      rose > @
+    [] > forest
+      1 > ash
+      2 > birch
+      3 > cedar
+      4 > elm
+      5 > fir
+      6 > oak
+      7 > pine
+      8 > yew

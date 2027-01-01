@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # An object without "@" has nothing behind it, so an unknown name is absent at
-# once, and "^" needs no line.
+# once, and "^" needs no case.
 sheets:
   - /org/eolang/maven/transpile/name-classes.xsl
   - /org/eolang/maven/transpile/junit-class.xsl
@@ -21,7 +21,8 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[not(errors)]
-  - //class[@java-name='org.eolang.EOhalf']/java[contains(normalize-space(.), 'return switch (name) { case "v🌵u" -> this._u(); case "part" -> this._part(); default -> PhTerminator.absent(this, "half", name); };')]
+  - >-
+    //class[@java-name='org.eolang.EOhalf']/java[contains(normalize-space(.), 'switch (name) { case "v🌵u": return this._u(); case "part": return this._part(); default: return PhTerminator.absent(this, "half", name); }')]
   - //class[@java-name='org.eolang.EOhalf']/java[contains(normalize-space(.), 'private Phi _part() { if (this._part == null) { this._part = Phi.Φ.take("pair").with(0, this::arg0); } return this._part; }')]
   - //class[@java-name='org.eolang.EOhalf']/java[not(contains(., 'φ'))]
   - //class[@java-name='org.eolang.EOhalf']/java[not(contains(., 'ρ'))]

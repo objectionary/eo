@@ -9,14 +9,13 @@ import java.util.Arrays;
 import org.eolang.Dataized;
 import org.eolang.ExFailure;
 import org.eolang.Expect;
-import org.eolang.Natural;
 import org.eolang.Phi;
 
 /**
  * The head of a buffer that a call is asked to hand to a descriptor.
  *
  * <p>A size no call could mean is refused here rather than on the native
- * side: {@link Natural} turns down a negative or fractional one, and a size
+ * side: {@link Expect} turns down a negative or fractional one, and a size
  * larger than the buffer it names is turned down too, since the C library
  * would then read past the end of what EO gave it. What comes back is the
  * head itself, so the caller has nothing left to measure and the library is
@@ -37,7 +36,7 @@ public final class Portion {
     /**
      * How many bytes of the buffer to hand over.
      */
-    private final Expect<Phi> size;
+    private final Phi size;
 
     /**
      * Ctor.
@@ -45,7 +44,7 @@ public final class Portion {
      * @param buffer The buffer
      * @param size How many bytes of the buffer to hand over
      */
-    public Portion(final Phi buffer, final Expect<Phi> size) {
+    public Portion(final Phi buffer, final Phi size) {
         this.buffer = buffer;
         this.size = size;
     }
@@ -56,8 +55,8 @@ public final class Portion {
      * @return The bytes to hand over
      */
     public byte[] it() {
-        final byte[] bytes = new Dataized(this.buffer).take();
-        final int count = new Natural(this.size).it();
+        final byte[] bytes = Dataized.bytes(this.buffer);
+        final int count = Expect.natural("the 'size' attribute", this.size);
         if (count > bytes.length) {
             throw new ExFailure(
                 "Can't take %d bytes from a buffer of only %d bytes",

@@ -23,7 +23,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - /object[count(class)=2]
-  - //class[@java-name='org.eolang.EOgreeting$arg0']/java[contains(normalize-space(.), 'default -> Decorated.take(this, "greeting.arg0", this._x(), name);')]
+  - >-
+    //class[@java-name='org.eolang.EOgreeting$arg0']/java[contains(normalize-space(.), 'default: return Decorated.take(this, "greeting.arg0", this._x(), name);')]
   - //class[@java-name='org.eolang.EOgreeting$arg1']/java[contains(normalize-space(.), 'static final Phi ORIGINAL = new EOgreeting$arg1();')]
   - /object/o[@name='greeting' and @base='Φ.each' and not(@gives)]/o[@gives='EOgreeting$arg0.ORIGINAL']
 input: |

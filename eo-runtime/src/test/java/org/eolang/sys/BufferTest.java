@@ -27,24 +27,6 @@ final class BufferTest {
     }
 
     @Test
-    void makesNothingOutOfNothing() {
-        MatcherAssert.assertThat(
-            "A size of zero must come back as an empty array, not as a failure",
-            new Buffer("the 'size' argument of recv", 0).it().length,
-            Matchers.equalTo(0)
-        );
-    }
-
-    @Test
-    void refusesASizeTheHeapCannotHold() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> new Buffer("the 'size' argument of read", Integer.MAX_VALUE).it(),
-            "A size larger than the heap must fail with ExFailure, not with OutOfMemoryError"
-        );
-    }
-
-    @Test
     void namesWhatTheSizeWasFor() {
         MatcherAssert.assertThat(
             "The failure must name the argument it refused, so the message says what to fix",

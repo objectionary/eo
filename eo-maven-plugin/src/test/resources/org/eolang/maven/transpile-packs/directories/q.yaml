@@ -19,7 +19,8 @@ sheets:
 asserts:
   - /object[count(class)=1]
   - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'package org.eolang; final class Q implements Phi { Q() { } @Override public Phi take(final String name) {')]
-  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'case "inc" -> EOinc.ORIGINAL; case "next" -> new EOnext(this); case "zero" -> EOzero.ORIGINAL; default -> PhTerminator.sealed("The object \"%s\" is not found in Q", name); };')]
+  - >-
+    //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'case "inc": return EOinc.ORIGINAL; case "next": return new EOnext(this); case "zero": return EOzero.ORIGINAL; default: return PhTerminator.sealed("The object \"%s\" is not found in Q", name); }')]
   - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'return Voids.refused(pos, "Q");')]
 document: |
   <objects>

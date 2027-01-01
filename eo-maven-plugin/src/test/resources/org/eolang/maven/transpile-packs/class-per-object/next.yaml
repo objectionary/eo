@@ -23,7 +23,8 @@ asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'private final Phi ρ; private Later _x; private Phi φ;')]
   - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'EOnext(final Phi ρ) { this(ρ, null); } private EOnext(final Phi ρ, final Later _x) { this.ρ = ρ; this._x = _x; }')]
-  - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'case "ρ" -> this.ρ;')]
+  - >-
+    //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'case "ρ": return this.ρ;')]
   - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'result = new EOnext(this.ρ, obj);')]
   - //class[@java-name='org.eolang.EOnext']/java[contains(normalize-space(.), 'this.φ = this.ρ.take("inc").with(0, this::_x);')]
   - //class[@java-name='org.eolang.EOnext']/java[not(contains(., 'ORIGINAL'))]

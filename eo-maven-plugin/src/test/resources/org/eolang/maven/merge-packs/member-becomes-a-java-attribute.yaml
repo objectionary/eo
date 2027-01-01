@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: MIT
 ---
 # The point of the merge is what the transpiler then writes. `lt` and `neg` were
-# objects of their own, each compiled into a class of its own and found by the
-# runtime on the classpath; after the merge they are attributes of the class of
-# `number`, added by name in its constructor, so nothing has to be searched for
-# when the program runs.
+# objects of their own; after the merge they are attributes of `number`, so its
+# class gives them by name and nothing has to be searched for when the program
+# runs.
 eo:
   number.eo: |
     [as-bytes] > number
@@ -27,6 +26,6 @@ xmir:
 java:
   number.eo:
     - 'class EOnumber'
-    - 'this.add("lt"'
-    - 'this.add("neg"'
-    - 'this.add("v🌵as-bytes"'
+    - "case \"lt\":\n                return this._lt();"
+    - "case \"neg\":\n                return this._neg();"
+    - 'case "v🌵as-bytes":'

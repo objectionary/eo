@@ -136,12 +136,7 @@ final class JarIT {
                 "-Dfile.encoding=UTF-8", "-Xss64M", "-Xms64M",
                 "org.eolang.Main", "simple"
             ).withHome(temp.resolve("target")).withCheck(false).execUnsafe().stderr(),
-            Matchers.allOf(
-                Matchers.containsString("Couldn't find object 'Φ.unknown'"),
-                Matchers.containsString(
-                    "because there's no class 'org.eolang.EOunknown' or package-info class: 'org.eolang.EO_unknown.package-info'"
-                )
-            )
+            Matchers.containsString("The object \"unknown\" is not found in Q")
         );
     }
 

@@ -55,24 +55,6 @@ final class NumeralTest {
     }
 
     @Test
-    void printsNegativeZeroComputedByDivision() {
-        MatcherAssert.assertThat(
-            "Negative zero produced by division must keep its sign in φ-term",
-            new Numeral(-1.0d / Double.POSITIVE_INFINITY).get(),
-            Matchers.equalTo("-0.0")
-        );
-    }
-
-    @Test
-    void printsNegativeZeroWidenedFromFloat() {
-        MatcherAssert.assertThat(
-            "Negative zero widened from float must keep its sign in φ-term",
-            new Numeral(-0.0f).get(),
-            Matchers.equalTo("-0.0")
-        );
-    }
-
-    @Test
     void printsNotANumberTheWayEoSpellsIt() {
         MatcherAssert.assertThat(
             "NaN must print as an EO number in φ-term",

@@ -18,8 +18,10 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[count(class)=1]
-  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'return switch (name.hashCode() & 1) { case 0 -> this.part0(name); default -> this.part1(name); };')]
-  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'private Phi part0(final String name) { return switch (name) { case "b" -> EOb.ORIGINAL; case "d" -> EOd.ORIGINAL; case "f" -> EOf.ORIGINAL; case "h" -> EOh.ORIGINAL; default -> PhTerminator.sealed("The object \"%s\" is not found in Q", name); }; }')]
+  - >-
+    //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'switch (name.hashCode() & 1) { case 0: return this.part0(name); default: return this.part1(name); }')]
+  - >-
+    //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'private Phi part0(final String name) { switch (name) { case "b": return EOb.ORIGINAL; case "d": return EOd.ORIGINAL; case "f": return EOf.ORIGINAL; case "h": return EOh.ORIGINAL; default: return PhTerminator.sealed("The object \"%s\" is not found in Q", name); } }')]
 document: |
   <objects>
     <object><o name="h" made="once" gives="EOh.ORIGINAL"/></object>

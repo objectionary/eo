@@ -5,22 +5,20 @@
 package org.eolang;
 
 /**
- * Atom.
+ * An EO object with λ, a body written in Java.
  *
- * <p>A native object implemented in the language EO is compiled into.
- * For EO end user atoms look like magic box. That's why all atoms have
- * λ function, that calculates the final object.</p>
+ * <p>An atom decorates nothing. The way to its data goes through the result of
+ * λ, which runs again on every dataization, since it may have side effects. A
+ * regular object has no λ and goes through the object it decorates.</p>
  *
  * @since 0.36.0
  */
-@FunctionalInterface
-public interface Atom {
+public interface Atom extends Phi {
 
     /**
-     * Executes λ function and calculates object.
+     * Run the body.
      *
-     * @return Object calculated from λ function
-     * @throws Exception If the calculation fails
+     * @return The result, or a terminator if the body failed
      */
-    Phi lambda() throws Exception;
+    Phi lambda();
 }

@@ -22,7 +22,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOslot']/java[contains(normalize-space(.), 'private Later _char; private Phi _get;')]
-  - //class[@java-name='org.eolang.EOslot']/java[contains(normalize-space(.), 'case "v🌵char" -> this._char(); case "get" -> this._get();')]
+  - >-
+    //class[@java-name='org.eolang.EOslot']/java[contains(normalize-space(.), 'case "v🌵char": return this._char(); case "get": return this._get();')]
   - //class[@java-name='org.eolang.EOslot']/java[contains(normalize-space(.), 'public Phi get() { return this; }')]
   - //class[@java-name='org.eolang.EOslot']/java[contains(normalize-space(.), 'this._get = this._char().take("plus").with(0, Literal.number(1.0));')]
 input: |

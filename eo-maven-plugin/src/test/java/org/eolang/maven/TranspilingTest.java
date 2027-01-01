@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * Test case for {@link Transpiling}, when every object becomes a class of its own.
+ * Test case for {@link Transpiling}.
  *
  * @since 0.77
  */
@@ -40,19 +40,6 @@ final class TranspilingTest {
                 "EOdoor.java", "EOzoo$EObig_cats$EOlion.java", "EOzoo$EObig_cats.java",
                 "EOzoo.java", "Q.java"
             )
-        );
-    }
-
-    @Test
-    void makesNoQUnlessAsked(@Mktmp final Path temp) throws IOException {
-        MatcherAssert.assertThat(
-            "the old runtime knows nothing about Q, but it was written",
-            TranspilingTest.generated(
-                TranspilingTest.zoo(new FakeMaven(temp))
-                    .execute(MjParse.class)
-                    .execute(MjTranspile.class)
-            ),
-            Matchers.not(Matchers.hasItem("Q.java"))
         );
     }
 
@@ -168,7 +155,7 @@ final class TranspilingTest {
                 ),
                 "EOhouse"
             ),
-            Matchers.containsString("case \"roof\" -> new EOhouse$EOroof(this);")
+            Matchers.containsString("return new EOhouse$EOroof(this);")
         );
     }
 
@@ -201,21 +188,6 @@ final class TranspilingTest {
             "the body of an atom, which a person wrote, was deleted or changed",
             Files.readString(body),
             Matchers.equalTo("final class EOtickλ {}")
-        );
-    }
-
-    @Test
-    void readsNoTablesOfInference(@Mktmp final Path temp) throws IOException {
-        final Path tables = Files.createDirectories(temp.resolve("tables"));
-        Files.writeString(tables.resolve("answers.xml"), "<answers><broken></answers>");
-        MatcherAssert.assertThat(
-            "a table that no sheet needs must not be read, and a broken one must not matter",
-            TranspilingTest.generated(
-                TranspilingTest.transpiled(
-                    TranspilingTest.zoo(new FakeMaven(temp).with("tables", tables.toFile()))
-                )
-            ),
-            Matchers.hasItem("Q.java")
         );
     }
 
@@ -358,7 +330,7 @@ final class TranspilingTest {
     }
 
     private static FakeMaven transpiled(final FakeMaven maven) throws IOException {
-        return maven.with("apart", true).execute(MjParse.class).execute(MjTranspile.class);
+        return maven.execute(MjParse.class).execute(MjTranspile.class);
     }
 
     private static FakeMaven zoo(final FakeMaven maven) throws IOException {

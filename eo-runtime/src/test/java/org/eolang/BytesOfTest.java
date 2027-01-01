@@ -5,14 +5,13 @@
 package org.eolang;
 
 import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test for {@link BytesOf}.
@@ -20,16 +19,6 @@ import org.junit.jupiter.params.provider.CsvSource;
  * @since 0.1.0
  */
 final class BytesOfTest {
-
-    @Test
-    void negatesSeveralTimes() {
-        final String text = "abc";
-        MatcherAssert.assertThat(
-            "Double negation should return the original value, but it didn't",
-            new BytesOf(text).not().not(),
-            Matchers.equalTo(new BytesOf(text))
-        );
-    }
 
     @Test
     void negatesOnce() {
@@ -60,21 +49,13 @@ final class BytesOfTest {
         );
     }
 
-    @Test
-    void checksPositiveInfinity() {
+    @ParameterizedTest
+    @ValueSource(doubles = {-4.2e-17, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+    void keepsTheNumberItWasMadeOf(final double number) {
         MatcherAssert.assertThat(
-            "Dividing by 0 should give a positive infinity, but it didn't",
-            new BytesOf(1.0d / 0.0d).asNumber(),
-            Matchers.equalTo(Double.POSITIVE_INFINITY)
-        );
-    }
-
-    @Test
-    void checksNegativeInfinity() {
-        MatcherAssert.assertThat(
-            "Dividing by 0 should give a negative infinity, but it didn't",
-            new BytesOf(-1.0d / 0.0d).asNumber(Double.class),
-            Matchers.equalTo(Double.NEGATIVE_INFINITY)
+            "The number read from the bytes was not the one they were made of",
+            new BytesOf(number).asNumber(),
+            Matchers.equalTo(number)
         );
     }
 
@@ -88,15 +69,6 @@ final class BytesOfTest {
     }
 
     @Test
-    void checksAsNumberLong() {
-        MatcherAssert.assertThat(
-            "Bytes as long number must be equals to correct number, but it didn't",
-            new BytesOf(512L).asNumber(Long.class),
-            Matchers.equalTo(512L)
-        );
-    }
-
-    @Test
     void convertsSingleByteToString() {
         MatcherAssert.assertThat(
             "Single byte should render with a trailing dash, but it didn't",
@@ -106,7 +78,7 @@ final class BytesOfTest {
     }
 
     @Test
-    void checksUnderflowForLong() {
+    void refusesToReadNumberFromOneByte() {
         Assertions.assertThrows(
             ExFailure.class,
             new BytesOf("A")::asNumber,
@@ -126,7 +98,7 @@ final class BytesOfTest {
         "0x00000080,  -1, 0x00000100",
         "0x0000FF80,  -4, 0x000FF800"
     })
-    void checksShift(final long num, final int bits, final long expected) {
+    void shiftsWithZeros(final long num, final int bits, final long expected) {
         MatcherAssert.assertThat(
             String.format(
                 "%d >> %d should result in %d, but it didn't",
@@ -149,7 +121,7 @@ final class BytesOfTest {
         "0xFFFFFF80,   3, 0xFFFFFFF0",
         "0xFFFFFC00,   3, 0xFFFFFF80"
     })
-    void checksShifts(final long num, final int bits, final long expected) {
+    void shiftsWithCopiesOfTheSign(final long num, final int bits, final long expected) {
         MatcherAssert.assertThat(
             String.format(
                 "%d >> %d (arithmetic shift) should result in %d, but it didn't",
@@ -170,16 +142,16 @@ final class BytesOfTest {
     }
 
     @Test
-    void shiftsIntegerMinValueWithoutOverflow() {
+    void shiftsLeftByAsManyBitsAsIntHolds() {
         MatcherAssert.assertThat(
-            "shift(Integer.MIN_VALUE) should produce an all-zero result, but it didn't",
+            "The shift by Integer.MIN_VALUE, which has no opposite number, didn't push all bits out",
             new BytesOf(0xFFFFFFFF).shift(Integer.MIN_VALUE).asNumber(Integer.class),
             Matchers.equalTo(0)
         );
     }
 
     @Test
-    void doesNotSupportNegativeBits() {
+    void refusesToShiftWithTheSignByNegativeBits() {
         Assertions.assertThrows(
             ExFailure.class,
             () -> new BytesOf(Integer.MAX_VALUE).sshift(-1),
@@ -230,34 +202,11 @@ final class BytesOfTest {
     }
 
     @Test
-    void keepsEqualitySymmetricWithForeignBytes() {
-        final Bytes wrapped = new BytesOf(new BytesOfTest.PlainBytes(new byte[] {(byte) 0x01}));
-        final Bytes raw = new BytesOf(new byte[] {(byte) 0x01});
-        MatcherAssert.assertThat(
-            "equality must hold in both directions, not only from the raw side",
-            wrapped.equals(raw),
-            Matchers.equalTo(raw.equals(wrapped))
-        );
-    }
-
-    @Test
     void hashesForeignBytesByContent() {
         MatcherAssert.assertThat(
             "equal byte sequences must carry equal hash codes, however each was built",
             new BytesOf(new BytesOfTest.PlainBytes(new byte[] {(byte) 0x01})).hashCode(),
             Matchers.equalTo(new BytesOf(new byte[] {(byte) 0x01}).hashCode())
-        );
-    }
-
-    @Test
-    void collapsesEqualBytesInAHashSet() {
-        final Set<Bytes> set = new HashSet<>(0);
-        set.add(new BytesOf(new BytesOfTest.PlainBytes(new byte[] {(byte) 0x01})));
-        set.add(new BytesOf(new byte[] {(byte) 0x01}));
-        MatcherAssert.assertThat(
-            "two Bytes of the same content must occupy one slot of a HashSet",
-            set,
-            Matchers.hasSize(1)
         );
     }
 

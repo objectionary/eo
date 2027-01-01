@@ -4,17 +4,14 @@
  */
 package org.eolang.sys;
 
-import org.eolang.AtVoid;
-import org.eolang.Attr;
-import org.eolang.Attrs;
-import org.eolang.Data;
-import org.eolang.ExAbstract;
-import org.eolang.PhDefault;
+import org.eolang.ExFailure;
+import org.eolang.Literal;
 import org.eolang.Phi;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test case for {@link TupleToArray}.
@@ -23,42 +20,21 @@ import org.junit.jupiter.api.Test;
  */
 final class TupleToArrayTest {
 
-    @Test
-    void rejectsNegativeLengthWithFailure() {
+    @ParameterizedTest
+    @ValueSource(doubles = {-1.0, 2.7, Double.POSITIVE_INFINITY, Double.NaN})
+    void refusesLengthThatNoArrayCanHave(final double length) {
         MatcherAssert.assertThat(
-            "a negative tuple length must raise an EO failure, not a Java array exception",
+            "the wrong length of the tuple must be explained, but it wasnt",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new TupleToArray(TupleToArrayTest.withLength(-1.0)).get(),
-                "a tuple whose length is -1 must fail with a proper message"
+                ExFailure.class,
+                () -> new TupleToArray(TupleToArrayTest.withLength(length)).get(),
+                "a tuple of such a length must be refused"
             ).getMessage(),
             Matchers.containsString("finite non-negative integer")
         );
     }
 
-    @Test
-    void rejectsNonFiniteLengthWithFailure() {
-        Assertions.assertThrows(
-            ExAbstract.class,
-            () -> new TupleToArray(TupleToArrayTest.withLength(Double.POSITIVE_INFINITY)).get(),
-            "an infinite tuple length must fail instead of exhausting memory"
-        );
-    }
-
-    @Test
-    void rejectsFractionalLengthWithFailure() {
-        Assertions.assertThrows(
-            ExAbstract.class,
-            () -> new TupleToArray(TupleToArrayTest.withLength(2.7)).get(),
-            "a fractional tuple length must fail rather than being silently truncated"
-        );
-    }
-
     private static Phi withLength(final double length) {
-        final Phi tuple = new PhDefault(
-            new Attrs(new Attr("length", new AtVoid("length")))
-        ).copy();
-        tuple.put("length", new Data.ToPhi(length));
-        return tuple;
+        return Phi.Φ.take("tuple").with(2, Literal.number(length));
     }
 }

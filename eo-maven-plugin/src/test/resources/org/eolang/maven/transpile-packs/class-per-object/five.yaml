@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 # An object without "@" has nothing behind it, so a name it does not know is absent
-# at once, and "^" needs no line of its own.
+# at once, and "^" needs no case of its own.
 sheets:
   - /org/eolang/maven/transpile/name-classes.xsl
   - /org/eolang/maven/transpile/junit-class.xsl
@@ -22,7 +22,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOfive']/java[contains(normalize-space(.), 'private Phi _add; private EOfive() { }')]
-  - //class[@java-name='org.eolang.EOfive']/java[contains(normalize-space(.), 'return switch (name) { case "add" -> this._add(); default -> PhTerminator.absent(this, "five", name); };')]
+  - >-
+    //class[@java-name='org.eolang.EOfive']/java[contains(normalize-space(.), 'switch (name) { case "add": return this._add(); default: return PhTerminator.absent(this, "five", name); }')]
   - //class[@java-name='org.eolang.EOfive']/java[contains(normalize-space(.), 'public Phi with(final int pos, final Later obj) { return Voids.refused(pos, "five"); }')]
   - //class[@java-name='org.eolang.EOfive']/java[contains(normalize-space(.), 'public Phi with(final String name, final Later obj) { return Voids.refused(name, "five"); }')]
   - //class[@java-name='org.eolang.EOfive']/java[contains(normalize-space(.), 'this._add = Literal.number(5.0).take("plus");')]

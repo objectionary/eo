@@ -21,7 +21,8 @@ sheets:
   - /org/eolang/maven/transpile/print-classes.xsl
 asserts:
   - /object[not(errors)]
-  - //class[@java-name='org.eolang.EOshop$EOclerk']/java[contains(normalize-space(.), 'case "ρ", "boss" -> this.ρ; case "v🌵msg", "message" -> this._msg();')]
+  - >-
+    //class[@java-name='org.eolang.EOshop$EOclerk']/java[contains(normalize-space(.), 'case "ρ": case "boss": return this.ρ; case "v🌵msg": case "message": return this._msg();')]
   - //class[@java-name='org.eolang.EOshop$EOclerk']/java[contains(normalize-space(.), 'this._size = this._msg().take("size");')]
   - //class[@java-name='org.eolang.EOshop$EOclerk']/java[contains(normalize-space(.), 'this._sent = Phi.Φ.take("mail").with(0, this::_msg);')]
   - //class[@java-name='org.eolang.EOshop$EOclerk']/java[contains(normalize-space(.), 'this._name = this.ρ.take("title");')]

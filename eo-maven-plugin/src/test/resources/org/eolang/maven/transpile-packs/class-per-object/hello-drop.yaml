@@ -22,7 +22,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOhello$EOdrop']/java[contains(normalize-space(.), 'EOhello$EOdrop(final Phi ρ) { this(ρ, null); }')]
-  - //class[@java-name='org.eolang.EOhello$EOdrop']/java[contains(normalize-space(.), 'case "ρ" -> this.ρ;')]
+  - >-
+    //class[@java-name='org.eolang.EOhello$EOdrop']/java[contains(normalize-space(.), 'case "ρ": return this.ρ;')]
   - //class[@java-name='org.eolang.EOhello$EOdrop']/java[contains(normalize-space(.), 'this.φ = this.ρ.take("abs").with(0, this::_x).take("neg");')]
 input: |
   +package hello

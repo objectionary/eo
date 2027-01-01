@@ -4,413 +4,367 @@
  */
 package org.eolang;
 
-import com.yegor256.Together;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.concurrent.CyclicBarrier;
+import java.nio.charset.StandardCharsets;
+import java.util.Random;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Test case for {@link PhTerminator}.
+ * Tests for {@link PhTerminator}.
  *
- * <p>A {@code printf} refusal is a terminator, and the message is its cause.
- * EO cannot read a cause, so the wording of {@code %d} and {@code %f}
- * refusals is checked here, by forcing the terminator.</p>
- *
- * <p>So is the reason of an {@code i64} or {@code u64} divided by zero with
- * {@code cant-divide} left unbound, which names the exact dividend. Such a
- * division may outlive {@code eo.deadline}, so it gets its own timeout.</p>
- *
- * @since 0.73.1
+ * @since 0.78.0
  */
 final class PhTerminatorTest {
 
     @Test
-    void namesTheObjectAnAbsentAttributeWasAskedFrom() {
+    void failsWithoutReason() {
         MatcherAssert.assertThat(
-            "the reason must name the number, not the data object it decorates",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(new Data.ToPhi(5.0).take("foo")).take(),
-                "an absent attribute of a number must terminate the computation"
-            ).getMessage(),
-            Matchers.containsString("Φ.number")
-        );
-    }
-
-    @Test
-    void failsWhenDataized() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> new Dataized(new PhTerminator()).take(),
-            "dataizing the terminator must abort instead of returning data"
-        );
-    }
-
-    @Test
-    void keepsOneCauseWhenManyThreadsPutAtOnce() {
-        final int threads = 8;
-        final Phi term = new PhTerminator();
-        final Set<String> seen = Collections.synchronizedSet(new HashSet<>());
-        final CyclicBarrier gate = new CyclicBarrier(threads);
-        new Together<>(
-            threads,
-            thread -> {
-                gate.await();
-                term.put(0, new Data.ToPhi(String.format("cause %d", thread)));
-                seen.add(
-                    Assertions.assertThrows(
-                        ExFailure.class,
-                        () -> new Dataized(term).take(),
-                        "forcing the terminator must abort"
-                    ).getMessage()
-                );
-                return true;
-            }
-        ).asList();
-        MatcherAssert.assertThat(
-            "the cause is written once, so every thread must be told the same reason, but they werent",
-            seen,
-            Matchers.hasSize(1)
-        );
-    }
-
-    @Test
-    void propagatesOnDispatch() {
-        MatcherAssert.assertThat(
-            "dispatching an attribute on the terminator must propagate another one, not abort",
-            new PhTerminator().take("any"),
-            Matchers.instanceOf(PhTerminator.class)
-        );
-    }
-
-    @Test
-    void copiesIntoAnotherTerminator() {
-        MatcherAssert.assertThat(
-            "copying the terminator must yield another one, not abort",
-            new PhTerminator().copy(),
-            Matchers.instanceOf(PhTerminator.class)
-        );
-    }
-
-    @Test
-    void toleratesBinding() {
-        Assertions.assertDoesNotThrow(
-            () -> new PhTerminator().put(0, new PhTerminator()),
-            "putting an object into the terminator must not abort"
-        );
-    }
-
-    @Test
-    void reportsTheGivenCauseOnPanic() {
-        final PhTerminator terminator = new PhTerminator();
-        terminator.put(0, new Data.ToPhi("cannot proceed here"));
-        MatcherAssert.assertThat(
-            "forcing the terminator must not hide the cause that was put into it",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(terminator).take()
-            ).getMessage(),
-            Matchers.containsString("cannot proceed here")
-        );
-    }
-
-    @Test
-    void preservesPercentSignsInCause() {
-        final String cause = "100% complete";
-        final PhTerminator terminator = new PhTerminator(new Data.ToPhi(cause));
-        MatcherAssert.assertThat(
-            "forcing the terminator must treat its cause as literal text",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(terminator).take()
-            ).getMessage(),
-            Matchers.equalTo(cause)
-        );
-    }
-
-    @Test
-    void keepsTheFirstCause() {
-        final PhTerminator terminator = new PhTerminator();
-        terminator.put(0, new Data.ToPhi("the birth reason"));
-        terminator.put(0, new Data.ToPhi("a later reason"));
-        MatcherAssert.assertThat(
-            "a later object put into the terminator must not overwrite its first cause",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(terminator).take()
-            ).getMessage(),
-            Matchers.containsString("the birth reason")
-        );
-    }
-
-    @Test
-    void hidesTheCauseFromTake() {
-        final PhTerminator terminator = new PhTerminator();
-        terminator.put(0, new Data.ToPhi("secret cause"));
-        MatcherAssert.assertThat(
-            "taking an attribute must not hand back the cause, only another terminator",
-            terminator.take("cause"),
-            Matchers.instanceOf(PhTerminator.class)
-        );
-    }
-
-    @ParameterizedTest
-    @ValueSource(doubles = {9.3e18, 1.0e19, -1.0e19})
-    void keepsTheReasonOfAnOutOfRangeDecimalConversion(final double number) {
-        MatcherAssert.assertThat(
-            String.format(
-                "the number %s is not reported as out of the long range, but as something else",
-                number
-            ),
-            Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new Data.ToPhi("%d").take("printf").copy(),
-                        "args", new Data.ToPhi(new Phi[]{new Data.ToPhi(number)})
-                    )
-                ).take()
-            ).toString(),
-            Matchers.containsString("doesn't fit into the long range")
-        );
-    }
-
-    @Test
-    void namesTheNumberOutOfTheLongRange() {
-        MatcherAssert.assertThat(
-            "the number out of the long range is not named in the reason",
-            Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new Data.ToPhi("%d").take("printf").copy(),
-                        "args", new Data.ToPhi(new Phi[]{new Data.ToPhi(1.0e19)})
-                    )
-                ).take()
-            ).toString(),
-            Matchers.containsString("1.000000e19")
-        );
-    }
-
-    @Test
-    void reportsAStringAsNotANumber() {
-        MatcherAssert.assertThat(
-            "printf must identify a short datum as not a number",
-            PhTerminatorTest.failure(new Data.ToPhi("x")),
-            Matchers.allOf(
-                Matchers.endsWith(PhTerminatorTest.notNumber("78")),
-                Matchers.not(Matchers.containsString("non-finite"))
-            )
-        );
-    }
-
-    @Test
-    void reportsAnEmptyDatumAsNotANumber() {
-        MatcherAssert.assertThat(
-            "printf must identify an empty datum as not a number",
-            PhTerminatorTest.failure(new Data.ToPhi("")),
-            Matchers.endsWith(PhTerminatorTest.notNumber(""))
-        );
-    }
-
-    @Test
-    void reportsANineByteDatumAsNotANumber() {
-        MatcherAssert.assertThat(
-            "printf must identify a nine-byte datum as not a number",
-            PhTerminatorTest.failure(new Data.ToPhi("xxxxxxxxx")),
-            Matchers.endsWith(
-                PhTerminatorTest.notNumber(
-                    "78-78-78-78-78-78-78-78-78"
-                )
-            )
-        );
-    }
-
-    @Test
-    void keepsFormattingAFiniteNumber() {
-        MatcherAssert.assertThat(
-            "printf must keep formatting an eight-byte finite number",
-            new Dataized(
-                PhTerminatorTest.formatted(new Data.ToPhi(1.25))
-            ).take(String.class),
-            Matchers.equalTo("1.250000")
-        );
-    }
-
-    @ParameterizedTest
-    @ValueSource(
-        doubles = {
-            Double.NaN,
-            Double.POSITIVE_INFINITY,
-            Double.NEGATIVE_INFINITY
-        }
-    )
-    void keepsTheNonFiniteReason(final double number) {
-        MatcherAssert.assertThat(
-            "printf must preserve the reason for a non-finite number",
-            PhTerminatorTest.failure(new Data.ToPhi(number)),
-            Matchers.endsWith(
-                "Can't write a non-finite number as a fixed-point decimal"
-            )
-        );
-    }
-
-    @Test
-    @Timeout(30L)
-    void namesTheExactSignedDividendDividedByZero() {
-        MatcherAssert.assertThat(
-            "the smallest i64 divided by zero is not named exactly in the reason",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new Data.ToPhi(
-                            new byte[]{(byte) 0x80, 0, 0, 0, 0, 0, 0, 0}
-                        ).take("as-i64").take("div").copy(),
-                        "b", new Data.ToPhi(new byte[8]).take("as-i64")
-                    )
-                ).take()
-            ).getMessage(),
-            Matchers.endsWith("; Can't divide -9223372036854775808 by i64 zero")
-        );
-    }
-
-    @Test
-    @Timeout(30L)
-    void namesTheExactUnsignedDividendDividedByZero() {
-        final byte[] max = new byte[8];
-        Arrays.fill(max, (byte) 0xFF);
-        MatcherAssert.assertThat(
-            "the largest u64 divided by zero is not named exactly in the reason",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new Data.ToPhi(max).take("as-u64").take("div").copy(),
-                        "b", new Data.ToPhi(new byte[8]).take("as-u64")
-                    )
-                ).take()
-            ).getMessage(),
-            Matchers.endsWith("; Can't divide FF-FF-FF-FF-FF-FF-FF-FF by u64 zero")
-        );
-    }
-
-    @Test
-    void keepsDispatchArgumentsOutOfTheCause() {
-        MatcherAssert.assertThat(
-            "a terminator reached by a dispatch names the argument it got, not the termination",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new PhDispatch(new PhTerminator(), "if"),
-                        new Bind(0, new Data.ToPhi("первый")),
-                        new Bind(1, new Data.ToPhi("второй"))
-                    )
-                ).take()
-            ).getMessage(),
+            "The failure without a reason did not say what happened",
+            PhTerminatorTest.message(PhTerminator.ORIGINAL),
             Matchers.containsString("terminated computation")
         );
     }
 
     @Test
-    void carriesTheCauseThroughDispatch() {
+    void keepsPercentSignInReason() {
+        final String reason = String.format("100%%d %s", PhTerminatorTest.random());
         MatcherAssert.assertThat(
-            "the reason a terminator was born with is lost once it travels through a dispatch",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new PhDispatch(new PhTerminator(new Data.ToPhi("cannot open Ω")), "eq"),
-                        new Bind(0, new Data.ToPhi("другое"))
+            "The percent sign did not stay in the reason",
+            PhTerminatorTest.message(PhTerminator.sealed("%s", reason)),
+            Matchers.equalTo(reason)
+        );
+    }
+
+    @Test
+    void takesReasonByPosition() {
+        final String reason = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The reason given by position was not taken",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL.with(0, PhTerminatorTest.text(reason))
+            ),
+            Matchers.equalTo(reason)
+        );
+    }
+
+    @Test
+    void takesReasonByName() {
+        final String reason = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The reason given by name was not taken",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL.with("größe", PhTerminatorTest.text(reason))
+            ),
+            Matchers.equalTo(reason)
+        );
+    }
+
+    @Test
+    void addsSecondReasonToFirstOne() {
+        final String first = PhTerminatorTest.random();
+        final String second = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The second reason was not added to the first one",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL
+                    .with(0, PhTerminatorTest.text(first))
+                    .with(0, PhTerminatorTest.text(second))
+            ),
+            Matchers.equalTo(String.format("%s: %s", first, second))
+        );
+    }
+
+    @Test
+    void addsReasonThatFailsItself() {
+        final String first = PhTerminatorTest.random();
+        final String second = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The first reason was not kept when the second one failed",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL
+                    .with(0, PhTerminatorTest.text(first))
+                    .with(0, PhTerminator.sealed("%s", second))
+            ),
+            Matchers.equalTo(String.format("%s: %s", first, second))
+        );
+    }
+
+    @Test
+    void addsNothingFromTerminatorWithoutReason() {
+        final String reason = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The terminator without a reason did not leave the first reason alone",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL
+                    .with(0, PhTerminatorTest.text(reason))
+                    .with(1, PhTerminator.ORIGINAL)
+            ),
+            Matchers.equalTo(reason)
+        );
+    }
+
+    @Test
+    void addsNothingFromAtomThatFailsWithoutReason() {
+        final String reason = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The atom that failed without a reason did not leave the first reason alone",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL
+                    .with(0, PhTerminatorTest.text(reason))
+                    .with(
+                        1,
+                        Literal.number(new Random().nextInt(1000))
+                            .take("plus")
+                            .with(0, PhTerminator.ORIGINAL)
                     )
-                ).take()
-            ).getMessage(),
-            Matchers.equalTo("cannot open Ω")
+            ),
+            Matchers.equalTo(reason)
         );
     }
 
     @Test
-    void toleratesPutAtOtherPositions() {
-        Assertions.assertDoesNotThrow(
-            () -> new PhTerminator().put(1, new Data.ToPhi("nope")),
-            "putting into the terminator away from position 0 must not abort"
-        );
-    }
-
-    @Test
-    void takesCauseByName() {
-        final Phi term = new PhTerminator();
-        term.put("x", new Data.ToPhi("named reason"));
+    void takesNewReasonAfterAnotherOneWasGivenElsewhere() {
+        final String second = PhTerminatorTest.random();
+        PhTerminator.ORIGINAL.with(0, PhTerminatorTest.text(PhTerminatorTest.random()));
         MatcherAssert.assertThat(
-            "putting into the terminator by name must keep the object as its cause, but it doesnt",
-            Assertions.assertThrows(ExFailure.class, () -> new Dataized(term).take()).getMessage(),
-            Matchers.equalTo("named reason")
+            "The reason given in the second place was not used there",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL.with(0, PhTerminatorTest.text(second))
+            ),
+            Matchers.equalTo(second)
         );
     }
 
     @Test
-    void toleratesRhoBinding() {
-        Assertions.assertDoesNotThrow(
-            () -> new PhTerminator().put(Phi.RHO, new PhDefault()),
-            "binding ρ onto the terminator must not abort"
-        );
-    }
-
-    @Test
-    void resolvesADataValueToNonTerminator() {
+    void addsNoNumberToReason() {
+        final String reason = PhTerminatorTest.random();
         MatcherAssert.assertThat(
-            "resolving a real data value must not be seen as a terminator",
-            new Data.ToPhi(42L).normalized(),
-            Matchers.not(Matchers.instanceOf(PhTerminator.class))
+            "The bytes of the number were not dropped from the reason",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL
+                    .with(0, PhTerminatorTest.text(reason))
+                    .with(0, Literal.number(new Random().nextInt(1000)))
+            ),
+            Matchers.equalTo(reason)
         );
     }
 
     @Test
-    void resolvesTheTerminatorToItself() {
+    void addsNoBrokenTextToReason() {
+        final String reason = PhTerminatorTest.random();
         MatcherAssert.assertThat(
-            "resolving the terminator must reveal a terminator",
-            new PhTerminator().normalized(),
-            Matchers.instanceOf(PhTerminator.class)
+            "The bytes that are not a text were not dropped from the reason",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL
+                    .with(0, PhTerminatorTest.text(reason))
+                    .with(0, new PhData(new byte[] {(byte) 0xFF}))
+            ),
+            Matchers.equalTo(reason)
         );
     }
 
     @Test
-    void resolvesALazyDispatchToTerminator() {
+    void addsReasonAtNextPosition() {
+        final String first = PhTerminatorTest.random();
+        final String second = PhTerminatorTest.random();
         MatcherAssert.assertThat(
-            "a lazy dispatch that yields a terminator must resolve to a PhTerminator lazily",
-            new PhDispatch(new PhDefault(), "missing").normalized(),
-            Matchers.instanceOf(PhTerminator.class)
+            "The reason at the second position was not added",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL
+                    .with(0, PhTerminatorTest.text(first))
+                    .with(1, PhTerminatorTest.text(second))
+            ),
+            Matchers.equalTo(String.format("%s: %s", first, second))
         );
     }
 
-    private static Phi formatted(final Phi argument) {
-        return new PhApplication(
-            new Data.ToPhi("%f").take("printf").copy(),
-            "args", new Data.ToPhi(new Phi[]{argument})
+    @Test
+    void staysSameAfterSecondDispatch() {
+        final Phi first = PhTerminator.ORIGINAL.take("if");
+        MatcherAssert.assertThat(
+            "The attribute of the attribute was not the same terminator",
+            first.take("größe"),
+            Matchers.sameInstance(first)
         );
     }
 
-    private static String failure(final Phi argument) {
+    @Test
+    void ignoresArgumentAfterDispatch() {
+        MatcherAssert.assertThat(
+            "The argument given after a dispatch was not ignored",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL.take("if").with(
+                    0, PhTerminatorTest.text(PhTerminatorTest.random())
+                )
+            ),
+            Matchers.equalTo(
+                "The ⊥ object is a terminated computation and cannot be used"
+            )
+        );
+    }
+
+    @Test
+    void addsNothingToReasonAfterDispatch() {
+        final String reason = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The reason did not stay alone after a dispatch and an argument",
+            PhTerminatorTest.message(
+                PhTerminator.ORIGINAL
+                    .with(0, PhTerminatorTest.text(reason))
+                    .take("if")
+                    .with(0, PhTerminatorTest.text(PhTerminatorTest.random()))
+            ),
+            Matchers.equalTo(reason)
+        );
+    }
+
+    @Test
+    void keepsReasonAfterDispatch() {
+        final String reason = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The reason was not kept after a dispatch",
+            PhTerminatorTest.message(PhTerminator.sealed("%s", reason).take("if")),
+            Matchers.equalTo(reason)
+        );
+    }
+
+    @Test
+    void asksOwnerForReasonOnlyOnce() {
+        final AtomicInteger asked = new AtomicInteger();
+        final Phi terminator = PhTerminator.ORIGINAL.with(
+            0, new Postponed(PhTerminatorTest.text(PhTerminatorTest.random()), asked)
+        );
+        PhTerminatorTest.message(terminator);
+        PhTerminatorTest.message(terminator);
+        MatcherAssert.assertThat(
+            "The owner was not asked exactly once",
+            asked.get(),
+            Matchers.equalTo(1)
+        );
+    }
+
+    @Test
+    void leavesPostponedReasonsAloneUntilDataized() {
+        final AtomicInteger asked = new AtomicInteger();
+        final Later reason = new Postponed(
+            PhTerminatorTest.text(PhTerminatorTest.random()), asked
+        );
+        PhTerminator.ORIGINAL.with(0, reason).with(0, reason).take("if");
+        MatcherAssert.assertThat(
+            "The postponed reasons were not left alone before dataization",
+            asked.get(),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    void keepsReasonFromArgumentByPosition() {
+        final String reason = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The reason was not kept after an argument was given by position",
+            PhTerminatorTest.message(
+                PhTerminator.sealed("%s", reason).with(
+                    0, PhTerminatorTest.text(PhTerminatorTest.random())
+                )
+            ),
+            Matchers.equalTo(reason)
+        );
+    }
+
+    @Test
+    void keepsReasonFromArgumentByName() {
+        final String reason = PhTerminatorTest.random();
+        MatcherAssert.assertThat(
+            "The reason was not kept after an argument was given by name",
+            PhTerminatorTest.message(
+                PhTerminator.sealed("%s", reason).with(
+                    "größe", PhTerminatorTest.text(PhTerminatorTest.random())
+                )
+            ),
+            Matchers.equalTo(reason)
+        );
+    }
+
+    @Test
+    void namesAbsentAttributeAndItsObject() {
+        MatcherAssert.assertThat(
+            "The reason did not name the attribute and the object without it",
+            PhTerminatorTest.message(
+                PhTerminator.absent(new PhData(new byte[0]), "straße", "größe")
+            ),
+            Matchers.equalTo("The attribute \"größe\" is not found in straße")
+        );
+    }
+
+    @Test
+    void namesAbsentVoidWithoutCactus() {
+        MatcherAssert.assertThat(
+            "The reason did not name the absent void the way it is written in EO",
+            PhTerminatorTest.message(
+                PhTerminator.absent(new PhData(new byte[0]), "straße", "v🌵größe")
+            ),
+            Matchers.equalTo("The attribute \"größe\" is not found in straße")
+        );
+    }
+
+    @Test
+    void addsNothingToAbsenceOfAttribute() {
+        MatcherAssert.assertThat(
+            "The argument given to the absent attribute was not ignored",
+            PhTerminatorTest.message(
+                PhTerminator.absent(new PhData(new byte[0]), "straße", "größe").with(
+                    0, PhTerminatorTest.text(PhTerminatorTest.random())
+                )
+            ),
+            Matchers.equalTo("The attribute \"größe\" is not found in straße")
+        );
+    }
+
+    @Test
+    void knowsWhoLacksAttribute() {
+        final Phi host = new PhData(new byte[0]);
+        MatcherAssert.assertThat(
+            "The terminator did not know the object that lacks the attribute",
+            ((PhTerminator) PhTerminator.absent(host, "straße", "größe")).lacks(host, "größe"),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void doesNotBlameOtherObject() {
+        MatcherAssert.assertThat(
+            "The terminator did not tell one object from another",
+            ((PhTerminator) PhTerminator.absent(new PhData(new byte[0]), "straße", "größe"))
+                .lacks(new PhData(new byte[0]), "größe"),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void doesNotBlameForOtherAttribute() {
+        final Phi host = new PhData(new byte[0]);
+        MatcherAssert.assertThat(
+            "The terminator did not tell one attribute from another",
+            ((PhTerminator) PhTerminator.absent(host, "straße", "größe")).lacks(host, "φ"),
+            Matchers.is(false)
+        );
+    }
+
+    private static String message(final Phi phi) {
         return Assertions.assertThrows(
-            ExAbstract.class,
-            new Dataized(PhTerminatorTest.formatted(argument))::take
+            ExFailure.class, () -> Dataized.bytes(phi)
         ).getMessage();
     }
 
-    private static String notNumber(final String bytes) {
-        return String.format(
-            "The argument %s is not a number, the %%f conversion takes an eight-byte number",
-            bytes
-        );
+    private static Phi text(final String text) {
+        return new PhData(text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String random() {
+        return String.format("причина %s", UUID.randomUUID());
     }
 }

@@ -6,49 +6,42 @@
 package org.eolang;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.IntFunction;
 import org.eolang.sys.Buffer;
 
 /**
  * Dynamic memory.
  *
+ * <p>EO has no threads, so nothing here is guarded against them. A JVM that
+ * runs tests of EO objects must run them one at a time.</p>
+ *
  * @since 0.19
  */
 final class Heaps {
 
     /**
-     * EOorg.EOeolang.Heaps.
+     * The only one.
      */
     static final Heaps INSTANCE = new Heaps();
 
     /**
      * All.
      */
-    private final ConcurrentMap<Integer, byte[]> blocks;
-
-    /**
-     * Lock.
-     */
-    private final Lock lock;
+    private final Map<Integer, byte[]> blocks;
 
     /**
      * Next identifier to hand out.
      */
-    private final AtomicInteger next;
+    private int next;
 
     /**
      * Ctor.
      */
     private Heaps() {
-        this.blocks = new ConcurrentHashMap<>(0);
-        this.lock = new ReentrantLock();
-        this.next = new AtomicInteger();
+        this.blocks = new HashMap<>(0);
     }
 
     /**
@@ -75,18 +68,13 @@ final class Heaps {
      * @return Size
      */
     int size(final int identifier) {
-        this.lock.lock();
-        try {
-            if (!this.blocks.containsKey(identifier)) {
-                throw new ExFailure(
-                    "Block in memory by identifier '%d' is not allocated, can't get size",
-                    identifier
-                );
-            }
-            return this.blocks.get(identifier).length;
-        } finally {
-            this.lock.unlock();
+        if (!this.blocks.containsKey(identifier)) {
+            throw new ExFailure(
+                "Block in memory by identifier '%d' is not allocated, can't get size",
+                identifier
+            );
         }
+        return this.blocks.get(identifier).length;
     }
 
     /**
@@ -102,41 +90,31 @@ final class Heaps {
                 identifier, size
             );
         }
-        this.lock.lock();
-        try {
-            if (!this.blocks.containsKey(identifier)) {
-                throw new ExFailure(
-                    "Block in memory by identifier '%d' is not allocated, can't resize",
-                    identifier
-                );
-            }
-            final byte[] bytes = this.blocks.get(identifier);
-            final byte[] resized = new Buffer(
-                String.format("the new size of the block '%d'", identifier), size
-            ).it();
-            System.arraycopy(bytes, 0, resized, 0, Math.min(bytes.length, size));
-            this.blocks.put(identifier, resized);
-        } finally {
-            this.lock.unlock();
+        if (!this.blocks.containsKey(identifier)) {
+            throw new ExFailure(
+                "Block in memory by identifier '%d' is not allocated, can't resize",
+                identifier
+            );
         }
+        final byte[] bytes = this.blocks.get(identifier);
+        final byte[] resized = new Buffer(
+            String.format("the new size of the block '%d'", identifier), size
+        ).it();
+        System.arraycopy(bytes, 0, resized, 0, Math.min(bytes.length, size));
+        this.blocks.put(identifier, resized);
     }
 
     /**
      * The bytes of the given range, if it fits inside the allocated block —
      * the single source of truth for the read-bounds rule.
      *
-     * <p>If the block is not allocated, the request is a structural
-     * (unpredictable) failure and aborts with {@link ExFailure}, which
-     * EO cannot catch. A range that exceeds an allocated block is a
-     * predictable failure, reported as an empty answer so the caller can
-     * fall back rather than read garbage. The range is checked and copied
-     * under one hold of the lock, so a resize cannot shrink the block
-     * between the two and take the fallback away from the caller.</p>
+     * <p>A block that is not allocated can't be read, so this is an
+     * {@link ExFailure}. A range that exceeds an allocated block is
+     * an empty answer, so the caller can fall back rather than read
+     * garbage.</p>
      *
      * <p>The answer carries the size of the block as well, because a caller
-     * that falls back has to say how many bytes were allocated. Asking for
-     * that size afterwards would be a second, separately locked question,
-     * and a free arriving between the two would abort it.</p>
+     * that falls back has to say how many bytes were allocated.</p>
      *
      * @param identifier Identifier of the block
      * @param offset Offset to start reading from
@@ -145,25 +123,20 @@ final class Heaps {
      *  together with the size of the block
      */
     Fetched fetched(final int identifier, final int offset, final int length) {
-        this.lock.lock();
-        try {
-            if (!this.blocks.containsKey(identifier)) {
-                throw new ExFailure(
-                    "Block in memory by identifier '%d' is not allocated, can't read",
-                    identifier
-                );
-            }
-            final byte[] block = this.blocks.get(identifier);
-            final Optional<byte[]> out;
-            if (offset >= 0 && length >= 0 && (long) offset + length <= block.length) {
-                out = Optional.of(Arrays.copyOfRange(block, offset, offset + length));
-            } else {
-                out = Optional.empty();
-            }
-            return new Fetched(out, block.length);
-        } finally {
-            this.lock.unlock();
+        if (!this.blocks.containsKey(identifier)) {
+            throw new ExFailure(
+                "Block in memory by identifier '%d' is not allocated, can't read",
+                identifier
+            );
         }
+        final byte[] block = this.blocks.get(identifier);
+        final Optional<byte[]> out;
+        if (offset >= 0 && length >= 0 && (long) offset + length <= block.length) {
+            out = Optional.of(Arrays.copyOfRange(block, offset, offset + length));
+        } else {
+            out = Optional.empty();
+        }
+        return new Fetched(out, block.length);
     }
 
     /**
@@ -174,42 +147,37 @@ final class Heaps {
      * @param data Data to write
      */
     void write(final int identifier, final int offset, final byte[] data) {
-        this.lock.lock();
-        try {
-            if (!this.blocks.containsKey(identifier)) {
-                throw new ExFailure(
-                    "Can't write a block in memory with identifier '%d' because it's not allocated",
-                    identifier
-                );
-            }
-            if (offset < 0) {
-                throw new ExFailure(
-                    "Block '%d': can't write at negative offset '%d'",
-                    identifier, offset
-                );
-            }
-            final long end = (long) offset + data.length;
-            if (end > Integer.MAX_VALUE) {
-                throw new ExFailure(
-                    "Block '%d': can't write at offset '%d', resulting size '%d' is too large for int",
-                    identifier, offset, end
-                );
-            }
-            final byte[] source = this.blocks.get(identifier);
-            final int length = source.length;
-            if (length < end) {
-                throw new ExFailure(
-                    "Can't write '%d' bytes with offset '%d' to the block with identifier '%d', because only '%d' were allocated",
-                    data.length,
-                    offset,
-                    identifier,
-                    length
-                );
-            }
-            System.arraycopy(data, 0, source, offset, data.length);
-        } finally {
-            this.lock.unlock();
+        if (!this.blocks.containsKey(identifier)) {
+            throw new ExFailure(
+                "Can't write a block in memory with identifier '%d' because it's not allocated",
+                identifier
+            );
         }
+        if (offset < 0) {
+            throw new ExFailure(
+                "Block '%d': can't write at negative offset '%d'",
+                identifier, offset
+            );
+        }
+        final long end = (long) offset + data.length;
+        if (end > Integer.MAX_VALUE) {
+            throw new ExFailure(
+                "Block '%d': can't write at offset '%d', resulting size '%d' is too large for int",
+                identifier, offset, end
+            );
+        }
+        final byte[] source = this.blocks.get(identifier);
+        final int length = source.length;
+        if (length < end) {
+            throw new ExFailure(
+                "Can't write '%d' bytes with offset '%d' to the block with identifier '%d', because only '%d' were allocated",
+                data.length,
+                offset,
+                identifier,
+                length
+            );
+        }
+        System.arraycopy(data, 0, source, offset, data.length);
     }
 
     private int malloc(final int size) {
@@ -219,33 +187,24 @@ final class Heaps {
                 size
             );
         }
-        final int identifier = this.next.getAndIncrement();
+        final int identifier = this.next;
         if (identifier < 0) {
             throw new ExFailure(
                 "Can't allocate a block in memory, ran out of identifiers"
             );
         }
-        this.lock.lock();
-        try {
-            this.blocks.put(identifier, new Buffer("a new block in memory", size).it());
-        } finally {
-            this.lock.unlock();
-        }
+        this.next += 1;
+        this.blocks.put(identifier, new Buffer("a new block in memory", size).it());
         return identifier;
     }
 
     private void free(final int identifier) {
-        this.lock.lock();
-        try {
-            if (!this.blocks.containsKey(identifier)) {
-                throw new ExFailure(
-                    "Can't free a block in memory with identifier '%d' because it's not allocated",
-                    identifier
-                );
-            }
-            this.blocks.remove(identifier);
-        } finally {
-            this.lock.unlock();
+        if (!this.blocks.containsKey(identifier)) {
+            throw new ExFailure(
+                "Can't free a block in memory with identifier '%d' because it's not allocated",
+                identifier
+            );
         }
+        this.blocks.remove(identifier);
     }
 }

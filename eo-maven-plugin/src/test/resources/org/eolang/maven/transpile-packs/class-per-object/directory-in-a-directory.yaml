@@ -21,9 +21,12 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion']/java[contains(normalize-space(.), 'static final Phi ORIGINAL = new EOzoo$EObig_cats$EOlion();')]
-  - //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion']/java[contains(normalize-space(.), 'case "paw" -> new EOzoo$EObig_cats$EOlion$EOpaw(this);')]
-  - //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion']/java[contains(normalize-space(.), 'default -> Decorated.take(this, "zoo.big-cats.lion", this._roar(), name);')]
-  - //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion$EOpaw']/java[contains(normalize-space(.), 'default -> PhTerminator.absent(this, "zoo.big-cats.lion.paw", name);')]
+  - >-
+    //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion']/java[contains(normalize-space(.), 'case "paw": return new EOzoo$EObig_cats$EOlion$EOpaw(this);')]
+  - >-
+    //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion']/java[contains(normalize-space(.), 'default: return Decorated.take(this, "zoo.big-cats.lion", this._roar(), name);')]
+  - >-
+    //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion$EOpaw']/java[contains(normalize-space(.), 'default: return PhTerminator.absent(this, "zoo.big-cats.lion.paw", name);')]
 input: |
   +package zoo.big-cats
 

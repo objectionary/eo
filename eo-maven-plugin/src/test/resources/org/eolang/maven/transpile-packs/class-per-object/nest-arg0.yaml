@@ -21,7 +21,8 @@ sheets:
 asserts:
   - /object[not(errors)]
   - //class[@java-name='org.eolang.EOnest$arg0']/java[contains(normalize-space(.), 'public final class EOnest$arg0 implements Phi { private Later _left; private Later _right; EOnest$arg0() { this(null, null); }')]
-  - //class[@java-name='org.eolang.EOnest$arg0']/java[contains(normalize-space(.), 'return switch (name) { case "ρ" -> PhTerminator.absent(this, "nest.arg0", "ρ"); case "v🌵left", "φ" -> this._left(); case "v🌵right" -> this._right(); default -> Decorated.take(this, "nest.arg0", this._left(), name); };')]
+  - >-
+    //class[@java-name='org.eolang.EOnest$arg0']/java[contains(normalize-space(.), 'switch (name) { case "ρ": return PhTerminator.absent(this, "nest.arg0", "ρ"); case "v🌵left": case "φ": return this._left(); case "v🌵right": return this._right(); default: return Decorated.take(this, "nest.arg0", this._left(), name); }')]
   - //class[@java-name='org.eolang.EOnest$arg0']/java[contains(normalize-space(.), 'result = Voids.empty("right", "nest.arg0");')]
 input: |
   [x] > nest

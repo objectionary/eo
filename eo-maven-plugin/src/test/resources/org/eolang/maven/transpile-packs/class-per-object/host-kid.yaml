@@ -25,8 +25,10 @@ asserts:
   - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'public final class EOhost$EOkid implements Phi { private final Phi ρ; private Later _y; private Phi φ; private Phi _parental;')]
   - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), '{ this(ρ, null); }')]
   - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'private EOhost$EOkid(final Phi ρ, final Later _y) { this.ρ = ρ; this._y = _y; }')]
-  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'case "ρ" -> this.ρ; case "v🌵y" -> this._y();')]
-  - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'default -> Decorated.take(this, "host.kid", this.φ(), name);')]
+  - >-
+    //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'case "ρ": return this.ρ; case "v🌵y": return this._y();')]
+  - >-
+    //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'default: return Decorated.take(this, "host.kid", this.φ(), name);')]
   - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'result = new EOhost$EOkid(this.ρ, obj);')]
   - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'this.φ = this.ρ.take("seven").take("plus").with(0, this::_y);')]
   - //class[@java-name='org.eolang.EOhost$EOkid']/java[contains(normalize-space(.), 'this._parental = this.ρ.take("seven");')]
