@@ -71,8 +71,8 @@ final class Transpilation {
     /**
      * The XSL steps of the train that makes a Java class out of every object,
      * for the runtime where {@code Phi} is an interface. It will replace
-     * {@link #XSLS} together with the old runtime. Until then only tests use it,
-     * and no build depends on it.
+     * {@link #XSLS} together with the old runtime. Until then a build uses it
+     * only when {@link MjTranspile} is asked to.
      */
     static final String[] CLASS_PER_OBJECT = {
         "/org/eolang/maven/transpile/name-classes.xsl",
@@ -91,8 +91,29 @@ final class Transpilation {
     };
 
     /**
-     * Classpath resources {@code xsl:import}-ed by one or more of
-     * {@link #XSLS}, so their content must also be folded into the
+     * The XSL steps that make {@code Q} and the classes of directories out of
+     * the {@link Tops} of a program. Only the first one differs from
+     * {@link #CLASS_PER_OBJECT}: after it, {@code Q} is a class with members,
+     * as any other.
+     */
+    static final String[] DIRECTORIES = {
+        "/org/eolang/maven/transpile/directories.xsl",
+        "/org/eolang/maven/transpile/members.xsl",
+        "/org/eolang/maven/transpile/void-names.xsl",
+        "/org/eolang/maven/transpile/literals.xsl",
+        "/org/eolang/maven/transpile/long-bytes.xsl",
+        "/org/eolang/maven/transpile/ready-objects.xsl",
+        "/org/eolang/maven/transpile/arguments.xsl",
+        "/org/eolang/maven/transpile/expressions.xsl",
+        "/org/eolang/maven/transpile/take-cases.xsl",
+        "/org/eolang/maven/transpile/take-groups.xsl",
+        "/org/eolang/maven/transpile/print-classes.xsl",
+    };
+
+    /**
+     * Classpath resources {@code xsl:import}-ed or {@code xsl:include}-d by
+     * one or more of {@link #XSLS} or {@link #CLASS_PER_OBJECT}, so their
+     * content must also be folded into the
      * cache-key fingerprint in {@link #version()} — editing one of these
      * shared libraries changes the actual transpile output just as much
      * as editing a top-level stylesheet does, but leaves {@link #XSLS}
@@ -107,6 +128,12 @@ final class Transpilation {
         "/org/eolang/parser/_specials.xsl",
         "/org/eolang/maven/transpile/_recursion.xsl",
         "/org/eolang/lowering/_java-names.xsl",
+        "/org/eolang/lowering/_class-names.xsl",
+        "/org/eolang/maven/transpile/_octets.xsl",
+        "/org/eolang/maven/transpile/_java-text.xsl",
+        "/org/eolang/maven/transpile/_print-members.xsl",
+        "/org/eolang/maven/transpile/_print-take.xsl",
+        "/org/eolang/maven/transpile/_print-with.xsl",
     };
 
     /**
@@ -177,7 +204,13 @@ final class Transpilation {
     private final Rows rows;
 
     /**
-     * Ctor.
+     * Whether every object becomes a class of its own, so the train is
+     * {@link #CLASS_PER_OBJECT} and not {@link #XSLS}.
+     */
+    private final boolean apart;
+
+    /**
+     * Ctor for the train of {@link #XSLS}.
      *
      * @param diagnostics Which diagnostic artifacts to emit while transpiling
      * @param cvrg Whether located objects are wrapped into {@code PhCoverage}
@@ -198,6 +231,33 @@ final class Transpilation {
         final Path dir,
         final Path tables
     ) {
+        this(diagnostics, cvrg, base, seconds, size, measures, dir, tables, false);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param diagnostics Which diagnostic artifacts to emit while transpiling
+     * @param cvrg Whether located objects are wrapped into {@code PhCoverage}
+     * @param base The class that a generated class extends instead of {@code PhDefault}
+     * @param seconds How many seconds a single generated test may run
+     * @param size How much memory a single generated test may allocate
+     * @param measures Path to the file where XSL measurements are stored
+     * @param dir The target directory of the build
+     * @param tables The directory with the tables of {@link MjInfer}
+     * @param alone Whether every object becomes a class of its own
+     */
+    Transpilation(
+        final Tracking diagnostics,
+        final boolean cvrg,
+        final String base,
+        final long seconds,
+        final String size,
+        final Path measures,
+        final Path dir,
+        final Path tables,
+        final boolean alone
+    ) {
         this.tracking = diagnostics;
         this.coverage = cvrg;
         this.superclass = base;
@@ -207,6 +267,7 @@ final class Transpilation {
         this.target = dir;
         this.inference = tables;
         this.rows = new Rows(tables);
+        this.apart = alone;
     }
 
     /**
@@ -230,16 +291,24 @@ final class Transpilation {
      * holding the XMIR of its object (see #10359), and
      * {@code tracking} decides whether the XMIRs of the train are written
      * at all, which a cache hit would otherwise skip (see #7628).
-     * The tables belong to {@link #version(Collection)} instead.
+     * The tables belong to {@link #version(Collection)} instead. The two
+     * lists of sheets have different fingerprints, so a build with one of them
+     * never takes the Java of the other.
      *
      * @return The version segment shared by every source
      */
     String version() {
+        final String[] sheets;
+        if (this.apart) {
+            sheets = Transpilation.CLASS_PER_OBJECT;
+        } else {
+            sheets = Transpilation.XSLS;
+        }
         return String.format(
             "%s-%b-%b-%b-%b-%s-%d-%s",
             new Fingerprint(
                 Stream.concat(
-                    Arrays.stream(Transpilation.XSLS), Arrays.stream(Transpilation.IMPORTS)
+                    Arrays.stream(sheets), Arrays.stream(Transpilation.IMPORTS)
                 ).toArray(String[]::new)
             ).get(),
             this.tracking.locations(), this.tracking.steps(), this.tracking.xmir(),
@@ -259,11 +328,29 @@ final class Transpilation {
      * {@code JavaFiles}, so a class never comes back from a slot the rows
      * of another build filled (#8001).</p>
      *
+     * <p>{@link #CLASS_PER_OBJECT} has no {@code purify.xsl}, so there the
+     * tables change nothing and nobody reads them.</p>
+     *
      * @param locators The locators of the objects the file holds
      * @return The version segment for {@link CachePath}
      */
     String version(final Collection<String> locators) {
-        return String.format("%s-%s", this.version(), this.rows.digest(locators));
+        final String version;
+        if (this.apart) {
+            version = this.version();
+        } else {
+            version = String.format("%s-%s", this.version(), this.rows.digest(locators));
+        }
+        return version;
+    }
+
+    /**
+     * Whether every object becomes a class of its own.
+     *
+     * @return True if it does
+     */
+    boolean apart() {
+        return this.apart;
     }
 
     /**
@@ -289,7 +376,29 @@ final class Transpilation {
      * @throws IOException If the directory for the steps cannot be numbered
      */
     Function<XML, XML> forSource(final String name) throws IOException {
-        final Train<Shift> measured = this.measured(this.train());
+        final Train<Shift> train;
+        if (this.apart) {
+            train = Transpilation.classes();
+        } else {
+            train = this.train();
+        }
+        return this.transformation(train, name);
+    }
+
+    /**
+     * Build XSL transformation function that makes {@code Q} and the classes
+     * of directories out of {@link Tops}.
+     *
+     * @return XSL transformation function
+     * @throws IOException If the directory for the steps cannot be numbered
+     */
+    Function<XML, XML> forTops() throws IOException {
+        return this.transformation(Transpilation.directories(), "Q");
+    }
+
+    private Function<XML, XML> transformation(final Train<Shift> train, final String name)
+        throws IOException {
+        final Train<Shift> measured = this.measured(train);
         final Function<XML, XML> func;
         if (this.tracking.steps()) {
             final Path dir = new Place(name).make(
@@ -343,6 +452,40 @@ final class Transpilation {
                 "%b|%b|%b|%s|%d|%s|%s", track, xmir, instrument, base, seconds, size, tables
             ),
             ignored -> Transpilation.compiled(track, xmir, instrument, base, seconds, size, tables)
+        );
+    }
+
+    private static Train<Shift> classes() {
+        final int last = Transpilation.CLASS_PER_OBJECT.length - 1;
+        return Transpilation.TRAINS.get().computeIfAbsent(
+            "classes",
+            ignored -> new TrFull(
+                new TrJoined<>(
+                    new TrClasspath<>(
+                        Arrays.copyOf(Transpilation.CLASS_PER_OBJECT, last)
+                    ).back(),
+                    new TrDefault<>(
+                        new StClasspath(
+                            Transpilation.CLASS_PER_OBJECT[last],
+                            String.format("disclaimer %s", new Disclaimer())
+                        )
+                    )
+                )
+            )
+        );
+    }
+
+    /**
+     * The train of {@link #DIRECTORIES}. It gets no {@link Disclaimer}, because
+     * that one has the time of the build in it: {@code Q} would be a new
+     * file in every build, and {@code javac} would compile everything again.
+     *
+     * @return The train
+     */
+    private static Train<Shift> directories() {
+        return Transpilation.TRAINS.get().computeIfAbsent(
+            "directories",
+            ignored -> new TrFull(new TrClasspath<>(Transpilation.DIRECTORIES).back())
         );
     }
 

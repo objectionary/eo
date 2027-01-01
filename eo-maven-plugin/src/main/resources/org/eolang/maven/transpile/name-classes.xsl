@@ -16,6 +16,9 @@
   the name that a person gave to it in @local. Failures need the second one. A
   formation without any name is "arg0", "arg1" and so on, in both names.
 
+  A top object that is not a formation gets no class, but it gives its name to
+  the formations inside, because "arg0" alone would be in many files.
+
   A long name is cut here. The names inside are made from the complete one, so
   the cut never happens twice to the same piece.
   -->
@@ -27,11 +30,16 @@
     <xsl:param name="object" as="element(o)"/>
     <xsl:sequence select="eo:abstract($object) and not(eo:has-data($object) or $object/@name = $eo:lambda)"/>
   </xsl:function>
+  <!-- Whether the names of the formations inside start with the name of this object. -->
+  <xsl:function name="eo:owner" as="xs:boolean">
+    <xsl:param name="object" as="element(o)"/>
+    <xsl:sequence select="eo:formation($object) or exists($object/parent::object)"/>
+  </xsl:function>
   <!-- The name of a formation that has none: its number among the others like it in the same owner, in the order they are written. -->
   <xsl:function name="eo:numbered" as="xs:string">
     <xsl:param name="object" as="element(o)"/>
-    <xsl:variable name="owner" select="$object/ancestor::o[eo:formation(.)][1]"/>
-    <xsl:sequence select="concat('arg', count($owner//o[not(@name) and eo:formation(.)][. &lt;&lt; $object][ancestor::o[eo:formation(.)][1] is $owner]))"/>
+    <xsl:variable name="owner" select="$object/ancestor::o[eo:owner(.)][1]"/>
+    <xsl:sequence select="concat('arg', count($owner//o[not(@name) and eo:formation(.)][. &lt;&lt; $object][ancestor::o[eo:owner(.)][1] is $owner]))"/>
   </xsl:function>
   <xsl:template match="object">
     <xsl:variable name="directories" select="metas/meta[head = 'package']/tokenize(tail, '\.')"/>
@@ -42,14 +50,16 @@
       </xsl:apply-templates>
     </xsl:copy>
   </xsl:template>
-  <xsl:template match="o[eo:formation(.)]">
+  <xsl:template match="o[eo:owner(.)]">
     <xsl:param name="eo" as="xs:string*" tunnel="yes"/>
     <xsl:param name="java" as="xs:string*" tunnel="yes"/>
     <xsl:variable name="titles" select="$eo, (@local, @name, eo:numbered(.))[1]"/>
     <xsl:variable name="classes" select="$java, if (@name) then eo:java-class(@name) else eo:numbered(.)"/>
     <xsl:copy>
-      <xsl:attribute name="eo" select="string-join($titles, '.')"/>
-      <xsl:attribute name="java" select="eo:java-file(string-join($classes, '$'))"/>
+      <xsl:if test="eo:formation(.)">
+        <xsl:attribute name="eo" select="string-join($titles, '.')"/>
+        <xsl:attribute name="java" select="eo:java-file(string-join($classes, '$'))"/>
+      </xsl:if>
       <xsl:apply-templates select="node()|@*">
         <xsl:with-param name="eo" select="$titles" tunnel="yes"/>
         <xsl:with-param name="java" select="$classes" tunnel="yes"/>

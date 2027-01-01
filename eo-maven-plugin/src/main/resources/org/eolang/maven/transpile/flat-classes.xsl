@@ -9,11 +9,14 @@
   "object", an owner before what is inside of it. In the place where the
   formation was, its owner keeps an "o" with @gives, the Java that gives this
   object: the one for the whole program, or a new one.
+
+  The top formation leaves the same "o" under the "object", because the class
+  that knows this object, "Q" or the one of a directory, is made later.
   -->
   <xsl:output encoding="UTF-8" method="xml"/>
   <xsl:template match="object">
     <xsl:copy>
-      <xsl:apply-templates select="@*|node() except o[@java]"/>
+      <xsl:apply-templates select="node()|@*"/>
       <xsl:for-each select=".//o[@java]">
         <class>
           <xsl:apply-templates select="node()|@*"/>

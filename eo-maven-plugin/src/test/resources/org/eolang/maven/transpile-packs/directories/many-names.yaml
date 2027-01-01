@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# "Q" splits its names into groups, as any class with many of them does, and each
+# group says the same about a name that is not there.
+sheets:
+  - /org/eolang/maven/transpile/directories.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[count(class)=1]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'return switch (name.hashCode() & 1) { case 0 -> this.part0(name); default -> this.part1(name); };')]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'private Phi part0(final String name) { return switch (name) { case "b" -> EOb.ORIGINAL; case "d" -> EOd.ORIGINAL; case "f" -> EOf.ORIGINAL; case "h" -> EOh.ORIGINAL; default -> PhTerminator.sealed("The object \"%s\" is not found in Q", name); }; }')]
+document: |
+  <objects>
+    <object><o name="h" made="once" gives="EOh.ORIGINAL"/></object>
+    <object><o name="g" made="once" gives="EOg.ORIGINAL"/></object>
+    <object><o name="f" made="once" gives="EOf.ORIGINAL"/></object>
+    <object><o name="e" made="once" gives="EOe.ORIGINAL"/></object>
+    <object><o name="d" made="once" gives="EOd.ORIGINAL"/></object>
+    <object><o name="c" made="once" gives="EOc.ORIGINAL"/></object>
+    <object><o name="b" made="once" gives="EOb.ORIGINAL"/></object>
+    <object><o name="a" made="once" gives="EOa.ORIGINAL"/></object>
+  </objects>

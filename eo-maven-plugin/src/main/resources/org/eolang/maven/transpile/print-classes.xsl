@@ -9,6 +9,8 @@
   and the text in "java". All decisions are made by now: the members of the
   class are in the right order, and everything that has to be calculated is Java.
 
+  Only the runtime makes "Q", so "Q" is not public, and it has no "ORIGINAL".
+
   The text is written the way it looks in Java. There a brace is doubled,
   because a single one starts a value, as in "private Phi {@java}() {{".
   -->
@@ -39,7 +41,7 @@
 
 package org.eolang;
 
-public final class {@java} implements {if (lambda) then 'Atom' else 'Phi'} {{
+{if (@made = 'at-start') then '' else 'public '}final class {@java} implements {if (lambda) then 'Atom' else 'Phi'} {{
 </xsl:text>
     <xsl:if test="@made = 'once'">
       <xsl:text>    static final Phi ORIGINAL = new {@java}();

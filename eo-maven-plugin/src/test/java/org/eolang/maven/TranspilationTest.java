@@ -4,6 +4,7 @@
  */
 package org.eolang.maven;
 
+import com.jcabi.xml.XMLDocument;
 import com.yegor256.Mktmp;
 import com.yegor256.MktmpResolver;
 import com.yegor256.xsline.TrClasspath;
@@ -12,8 +13,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.cactoos.io.ResourceOf;
+import org.cactoos.text.TextOf;
+import org.cactoos.text.UncheckedText;
 import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -148,6 +155,29 @@ final class TranspilationTest {
             Matchers.not(
                 Matchers.startsWith(new Fingerprint(Transpilation.XSLS).get())
             )
+        );
+    }
+
+    @Test
+    void tellsListsOfSheetsApartInTheCacheKey() {
+        MatcherAssert.assertThat(
+            "a build for the new runtime must not take the Java made for the old one",
+            this.transpilation(true).version(),
+            Matchers.not(Matchers.equalTo(this.transpilation(false).version()))
+        );
+    }
+
+    @Test
+    void countsEveryImportedSheetInTheCacheKey() {
+        MatcherAssert.assertThat(
+            "the cache does not see changes in a sheet that another one imports or includes",
+            Stream.of(
+                Transpilation.XSLS, Transpilation.CLASS_PER_OBJECT, Transpilation.IMPORTS
+            )
+                .flatMap(Arrays::stream)
+                .flatMap(TranspilationTest::imported)
+                .collect(Collectors.toSet()),
+            Matchers.everyItem(Matchers.is(Matchers.in(Transpilation.IMPORTS)))
         );
     }
 
@@ -288,6 +318,26 @@ final class TranspilationTest {
                 String.format("%s%n", String.join(System.lineSeparator(), lines))
             ).parsed()
         ).xpath(String.format("/object/class[%s]/@java-name", condition));
+    }
+
+    private static Stream<String> imported(final String sheet) {
+        return new XMLDocument(
+            new UncheckedText(new TextOf(new ResourceOf(sheet.substring(1)))).asString()
+        ).xpath("/*/*[local-name()='import' or local-name()='include']/@href").stream();
+    }
+
+    private Transpilation transpilation(final boolean apart) {
+        return new Transpilation(
+            new Tracking(false, false),
+            false,
+            "PhDefault",
+            1L,
+            "1G",
+            Paths.get("xsl-measures.csv"),
+            Paths.get("target"),
+            Paths.get("target/eo/6-inference"),
+            apart
+        );
     }
 
     private Transpilation transpilation(final Tracking tracking) {

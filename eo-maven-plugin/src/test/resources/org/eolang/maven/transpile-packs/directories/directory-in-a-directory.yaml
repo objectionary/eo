@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A directory is a class even if it has nothing but other directories. The one around
+# it knows it, and an object may stand next to it.
+sheets:
+  - /org/eolang/maven/transpile/directories.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[count(class)=4]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'case "zoo" -> EOzoo.ORIGINAL; default')]
+  - //class[@java-name='org.eolang.EOzoo']/java[contains(normalize-space(.), 'case "big-cats" -> EOzoo$EObig_cats.ORIGINAL; case "door" -> EOzoo$EOdoor.ORIGINAL; default -> PhTerminator.absent(this, "zoo", name);')]
+  - //class[@java-name='org.eolang.EOzoo$EObig_cats']/java[contains(normalize-space(.), 'case "africa" -> EOzoo$EObig_cats$EOafrica.ORIGINAL; default -> PhTerminator.absent(this, "zoo.big-cats", name);')]
+  - //class[@java-name='org.eolang.EOzoo$EObig_cats$EOafrica']/java[contains(normalize-space(.), 'case "lion" -> EOzoo$EObig_cats$EOafrica$EOlion.ORIGINAL; default -> PhTerminator.absent(this, "zoo.big-cats.africa", name);')]
+document: |
+  <objects>
+    <object>
+      <metas><meta><head>package</head><tail>zoo.big-cats.africa</tail></meta></metas>
+      <o name="lion" made="once" gives="EOzoo$EObig_cats$EOafrica$EOlion.ORIGINAL"/>
+    </object>
+    <object>
+      <metas><meta><head>package</head><tail>zoo</tail></meta></metas>
+      <o name="door" made="once" gives="EOzoo$EOdoor.ORIGINAL"/>
+    </object>
+  </objects>

@@ -204,6 +204,29 @@ public final class MjTranspile extends MjOptions {
     private File tables;
 
     /**
+     * Whether every object becomes a Java class of its own, as the new runtime
+     * needs it, where {@code Phi} is an interface. Off by default. The option is
+     * temporary: it goes away together with {@link Transpilation#XSLS}, and
+     * then there is no other way.
+     *
+     * <p>With this option the goal makes {@code Q}, the class that knows all
+     * top objects, and a class of every directory that has no object of the
+     * same name. It makes no {@code package-info.java}, because all classes are
+     * in {@code org.eolang}. It doesn't read the tables of {@link MjInfer}.
+     * Run {@code mvn clean} after turning it on or off, because Java of the
+     * other kind may stay in the directory.</p>
+     *
+     * <p>Some things are not supported yet, and the option ignores them:
+     * {@code eo.transpile.located}, {@code eo.transpile.coverage},
+     * {@code eo.transpile.superclass} and {@code eo.transpile.xmir}. Tests are
+     * not made for JUnit either, so {@code eo.transpile.tests},
+     * {@code eo.transpile.deadline} and {@code eo.transpile.memory} change
+     * nothing.</p>
+     */
+    @Parameter(alias = "transpile.apart", property = "eo.transpile.apart")
+    private boolean apart;
+
+    /**
      * Ctor.
      */
     public MjTranspile() {
@@ -236,7 +259,8 @@ public final class MjTranspile extends MjOptions {
                     this.memory,
                     this.measures.toPath(),
                     this.target.toPath(),
-                    inference
+                    inference,
+                    this.apart
                 ),
                 this.stored()
             ).exec();

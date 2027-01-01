@@ -7,6 +7,7 @@ package org.eolang.maven;
 import com.github.lombrozo.xnav.Filter;
 import com.github.lombrozo.xnav.Xnav;
 import com.jcabi.log.Logger;
+import com.jcabi.xml.XML;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.eolang.cache.Footprint;
 import org.eolang.cache.GlobalCache;
+import org.eolang.cache.Saved;
 
 /**
  * The Java files that a transpiled XMIR is written out as.
@@ -140,6 +142,35 @@ final class JavaFiles {
             );
         }
         return saved.get();
+    }
+
+    /**
+     * Save the classes that no single file is the source of, {@code Q} and
+     * the directories, and count those that were saved.
+     *
+     * <p>They are made in every run, so a class that is the same as before
+     * is left alone. Otherwise {@code javac} would see a new {@code Q}
+     * each time and compile the whole program again.</p>
+     *
+     * @param classes The XMIR with the classes
+     * @return Amount of saved files
+     * @throws IOException If fails to save files
+     */
+    int refresh(final XML classes) throws IOException {
+        int saved = 0;
+        for (final XML clazz : classes.nodes("/object/class")) {
+            final Path target = new Place(clazz.xpath("@java-name").get(0)).make(
+                this.generated, JavaFiles.JAVA
+            );
+            final String java = clazz.xpath("java/text()").get(0);
+            this.touched.add(target);
+            this.fresh.add(target);
+            if (!Files.exists(target) || !new Diff(Files.readString(target), java).same()) {
+                new Saved(java, target).value();
+                saved += 1;
+            }
+        }
+        return saved;
     }
 
     /**

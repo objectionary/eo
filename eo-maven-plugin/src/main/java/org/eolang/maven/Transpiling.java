@@ -11,6 +11,7 @@ import io.github.sekator778.seqdir.Seqdir;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -32,6 +33,10 @@ import org.eolang.parser.OnDetailed;
  * The resulting Java files are stored in a directory {@code Seqdir} numbers
  * "transpile". The intermediate optimized XMIRs are stored in a directory
  * {@code Seqdir} numbers "pre-transpile".</p>
+ *
+ * <p>When every object becomes a class of its own, one more step goes after
+ * all files: it makes {@code Q}, which knows the top object of every file, and
+ * the classes of directories.</p>
  *
  * @since 0.1
  */
@@ -93,15 +98,24 @@ final class Transpiling implements Step {
     @Override
     public void exec() throws IOException {
         final JavaFiles files = this.written.files();
+        final Collection<Path> xmirs = new ConcurrentLinkedQueue<>();
         final int transpiled = new Threaded<>(
             this.sources,
-            tojo -> this.transpiled(tojo, files)
+            tojo -> this.transpiled(tojo, files, xmirs)
         ).total();
+        final int common;
+        if (this.train.apart()) {
+            common = files.refresh(this.train.forTops().apply(new Tops(xmirs).xml()));
+        } else {
+            common = this.written.packages(files);
+        }
         files.removeStale();
-        this.written.log(transpiled, this.sources.size(), files);
+        this.written.log(transpiled + common, this.sources.size());
     }
 
-    private int transpiled(final TjForeign tojo, final JavaFiles files) throws IOException {
+    private int transpiled(
+        final TjForeign tojo, final JavaFiles files, final Collection<Path> xmirs
+    ) throws IOException {
         final Path source = tojo.xmir();
         final XML xmir = new XMLDocument(source);
         final Path base = new Seqdir(this.target, 2).dirs().once("transpile");
@@ -121,6 +135,7 @@ final class Transpiling implements Step {
                 return transform.apply(xmir).toString();
             }
         ).apply(source, dest);
+        xmirs.add(dest);
         return files.total(
             rewrite.get(), dest, hsh.get(), this.written.tests(tojo),
             store

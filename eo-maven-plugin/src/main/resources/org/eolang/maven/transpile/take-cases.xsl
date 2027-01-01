@@ -13,6 +13,8 @@
   to, or the result of an atom. If there is none, the name is absent at once.
   But "^" is never looked for, so a class that has an object behind and doesn't
   declare "^" answers to "^" itself.
+
+  "Q" is inside of nothing, so its failure only says which object is not there.
   -->
   <xsl:import href="/org/eolang/parser/_funcs.xsl"/>
   <xsl:import href="/org/eolang/lowering/_class-names.xsl"/>
@@ -38,7 +40,17 @@
         </xsl:if>
         <xsl:copy-of select="$cases"/>
         <default>
-          <xsl:value-of select="if ($behind) then concat('Decorated.take(this, ', $title, ', ', $behind, ', name)') else concat('PhTerminator.absent(this, ', $title, ', name)')"/>
+          <xsl:choose>
+            <xsl:when test="@made = 'at-start'">
+              <xsl:value-of select="concat('PhTerminator.sealed(', eo:java-string('The object &quot;%s&quot; is not found in Q'), ', name)')"/>
+            </xsl:when>
+            <xsl:when test="$behind">
+              <xsl:value-of select="concat('Decorated.take(this, ', $title, ', ', $behind, ', name)')"/>
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:value-of select="concat('PhTerminator.absent(this, ', $title, ', name)')"/>
+            </xsl:otherwise>
+          </xsl:choose>
         </default>
       </take>
     </xsl:copy>

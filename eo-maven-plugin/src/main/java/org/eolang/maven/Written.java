@@ -74,22 +74,26 @@ final class Written {
     }
 
     /**
-     * Log how many Java files this run wrote, creating package-info
-     * files for the directories it touched.
+     * Create package-info files for the directories this run touched.
      *
-     * @param transpiled Amount of Java files created directly
-     * @param sources Amount of XMIRs given to transpile
      * @param files The Java files this run wrote
+     * @return Amount of created files
      * @throws IOException If fails to create a package-info file
      */
-    void log(final int transpiled, final int sources, final JavaFiles files) throws IOException {
+    int packages(final JavaFiles files) throws IOException {
+        return new PackageInfos(this.generated, this.roots, files.directories()).create();
+    }
+
+    /**
+     * Log how many Java files this run wrote.
+     *
+     * @param created Amount of Java files created
+     * @param sources Amount of XMIRs given to transpile
+     */
+    void log(final int created, final int sources) {
         Logger.info(
             this, "Transpiled %d XMIRs, created %d Java files in %[file]s",
-            sources,
-            transpiled + new PackageInfos(
-                this.generated, this.roots, files.directories()
-            ).create(),
-            this.generated
+            sources, created, this.generated
         );
     }
 }
