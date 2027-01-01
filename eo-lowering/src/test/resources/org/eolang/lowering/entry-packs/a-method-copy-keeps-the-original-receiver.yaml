@@ -4,8 +4,15 @@
 eo:
   number.eo: |
     [@] > number
+      [] > as-bytes /Q.bytes
+        ? > ^
       [^num b] > eq
         num.as-bytes.eq b.as-bytes > @
+  bytes.eo: |
+    [@] > bytes
+      [] > eq /Q.bool
+        ? > ^
+        ? > b /Q.bytes
   app.eo: |
     [] > app
       42.eq 42 > same
@@ -16,7 +23,7 @@ dealpha:
   Φ.app.other.α0: v🌵b
   Φ.app.different.α0: v🌵b
 xmir:
-  - "/object/o[count(o[starts-with(@base,'.s🌵eq-')])=2]"
+  - "/object/o[count(.//o[starts-with(@base,'.s🌵eq-')])=2]"
   - "//o[@base='.s🌵eq-1'][o[1][@base='Φ.number' and not(@as)]]\
     /o[@as='v🌵b' and @base='Φ.number']"
   - "//o[@base='.s🌵eq-2'][o[1][@base='Φ.number' and not(@as)]]\
@@ -24,3 +31,8 @@ xmir:
 copies:
   - "/object/o[@name='number']/o[@name='s🌵eq-1']/o[@name='ρ']"
   - "/object/o[@name='number']/o[@name='eq']/o[@name='φ']"
+  - "/object/o[@name='app']/o[@loc='Φ.app.same' and @base='.s🌵eq-1']"
+  - "//o[@loc='Φ.number.s🌵eq-1']/o[@name='λ' and text()='L_number_eq']"
+  - "//o[@loc='Φ.number.s🌵eq-1']/o[@name='body🌵']"
+stubs:
+  - "L_number_eq\tΦ.number.s🌵eq-1\tΦ.number.eq\tρ:number\tv🌵b:number"

@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.choose
+number: 1
+eo:
+  choose.eo: |
+    [test left right] > choose
+      if. > @
+        test
+        string left
+        string right
+voids:
+  - "𝜎1\t1\tv🌵test\tbool"
+  - "𝜎2\t1\tv🌵left\tbytes"
+  - "𝜎3\t1\tv🌵right\tbytes"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <boxed meta="𝑛·0·1">Φ.l🌵.e1.φ</boxed>
+      <morph at="𝑛·0·1">
+        <formed meta="𝑛·0·2" λ="L_fork"/>
+        <morphed meta="𝑛·0·3">𝑛·0·2</morphed>
+      </morph>
+      <evaluate λ="L_fork" by="dataize" at="𝑛·0·1">
+        <joined symbol="𝜎4" on="𝜎1" left="𝜎2" right="𝜎3"/>
+        <applied meta="𝑒·1·1" of="Φ.bytes">
+          <symbol attr="φ">𝜎4</symbol>
+        </applied>
+        <formed meta="𝑒·1·2" of="Φ.string"><meta attr="φ">𝑒·1·1</meta></formed>
+        <answered meta="𝑛·1·1">𝑒·1·2</answered>
+        <evaluated meta="𝑛·1·2" of="𝑛·0·2">𝑛·1·1</evaluated>
+      </evaluate>
+      <boxed meta="𝑛·0·4">𝑛·1·2.φ</boxed>
+      <manufactured meta="𝛿·0·1">𝜎4</manufactured>
+    </dataize>
+  </protocol>
+file: org/eolang/EOchoose$EOφ.java
+fragment: >-
+  new PhApplication(Phi.Φ.take("string"), "φ", new Data.ToPhi(this.𝜎4()))

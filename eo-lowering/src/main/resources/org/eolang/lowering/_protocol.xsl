@@ -135,7 +135,7 @@
   <xsl:function name="eo:entry" as="xs:boolean">
     <xsl:param name="meta" as="xs:string"/>
     <xsl:variable name="formed" select="($eo:doc//formed[@meta = $meta])[1]"/>
-    <xsl:sequence select="exists($formed/@λ) and $eo:stubs(string($formed/@λ))[1] = $locator"/>
+    <xsl:sequence select="$formed/@λ = eo:own-lambda()"/>
   </xsl:function>
   <!--
   The meta a path names, when every attribute it takes off a meta is one

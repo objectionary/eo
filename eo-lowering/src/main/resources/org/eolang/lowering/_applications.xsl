@@ -552,7 +552,7 @@
     <xsl:if test="$name = $eo:fork-sides">
       <xsl:sequence select="eo:taint('application', concat('The entry ', $number, ' cannot take the symbolic fork side ', $name, ' at runtime'))"/>
     </xsl:if>
-    <xsl:sequence select="eo:taking($object, $name)"/>
+    <xsl:sequence select="eo:taking($object, replace($name, '^s🌵(.+)-[0-9]+$', '$1'))"/>
   </xsl:function>
   <!-- A path the protocol writes, with every name in it the way the program that runs knows it. -->
   <xsl:function name="eo:unstubbed" as="xs:string">

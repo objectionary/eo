@@ -250,7 +250,7 @@
     <xsl:variable name="loc" as="xs:string" select="string($o/@loc)"/>
     <xsl:variable name="lambda" as="xs:string" select="concat('L_', replace(substring-after(eo:path($o), 'Φ.'), '[.\-]', '_'))"/>
     <xsl:variable name="values" select="$o/o[@name][not(@base = '∅' or @name = 'φ' or starts-with(@name, 'a🌵') or starts-with(@name, 'p🌵'))]"/>
-    <xsl:sequence select="if (matches($lambda, '^L_[a-z0-9_]+$') and empty($o/ancestor-or-self::o[@base or @name = 'φ']) and eo:answer($loc) != '' and (every $v in eo:voids($o) satisfies eo:carrier(eo:holds($loc, string($v/@name))) = ('number', 'string', 'bytes', 'bool')) and (empty($values) or (eo:self-call($o) and (every $attr in $values satisfies eo:local-value($attr))))) then $lambda else ''"/>
+    <xsl:sequence select="if (empty($o/parent::node())) then string($eo:versions[@loc = $loc]/@λ) else if (matches($lambda, '^L_[a-z0-9_]+$') and empty($o/ancestor-or-self::o[@base or @name = 'φ']) and eo:answer($loc) != '' and (every $v in eo:voids($o) satisfies eo:carrier(eo:holds($loc, string($v/@name))) = ('number', 'string', 'bytes', 'bool')) and (empty($values) or (eo:self-call($o) and (every $attr in $values satisfies eo:local-value($attr))))) then $lambda else ''"/>
   </xsl:function>
   <!-- The body calls its own formation by its absolute or lexical name. -->
   <xsl:function name="eo:self-call" as="xs:boolean">
@@ -317,8 +317,8 @@
   <!-- Whether this formation has a stub: it may have one, and no other formation asks for its λ. -->
   <xsl:function name="eo:stubbed" as="xs:boolean">
     <xsl:param name="o" as="element(o)"/>
-    <xsl:variable name="lambda" as="xs:string" select="if (eo:formation($o) and eo:reason($o) = '') then eo:lambda($o) else ''"/>
-    <xsl:sequence select="$lambda != '' and count($eo:lambdas[. = $lambda]) = 1"/>
+    <xsl:variable name="lambda" as="xs:string" select="if (empty($o/parent::node()) or (eo:formation($o) and eo:reason($o) = '')) then eo:lambda($o) else ''"/>
+    <xsl:sequence select="$lambda != '' and (empty($o/parent::node()) or count($eo:lambdas[. = $lambda]) = 1)"/>
   </xsl:function>
   <!-- The answer of a stub, as the library shapes the carrier it is wrapped in: a fresh symbol where the bytes of a literal would be. -->
   <xsl:function name="eo:shape" as="xs:string">
@@ -452,7 +452,7 @@
         </entry>
       </xsl:for-each>
       <xsl:for-each select="$eo:versions">
-        <entry n="{count($eo:formations) + position()}" loc="{@loc}" base="{if (@host = @owner) then @loc else '.' || @name}" λ="">
+        <entry n="{count($eo:formations) + position()}" loc="{@loc}" base="{if (@host = @owner) then @loc else '.' || @name}" path="{@owner}" answer="{eo:answer(string(@owner))}" λ="{@λ}">
           <xsl:if test="@host != @owner">
             <parent>
               <xsl:sequence select="eo:plant(@host, 'ρ')"/>
@@ -542,7 +542,7 @@
         <xsl:sequence select="$eo:versions, $eo:copies"/>
       </versions>
       <copies>
-        <xsl:for-each select="$eo:sources[document(.)/object/o/@loc = $eo:versions/@host or exists(document(.)//o[eo:formation(.)][eo:stubbed(.)])]">
+        <xsl:for-each select="$eo:sources[document(.)/object/o/@loc = $eo:versions/@host or document(.)//o/@loc = $eo:sites/@loc or exists(document(.)//o[eo:formation(.)][eo:stubbed(.)])]">
           <copy href="{.}">
             <xsl:apply-templates select="document(.)/object" mode="eo:stubbing"/>
           </copy>
@@ -604,9 +604,9 @@
     <xsl:attribute name="name" select="eo:stub-name(..)"/>
   </xsl:template>
   <!-- Rewrite the lexical reads to use the same spelling. -->
-  <xsl:template match="o[ancestor::o[eo:formation(.)][eo:stubbed(.)]]/@base" mode="eo:stubbing">
+  <xsl:template match="o[@loc = $eo:sites/@loc or ancestor::o[eo:formation(.)][eo:stubbed(.)]]/@base" mode="eo:stubbing">
     <xsl:variable name="attr" select="eo:definition(..)[eo:stubbed(..)]"/>
-    <xsl:variable name="parts" select="tokenize(., '\.')"/>
+    <xsl:variable name="parts" select="tokenize(($eo:sites[@loc = current()/../@loc]/@base, .)[1], '\.')"/>
     <xsl:attribute name="base" select="string-join(for $pos in 1 to count($parts) return if (exists($attr) and $pos = index-of($parts, $attr/@name)[1]) then eo:stub-name($attr) else $parts[$pos], '.')"/>
   </xsl:template>
   <xsl:template match="o[eo:formation(.)][eo:stubbed(.)]/o[@name = 'φ']" mode="eo:stubbing">
