@@ -10,8 +10,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.apache.maven.project.MavenProject;
 import org.eolang.cache.Saved;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -217,6 +219,144 @@ final class TranspilingTest {
         );
     }
 
+    @Test
+    void keepsTestsOutOfProgram(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "the classes that only tests need are among the others, so they get into the JAR",
+            TranspilingTest.generated(
+                TranspilingTest.transpiled(
+                    TranspilingTest.barn(new FakeMaven(temp), "can-open")
+                )
+            ),
+            Matchers.contains("EObarn.java", "Q.java")
+        );
+    }
+
+    @Test
+    void savesTestWithItsObjects(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "the class for JUnit and the objects of its test are not all there",
+            TranspilingTest.tests(
+                TranspilingTest.transpiled(
+                    TranspilingTest.barn(new FakeMaven(temp), "can-open")
+                )
+            ),
+            Matchers.contains(
+                "EObarn$pαcan_open$EOgate.java", "EObarn$pαcan_open.java", "TestEObarn.java"
+            )
+        );
+    }
+
+    @Test
+    void forgetsTestThatHasAnotherName(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = TranspilingTest.transpiled(
+            TranspilingTest.barn(new FakeMaven(temp), "can-open")
+        );
+        MatcherAssert.assertThat(
+            "the objects of a test stay under its old name",
+            TranspilingTest.tests(
+                TranspilingTest.transpiled(TranspilingTest.barn(maven, "can-shut"))
+            ),
+            Matchers.contains(
+                "EObarn$pαcan_shut$EOgate.java", "EObarn$pαcan_shut.java", "TestEObarn.java"
+            )
+        );
+    }
+
+    @Test
+    void forgetsTestsOfObjectThatIsGone(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = TranspilingTest.transpiled(
+            TranspilingTest.barn(new FakeMaven(temp), "can-open")
+        );
+        Files.delete(maven.foreignPath());
+        Catalogs.INSTANCE.drop(maven.foreignPath());
+        MatcherAssert.assertThat(
+            "the object is gone, but its tests are not",
+            TranspilingTest.tests(
+                TranspilingTest.transpiled(maven.withProgram("[] > door", "door", "door.eo"))
+            ),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void forgetsTestsWhenTheyAreOff(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = TranspilingTest.transpiled(
+            TranspilingTest.barn(new FakeMaven(temp), "can-open")
+        );
+        MatcherAssert.assertThat(
+            "nobody asked for tests this time, but those of the previous build stay",
+            TranspilingTest.tests(TranspilingTest.transpiled(maven.with("tests", false))),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void leavesTestsOfDependencyAlone(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = TranspilingTest.barn(new FakeMaven(temp), "can-open");
+        maven.foreignTojos().find("barn").withDiscoveredAt(temp.resolve("door.xmir"));
+        MatcherAssert.assertThat(
+            "an object from somebody else's JAR was tested there, and it must not be tested again",
+            TranspilingTest.tests(TranspilingTest.transpiled(maven)),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void leavesTestWrittenByPersonAlone(@Mktmp final Path temp) throws IOException {
+        final MavenProject project = new MavenProject();
+        final Path person = temp.resolve("src/test/java");
+        project.addTestCompileSourceRoot(person.toString());
+        new Saved("mine", person.resolve("org/eolang/TestEObarn.java")).value();
+        MatcherAssert.assertThat(
+            "a person has a class with the same name, so the generated one needs another name",
+            TranspilingTest.tests(
+                TranspilingTest.transpiled(
+                    TranspilingTest.barn(
+                        new FakeMaven(temp).with("project", project), "can-open"
+                    )
+                )
+            ),
+            Matchers.hasItem("TestAtomEObarn.java")
+        );
+    }
+
+    @Test
+    void runsTestsOfMembersWithTestsOfTheirObject(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "a test of a member, deep or hidden, is not a method of the class that JUnit runs",
+            TranspilingTest.methods(
+                TranspilingTest.transpiled(
+                    TranspilingTest.barn(new FakeMaven(temp), "can-open")
+                        .withProgram(
+                            TranspilingTest.program(
+                                "+package barn", "", "[] > hay", "  5 > size", "",
+                                "  ++> can-burn", "    true > @"
+                            ),
+                            "barn.hay", "barn/hay.eo"
+                        )
+                        .withProgram(
+                            TranspilingTest.program(
+                                "+package barn.hay", "", "[] > bale", "  5 > size", "",
+                                "  --> can-roll", "    T > @"
+                            ),
+                            "barn.hay.bale", "barn/hay/bale.eo"
+                        )
+                        .withProgram(
+                            TranspilingTest.program(
+                                "+internal", "+package barn", "", "[] > rat", "  5 > size", "",
+                                "  ++> can-hide", "    Q.barn.rat.size.eq 5 > @"
+                            ),
+                            "barn.rat", "barn/rat.eo"
+                        )
+                )
+            ),
+            Matchers.containsInAnyOrder(
+                "can_open", "hay_can_burn", "hay_bale_can_roll", "rat_can_hide"
+            )
+        );
+    }
+
     private static FakeMaven transpiled(final FakeMaven maven) throws IOException {
         return maven.with("apart", true).execute(MjParse.class).execute(MjTranspile.class);
     }
@@ -228,6 +368,20 @@ final class TranspilingTest {
                 "zoo.big-cats.lion", "zoo/big-cats/lion.eo"
             )
             .withProgram("[] > door", "door", "door.eo");
+    }
+
+    private static FakeMaven barn(final FakeMaven maven, final String test) throws IOException {
+        return maven.withProgram(
+            TranspilingTest.program(
+                "[] > barn", "  5 > size", "",
+                String.format("  ++> %s", test), "    [] > gate", "      true > @", "    gate > @"
+            ),
+            "barn", "barn.eo"
+        );
+    }
+
+    private static String program(final String... lines) {
+        return String.format("%s%n", String.join(System.lineSeparator(), lines));
     }
 
     private static FakeMaven withoutLion(final Path temp) throws IOException {
@@ -249,8 +403,28 @@ final class TranspilingTest {
         );
     }
 
+    private static List<String> methods(final FakeMaven maven) throws IOException {
+        return Pattern.compile("    void (\\w+)\\(\\) ").matcher(
+            Files.readString(
+                TranspilingTest.junit(maven).resolve("org/eolang/TestEObarn.java")
+            )
+        ).results().map(found -> found.group(1)).collect(Collectors.toList());
+    }
+
     private static List<String> generated(final FakeMaven maven) throws IOException {
-        try (Stream<Path> walk = Files.walk(maven.generatedPath())) {
+        return TranspilingTest.files(maven.generatedPath());
+    }
+
+    private static List<String> tests(final FakeMaven maven) throws IOException {
+        return TranspilingTest.files(Files.createDirectories(TranspilingTest.junit(maven)));
+    }
+
+    private static Path junit(final FakeMaven maven) {
+        return maven.generatedPath().resolveSibling("generated-test-sources");
+    }
+
+    private static List<String> files(final Path home) throws IOException {
+        try (Stream<Path> walk = Files.walk(home)) {
             return walk.filter(Files::isRegularFile)
                 .map(path -> path.getFileName().toString())
                 .sorted()

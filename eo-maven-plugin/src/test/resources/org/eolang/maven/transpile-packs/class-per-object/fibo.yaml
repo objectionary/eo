@@ -6,6 +6,7 @@
 # then both "fibo" together with what they are given. A void goes as its reader.
 sheets:
   - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
   - /org/eolang/maven/transpile/owners.xsl
   - /org/eolang/maven/transpile/flat-classes.xsl
   - /org/eolang/maven/transpile/members.xsl

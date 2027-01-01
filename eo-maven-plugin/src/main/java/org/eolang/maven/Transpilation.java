@@ -76,6 +76,7 @@ final class Transpilation {
      */
     static final String[] CLASS_PER_OBJECT = {
         "/org/eolang/maven/transpile/name-classes.xsl",
+        "/org/eolang/maven/transpile/junit-class.xsl",
         "/org/eolang/maven/transpile/owners.xsl",
         "/org/eolang/maven/transpile/flat-classes.xsl",
         "/org/eolang/maven/transpile/members.xsl",
@@ -133,6 +134,7 @@ final class Transpilation {
         "/org/eolang/maven/transpile/_java-text.xsl",
         "/org/eolang/maven/transpile/_print-members.xsl",
         "/org/eolang/maven/transpile/_print-take.xsl",
+        "/org/eolang/maven/transpile/_print-tests.xsl",
         "/org/eolang/maven/transpile/_print-with.xsl",
     };
 
@@ -378,7 +380,7 @@ final class Transpilation {
     Function<XML, XML> forSource(final String name) throws IOException {
         final Train<Shift> train;
         if (this.apart) {
-            train = Transpilation.classes();
+            train = Transpilation.classes(this.deadline, this.memory);
         } else {
             train = this.train();
         }
@@ -455,10 +457,10 @@ final class Transpilation {
         );
     }
 
-    private static Train<Shift> classes() {
+    private static Train<Shift> classes(final long seconds, final String size) {
         final int last = Transpilation.CLASS_PER_OBJECT.length - 1;
         return Transpilation.TRAINS.get().computeIfAbsent(
-            "classes",
+            String.format("classes|%d|%s", seconds, size),
             ignored -> new TrFull(
                 new TrJoined<>(
                     new TrClasspath<>(
@@ -467,7 +469,9 @@ final class Transpilation {
                     new TrDefault<>(
                         new StClasspath(
                             Transpilation.CLASS_PER_OBJECT[last],
-                            String.format("disclaimer %s", new Disclaimer())
+                            String.format("disclaimer %s", new Disclaimer()),
+                            String.format("deadline %d", seconds),
+                            String.format("maxmem %s", size)
                         )
                     )
                 )

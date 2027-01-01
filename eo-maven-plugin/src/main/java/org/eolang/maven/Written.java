@@ -64,6 +64,18 @@ final class Written {
     }
 
     /**
+     * Java files of tests this run writes into, when every object becomes a
+     * class of its own.
+     *
+     * @return The files
+     */
+    JunitFiles junit() {
+        return new JunitFiles(
+            this.generated.resolveSibling("generated-test-sources"), this.testroots
+        );
+    }
+
+    /**
      * Whether a tojo transpiles into test sources.
      *
      * @param tojo The tojo

@@ -11,6 +11,7 @@ import com.jcabi.xml.XML;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -35,6 +36,10 @@ import org.eolang.cache.Saved;
  * own {@code <tests>}, and that body reaches {@link JavaPlaced} like any
  * other. A class with no {@code <java>} body is not counted among the
  * generated main sources, while the companion is still placed (#9390).</p>
+ *
+ * <p>When every object becomes a class of its own, a class says in {@code @for}
+ * who needs it. Those with {@code for="tests"} are left to {@link JunitFiles},
+ * and the rest have no companions.</p>
  *
  * @since 0.74
  */
@@ -109,6 +114,7 @@ final class JavaFiles {
         if (Files.exists(target)) {
             final Xnav object = new Xnav(target).element("object");
             final Collection<Xnav> classes = object.elements(Filter.withName("class"))
+                .filter(clazz -> !"tests".equals(JavaFiles.purpose(clazz)))
                 .collect(Collectors.toList());
             for (final Xnav clazz : classes) {
                 final String jname = clazz.attribute("java-name").text().get();
@@ -120,20 +126,21 @@ final class JavaFiles {
                 final Footprint java = new FpJavaGenerated(
                     clazz, new FileGenerationReport(saved, tgt, target)
                 );
-                new JavaPlaced(
-                    new FpIfReleased(
-                        hsh,
-                        cache.kept(
-                            this.generated.relativize(tgt),
-                            () -> hsh,
-                            new RewritePolicy(rewrite, tgt),
-                            java
-                        ),
+                final Footprint kept = new FpIfReleased(
+                    hsh,
+                    cache.kept(
+                        this.generated.relativize(tgt),
+                        () -> hsh,
+                        new RewritePolicy(rewrite, tgt),
                         java
                     ),
-                    tgt,
-                    this.generated, this.roots
-                ).exec(clazz, tests);
+                    java
+                );
+                if (JavaFiles.purpose(clazz).isEmpty()) {
+                    new JavaPlaced(kept, tgt, this.generated, this.roots).exec(clazz, tests);
+                } else {
+                    kept.apply(Paths.get(""), tgt);
+                }
             }
             Logger.debug(
                 this,
@@ -225,5 +232,9 @@ final class JavaFiles {
             }
         }
         return dirs;
+    }
+
+    private static String purpose(final Xnav clazz) {
+        return clazz.attribute("for").text().orElse("");
     }
 }

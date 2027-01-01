@@ -13,8 +13,9 @@
   "EOhello$EOabs" and "hello.abs".
 
   The parser names a helper after the place where it is, "a🌵7-2", and keeps
-  the name that a person gave to it in @local. Failures need the second one. A
-  formation without any name is "arg0", "arg1" and so on, in both names.
+  the name that a person gave to it in @local. Failures need the second one, and
+  the name of a test without its mark. A formation without any name is "arg0",
+  "arg1" and so on, in both names.
 
   A top object that is not a formation gets no class, but it gives its name to
   the formations inside, because "arg0" alone would be in many files.
@@ -53,7 +54,7 @@
   <xsl:template match="o[eo:owner(.)]">
     <xsl:param name="eo" as="xs:string*" tunnel="yes"/>
     <xsl:param name="java" as="xs:string*" tunnel="yes"/>
-    <xsl:variable name="titles" select="$eo, (@local, @name, eo:numbered(.))[1]"/>
+    <xsl:variable name="titles" select="$eo, (@local, @name/eo:unmarked(.), eo:numbered(.))[1]"/>
     <xsl:variable name="classes" select="$java, if (@name) then eo:java-class(@name) else eo:numbered(.)"/>
     <xsl:copy>
       <xsl:if test="eo:formation(.)">

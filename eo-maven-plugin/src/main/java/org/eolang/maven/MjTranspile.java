@@ -216,12 +216,13 @@ public final class MjTranspile extends MjOptions {
      * Run {@code mvn clean} after turning it on or off, because Java of the
      * other kind may stay in the directory.</p>
      *
+     * <p>Tests of an object go to a class of their own, {@code TestEOx}, and
+     * stay in {@code generated-test-sources} with all objects that they
+     * have.</p>
+     *
      * <p>Some things are not supported yet, and the option ignores them:
      * {@code eo.transpile.located}, {@code eo.transpile.coverage},
-     * {@code eo.transpile.superclass} and {@code eo.transpile.xmir}. Tests are
-     * not made for JUnit either, so {@code eo.transpile.tests},
-     * {@code eo.transpile.deadline} and {@code eo.transpile.memory} change
-     * nothing.</p>
+     * {@code eo.transpile.superclass} and {@code eo.transpile.xmir}.</p>
      */
     @Parameter(alias = "transpile.apart", property = "eo.transpile.apart")
     private boolean apart;

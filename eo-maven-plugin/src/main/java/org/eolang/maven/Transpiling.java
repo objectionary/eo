@@ -98,14 +98,16 @@ final class Transpiling implements Step {
     @Override
     public void exec() throws IOException {
         final JavaFiles files = this.written.files();
+        final JunitFiles junit = this.written.junit();
         final Collection<Path> xmirs = new ConcurrentLinkedQueue<>();
         final int transpiled = new Threaded<>(
             this.sources,
-            tojo -> this.transpiled(tojo, files, xmirs)
+            tojo -> this.transpiled(tojo, files, junit, xmirs)
         ).total();
         final int common;
         if (this.train.apart()) {
             common = files.refresh(this.train.forTops().apply(new Tops(xmirs).xml()));
+            junit.removeStale();
         } else {
             common = this.written.packages(files);
         }
@@ -114,7 +116,8 @@ final class Transpiling implements Step {
     }
 
     private int transpiled(
-        final TjForeign tojo, final JavaFiles files, final Collection<Path> xmirs
+        final TjForeign tojo, final JavaFiles files, final JunitFiles junit,
+        final Collection<Path> xmirs
     ) throws IOException {
         final Path source = tojo.xmir();
         final XML xmir = new XMLDocument(source);
@@ -136,6 +139,9 @@ final class Transpiling implements Step {
             }
         ).apply(source, dest);
         xmirs.add(dest);
+        if (this.train.apart() && this.written.tests(tojo)) {
+            junit.save(dest);
+        }
         return files.total(
             rewrite.get(), dest, hsh.get(), this.written.tests(tojo),
             store

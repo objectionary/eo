@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The parser moves "roof" and "wall" out of the test into the object, but there
+# nobody needs them. And "door" stays, because the object reads it too.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object/class[@java-name='org.eolang.EOhouse']/java[not(contains(., 'Phi aα7_6'))]
+  - /object/class[@java-name='org.eolang.EOhouse']/java[not(contains(., 'Phi aα8_8'))]
+  - /object/class[@java-name='org.eolang.EOhouse']/java[contains(., 'Phi aα2_2() {')]
+  - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'Phi aα7_6() {')]
+  - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'Phi aα8_8() {')]
+  - /object/class[@java-name='org.eolang.TestEOhouse']/java[not(contains(., 'Phi aα2_2'))]
+input: |
+  [] > house
+    5 >> door
+    door.plus 1 > width
+
+    eq. +> can-hold
+      plus.
+        plus. >> roof
+          7 >> wall
+          wall
+        roof
+      door

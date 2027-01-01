@@ -148,6 +148,73 @@ final class TranspilationTest {
     }
 
     @Test
+    void passesDeadlineToTestsOfNewRuntime(@Mktmp final Path temp) throws IOException {
+        TranspilationTest.junit(this.transpilation(7L, "1G", temp, true));
+        MatcherAssert.assertThat(
+            "The deadline of this build didnt reach its tests, they have the one of another build",
+            TranspilationTest.junit(this.transpilation(17L, "1G", temp, true)),
+            Matchers.containsString("@Timeout(value = 17, unit = TimeUnit.SECONDS)")
+        );
+    }
+
+    @Test
+    void passesMemoryToTestsOfNewRuntime(@Mktmp final Path temp) throws IOException {
+        TranspilationTest.junit(this.transpilation(1L, "211M", temp, true));
+        MatcherAssert.assertThat(
+            "The memory of this build didnt reach its tests, they have the one of another build",
+            TranspilationTest.junit(this.transpilation(1L, "307M", temp, true)),
+            Matchers.containsString("@Budget(\"307M\")")
+        );
+    }
+
+    @Test
+    void givesAnyTimeToTestsOfNewRuntime(@Mktmp final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "Zero seconds mean no deadline, but the tests have one",
+            TranspilationTest.junit(this.transpilation(0L, "1G", temp, true)),
+            Matchers.allOf(
+                Matchers.containsString("@Test"),
+                Matchers.not(Matchers.containsString("@Timeout("))
+            )
+        );
+    }
+
+    @Test
+    void tellsLimitsOfTestsApartInTheCacheKeyOfNewRuntime(@Mktmp final Path temp) {
+        MatcherAssert.assertThat(
+            "builds whose tests have different limits took Java from each other",
+            Stream.of(
+                this.transpilation(5L, "1G", temp, true),
+                this.transpilation(6L, "1G", temp, true),
+                this.transpilation(5L, "2G", temp, true)
+            ).map(Transpilation::version).collect(Collectors.toSet()),
+            Matchers.iterableWithSize(3)
+        );
+    }
+
+    @Test
+    void refusesTwoTestsWithOneNameInJava() {
+        MatcherAssert.assertThat(
+            "Java cannot have two methods with one name, but nobody says which tests they are",
+            Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> TranspilationTest.classes(
+                    "true()",
+                    "[] > house", "  5 > width", "",
+                    "  ++> can-hold", "    true > @", "",
+                    "  --> can-hold", "    T > @"
+                ),
+                "The object has two tests with one name in Java, and nobody refused it"
+            ),
+            Matchers.hasToString(
+                Matchers.containsString(
+                    "The object \"house\" has 2 tests that are \"can_hold\" in Java"
+                )
+            )
+        );
+    }
+
+    @Test
     void foldsInImportedXslLibrariesIntoVersion() {
         MatcherAssert.assertThat(
             "the cache-key version must differ from a fingerprint of the top-level XSLS alone, proving the xsl:import-ed libraries are actually folded in",
@@ -381,6 +448,22 @@ final class TranspilationTest {
         );
     }
 
+    private Transpilation transpilation(
+        final long deadline, final String memory, final Path temp, final boolean apart
+    ) {
+        return new Transpilation(
+            new Tracking(false, false),
+            false,
+            "PhDefault",
+            deadline,
+            memory,
+            temp.resolve("xsl-measures.csv"),
+            temp.resolve("target"),
+            temp.resolve("inference"),
+            apart
+        );
+    }
+
     private Transpilation transpilation(final Tracking tracking, final Path temp) {
         return new Transpilation(
             tracking,
@@ -403,6 +486,20 @@ final class TranspilationTest {
                     String.format("%s%n", String.join(System.lineSeparator(), lines))
                 ).parsed()
             ).xpath("//class/java/text()")
+        );
+    }
+
+    private static String junit(final Transpilation train) throws IOException {
+        return String.join(
+            "",
+            train.forSource("bar").apply(
+                new EoSyntax(
+                    String.join(
+                        System.lineSeparator(),
+                        "[] > bar", "  5 > size", "", "  ++> can-work", "    true > @", ""
+                    )
+                ).parsed()
+            ).xpath("//class[@java-name='org.eolang.TestEObar']/java/text()")
         );
     }
 

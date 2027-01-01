@@ -6,6 +6,7 @@
 # knows "a🌵2-2". It has a parent with a name of its own, and three voids.
 sheets:
   - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
   - /org/eolang/maven/transpile/owners.xsl
   - /org/eolang/maven/transpile/flat-classes.xsl
   - /org/eolang/maven/transpile/members.xsl

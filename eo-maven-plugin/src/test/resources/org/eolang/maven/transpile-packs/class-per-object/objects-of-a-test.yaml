@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The objects of a test are ordinary classes, but they go to the sources of tests.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object[count(class[@for='tests'])=4]
+  - /object/class[@java-name='org.eolang.EOhouse$pαcan_hold'][@for='tests']
+  - /object/class[@java-name='org.eolang.EOhouse$pαcan_hold$EOroom'][@for='tests']
+  - /object/class[@java-name='org.eolang.EOhouse$pαcan_hold$arg0'][@for='tests']
+  - /object/class[@java-name='org.eolang.EOhouse$EOroof'][@for='program']
+input: |
+  [] > house
+    [] > roof
+      7 > height
+
+    [] +> can-hold
+      [x] > room
+        x > @
+      room > @
+        [y]
+          y > @

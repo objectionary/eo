@@ -6,6 +6,7 @@
 # wait. Nothing above them has a void, so each is one for the whole program and is ready.
 sheets:
   - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
   - /org/eolang/maven/transpile/owners.xsl
   - /org/eolang/maven/transpile/flat-classes.xsl
   - /org/eolang/maven/transpile/members.xsl

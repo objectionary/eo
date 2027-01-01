@@ -6,6 +6,7 @@
 # inside another one starts a count of its own.
 sheets:
   - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
   - /org/eolang/maven/transpile/owners.xsl
   - /org/eolang/maven/transpile/flat-classes.xsl
   - /org/eolang/maven/transpile/members.xsl
