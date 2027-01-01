@@ -227,7 +227,14 @@
   <xsl:variable name="eo:applied" select="key('eo:recorded', normalize-space($eo:answer), $eo:doc)[1][count(*) = 1][matches(@of, '^Φ(\.[^.\s()]+)+$')][not(starts-with(@of, concat($locator, '.')))]"/>
   <xsl:variable name="eo:formation" select="$eo:applied[*/@attr != 'φ']/@of ! eo:formation(.)"/>
   <xsl:variable name="eo:payload" select="eo:payload($eo:formation)[. = $eo:applied/*/@attr]"/>
-  <xsl:variable name="eo:wrapper" select="$eo:applied[*/@attr = 'φ' or exists($eo:payload[eo:preserves($eo:formation, .)])]"/>
+  <xsl:variable name="eo:joined-string" as="element(formed)?">
+    <xsl:for-each select="$eo:run/evaluate[@λ = 'L_fork'][@by = 'dataize'][@at = $eo:run/boxed[1]/@meta][evaluated/@of = $eo:answer][evaluated/@meta ! (. || '.φ') = following-sibling::*[1][self::boxed]]">
+      <xsl:variable name="result" select="joined/@symbol[. = $eo:run/*[last()][self::manufactured]]"/>
+      <xsl:variable name="bytes" select="applied[@of = 'Φ.bytes'][count(*) = 1][symbol[@attr = 'φ'] = $result]"/>
+      <xsl:sequence select="formed[@of = 'Φ.string'][count(*) = 1][meta[@attr = 'φ'] = $bytes/@meta][@meta = ../answered[@meta = ../evaluated]/text()]"/>
+    </xsl:for-each>
+  </xsl:variable>
+  <xsl:variable name="eo:wrapper" select="($eo:applied[*/@attr = 'φ' or exists($eo:payload[eo:preserves($eo:formation, .)])], $eo:joined-string)[1]"/>
   <xsl:variable name="eo:around" as="xs:string?" select="$eo:wrapper/@of ! string(.)"/>
   <xsl:function name="eo:preserves" as="xs:boolean">
     <xsl:param name="formation" as="element(o)"/>
@@ -266,6 +273,9 @@
   <xsl:function name="eo:returned" as="element()">
     <xsl:param name="root" as="xs:string"/>
     <xsl:choose>
+      <xsl:when test="$eo:wrapper is $eo:joined-string">
+        <xsl:sequence select="eo:decorated(eo:calling('new Data.ToPhi', eo:value($root, 'byte[]')))"/>
+      </xsl:when>
       <xsl:when test="empty($eo:around) and (map:contains($eo:voids, $root) or eo:type($root) = 'Phi')">
         <xsl:sequence select="eo:argument($root)"/>
       </xsl:when>
