@@ -6,15 +6,17 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="_versions" version="3.0">
   <xsl:key name="eo:application" match="o[o[@as]]" use="eo:target(.)"/>
   <xsl:variable name="eo:tops" select="$eo:sources ! document(.)/object/o[eo:formation(.)]"/>
-  <xsl:variable name="eo:methods" select="$eo:tops[not(eo:stubbed(.))][eo:plantable(string(@loc), 'ρ')]/o[o[@name = 'ρ'][@base = '∅']]"/>
-  <xsl:variable name="eo:candidates" select="($eo:tops[empty(o[@name = 'ρ'])], $eo:methods)[@loc = $eo:skipped[@reason = 'opaque']/@loc][empty(o[not(@base = '∅' or @name = 'φ' or (../../self::o and starts-with(@name, 'a🌵')))])][empty(.//o[eo:formation(.)])]"/>
+  <xsl:variable name="eo:methods" select="$eo:tops[not(eo:stubbed(.))]/o[o[@name = 'ρ'][@base = '∅']][@loc = $eo:skipped[@reason = 'opaque']/@loc]"/>
+  <xsl:variable name="eo:candidates" select="($eo:tops[empty(o[@name = 'ρ'])][@loc = $eo:skipped[@reason = 'opaque']/@loc], $eo:methods[eo:plantable(../@loc, 'ρ')])[empty(o[not(@base = '∅' or @name = 'φ' or (../../self::o and starts-with(@name, 'a🌵')))])][empty(.//o[eo:formation(.)])]"/>
+  <xsl:variable name="eo:blocked" select="$eo:methods[not(eo:plantable(../@loc, 'ρ'))][empty(../o[@name = 'ρ'] | ..//o[@name = 'λ'])][empty(eo:unknown(eo:voids(.)[@name != 'ρ']))]"/>
+  <xsl:variable name="eo:owners" select="$eo:blocked/.."/>
   <xsl:function name="eo:target" as="xs:string?">
     <xsl:param name="call" as="element(o)"/>
     <xsl:variable name="read" select="key('eo:read', $call/@loc, $eo:facts)[1]"/>
     <xsl:variable name="receiver" select="$read/@of ! eo:exact(.)"/>
     <xsl:sequence select="if ($call/@base = $eo:tops/@loc) then $call/@base else if (exists($receiver) and ends-with($call/@base, '.' || $read/@name)) then $receiver || '.' || $read/@name else ()"/>
   </xsl:function>
-  <xsl:variable name="eo:versions" as="element(version)*" select="eo:ordered($eo:candidates, ())"/>
+  <xsl:variable name="eo:versions" as="element(version)*" select="eo:ordered($eo:candidates, ()), $eo:owners ! eo:versions(., ())"/>
   <xsl:variable name="eo:sites" select="$eo:versions[@λ]/site[@caller = '']"/>
   <xsl:function name="eo:ordered" as="element(version)*">
     <xsl:param name="pending" as="element(o)*"/>
@@ -46,6 +48,13 @@
             <xsl:attribute name="λ">L_number_eq</xsl:attribute>
           </xsl:if>
           <xsl:sequence select="arg"/>
+          <xsl:for-each select="$eo:blocked[../@loc = $loc]">
+            <method loc="{$host}.{$name}.{@name}" name="{@name}" owner="{@loc}">
+              <xsl:for-each select="eo:voids(.)[@name != 'ρ']">
+                <arg name="{@name}" type="{eo:holds(../@loc, @name)}"/>
+              </xsl:for-each>
+            </method>
+          </xsl:for-each>
           <xsl:for-each select="current-group()/site">
             <site loc="{@loc}" caller="{@caller}" base="{if ($form/parent::o) then replace(@base, '[^.]+$', $name) else $host || '.' || $name}"/>
           </xsl:for-each>
@@ -62,7 +71,7 @@
         <xsl:variable name="arg" select="$call/o[@as = current()/@name][last() = 1]"/>
         <xsl:variable name="bound" select="$caller/arg['ξ.' || @name = $arg[empty(o)]/@base]/@type"/>
         <xsl:variable name="type" select="($bound, $arg/@loc[empty(key('eo:row', ., $eo:answers)/(terminator | set/terminator))] ! eo:exact(.))[1]"/>
-        <xsl:if test="$type = ('Φ.number', 'Φ.string', 'Φ.bytes') or exists($eo:tops[@loc = $type][empty(eo:voids(.))][not(eo:stubbed(.))])">
+        <xsl:if test="$type = ('Φ.number', 'Φ.string', 'Φ.bytes') or (if (../@loc = $eo:owners/@loc) then $type = 'Φ.tuple' and exists(eo:tuple()) else exists($eo:tops[@loc = $type][empty(eo:voids(.))][not(eo:stubbed(.))]))">
           <arg name="{@name}" type="{$type}"/>
         </xsl:if>
       </xsl:for-each>
@@ -77,7 +86,7 @@
   <xsl:variable name="eo:copies" as="element(o)*">
     <xsl:for-each select="$eo:versions">
       <o name="{@name}" loc="{@loc}">
-        <xsl:apply-templates select="$eo:candidates[@loc = current()/@owner]/(@line | @pos | o)" mode="eo:version">
+        <xsl:apply-templates select="($eo:candidates, $eo:owners)[@loc = current()/@owner]/(@line | @pos | o)" mode="eo:version">
           <xsl:with-param name="version" select="." tunnel="yes"/>
         </xsl:apply-templates>
       </o>

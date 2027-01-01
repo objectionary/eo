@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+eo:
+  list.eo: |
+    [tup] > list
+      tup > @
+      list > [^items index] > back
+        items.tup.back index
+  tuple.eo: |
+    [value size rest] > tuple
+      value > head
+      rest > tail
+      size > length
+      [^seq index] > back
+        seq.tail > @
+  range.eo: |
+    [start end] > range
+      [^seq index] > back
+        seq.start > @
+  app.eo: |
+    [] > app
+      list (tuple 9 2 (tuple 7 1 0)) > first
+      list (range 3 8) > second
+      first.back 1 > left
+      second.back 1 > right
+dealpha:
+  Φ.app.first.α0: v🌵tup
+  Φ.app.second.α0: v🌵tup
+  Φ.app.left.α0: v🌵index
+  Φ.app.right.α0: v🌵index
+  Φ.list.back.φ.α0: v🌵tup
+  Φ.list.back.φ.α0.α0: v🌵index
+xmir:
+  - "//o[@base='.back'][o[@base='Φ.list.s🌵1']\
+    /o[@as='v🌵tup' and @base='Φ.tuple']]\
+    [o[@as='v🌵index' and @base='Φ.number']]"
+copies:
+  - "//o[@loc='Φ.list.s🌵1.back.φ' and @base='Φ.list']"

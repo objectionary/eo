@@ -451,17 +451,30 @@
           </xsl:choose>
         </entry>
       </xsl:for-each>
-      <xsl:for-each select="$eo:versions">
+      <xsl:for-each select="$eo:versions ! (self::version[not(method)], method)">
         <entry n="{count($eo:formations) + position()}" loc="{@loc}" base="{if (@host = @owner) then @loc else '.' || @name}" path="{@owner}" answer="{eo:answer(string(@owner))}" λ="{@λ}">
-          <xsl:if test="@host != @owner">
-            <parent>
-              <xsl:sequence select="eo:plant(@host, 'ρ')"/>
-            </parent>
-          </xsl:if>
+          <xsl:choose>
+            <xsl:when test="self::method">
+              <parent>
+                <plant carrier="formation" base="{../@loc}">
+                  <xsl:for-each select="../arg">
+                    <arg name="{@name}">
+                      <xsl:sequence select="eo:plant(@type, 'ρ.' || @name)"/>
+                    </arg>
+                  </xsl:for-each>
+                </plant>
+              </parent>
+            </xsl:when>
+            <xsl:when test="@host != @owner">
+              <parent>
+                <xsl:sequence select="eo:plant(@host, 'ρ')"/>
+              </parent>
+            </xsl:when>
+          </xsl:choose>
           <xsl:for-each select="arg">
             <arg name="{@name}">
               <xsl:choose>
-                <xsl:when test="@type = ('Φ.number', 'Φ.string', 'Φ.bytes')">
+                <xsl:when test="../self::method or @type = ('Φ.number', 'Φ.string', 'Φ.bytes')">
                   <xsl:sequence select="eo:plant(@type, @name)"/>
                 </xsl:when>
                 <xsl:otherwise>

@@ -25,7 +25,7 @@
   <xsl:variable name="eo:numeric" as="xs:string*" select="for $row in unparsed-text-lines($rendered) return tokenize($row, '\t')[3][. = 'numeric'] ! tokenize($row, '\t')[2]"/>
   <xsl:variable name="eo:choices" as="xs:string*" select="for $row in unparsed-text-lines($rendered) return tokenize($row, '\t')[3][. = 'choice'] ! tokenize($row, '\t')[2]"/>
   <xsl:variable name="eo:plan" select="if (exists($eo:locators[contains(., '.s🌵')])) then doc(resolve-uri('versions.xml', $rendered))/versions else ()"/>
-  <xsl:variable name="eo:live" select="$eo:plan/version[@loc = $eo:locators]"/>
+  <xsl:variable name="eo:live" select="$eo:plan/version[(@loc, method/@loc) = $eo:locators]"/>
   <xsl:template match="object/o[@loc = $eo:live/@host]">
     <xsl:copy>
       <xsl:apply-templates select="@* | node()"/>
