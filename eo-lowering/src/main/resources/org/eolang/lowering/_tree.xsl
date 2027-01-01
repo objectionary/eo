@@ -165,8 +165,6 @@
     <xsl:param name="side" as="xs:string"/>
     <xsl:param name="type" as="xs:string"/>
     <xsl:variable name="symbol" select="eo:branch($joined, $side)"/>
-    <xsl:variable name="raised" select="eo:raised($joined)"/>
-    <xsl:variable name="looped" select="($joined/../morph[@at = concat('ξ.', $side, $eo:cactoos)]//looped)[1]"/>
     <xsl:choose>
       <xsl:when test="not($symbol = $joined/@terminator)">
         <return>
@@ -174,19 +172,32 @@
           <xsl:sequence select="if ($type = 'Phi' and eo:whole($symbol)) then eo:object($symbol) else if ($joined/@symbol = eo:returning() and eo:type($symbol) != 'Phi') then (if (exists($answer)) then eo:application(string($answer/@meta)) else eo:calling('new Data.ToPhi', eo:value($symbol, eo:carrier($symbol)))) else eo:value($symbol, $type)"/>
         </return>
       </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="eo:failure($joined, $side, $type = 'Phi')"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+  <xsl:function name="eo:failure" as="element(throw)">
+    <xsl:param name="record" as="element()"/>
+    <xsl:param name="side" as="xs:string"/>
+    <xsl:param name="object" as="xs:boolean"/>
+    <xsl:variable name="name" select="($record/@symbol, $record/@on)[1]"/>
+    <xsl:variable name="raised" select="eo:raised($record)"/>
+    <xsl:variable name="looped" select="($record/../morph[@at = concat('ξ.', $side, $eo:cactoos)]//looped)[1]"/>
+    <xsl:choose>
       <xsl:when test="exists($looped)">
-        <xsl:sequence select="eo:taint('loop', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of ', $joined/@symbol, ', because phino cut a loop at ', $looped/@of, ' there'))"/>
+        <xsl:sequence select="eo:taint('loop', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of ', $name, ', because phino cut a loop at ', $looped/@of, ' there'))"/>
       </xsl:when>
-      <xsl:when test="empty($raised) and $type = 'Phi'">
-        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of the object ', $joined/@symbol, ', which may only mean that the object there has no data'))"/>
+      <xsl:when test="empty($raised) and $object">
+        <xsl:sequence select="eo:taint('flow', concat('The entry ', $number, ' came to ⊥ on the ', $side, ' side of the object ', $name, ', which may only mean that the object there has no data'))"/>
       </xsl:when>
       <xsl:when test="empty($raised)">
         <throw>
-          <xsl:sequence select="eo:quoted('The object ' || $locator || ' came to ⊥ on the ' || $side || ' side of ' || $joined/@symbol)"/>
+          <xsl:sequence select="eo:quoted('The object ' || $locator || ' came to ⊥ on the ' || $side || ' side of ' || $name)"/>
         </throw>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:throwing(eo:raising(string($raised), 'The symbol ' || $joined/@symbol || ' of the entry ' || $number || ' throws on its ' || $side || ' side, but '))"/>
+        <xsl:sequence select="eo:throwing(eo:raising(string($raised), 'The symbol ' || $name || ' of the entry ' || $number || ' throws on its ' || $side || ' side, but '))"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
@@ -244,6 +255,27 @@
       </let>
     </xsl:for-each>
   </xsl:function>
+  <xsl:function name="eo:gate" as="element()">
+    <xsl:param name="guard" as="element(guarded)"/>
+    <xsl:variable name="skip" select="eo:literal-of(if ($guard/@terminator = 'right') then 'FF-' else '00-', 'boolean')"/>
+    <xsl:sequence select="fold-right(eo:route($guard), eo:value(eo:condition($guard), 'boolean'), function($step, $test) { eo:picking(eo:value($step/@on, 'boolean'), if ($step/@side = 'left') then $test else $skip, if ($step/@side = 'right') then $test else $skip) })"/>
+  </xsl:function>
+  <xsl:function name="eo:guard" as="element(fork)">
+    <xsl:param name="guard" as="element(guarded)"/>
+    <xsl:param name="body" as="element()"/>
+    <xsl:variable name="failure" select="eo:failure($guard, $guard/@terminator, false())"/>
+    <fork>
+      <test>
+        <xsl:sequence select="eo:gate($guard)"/>
+      </test>
+      <left>
+        <xsl:sequence select="if ($guard/@terminator = 'left') then $failure else $body"/>
+      </left>
+      <right>
+        <xsl:sequence select="if ($guard/@terminator = 'right') then $failure else $body"/>
+      </right>
+    </fork>
+  </xsl:function>
   <!--
   What stands at one place of the tree of ifs: the fork there, with the
   blocks of its two sides inside, or the end of the flow there.
@@ -251,6 +283,11 @@
   <xsl:function name="eo:block" as="element()">
     <xsl:param name="place" as="xs:string*"/>
     <xsl:variable name="key" select="eo:place($place)"/>
+    <xsl:sequence select="fold-right(eo:guards()[eo:place(eo:where(.)) = $key], eo:block($place, $key), eo:guard#2)"/>
+  </xsl:function>
+  <xsl:function name="eo:block" as="element()">
+    <xsl:param name="place" as="xs:string*"/>
+    <xsl:param name="key" as="xs:string"/>
     <xsl:choose>
       <xsl:when test="map:contains($eo:nodes, $key)">
         <xsl:variable name="condition" select="$eo:nodes($key)"/>

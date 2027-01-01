@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.sample
+number: 3
+eo:
+  sample.eo: |
+    [cond flag] > sample
+      pair. > @
+        cond.if
+          T "boom"
+          greet
+        flag
+  greet.eo: |
+    [] > greet
+      "hello" > @
+      [^ flag] > pair
+        flag > @
+voids:
+  - "𝜎8\t3\tv🌵cond\tbool"
+  - "𝜎9\t3\tv🌵flag\tbool"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e3">
+      <evaluate λ="L_fork" by="morph" at="Φ.a🌵1">
+        <dataize at="Φ.a🌵2">
+          <manufactured meta="𝛿·1·1">𝜎8</manufactured>
+        </dataize>
+        <bound meta="𝛿1·1">𝛿·1·1</bound>
+        <guarded on="𝛿1·1" left="⊥" right="𝑛·1·8"
+          terminator="left"/>
+      </evaluate>
+      <manufactured meta="𝛿·2·1">𝜎9</manufactured>
+    </dataize>
+    <msec>595</msec>
+    <firings>1</firings>
+    <fps>3</fps>
+  </protocol>
+file: org/eolang/EOsample$EOφ.java
+fragment: |-
+  public Phi lambda() {
+          if (this.𝜎8()[0] == -1) {
+              throw new ExFailure("The object Φ.sample came to ⊥

@@ -237,7 +237,7 @@
         </xsl:for-each>
         <xsl:variable name="tree" select="eo:named(eo:linked(eo:tree($reached)))"/>
         <xsl:variable name="java" select="eo:leveling($tree)"/>
-        <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
+        <atom file="{eo:file()}" voids="{count($reached[map:contains($eo:voids, .)])}" statements="{count($reached[exists(key('eo:minted', ., $eo:doc)) or exists(key('eo:joined', ., $eo:doc)) or exists(key('eo:deferred', ., $eo:doc))])}" branches="{map:size($eo:nodes) + count(eo:guards()) + count($reached[exists(key('eo:joined', ., $eo:doc))])}">
           <xsl:sequence select="$java[1]/(@numeric | @choice)"/>
           <xsl:value-of select="$java[1]"/>
         </atom>
