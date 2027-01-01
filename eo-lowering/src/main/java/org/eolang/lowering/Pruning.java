@@ -68,10 +68,8 @@ import org.cactoos.list.ListOf;
  * <p>The original sources are never changed. For every source, this stage
  * writes a copy with no tests and no {@code T} into the directory
  * {@code 1-planting}, inside the home directory of the lowering, under the
- * same file name as the source. All the next stages read these copies. If
- * two sources have the same file name, they would need the same copy, and
- * one of them would be lost without any warning. So, in that case, this
- * stage fails the build. The copies of an earlier build are deleted first.
+ * same file name as the source. For repeated names, the package path
+ * distinguishes the copies. The copies of an earlier build are deleted first.
  * Without this, a source that was deleted from the project would still be
  * in the directory, and the next stages would still read it.</p>
  *
@@ -105,6 +103,7 @@ final class Pruning implements Proc<Path> {
                 )
             )
         );
+        final CopyNames copies = new CopyNames(this.sources);
         final Collection<String> names = new HashSet<>(this.sources.size());
         final Path planting = new Seqdir(home, 1).dirs().once("planting");
         for (final Path stale : new Copies(home)) {
@@ -112,7 +111,8 @@ final class Pruning implements Proc<Path> {
         }
         final Map<String, XML> pruned = new TreeMap<>();
         for (final Path source : new Sorted<>(this.sources)) {
-            if (!names.add(source.getFileName().toString())) {
+            final String name = copies.of(source);
+            if (!names.add(name)) {
                 throw new IllegalStateException(
                     String.format(
                         "The source '%s' is named like another one of the build, while the pruning keeps one copy per name",
@@ -121,7 +121,7 @@ final class Pruning implements Proc<Path> {
                 );
             }
             pruned.put(
-                source.getFileName().toString(),
+                name,
                 sheet.transform(new XMLDocument(source))
             );
         }
@@ -142,8 +142,10 @@ final class Pruning implements Proc<Path> {
             "/org/eolang/lowering/siting.xsl"
         ).with("sited", String.valueOf(owners.isEmpty()));
         for (final Map.Entry<String, XML> entry : pruned.entrySet()) {
+            final Path file = planting.resolve(entry.getKey());
+            Files.createDirectories(file.getParent());
             Files.write(
-                planting.resolve(entry.getKey()),
+                file,
                 siting.transform(entry.getValue()).toString()
                     .getBytes(StandardCharsets.UTF_8)
             );

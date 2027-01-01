@@ -11,8 +11,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import org.cactoos.list.ListOf;
 import org.cactoos.map.MapEntry;
@@ -31,6 +33,41 @@ import org.junit.jupiter.api.extension.ExtendWith;
  */
 @ExtendWith(MktmpResolver.class)
 final class PruningTest {
+
+    @Test
+    void keepsBothPackagesAcrossCopies(@Mktmp final Path temp) throws IOException {
+        final Path first = PruningTest.app(temp, "foo");
+        final Path second = PruningTest.app(temp, "bar");
+        new Pruning(new ListOf<>(first, second)).exec(temp);
+        final Path root = temp.resolve("1-planting");
+        final List<List<?>> found = new ArrayList<>(8);
+        found.add(new ArrayList<>(new ListOf<>(new Copies(temp))));
+        found.addAll(PruningTest.locs(root, "/object/o/@loc"));
+        new Pruning(Collections.singleton(first)).exec(temp);
+        found.add(new ArrayList<>(new ListOf<>(new Copies(temp))));
+        final Path home = Files.createDirectories(temp.resolve("patching"));
+        final Path table = home.resolve("rendered.tsv");
+        Files.writeString(table, String.format("1\tΦ.foo.app%n2\tΦ.bar.app%n"));
+        new Patching(new ListOf<>(first, second), home).exec(home);
+        found.add(Files.readAllLines(home.resolve("patched.tsv")));
+        found.addAll(
+            PruningTest.locs(home.resolve("1-patched"), "/object/o[o[@name='φ']/o[@name='λ']]/@loc")
+        );
+        Files.writeString(table, String.format("1\tΦ.foo.app%n"));
+        new Patching(new ListOf<>(second, first), home).exec(home);
+        found.add(Files.readAllLines(home.resolve("patched.tsv")));
+        MatcherAssert.assertThat(
+            "both package copies must be distinct and stale siblings removed", found,
+            Matchers.contains(
+                new ListOf<>(root.resolve("bar/app.xmir"), root.resolve("foo/app.xmir")),
+                new ListOf<>("Φ.foo.app"), new ListOf<>("Φ.bar.app"),
+                Collections.singletonList(root.resolve("app.xmir")),
+                new ListOf<>("bar/app.xmir", "foo/app.xmir"),
+                new ListOf<>("Φ.foo.app"), new ListOf<>("Φ.bar.app"),
+                new ListOf<>("foo/app.xmir")
+            )
+        );
+    }
 
     @Test
     void prunesIntoThePlantingOfAnEarlierBuild(@Mktmp final Path temp) throws IOException {
@@ -338,6 +375,20 @@ final class PruningTest {
             "no if may take a site when another object has an if, but one does",
             new XMLDocument(temp.resolve("1-planting/pick.xmir")).nodes("//o[@as='site🌵']"),
             Matchers.empty()
+        );
+    }
+
+    private static List<List<String>> locs(final Path root, final String xpath) throws IOException {
+        return new ListOf<>(
+            new XMLDocument(root.resolve("foo/app.xmir")).xpath(xpath),
+            new XMLDocument(root.resolve("bar/app.xmir")).xpath(xpath)
+        );
+    }
+
+    private static Path app(final Path temp, final String pkg) throws IOException {
+        return PruningTest.parsed(
+            Files.createDirectories(temp.resolve(pkg)).resolve("app.xmir"),
+            String.format("+package %s%n%n[] > app%n  \"%s\" > @%n", pkg, pkg)
         );
     }
 

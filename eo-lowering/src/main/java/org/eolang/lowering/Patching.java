@@ -44,7 +44,7 @@ import org.cactoos.iterable.Sorted;
  * {@link Rendering} gave to the Java file.</p>
  *
  * <p>A changed file is written into the directory of patched sources,
- * under the same name as its source. A source where nothing changed is not
+ * under the same relative name as its planted copy. A source where nothing changed is not
  * written at all. So a reader of the build finds in that directory only
  * what this module changed. The Maven goal then tells the transpiler to
  * read the patched copy instead of the source, but only where such a copy
@@ -109,6 +109,7 @@ final class Patching implements Proc<Path> {
         ).with(new Hrefs())
             .with("rendered", rendered.toUri().toString());
         final Collection<String> files = new ArrayList<>(0);
+        final CopyNames names = new CopyNames(this.sources);
         int atoms = 0;
         for (final Path source : new Sorted<>(this.sources)) {
             final XML out = sheet.transform(new XMLDocument(source));
@@ -116,9 +117,11 @@ final class Patching implements Proc<Path> {
                 "//o[@name='φ'][o[@name='λ' and not(@atom)]]/../@loc"
             );
             if (!locs.isEmpty() || !out.nodes("//o[contains(@base, '.s🌵')]").isEmpty()) {
-                final Path file = patched.resolve(source.getFileName().toString());
+                final String name = names.of(source);
+                final Path file = patched.resolve(name);
+                Files.createDirectories(file.getParent());
                 Files.write(file, out.toString().getBytes(StandardCharsets.UTF_8));
-                files.add(String.format("%s%n", file.getFileName()));
+                files.add(String.format("%s%n", name));
                 atoms += locs.size();
                 Logger.info(
                     this, "Patched %[file]s: %s",

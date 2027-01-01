@@ -37,6 +37,31 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class MjLowerTest {
 
     @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void repointsOnlyThePatchedPackage(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = MjLowerTest.inferred(temp).withProgram(
+            String.format("+package bar%n%n[x] > main%n  x > @%n"),
+            "bar.main", "bar/main.eo"
+        ).execute(MjParse.class).execute(MjInfer.class);
+        final Path original = maven.foreignTojos().find("bar.main").xmir();
+        final Path patched = new Seqdir(
+            new Seqdir(temp.resolve("target"), 2).dirs().once("lowering"), 1
+        ).dirs().once("patched");
+        Files.createDirectories(patched.resolve("bar"));
+        Files.writeString(patched.resolve("bar/main.xmir"), "<object/>");
+        maven.with("bypass", false)
+            .with("binary", MjLowerTest.binary(temp, 0, MjLowerTest.rooted()))
+            .execute(MjLower.class);
+        try (TjsForeign tojos = maven.foreignTojos()) {
+            MatcherAssert.assertThat(
+                "the fresh copy must be selected and the stale copy ignored",
+                new ListOf<>(tojos.find("foo.x.main").xmir(), tojos.find("bar.main").xmir()),
+                Matchers.contains(patched.resolve("main.xmir"), original)
+            );
+        }
+    }
+
+    @Test
     void doesNothingWhenDisabled(@Mktmp final Path temp) throws IOException {
         new FakeMaven(temp)
             .with("bypass", true)

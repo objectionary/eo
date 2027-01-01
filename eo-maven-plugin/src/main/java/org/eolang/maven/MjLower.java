@@ -22,6 +22,7 @@ import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Split;
 import org.cactoos.text.TextOf;
+import org.eolang.lowering.CopyNames;
 import org.eolang.lowering.Lowering;
 import org.eolang.lowering.Scope;
 
@@ -348,8 +349,10 @@ public final class MjLower extends MjOptions {
                 new Split(new TextOf(home.resolve("patched.tsv")), "\\R")
             )
         );
-        for (final TjForeign tojo : tojos.standalone()) {
-            final String name = tojo.xmir().getFileName().toString();
+        final Collection<TjForeign> sources = tojos.standalone();
+        final CopyNames names = new CopyNames(new Mapped<>(TjForeign::xmir, sources));
+        for (final TjForeign tojo : sources) {
+            final String name = names.of(tojo.xmir());
             if (fresh.contains(name)) {
                 tojo.withXmir(patched.resolve(name));
             }
