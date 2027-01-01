@@ -76,6 +76,13 @@
     <xsl:if test="empty($eo:run)">
       <xsl:sequence select="eo:taint('rootless', concat('The protocol of the entry ', $number, ' holds no run, while phino writes the dataization of every run'))"/>
     </xsl:if>
+    <xsl:variable name="casts" select="key('eo:recorded', $eo:doc//cast, $eo:doc)[symbol[@attr = 'φ']][meta[@attr = 'v🌵fork']]"/>
+    <xsl:for-each select="$casts">
+      <xsl:variable name="fork" select="@meta || '.v🌵fork'"/>
+      <xsl:if test="exists($eo:doc//(remembered | recalled)[@as = $fork][. &gt;&gt; current()])">
+        <xsl:sequence select="eo:taint('fork', concat('The entry ', $number, ' reads ', $fork, ' from the other side of a cast of ', symbol[@attr = 'φ']))"/>
+      </xsl:if>
+    </xsl:for-each>
     <xsl:variable name="recalls" select="$eo:doc//recalled[contains(@of, '.')]/@of ! tokenize(., '\.')[last()]"/>
     <xsl:if test="exists($recalls)">
       <xsl:variable name="body" select="$eo:entry-formation/o[@name = 'φ']"/>
