@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.app
+number: 1
+eo:
+  app.eo: |
+    [flag other] > app
+      (flag.if other flag).if true false > @
+voids:
+  - "𝜎1\t1\tv🌵flag\tbool"
+  - "𝜎2\t1\tv🌵other\tbool"
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e1">
+      <formed meta="𝑒·2·1" λ="L_fork">
+        <symbol attr="on🌵">𝜎2</symbol>
+      </formed>
+      <formed meta="𝑒·2·2" of="Φ.bool">
+        <meta attr="v🌵fork">𝑒·2·1</meta>
+        <symbol attr="φ">𝜎1</symbol>
+      </formed>
+      <cast meta="𝑛20·2" of="𝜎1" up-to="𝑛·2·1">𝑒·2·2</cast>
+      <remembered of="𝑒·2·1" as="𝑒·2·2.v🌵fork"/>
+      <recalled of="𝑒·2·1" as="𝑒·2·2.v🌵fork"/>
+      <manufactured meta="𝛿·0·1">𝜎2</manufactured>
+    </dataize>
+    <msec>55</msec>
+    <firings>1</firings>
+    <fps>18</fps>
+  </protocol>
