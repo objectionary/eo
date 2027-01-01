@@ -37,6 +37,8 @@
             <goals>
               <goal>register</goal>
               <goal>compile</goal>
+              <goal>infer</goal>
+              <goal>vet</goal>
               <goal>transpile</goal>
             </goals>
           </execution>
