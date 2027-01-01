@@ -88,6 +88,7 @@ protocol: |
         </evaluate>
         <bound meta="𝑛1·7">𝜎138</bound>
         <bound meta="𝑛2·7">𝑛·1·19</bound>
+        <guarded on="𝛿1·7" left="𝑛·1·18" right="𝑛·1·19" terminator="right" raised="𝑛·1·19"/>
         <joined symbol="𝜎140" on="𝛿1·7" left="𝜎138" right="𝜎139" terminator="𝜎139" raised="𝑛·1·19"/>
         <answered meta="𝑛·7·5">𝜎140</answered>
       </evaluate>

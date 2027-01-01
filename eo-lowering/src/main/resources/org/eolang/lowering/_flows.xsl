@@ -286,6 +286,28 @@
     <xsl:variable name="record" select="eo:record($meta)"/>
     <xsl:sequence select="if (matches($meta, '^𝜎\d+$')) then $meta else if (exists($sides)) then eo:branching($sides) else (eo:path($meta) ! tokenize(., '\.')[1][. != 'Φ'] ! eo:borne(.), $record/@of ! tokenize(normalize-space(.), '\.')[1][. != 'Φ'] ! eo:borne(.), eo:origins($record/*))"/>
   </xsl:function>
+  <xsl:function name="eo:route" as="element(step)*" cache="yes">
+    <xsl:param name="guard" as="element(guarded)"/>
+    <xsl:for-each select="$guard/ancestor::*[self::evaluate or self::morph][../@λ = 'L_fork']">
+      <xsl:variable name="at" select="@at"/>
+      <xsl:variable name="binding" select="../bound[normalize-space(.) = $at][matches(@meta, '^𝑛[12]·')]/@meta"/>
+      <xsl:variable name="side" select="if ($at = 'ξ.left🌵' or exists($binding[starts-with(., '𝑛1·')])) then 'left' else if ($at = 'ξ.right🌵' or exists($binding[starts-with(., '𝑛2·')])) then 'right' else ()"/>
+      <xsl:variable name="on" select="../dataize[@at = 'ξ.on🌵']/(manufactured | dataized)[last()]"/>
+      <xsl:if test="empty($side) or count($binding) gt 1 or count($on) != 1">
+        <xsl:sequence select="eo:taint('fork', concat('The entry ', $number, ' cannot place the guard on ', $guard/@on, ' inside the fork at ', ../@at))"/>
+      </xsl:if>
+      <step on="{normalize-space($on)}" side="{$side}"/>
+    </xsl:for-each>
+  </xsl:function>
+  <xsl:function name="eo:guards" as="element(guarded)*" cache="yes">
+    <xsl:for-each select="$eo:run//guarded">
+      <xsl:variable name="guard" select="."/>
+      <xsl:variable name="join" select="$eo:run[empty(.//forked[@on])] ! key('eo:joined', eo:root(.), $eo:doc)[1]"/>
+      <xsl:if test="empty($join[eo:condition(.) = eo:condition($guard)][@terminator = eo:branch(., $guard/@terminator)][string(@raised) = string($guard/@raised)])">
+        <xsl:sequence select="."/>
+      </xsl:if>
+    </xsl:for-each>
+  </xsl:function>
   <!-- The symbols the message a flow throws is built from, or nothing when it throws none. -->
   <xsl:function name="eo:bearing" as="xs:string*">
     <xsl:param name="leaf" as="element()"/>
@@ -316,7 +338,8 @@
   -->
   <xsl:function name="eo:reached" as="xs:string*" cache="yes">
     <xsl:variable name="all" select="distinct-values(($eo:doc//(minted | joined | deferred | looped | fed | opaque)/@symbol, map:keys($eo:voids)))"/>
-    <xsl:variable name="seeds" as="xs:string*" select="distinct-values((map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)), eo:branching(eo:object-root($eo:leaves(.))))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
+    <xsl:variable name="guards" select="eo:guards() ! (eo:route(.)/@on/string(), eo:condition(.), @raised ! eo:carried(.))[not(eo:constant(.))]"/>
+    <xsl:variable name="seeds" as="xs:string*" select="distinct-values(($guards, map:keys($eo:leaves) ! (eo:root($eo:leaves(.)), eo:bearing($eo:leaves(.)), eo:branching(eo:object-root($eo:leaves(.))))[not(map:contains($eo:voids, .)) and not(eo:constant(.))], map:keys($eo:nodes) ! $eo:nodes(.)[not(eo:constant(.))]))"/>
     <xsl:variable name="reached" select="map:keys(eo:closure(map:merge($seeds ! map:entry(string(.), true())), $seeds ! string(.), map:merge($all ! map:entry(string(.), true()))))"/>
     <xsl:for-each select="$reached[not(. = $all)][1]">
       <xsl:sequence select="eo:taint('flow', concat('The symbol ', ., ' of the entry ', $number, ' is read, while nothing defines it'))"/>
