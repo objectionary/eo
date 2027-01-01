@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+locator: Φ.app
+number: 7
+eo:
+  app.eo: |
+    [] > app
+      (keep (42.eq 8)).inner > @
+      [v] > keep
+        [] > inner
+          v > @
+protocol: |
+  <protocol>
+    <dataize at="Φ.l🌵.e7">
+      <applied meta="𝑒·0·1" of="Φ.number">
+        <datum attr="φ">40-45-00-00-00-00-00-00</datum>
+      </applied>
+      <applied meta="𝑒·0·2" of="𝑒·0·1.s🌵eq-1">
+        <datum attr="v🌵b">40-20-00-00-00-00-00-00</datum>
+      </applied>
+      <applied meta="𝑒·0·4" of="Φ.app.keep">
+        <meta attr="v🌵v">𝑒·0·2</meta>
+      </applied>
+      <formed meta="𝑛·0·5" of="𝑒·0·4.inner"/>
+      <looped symbol="𝜎54" by="dataize" at="𝑛·0·6" of="𝑛·0·2"
+        object="𝑛·0·5"><with/></looped>
+      <manufactured meta="𝛿·0·1">𝜎54</manufactured>
+    </dataize>
+  </protocol>
+file: org/eolang/EOapp$EOφ.java
+fragment: .take("eq")

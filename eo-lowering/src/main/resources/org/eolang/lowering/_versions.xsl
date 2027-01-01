@@ -15,6 +15,7 @@
     <xsl:sequence select="if ($call/@base = $eo:tops/@loc) then $call/@base else if (exists($receiver) and ends-with($call/@base, '.' || $read/@name)) then $receiver || '.' || $read/@name else ()"/>
   </xsl:function>
   <xsl:variable name="eo:versions" as="element(version)*" select="eo:ordered($eo:candidates, ())"/>
+  <xsl:variable name="eo:sites" select="$eo:versions[@λ]/site[@caller = '']"/>
   <xsl:function name="eo:ordered" as="element(version)*">
     <xsl:param name="pending" as="element(o)*"/>
     <xsl:param name="known" as="element(version)*"/>
@@ -41,6 +42,9 @@
       <xsl:if test="last() le 8">
         <xsl:variable name="name" select="'s🌵' || (if ($form/parent::o) then $form/@name || '-' else '') || position()"/>
         <version owner="{$loc}" host="{$host}" loc="{$host}.{$name}" name="{$name}">
+          <xsl:if test="$loc = 'Φ.number.eq' and $host = 'Φ.number' and count(arg) = 1 and arg[@name = 'v🌵b'][@type = 'Φ.number'] and eo:answer($loc) = 'bool' and not('L_number_eq' = $eo:declared-lambdas)">
+            <xsl:attribute name="λ">L_number_eq</xsl:attribute>
+          </xsl:if>
           <xsl:sequence select="arg"/>
           <xsl:for-each select="current-group()/site">
             <site loc="{@loc}" caller="{@caller}" base="{if ($form/parent::o) then replace(@base, '[^.]+$', $name) else $host || '.' || $name}"/>
@@ -92,7 +96,7 @@
   <xsl:template match="object/o[@loc = $eo:versions/@host]" mode="eo:stubbing">
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="eo:stubbing"/>
-      <xsl:sequence select="$eo:copies[@loc = $eo:versions[@host = current()/@loc]/@loc]"/>
+      <xsl:apply-templates select="$eo:copies[@loc = $eo:versions[@host = current()/@loc]/@loc]" mode="eo:stubbing"/>
     </xsl:copy>
   </xsl:template>
 </xsl:stylesheet>
