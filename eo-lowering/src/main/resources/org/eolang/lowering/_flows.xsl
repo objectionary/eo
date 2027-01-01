@@ -12,6 +12,7 @@
   A stylesheet that includes this one keeps the leaves and the forks of
   the tree of ifs in the variables "eo:leaves" and "eo:nodes".
   -->
+  <xsl:key name="eo:cast-read" match="remembered | recalled" use="@as"/>
   <!--
   An opaque input may appear in the bindings that construct a formation.
   Any other mention means the trace can observe the mock.
@@ -76,11 +77,12 @@
     <xsl:if test="empty($eo:run)">
       <xsl:sequence select="eo:taint('rootless', concat('The protocol of the entry ', $number, ' holds no run, while phino writes the dataization of every run'))"/>
     </xsl:if>
-    <xsl:variable name="casts" select="key('eo:recorded', $eo:doc//cast, $eo:doc)[symbol[@attr = 'φ']][meta[@attr = 'v🌵fork']]"/>
+    <xsl:variable name="casts" select="key('eo:recorded', $eo:doc//cast, $eo:doc)[symbol[@attr = 'φ']]"/>
     <xsl:for-each select="$casts">
-      <xsl:variable name="fork" select="@meta || '.v🌵fork'"/>
-      <xsl:if test="exists($eo:doc//(remembered | recalled)[@as = $fork][. &gt;&gt; current()])">
-        <xsl:sequence select="eo:taint('fork', concat('The entry ', $number, ' reads ', $fork, ' from the other side of a cast of ', symbol[@attr = 'φ']))"/>
+      <xsl:variable name="paths" select="*[@attr][not(@attr = ('φ', $eo:fork-sides))]/@attr ! concat(current()/@meta, '.', .)"/>
+      <xsl:variable name="read" select="key('eo:cast-read', $paths, $eo:doc)[. &gt;&gt; current()][1]"/>
+      <xsl:if test="exists($read)">
+        <xsl:sequence select="eo:taint('fork', concat('The entry ', $number, ' reads ', $read/@as, ' from the other side of a cast of ', symbol[@attr = 'φ']))"/>
       </xsl:if>
     </xsl:for-each>
     <xsl:variable name="dispatches" select="$eo:doc//(recalled/@of | shared)[contains(., '.')] ! tokenize(., '\.')[last()]"/>
