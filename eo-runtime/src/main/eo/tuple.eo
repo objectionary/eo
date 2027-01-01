@@ -123,6 +123,16 @@
         3
       "with"
 
+  ++> can-keep-an-appended-item-lazy
+    and?. > @
+      tup.length?.eq 2
+      eq?.
+        tup.at 0
+        1
+    with. > tup
+      tuple.empty.with 1
+      T "The appended item was dataized"
+
   ++> can-be-a-bound-attribute-of-one-item
     and?. > @
       eq?.
