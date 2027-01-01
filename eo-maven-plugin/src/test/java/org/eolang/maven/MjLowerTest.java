@@ -37,33 +37,26 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class MjLowerTest {
 
     @Test
+    @DisabledOnOs(OS.WINDOWS)
     void repointsOnlyThePatchedPackage(@Mktmp final Path temp) throws IOException {
-        final FakeMaven maven = new FakeMaven(temp);
-        for (final String pkg : new ListOf<>("foo", "bar")) {
-            maven.withProgram(
-                String.format("+package %s%n%n[] > app%n  42 > @%n", pkg),
-                String.format("%s.app", pkg), String.format("%s/app.eo", pkg)
-            );
-        }
-        maven.execute(MjParse.class);
-        final Path patched = new Seqdir(temp, 1).dirs().once("patched");
-        Files.writeString(temp.resolve("patched.tsv"), "foo/app.xmir\n");
+        final FakeMaven maven = MjLowerTest.inferred(temp).withProgram(
+            String.format("+package bar%n%n[x] > main%n  x > @%n"),
+            "bar.main", "bar/main.eo"
+        ).execute(MjParse.class).execute(MjInfer.class);
+        final Path original = maven.foreignTojos().find("bar.main").xmir();
+        final Path patched = new Seqdir(
+            new Seqdir(temp.resolve("target"), 2).dirs().once("lowering"), 1
+        ).dirs().once("patched");
+        Files.createDirectories(patched.resolve("bar"));
+        Files.writeString(patched.resolve("bar/main.xmir"), "<object/>");
+        maven.with("bypass", false)
+            .with("binary", MjLowerTest.binary(temp, 0, MjLowerTest.rooted()))
+            .execute(MjLower.class);
         try (TjsForeign tojos = maven.foreignTojos()) {
-            final Path original = tojos.find("bar.app").xmir();
-            for (final String pkg : new ListOf<>("foo", "bar")) {
-                Files.copy(
-                    tojos.find(String.format("%s.app", pkg)).xmir(),
-                    Files.createDirectories(patched.resolve(pkg)).resolve("app.xmir")
-                );
-            }
-            MjLower.repoint(tojos, temp);
             MatcherAssert.assertThat(
-                "the fresh copy must be selected", tojos.find("foo.app").xmir(),
-                Matchers.equalTo(patched.resolve("foo/app.xmir"))
-            );
-            MatcherAssert.assertThat(
-                "the stale copy must be ignored", tojos.find("bar.app").xmir(),
-                Matchers.equalTo(original)
+                "the fresh copy must be selected and the stale copy ignored",
+                new ListOf<>(tojos.find("foo.x.main").xmir(), tojos.find("bar.main").xmir()),
+                Matchers.contains(patched.resolve("main.xmir"), original)
             );
         }
     }

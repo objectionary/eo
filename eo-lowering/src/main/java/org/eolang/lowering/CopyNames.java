@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 /**
  * Relative names shared by planting, patching and the Maven goal.
  * Only files with a common basename need their EO package as a prefix.
+ *
  * @since 1.0
  */
 public final class CopyNames {
@@ -21,7 +22,7 @@ public final class CopyNames {
     /**
      * Characters that cannot appear in a package segment.
      */
-    private static final Pattern INVALID = Pattern.compile("[/\\\\:\\s]");
+    private static final Pattern INVALID = Pattern.compile("^\\.|\\.$|[/\\\\:\\s]|\\.\\.");
 
     /**
      * Basenames appearing more than once.
@@ -30,20 +31,20 @@ public final class CopyNames {
 
     /**
      * Ctor.
+     *
      * @param sources All standalone XMIR sources, including unpatched ones
      */
     public CopyNames(final Iterable<Path> sources) {
-        this.repeated = new HashSet<>();
-        final Collection<Path> seen = new HashSet<>();
-        for (final Path source : sources) {
-            if (!seen.add(source.getFileName())) {
-                this.repeated.add(source.getFileName());
-            }
-        }
+        this(CopyNames.duplicates(sources));
+    }
+
+    private CopyNames(final Collection<Path> names) {
+        this.repeated = names;
     }
 
     /**
      * Name relative to either output directory, with portable TSV separators.
+     *
      * @param source Original XMIR
      * @return Relative name
      * @throws IOException If the source cannot be read
@@ -54,13 +55,23 @@ public final class CopyNames {
             for (final String pkg : new XMLDocument(source).xpath(
                 "/object/metas/meta[head='package'][1]/part[1]/text()"
             )) {
-                if (pkg.isEmpty() || pkg.startsWith(".") || pkg.endsWith(".")
-                    || pkg.contains("..") || CopyNames.INVALID.matcher(pkg).find()) {
+                if (pkg.isEmpty() || CopyNames.INVALID.matcher(pkg).find()) {
                     throw new IllegalStateException(String.format("Invalid package '%s'", pkg));
                 }
                 name = String.format("%s/%s", pkg.replace('.', '/'), name);
             }
         }
         return name;
+    }
+
+    private static Collection<Path> duplicates(final Iterable<Path> sources) {
+        final Collection<Path> names = new HashSet<>();
+        final Collection<Path> seen = new HashSet<>();
+        for (final Path source : sources) {
+            if (!seen.add(source.getFileName())) {
+                names.add(source.getFileName());
+            }
+        }
+        return names;
     }
 }

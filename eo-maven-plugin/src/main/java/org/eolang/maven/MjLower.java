@@ -341,13 +341,7 @@ public final class MjLower extends MjOptions {
         }
     }
 
-    /**
-     * Point standalone objects at the copies patched in this run.
-     * @param tojos Foreign objects
-     * @param home Lowering directory
-     * @throws IOException If the manifest or a source cannot be read
-     */
-    static void repoint(final TjsForeign tojos, final Path home) throws IOException {
+    private static void repoint(final TjsForeign tojos, final Path home) throws IOException {
         final Path patched = new Seqdir(home, 1).dirs().find("patched").orElseThrow();
         final Collection<String> fresh = new ListOf<>(
             new Mapped<>(
