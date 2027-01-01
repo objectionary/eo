@@ -4,8 +4,6 @@
  */
 package org.eolang;
 
-import com.yegor256.Mktmp;
-import com.yegor256.MktmpResolver;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -15,58 +13,60 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Test case for {@link EOwin32$EOstat64}.
+ * Test case for {@link EOwin32$EOstat64λ}.
  *
  * @since 0.77.0
  */
-@ExtendWith(MktmpResolver.class)
 final class EOwin32EOstat64Test {
 
     @Test
     @DisabledOnOs({OS.MAC, OS.LINUX})
-    void reportsTheFileSizeNotATimestamp(@Mktmp final Path temp) throws IOException {
-        final byte[] content = "queried by a distinct, visibly-sized payload".getBytes(
-            StandardCharsets.UTF_8
-        );
-        final Path file = temp.resolve("sized.txt");
-        Files.write(file, content);
+    void reportsSizeOfFile(@TempDir final Path temp) throws IOException {
+        final byte[] content = "größe".getBytes(StandardCharsets.UTF_8);
         MatcherAssert.assertThat(
-            "The reported size must be the file's actual byte length, not an epoch timestamp misread from the following field",
-            new Dataized(
-                new PhApplication(
-                    new EOwin32$EOstat64(),
-                    new Bind("pathname", new Data.ToPhi(file.toString()))
-                ).take("size")
-            ).asNumber().longValue(),
-            Matchers.equalTo((long) content.length)
+            "The size is not the number of bytes in the file",
+            Dataized.number(
+                Phi.Φ.take("win32").take("stat64")
+                    .with(0, Literal.text(Files.write(temp.resolve("щи"), content).toString()))
+                    .take("size")
+            ),
+            Matchers.equalTo((double) content.length)
         );
     }
 
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'pathname' attribute carrying a NUL must be refused by name, but it wasnt",
+            "win32.stat64 did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOwin32$EOstat64(),
-                        new Bind(
-                            "pathname",
-                            new Data.ToPhi(String.join(String.valueOf((char) 0), "one", "two"))
-                        )
-                    ).take("size")
-                ).take(),
-                "a 'pathname' attribute with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("win32").take("stat64")
+                        .with(0, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "win32.stat64 took a NUL in 'pathname'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'pathname' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'pathname' attribute (плюшка")
+        );
+    }
+
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    void tellsWhyItFailed(@TempDir final Path temp) {
+        MatcherAssert.assertThat(
+            "win32.stat64 did not say why it failed",
+            Dataized.text(
+                new Calls("win32").phi(
+                    "stat64", Literal.text(temp.resolve("плюшка").toString())
+                ).take("message")
+            ),
+            Matchers.containsString("No such file")
         );
     }
 }

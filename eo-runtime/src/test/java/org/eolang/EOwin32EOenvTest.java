@@ -4,7 +4,7 @@
  */
 package org.eolang;
 
-import java.security.SecureRandom;
+import java.util.UUID;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 /**
- * Test case for {@link EOwin32$EOenv}.
+ * Test case for {@link EOwin32$EOenvλ}.
  *
  * @since 0.77.0
  */
@@ -22,54 +22,55 @@ final class EOwin32EOenvTest {
     @Test
     void refusesNameWithNul() {
         MatcherAssert.assertThat(
-            "the 'name' attribute carrying a NUL must be refused by name, but it wasnt",
+            "win32.env did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOwin32$EOenv(),
-                        "name",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "PATH", "nope"))
-                    ).take("code")
-                ).take(),
-                "a 'name' attribute with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("win32").take("env")
+                        .with(0, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "win32.env took a NUL in 'name'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'name' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'name' attribute (плюшка")
         );
     }
 
     @Test
     @EnabledOnOs(OS.WINDOWS)
-    void putsTrueIntoTheCodeOfVariableItFinds() {
+    void tellsThatVariableIsSet() {
         MatcherAssert.assertThat(
-            "a variable that is set must put true into the code, but it didnt",
-            new Dataized(
-                new PhApplication(
-                    new EOwin32$EOenv(), "name", new Data.ToPhi("PATH")
-                ).take("v🌵cde")
-            ).asBool(),
+            "win32.env did not say that PATH is set",
+            Dataized.bool(
+                Phi.Φ.take("win32").take("env").with(0, Literal.text("PATH")).take("code")
+            ),
             Matchers.is(true)
         );
     }
 
     @Test
     @EnabledOnOs(OS.WINDOWS)
-    void putsFalseIntoTheCodeOfVariableItMisses() {
+    void tellsThatVariableIsMissing() {
         MatcherAssert.assertThat(
-            "a variable that is not set must put false into the code, but it didnt",
-            new Dataized(
-                new PhApplication(
-                    new EOwin32$EOenv(),
-                    "name",
-                    new Data.ToPhi(
-                        String.format("EO_UNSET_%d", new SecureRandom().nextInt(1_000_000))
-                    )
-                ).take("v🌵cde")
-            ).asBool(),
+            "win32.env did not say that the variable is missing",
+            Dataized.bool(
+                Phi.Φ.take("win32").take("env")
+                    .with(0, Literal.text(String.format("EO_%s", UUID.randomUUID())))
+                    .take("code")
+            ),
             Matchers.is(false)
+        );
+    }
+
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    void readsValueOfVariable() {
+        MatcherAssert.assertThat(
+            "win32.env did not give the value that Java sees",
+            Dataized.text(
+                new Calls("win32").phi("env", Literal.text("OS")).take("value")
+            ),
+            Matchers.equalTo(System.getenv("OS"))
         );
     }
 }

@@ -15,7 +15,7 @@ import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Test case for {@link EOwin32$EOfind_first_file}.
+ * Test case for {@link EOwin32$EOfind_first_fileλ}.
  *
  * @since 0.77.0
  */
@@ -25,14 +25,12 @@ final class EOwin32EOfindfirstfileTest {
     @EnabledOnOs(OS.WINDOWS)
     void leavesNameEmptyWhenSearchFails(@TempDir final Path temp) {
         MatcherAssert.assertThat(
-            "the name of a search that failed must be an empty string, but it isnt",
-            new Dataized(
-                new PhApplication(
-                    new EOwin32$EOfind_first_file(),
-                    "pattern",
-                    new Data.ToPhi(String.format("%s\\плюшка\\*", temp))
-                ).take("name")
-            ).asString(),
+            "A search that failed has a name",
+            Dataized.text(
+                Phi.Φ.take("win32").take("find-first-file")
+                    .with(0, Literal.text(String.format("%s\\плюшка\\*", temp)))
+                    .take("name")
+            ),
             Matchers.emptyString()
         );
     }
@@ -40,17 +38,44 @@ final class EOwin32EOfindfirstfileTest {
     @Test
     @EnabledOnOs(OS.WINDOWS)
     void leavesMessageEmptyWhenSearchWorks(@TempDir final Path temp) throws IOException {
-        Files.write(temp.resolve("щи"), new byte[0]);
         MatcherAssert.assertThat(
-            "the message of a search that worked must be an empty string, but it isnt",
-            new Dataized(
-                new PhApplication(
-                    new EOwin32$EOfind_first_file(),
-                    "pattern",
-                    new Data.ToPhi(String.format("%s\\*", temp))
-                ).take("message")
-            ).asString(),
+            "A search that worked has a message",
+            Dataized.text(
+                Phi.Φ.take("win32").take("find-first-file")
+                    .with(0, Literal.text(Files.createFile(temp.resolve("щи")).toString()))
+                    .take("message")
+            ),
             Matchers.emptyString()
+        );
+    }
+
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    void namesFileThatMatches(@TempDir final Path temp) throws IOException {
+        Files.createFile(temp.resolve("Ж日本.txt"));
+        final Calls calls = new Calls("win32");
+        final Phi found = calls.phi(
+            "find-first-file", Literal.text(String.format("%s\\*.txt", temp))
+        ).take("called");
+        calls.must("find-close", found.take("code"));
+        MatcherAssert.assertThat(
+            "The name is not the one of the only file that matches",
+            Dataized.text(found.take("name")),
+            Matchers.equalTo("Ж日本.txt")
+        );
+    }
+
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    void tellsWhySearchFailed(@TempDir final Path temp) {
+        MatcherAssert.assertThat(
+            "The message does not have ERROR_FILE_NOT_FOUND",
+            Dataized.text(
+                new Calls("win32").phi(
+                    "find-first-file", Literal.text(temp.resolve("плюшка").toString())
+                ).take("message")
+            ),
+            Matchers.equalTo("Win32 error 2")
         );
     }
 }

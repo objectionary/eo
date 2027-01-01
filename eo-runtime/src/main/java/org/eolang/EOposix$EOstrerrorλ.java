@@ -3,11 +3,33 @@
  * SPDX-License-Identifier: MIT
  */
 package org.eolang;
-import com.sun.jna.*;
-import org.eolang.posix.*;
-import org.eolang.sys.*;
+
+import org.eolang.posix.Strerror;
+
+/**
+ * What the atom "strerror" of {@code posix} does.
+ *
+ * <p>It turns an error code into the message that the operating system has for
+ * it, as {@code strerror(3)} does.</p>
+ *
+ * @since 0.78.0
+ */
 final class EOposix$EOstrerrorλ {
+
+    /**
+     * Ctor.
+     */
+    private EOposix$EOstrerrorλ() {
+    }
+
+    /**
+     * Look the message up.
+     *
+     * @param self The atom, with its argument
+     * @return The message
+     */
     static Phi lambda(final Phi self) {
-        return Literal.text(new Strerror(Sys.i(self, "code")).it());
+        final int code = Expect.integer("the 'code' attribute", self.take("v🌵code"));
+        return Literal.text(new Strerror(code).it());
     }
 }

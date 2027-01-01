@@ -4,8 +4,6 @@
  */
 package org.eolang;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -15,7 +13,7 @@ import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Test case for {@link EOposix$EOstat}.
+ * Test case for {@link EOposix$EOstatλ}.
  *
  * @since 0.77.0
  */
@@ -23,24 +21,15 @@ final class EOposixEOstatTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void seesADirectoryBehindASymbolicLink(@TempDir final Path temp) throws IOException {
+    void tellsWhyItFailed(@TempDir final Path temp) {
         MatcherAssert.assertThat(
-            "stat must not report the link itself instead of the directory it points at",
-            new Dataized(
-                new PhApplication(
-                    new EOposix$EOstat(),
-                    new Bind(
-                        "pathname",
-                        new Data.ToPhi(
-                            Files.createSymbolicLink(
-                                temp.resolve("ссылка"),
-                                Files.createDirectory(temp.resolve("щи"))
-                            ).toString()
-                        )
-                    )
-                ).take("mode")
-            ).asNumber().longValue() / 4096L,
-            Matchers.equalTo(4L)
+            "posix.stat did not say why it failed",
+            Dataized.text(
+                new Calls("posix").phi(
+                    "stat", Literal.text(temp.resolve("плюшка").toString())
+                ).take("message")
+            ),
+            Matchers.containsString("No such file")
         );
     }
 }

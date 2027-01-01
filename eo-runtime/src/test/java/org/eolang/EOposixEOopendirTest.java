@@ -4,13 +4,17 @@
  */
 package org.eolang;
 
+import java.nio.file.Path;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Test case for {@link EOposix$EOopendir}.
+ * Test case for {@link EOposix$EOopendirλ}.
  *
  * @since 0.77.0
  */
@@ -19,22 +23,31 @@ final class EOposixEOopendirTest {
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'pathname' attribute of posix.opendir carrying a NUL must be refused, but it wasnt",
+            "posix.opendir did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOopendir(),
-                        "pathname",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
-                    ).take("code")
-                ).take(),
-                "a 'pathname' attribute of posix.opendir with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("opendir")
+                        .with(0, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "posix.opendir took a NUL in 'pathname'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'pathname' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'pathname' attribute (плюшка")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void givesCodeOfFailure(@TempDir final Path temp) {
+        MatcherAssert.assertThat(
+            "A directory that does not exist was opened",
+            Dataized.number(
+                new Calls("posix").phi(
+                    "opendir", Literal.text(temp.resolve("плюшка").toString())
+                ).take("code")
+            ),
+            Matchers.equalTo(-1.0)
         );
     }
 }

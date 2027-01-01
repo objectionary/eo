@@ -21,36 +21,37 @@ import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Test case for {@link EOposix$EOreaddir}.
+ * Test case for {@link EOposix$EOreaddirλ}.
  *
  * @since 0.77.0
  */
 final class EOposixEOreaddirTest {
 
     @Test
-    void refusesAHandleNobodyOpened() {
+    void refusesHandleNobodyOpened() {
         MatcherAssert.assertThat(
-            "a number naming no open stream must be refused before it reaches libc as an address",
+            "posix.readdir did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(new EOposix$EOreaddir(), "dirp", new Data.ToPhi(-42))
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("readdir")
+                        .with(0, Literal.number(-42))
                         .take("code")
-                ).take(),
-                "reading a stream that was never opened was expected to fail"
+                ),
+                "posix.readdir took an unknown handle in 'dirp'"
             ).getMessage(),
-            Matchers.containsString("'dirp' attribute")
+            Matchers.startsWith("the 'dirp' attribute must be an open handle, but -42")
         );
     }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void readsEveryNameTheDirectoryHolds(@TempDir final Path temp) throws IOException {
+    void readsEveryNameOfDirectory(@TempDir final Path temp) throws IOException {
         Files.write(temp.resolve("плюшка"), new byte[0]);
         Files.createDirectory(temp.resolve("щи"));
         MatcherAssert.assertThat(
-            "the stream must report both children and the two dots, and nothing else",
-            EOposixEOreaddirTest.named(temp)
+            "The names are not the ones of both children and of the two dots",
+            EOposixEOreaddirTest.names(temp)
                 .stream()
                 .map(bytes -> new String(bytes, StandardCharsets.UTF_8))
                 .toList(),
@@ -60,30 +61,31 @@ final class EOposixEOreaddirTest {
 
     @Test
     @DisabledOnOs({OS.WINDOWS, OS.MAC})
-    void keepsTheBytesOfANameThatIsNoText(@TempDir final Path temp) throws Exception {
+    void keepsBytesOfNameThatIsNoText(@TempDir final Path temp) throws Exception {
         Assumptions.assumeTrue(
             EOposixEOreaddirTest.touched(temp),
-            "a file whose name is no UTF-8 could not be made here"
+            "A file whose name is not UTF-8 can't be made here"
         );
         MatcherAssert.assertThat(
-            "a name kept as bytes must come back as those bytes, but it came back decoded",
-            EOposixEOreaddirTest.named(temp),
-            Matchers.hasItem(
-                new byte[] {
-                    (byte) 0xFF, (byte) 0xFE, (byte) '.', (byte) 't', (byte) 'x', (byte) 't',
-                }
-            )
+            "The bytes of the name did not come back as they are",
+            EOposixEOreaddirTest.names(temp),
+            Matchers.hasItem(new byte[] {(byte) 0xFF, (byte) 0xFE, '.', 't', 'x', 't'})
         );
     }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void leavesNameEmptyAtTheEndOfDirectory(@TempDir final Path temp) throws IOException {
-        Files.write(temp.resolve("плюшка"), new byte[0]);
+    void leavesNameEmptyAtTheEnd(@TempDir final Path temp) {
+        final Phi handle = EOposixEOreaddirTest.opened(temp);
+        Phi entry = EOposixEOreaddirTest.entry(handle);
+        while (Dataized.number(entry.take("code")) == 0.0) {
+            entry = EOposixEOreaddirTest.entry(handle);
+        }
+        EOposixEOreaddirTest.close(handle);
         MatcherAssert.assertThat(
-            "the name a stream gives once it ran out must be an empty string, but it isnt",
-            new Dataized(EOposixEOreaddirTest.drained(temp).take("name")).asString(),
-            Matchers.emptyString()
+            "The name after the last entry is not empty",
+            Dataized.bytes(entry.take("name")).length,
+            Matchers.equalTo(0)
         );
     }
 
@@ -93,43 +95,33 @@ final class EOposixEOreaddirTest {
         ).start().waitFor(1L, TimeUnit.MINUTES);
     }
 
-    private static Collection<byte[]> named(final Path path) {
+    private static Collection<byte[]> names(final Path path) {
         final Phi handle = EOposixEOreaddirTest.opened(path);
-        final Collection<byte[]> names = new ArrayList<>(0);
+        final Collection<byte[]> names = new ArrayList<>(4);
         Phi entry = EOposixEOreaddirTest.entry(handle);
-        while (new Dataized(entry.take("code")).asNumber().intValue() == 0) {
-            names.add(new Dataized(entry.take("name")).take());
+        while (Dataized.number(entry.take("code")) == 0.0) {
+            names.add(Dataized.bytes(entry.take("name")));
             entry = EOposixEOreaddirTest.entry(handle);
         }
-        new Dataized(
-            new PhApplication(new EOposix$EOclosedir(), "dirp", handle).take("code")
-        ).take();
+        EOposixEOreaddirTest.close(handle);
         return names;
     }
 
-    private static Phi drained(final Path path) {
-        final Phi handle = EOposixEOreaddirTest.opened(path);
-        Phi entry = EOposixEOreaddirTest.entry(handle);
-        while (new Dataized(entry.take("code")).asNumber().intValue() == 0) {
-            entry = EOposixEOreaddirTest.entry(handle);
-        }
-        new Dataized(
-            new PhApplication(new EOposix$EOclosedir(), "dirp", handle).take("code")
-        ).take();
-        return entry;
-    }
-
     private static Phi opened(final Path path) {
-        return new Data.ToPhi(
-            new Dataized(
-                new PhApplication(
-                    new EOposix$EOopendir(), "pathname", new Data.ToPhi(path.toString())
-                ).take("code")
-            ).asNumber().intValue()
+        return Literal.number(
+            Dataized.number(
+                Phi.Φ.take("posix").take("opendir")
+                    .with(0, Literal.text(path.toString()))
+                    .take("code")
+            )
         );
     }
 
     private static Phi entry(final Phi handle) {
-        return new PhApplication(new EOposix$EOreaddir(), "dirp", handle).take("called");
+        return Phi.Φ.take("posix").take("readdir").with(0, handle).take("called");
+    }
+
+    private static void close(final Phi handle) {
+        Dataized.number(Phi.Φ.take("posix").take("closedir").with(0, handle).take("code"));
     }
 }

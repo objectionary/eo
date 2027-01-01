@@ -75,6 +75,11 @@ public interface CStdLib extends Library {
     int IPPROTO_TCP = 6;
 
     /**
+     * The code of an invalid argument.
+     */
+    int EINVAL = 22;
+
+    /**
      * Duplicates file descriptor.
      *
      * @param descriptor Old file descriptor

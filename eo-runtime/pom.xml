@@ -275,41 +275,8 @@
             <testExclude>org/eolang/EOfileEOtouchedTest.java</testExclude>
             <testExclude>org/eolang/EOmallocEOofTest.java</testExclude>
             <testExclude>org/eolang/EOosEOnameTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOaccessTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOclosedirTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOenvTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOgetpidTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOgettimeofdayTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOlstatTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOmkdirTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOopenTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOopendirTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOreadTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOreaddirTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOrecvTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOrenameTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOrmdirTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOstatTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOstrerrorTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOsymlinkTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOunlinkTest.java</testExclude>
-            <testExclude>org/eolang/EOposixEOwriteTest.java</testExclude>
             <testExclude>org/eolang/EOrecoveredTest.java</testExclude>
-            <testExclude>org/eolang/EOsocketTest.java</testExclude>
             <testExclude>org/eolang/EOstring$EOscanfDiagnosticTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOaccessTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOenvTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOfindfirstfileTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOfindnextfileTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOgetpidTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOmkdirTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOopenTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOreadTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOrecvTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOrenameTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOrmdirTest.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOstat64Test.java</testExclude>
-            <testExclude>org/eolang/EOwin32EOunlinkTest.java</testExclude>
           </testExcludes>
         </configuration>
       </plugin>

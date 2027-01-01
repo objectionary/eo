@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
  * SPDX-License-Identifier: MIT
  */
-
 package org.eolang;
 
 import org.hamcrest.MatcherAssert;
@@ -13,7 +12,7 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 /**
- * Test case for {@link EOposix$EOstrerror}.
+ * Test case for {@link EOposix$EOstrerrorλ}.
  *
  * @since 0.77.0
  */
@@ -21,42 +20,45 @@ final class EOposixEOstrerrorTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void refusesFractionalErrorNumber() {
+    void refusesFractionalCode() {
         MatcherAssert.assertThat(
-            "a fractional error number must fail instead of quietly looking up another error",
+            "posix.strerror did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOstrerror(),
-                        new Bind("code", new Data.ToPhi(2.5))
-                    )
-                ).take(),
-                "a fractional 'code' attribute was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("strerror")
+                        .with(0, Literal.number(2.5))
+                ),
+                "posix.strerror took a fraction in 'code'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'code' attribute"),
-                Matchers.containsString("integer")
-            )
+            Matchers.startsWith("the 'code' attribute (2.5) must be an integer")
         );
     }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void refusesErrorNumberBeyondIntRange() {
+    void refusesCodeBeyondInt() {
         MatcherAssert.assertThat(
-            "an error number past the int range must fail instead of saturating",
+            "posix.strerror did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOstrerror(),
-                        new Bind("code", new Data.ToPhi(3.0e9))
-                    )
-                ).take(),
-                "a 'code' attribute past the int range was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("strerror")
+                        .with(0, Literal.number(3.0e9))
+                ),
+                "posix.strerror took a code beyond int in 'code'"
             ).getMessage(),
-            Matchers.containsString("'code' attribute")
+            Matchers.startsWith("the 'code' attribute (3.0E9) must fit into int range")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void explainsCode() {
+        MatcherAssert.assertThat(
+            "The text is not the one of ENOENT",
+            Dataized.text(new Calls("posix").phi("strerror", Literal.number(2))),
+            Matchers.containsString("No such file")
         );
     }
 }

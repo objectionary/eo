@@ -4,13 +4,19 @@
  */
 package org.eolang;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Test case for {@link EOwin32$EOrmdir}.
+ * Test case for {@link EOwin32$EOrmdirλ}.
  *
  * @since 0.77.0
  */
@@ -19,22 +25,29 @@ final class EOwin32EOrmdirTest {
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'pathname' attribute carrying a NUL must be refused by name, but it wasnt",
+            "win32.rmdir did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOwin32$EOrmdir(),
-                        "pathname",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
-                    ).take("code")
-                ).take(),
-                "a 'pathname' attribute with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("win32").take("rmdir")
+                        .with(0, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "win32.rmdir took a NUL in 'pathname'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'pathname' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'pathname' attribute (плюшка")
+        );
+    }
+
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    void removesDirectory(@TempDir final Path temp) throws IOException {
+        final Path path = Files.createDirectory(temp.resolve("щи"));
+        new Calls("win32").phi("rmdir", Literal.text(path.toString())).take("called");
+        MatcherAssert.assertThat(
+            "win32.rmdir did not remove the directory",
+            Files.exists(path),
+            Matchers.is(false)
         );
     }
 }
