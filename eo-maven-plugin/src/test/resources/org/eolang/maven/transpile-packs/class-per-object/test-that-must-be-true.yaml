@@ -24,7 +24,7 @@ asserts:
   - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'import org.junit.jupiter.api.Test;')]
   - /object/class[@java-name='org.eolang.TestEOhouse']/java[matches(., '@Test\n    @Timeout\(value = 1, unit = TimeUnit.SECONDS\)\n    @Budget\("1G"\)\n    @ExtendWith\(\{Deadline.class, Maxmem.class\}\)\n    void can_hold\(\) \{\n        Assertions.assertTrue\(Dataized.bool\(this.take\("can-hold"\)\)\);')]
   - >-
-    /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(normalize-space(.), 'case "can-hold": return EOhouse$pαcan_hold.ORIGINAL;')]
+    /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(normalize-space(.), 'case "can-hold": return this._can_hold();')]
 input: |
   [] > house
     5 > width

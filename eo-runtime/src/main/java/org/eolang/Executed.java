@@ -14,9 +14,18 @@ import java.util.function.UnaryOperator;
  * terminator then, with the message of the exception as its reason. Nobody reads
  * the message here, it waits until the terminator fails.</p>
  *
+ * <p>An interrupted thread has to stop, and {@link ExInterrupted} stops the
+ * whole computation, so it leaves every atom it meets. To ask the thread takes
+ * as long as a third of an addition, thus only each 64th atom asks.</p>
+ *
  * @since 0.78.0
  */
 final class Executed {
+
+    /**
+     * How many atoms were executed.
+     */
+    private static int count;
 
     /**
      * Ctor.
@@ -32,11 +41,17 @@ final class Executed {
      * @return The result, or a terminator if the body failed
      */
     static Phi phi(final Phi atom, final UnaryOperator<Phi> body) {
+        Executed.count += 1;
+        if (Executed.count % 64 == 0 && Thread.currentThread().isInterrupted()) {
+            throw new ExInterrupted();
+        }
         Phi result;
         try {
             result = body.apply(atom);
         } catch (final ExFailure failure) {
             result = PhTerminator.sealed(failure::reason);
+        } catch (final ExInterrupted exception) {
+            throw exception;
         } catch (final RuntimeException exception) {
             result = PhTerminator.sealed("%s", exception);
         }

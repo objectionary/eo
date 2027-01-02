@@ -254,33 +254,6 @@
   <build>
     <plugins>
       <plugin>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <configuration>
-          <!--
-          Tests of atoms that are written for the old runtime.
-          @todo #10560:90min Adapt these tests to the new runtime, take them out
-          of this list one by one, and delete the list when it is empty. They
-          make objects with "copy" and "put" and read them with "new
-          Dataized", now it is "with" and the static methods of "Dataized".
-          -->
-          <testExcludes>
-            <testExclude>org/eolang/EObytesEOconcatTest.java</testExclude>
-            <testExclude>org/eolang/EObytesEOleftTest.java</testExclude>
-            <testExclude>org/eolang/EObytesEOrightTest.java</testExclude>
-            <testExclude>org/eolang/EObytesEOsliceTest.java</testExclude>
-            <testExclude>org/eolang/EOchunkEOreadTest.java</testExclude>
-            <testExclude>org/eolang/EOchunkEOsizeTest.java</testExclude>
-            <testExclude>org/eolang/EOchunkEOwriteTest.java</testExclude>
-            <testExclude>org/eolang/EOdirectoryEOmadeRaceTest.java</testExclude>
-            <testExclude>org/eolang/EOfileEOtouchedTest.java</testExclude>
-            <testExclude>org/eolang/EOmallocEOofTest.java</testExclude>
-            <testExclude>org/eolang/EOosEOnameTest.java</testExclude>
-            <testExclude>org/eolang/EOrecoveredTest.java</testExclude>
-            <testExclude>org/eolang/EOstring$EOscanfDiagnosticTest.java</testExclude>
-          </testExcludes>
-        </configuration>
-      </plugin>
-      <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <skipTests>${skipUTs}</skipTests>

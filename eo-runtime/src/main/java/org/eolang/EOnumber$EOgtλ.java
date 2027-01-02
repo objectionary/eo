@@ -25,7 +25,8 @@ final class EOnumber$EOgtλ {
      */
     static Phi lambda(final Phi self) {
         return Literal.bool(
-            Dataized.number(self.take("ρ")) > Dataized.number(self.take("v🌵b"))
+            Expect.number("the 'ρ' attribute", self.take("ρ"))
+                > Expect.number("the 'b' attribute", self.take("v🌵b"))
         );
     }
 }

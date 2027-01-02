@@ -4,98 +4,47 @@
  */
 package org.eolang;
 
-import java.nio.charset.StandardCharsets;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test case for {@link EOchunk$EOwrite}: the bytes it hands back
- * and the {@link Expect}-based errors it raises when its integer
- * attributes are invalid.
+ * Tests for {@link EOchunk$EOwriteλ}.
  *
  * @since 0.51
  */
 final class EOchunkEOwriteTest {
 
     @Test
-    void returnsBytesItWrote() {
+    void blamesNegativeIdentifier() {
         MatcherAssert.assertThat(
-            "the bytes given back by write are not the ones handed to it",
-            Heaps.INSTANCE.malloc(
-                6,
-                id -> new Dataized(
-                    new PhApplication(
-                        new PhApplication(
-                            new PhApplication(
-                                new EOchunk$EOwrite(),
-                                Phi.RHO,
-                                new PhApplication(
-                                    Phi.Φ.take("chunk"),
-                                    "identifier",
-                                    new Data.ToPhi(id)
-                                )
-                            ),
-                            "offset",
-                            new Data.ToPhi(0)
-                        ),
-                        "data",
-                        new Data.ToPhi("héllo")
-                    )
-                ).take()
-            ),
-            Matchers.equalTo("héllo".getBytes(StandardCharsets.UTF_8))
+            "The negative identifier of the chunk was not blamed",
+            Assertions.assertThrows(
+                ExFailure.class,
+                () -> EOchunk$EOwriteλ.lambda(EOchunkEOwriteTest.write(-42, 0))
+            ).getMessage(),
+            Matchers.equalTo("the 'id' attribute (-42) must be greater or equal to zero")
         );
     }
 
     @Test
-    void throwsCorrectErrorForNonNumericId() {
+    void blamesNegativeOffset() {
         MatcherAssert.assertThat(
-            "the message in the error is correct",
+            "The negative offset was not blamed",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOchunk$EOwrite(),
-                        Phi.RHO,
-                        new PhApplication(
-                            Phi.Φ.take("chunk"),
-                            "identifier",
-                            new Data.ToPhi(true)
-                        )
-                    )
-                ).take(),
-                "write with non-numeric id must fail with a proper message"
+                ExFailure.class,
+                () -> EOchunk$EOwriteλ.lambda(EOchunkEOwriteTest.write(0, -3))
             ).getMessage(),
-            Matchers.equalTo("the 'id' attribute must be a number")
+            Matchers.equalTo("the 'offset' attribute (-3) must be greater or equal to zero")
         );
     }
 
-    @Test
-    void throwsCorrectErrorForFractionalOffset() {
-        MatcherAssert.assertThat(
-            "the message in the error is correct",
-            Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new PhApplication(
-                            new EOchunk$EOwrite(),
-                            Phi.RHO,
-                            new PhApplication(
-                                Phi.Φ.take("chunk"),
-                                "identifier",
-                                new Data.ToPhi(0)
-                            )
-                        ),
-                        "offset",
-                        new Data.ToPhi(1.5)
-                    )
-                ).take(),
-                "write with fractional offset must fail with a proper message"
-            ).getMessage(),
-            Matchers.equalTo("the 'offset' attribute (1.5) must be an integer")
-        );
+    private static Phi write(final int identifier, final int offset) {
+        return Phi.Φ.take("chunk")
+            .with(0, Literal.number(identifier))
+            .take("write")
+            .with(0, Literal.number(offset))
+            .with(0, Literal.text("größe"));
     }
 }

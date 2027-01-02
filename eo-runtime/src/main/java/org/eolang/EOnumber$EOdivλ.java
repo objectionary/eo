@@ -3,8 +3,30 @@
  * SPDX-License-Identifier: MIT
  */
 package org.eolang;
+
+/**
+ * What the atom "div" of a number does.
+ *
+ * <p>This is the only part of the atom that a person writes. Its voids and its
+ * parent are known from EO, so they are in {@code EOnumber$EOdiv}.</p>
+ *
+ * @since 0.78.0
+ */
 final class EOnumber$EOdivλ {
+
+    private EOnumber$EOdivλ() {
+    }
+
+    /**
+     * Divide the number by the argument.
+     *
+     * @param self The atom, with its parent and its argument
+     * @return The quotient
+     */
     static Phi lambda(final Phi self) {
-        return Literal.number(Dataized.number(self.take("ρ")) / Dataized.number(self.take("v🌵b")));
+        return Literal.number(
+            Expect.number("the 'ρ' attribute", self.take("ρ"))
+                / Expect.number("the 'b' attribute", self.take("v🌵b"))
+        );
     }
 }

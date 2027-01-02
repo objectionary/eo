@@ -104,6 +104,43 @@ final class ExecutedTest {
         );
     }
 
+    @Test
+    void letsInterruptionThrough() {
+        Assertions.assertThrows(
+            ExInterrupted.class,
+            () -> Executed.phi(
+                new PhBare("five"),
+                self -> {
+                    throw new ExInterrupted();
+                }
+            ),
+            "The order to stop became a terminator"
+        );
+    }
+
+    @Test
+    void stopsRunningAtomsOnInterruptedThread() throws InterruptedException {
+        final AtomicInteger runs = new AtomicInteger();
+        final Thread thread = new Thread(
+            () -> {
+                Thread.currentThread().interrupt();
+                while (runs.get() < 1000) {
+                    Executed.phi(
+                        new PhAtom(new PhBare("five"), runs), self -> ((Atom) self).lambda()
+                    );
+                }
+            }
+        );
+        thread.setUncaughtExceptionHandler((ignored, error) -> { });
+        thread.start();
+        thread.join(10_000L);
+        MatcherAssert.assertThat(
+            "Atoms kept running on a thread that has to stop",
+            runs.get(),
+            Matchers.lessThan(64)
+        );
+    }
+
     private static String message(final Phi phi) {
         return Assertions.assertThrows(
             ExFailure.class, () -> Dataized.bytes(phi)

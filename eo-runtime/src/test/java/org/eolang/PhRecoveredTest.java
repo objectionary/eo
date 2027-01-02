@@ -86,6 +86,39 @@ final class PhRecoveredTest {
         );
     }
 
+    @Test
+    void doesNotRecoverDataFromInterruption() {
+        Assertions.assertThrows(
+            ExInterrupted.class,
+            () -> PhRecoveredTest.interrupted().lambda(),
+            "The data of the alternative was given after the order to stop"
+        );
+    }
+
+    @Test
+    void doesNotRecoverAttributeFromInterruption() {
+        Assertions.assertThrows(
+            ExInterrupted.class,
+            () -> PhRecoveredTest.interrupted().take("plus"),
+            "The attribute of the alternative was given after the order to stop"
+        );
+    }
+
+    private static PhRecovered interrupted() {
+        return new PhRecovered(
+            Phi.Φ.take("recovered")
+                .with(
+                    0,
+                    new PhRun(
+                        self -> {
+                            throw new ExInterrupted();
+                        }
+                    )
+                )
+                .with(0, Literal.number(PhRecoveredTest.random()))
+        );
+    }
+
     private static String message(final Phi phi) {
         return Assertions.assertThrows(
             ExFailure.class, () -> Dataized.bytes(phi)

@@ -12,7 +12,8 @@
 
   "per-owner", once in each of its owners, if there are many of them. One more
   owner appears each time a void is set in it or in anything around it, so a
-  single void above is enough.
+  single void above is enough. The class of the tests, which is the only "class"
+  at this point, has no voids, but JUnit makes a new object of it for every test.
 
   "once", one for the whole program, in all other cases.
   -->
@@ -20,7 +21,7 @@
   <xsl:output encoding="UTF-8" method="xml"/>
   <xsl:template match="o[@java]">
     <xsl:copy>
-      <xsl:attribute name="made" select="if (o[eo:void(.)]/@name = $eo:rho) then 'per-take' else if (ancestor::o/o[eo:void(.)]) then 'per-owner' else 'once'"/>
+      <xsl:attribute name="made" select="if (o[eo:void(.)]/@name = $eo:rho) then 'per-take' else if (ancestor::class or ancestor::o/o[eo:void(.)]) then 'per-owner' else 'once'"/>
       <xsl:apply-templates select="node()|@*"/>
     </xsl:copy>
   </xsl:template>

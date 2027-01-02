@@ -31,56 +31,27 @@ final class BytesRaw implements Bytes {
 
     @Override
     public Bytes not() {
-        final byte[] copy = this.take();
-        for (int index = 0; index < copy.length; index += 1) {
-            copy[index] = (byte) ~copy[index];
-        }
-        return new BytesOf(copy);
+        return new BytesOf(Bits.not(this.take()));
     }
 
     @Override
     public Bytes and(final Bytes other) {
-        final byte[] first = this.take();
-        final byte[] second = BytesRaw.ofSameLength(first, other, "and");
-        for (int index = 0; index < first.length; index += 1) {
-            first[index] = (byte) (first[index] & second[index]);
-        }
-        return new BytesOf(first);
+        return new BytesOf(Bits.and(this.take(), other.take()));
     }
 
     @Override
     public Bytes or(final Bytes other) {
-        final byte[] first = this.take();
-        final byte[] second = BytesRaw.ofSameLength(first, other, "or");
-        for (int index = 0; index < first.length; index += 1) {
-            first[index] = (byte) (first[index] | second[index]);
-        }
-        return new BytesOf(first);
+        return new BytesOf(Bits.or(this.take(), other.take()));
     }
 
     @Override
     public Bytes xor(final Bytes other) {
-        final byte[] first = this.take();
-        final byte[] second = BytesRaw.ofSameLength(first, other, "xor");
-        for (int index = 0; index < first.length; index += 1) {
-            first[index] = (byte) (first[index] ^ second[index]);
-        }
-        return new BytesOf(first);
+        return new BytesOf(Bits.xor(this.take(), other.take()));
     }
 
     @Override
     public Bytes shift(final int bits) {
-        final byte[] bytes = this.take();
-        final long absolute = Math.abs((long) bits);
-        final int mod = (int) (absolute % Byte.SIZE);
-        final int offset = (int) (absolute / Byte.SIZE);
-        final Bytes shifted;
-        if (bits < 0) {
-            shifted = BytesRaw.shiftLeft(bytes, mod, offset);
-        } else {
-            shifted = BytesRaw.shiftRight(bytes, mod, offset);
-        }
-        return shifted;
+        return new BytesOf(Bits.shifted(this.take(), bits));
     }
 
     @Override
@@ -178,53 +149,6 @@ final class BytesRaw implements Bytes {
     @Override
     public int hashCode() {
         return Arrays.hashCode(this.data);
-    }
-
-    private static byte[] ofSameLength(
-        final byte[] first, final Bytes other, final String operation
-    ) {
-        final byte[] second = other.take();
-        if (first.length != second.length) {
-            throw new ExFailure(
-                "bytes.%s requires operands of the same length, got %d and %d",
-                operation, first.length, second.length
-            );
-        }
-        return second;
-    }
-
-    private static Bytes shiftLeft(final byte[] bytes, final int mod, final int offset) {
-        final byte carry = (byte) ((0x01 << mod) - 1);
-        for (int index = 0; index < bytes.length; index += 1) {
-            final int source = index + offset;
-            if (source >= bytes.length) {
-                bytes[index] = 0;
-            } else {
-                byte dst = (byte) (bytes[source] << mod);
-                if (source + 1 < bytes.length) {
-                    dst |= (byte) ((bytes[source + 1] & 0xFF) >>> (Byte.SIZE - mod) & carry);
-                }
-                bytes[index] = dst;
-            }
-        }
-        return new BytesOf(bytes);
-    }
-
-    private static Bytes shiftRight(final byte[] bytes, final int mod, final int offset) {
-        final byte carry = (byte) (0xFF << (Byte.SIZE - mod));
-        for (int index = bytes.length - 1; index >= 0; index -= 1) {
-            final int source = index - offset;
-            if (source < 0) {
-                bytes[index] = 0;
-            } else {
-                byte dst = (byte) ((0xFF & bytes[source]) >>> mod);
-                if (source - 1 >= 0) {
-                    dst |= (byte) ((bytes[source - 1] & 0xFF) << (Byte.SIZE - mod) & carry);
-                }
-                bytes[index] = dst;
-            }
-        }
-        return new BytesOf(bytes);
     }
 
     private static byte numberOfLeadingZeros(final byte num) {

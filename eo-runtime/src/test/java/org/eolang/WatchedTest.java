@@ -277,6 +277,47 @@ final class WatchedTest {
     }
 
     @Test
+    void stopsReasonOfFailureThatEatsTooMuch() {
+        Assertions.assertThrows(
+            TestAbortedException.class,
+            () -> new Watched(1024L * 1024L).through(
+                () -> {
+                    throw new ExFailure(
+                        () -> {
+                            final byte[][] junk = new byte[1][];
+                            while (!Thread.currentThread().isInterrupted()) {
+                                junk[0] = new byte[256 * 1024];
+                                WatchedTest.rest(5L);
+                            }
+                            return "it ate everything";
+                        }
+                    );
+                }
+            ),
+            "A reason that is calculated for ever must be stopped with the body, but it wasnt"
+        );
+    }
+
+    @Test
+    void readsReasonOfFailureWithoutLimit() {
+        final AtomicInteger reads = new AtomicInteger();
+        Assertions.assertThrows(
+            ExFailure.class,
+            () -> new Watched(0L).through(
+                () -> {
+                    throw new ExFailure(() -> Integer.toString(reads.incrementAndGet()));
+                }
+            ),
+            "A body that failed must fail the test with its own problem, but it didnt"
+        );
+        MatcherAssert.assertThat(
+            "The reason of the failure must be read before the body is over, but it wasnt",
+            reads.get(),
+            Matchers.equalTo(1)
+        );
+    }
+
+    @Test
     void watchesNothingWithoutLimit() {
         MatcherAssert.assertThat(
             "With no limit the body must run on the very thread that called it, but it didnt",

@@ -119,6 +119,11 @@ final class Watched {
     private final long grace;
 
     /**
+     * Opens when the body is out and its threads were waited for.
+     */
+    private final CountDownLatch end;
+
+    /**
      * Ctor.
      *
      * @param bytes How many bytes the body may allocate, zero for no limit
@@ -136,9 +141,10 @@ final class Watched {
     Watched(final long bytes, final long millis) {
         this.limit = bytes;
         this.grace = millis;
+        this.end = new CountDownLatch(1);
     }
 
-    // @checkstyle IllegalThrowsCheck (13 lines)
+    // @checkstyle IllegalThrowsCheck (20 lines)
     /**
      * Run the body and let it allocate no more than the limit.
      *
@@ -150,11 +156,29 @@ final class Watched {
      * @throws Throwable If the body fails, or if it eats too much
      */
     void through(final InvocationInterceptor.Invocation<Void> body) throws Throwable {
-        if (this.limit <= 0L || !Consumed.counting()) {
-            body.proceed();
-        } else {
-            this.guarded(body);
+        try {
+            if (this.limit <= 0L || !Consumed.counting()) {
+                Watched.finish(body);
+            } else {
+                this.guarded(body);
+            }
+        } finally {
+            this.end.countDown();
         }
+    }
+
+    /**
+     * Wait until the body is over, but not for ever.
+     *
+     * <p>JUnit leaves the thread that watches the body when the test is out of
+     * time, and somebody else has to see that the body really stopped. The
+     * body gets its grace twice, once for itself and once for the threads it
+     * started, so the wait is a bit longer than that.</p>
+     *
+     * @throws InterruptedException If this thread is interrupted
+     */
+    void join() throws InterruptedException {
+        this.end.await(3L * this.grace, TimeUnit.MILLISECONDS);
     }
 
     // @checkstyle IllegalThrowsCheck (45 lines)
@@ -198,6 +222,28 @@ final class Watched {
             throw new IllegalStateException(
                 String.format(Watched.LEFT, Watched.alive(group), this.grace)
             );
+        }
+    }
+
+    // @checkstyle IllegalThrowsCheck (20 lines)
+    /**
+     * Run the body, and read why it failed before it is over.
+     *
+     * <p>An EO program calculates the reason of a failure, and nothing promises
+     * that it ever ends. JUnit would ask for it later, in a thread of its own,
+     * where neither the time nor the heap has a limit. A failure that comes
+     * from EO remembers its reason, so nobody calculates it again.</p>
+     *
+     * @param body The body of the test
+     * @throws Throwable If the body fails
+     */
+    private static void finish(final InvocationInterceptor.Invocation<Void> body)
+        throws Throwable {
+        try {
+            body.proceed();
+        } catch (final ExFailure failure) {
+            failure.getMessage();
+            throw failure;
         }
     }
 
@@ -270,7 +316,7 @@ final class Watched {
         final AtomicReference<Throwable> failure, final CountDownLatch done,
         final Consumed consumed) {
         try {
-            body.proceed();
+            Watched.finish(body);
         } catch (final Throwable error) {
             failure.set(error);
         } finally {

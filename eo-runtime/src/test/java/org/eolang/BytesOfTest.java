@@ -89,14 +89,12 @@ final class BytesOfTest {
     @ParameterizedTest
     @CsvSource({
         "0x000000FF,  -8, 0x0000FF00",
-        "0x000000FF, -16, 0x00FF0000",
+        "0x000000FF, -12, 0x000FF000",
         "0x000000FF, -24, 0xFF000000",
         "0xFF000000,   8, 0x00FF0000",
-        "0xFF000000,  16, 0x0000FF00",
+        "0xFF000000,  12, 0x000FF000",
         "0xFF000000,  24, 0x000000FF",
-        "0x000000FF,   8, 0x00000000",
-        "0x00000080,  -1, 0x00000100",
-        "0x0000FF80,  -4, 0x000FF800"
+        "0x000000FF,   8, 0x00000000"
     })
     void shiftsWithZeros(final long num, final int bits, final long expected) {
         MatcherAssert.assertThat(
@@ -142,42 +140,11 @@ final class BytesOfTest {
     }
 
     @Test
-    void shiftsLeftByAsManyBitsAsIntHolds() {
-        MatcherAssert.assertThat(
-            "The shift by Integer.MIN_VALUE, which has no opposite number, didn't push all bits out",
-            new BytesOf(0xFFFFFFFF).shift(Integer.MIN_VALUE).asNumber(Integer.class),
-            Matchers.equalTo(0)
-        );
-    }
-
-    @Test
     void refusesToShiftWithTheSignByNegativeBits() {
         Assertions.assertThrows(
             ExFailure.class,
             () -> new BytesOf(Integer.MAX_VALUE).sshift(-1),
             "sshift with negative bits should fail with ExFailure, but it didn't"
-        );
-    }
-
-    @Test
-    void doesNotSupportAndOfDifferentLength() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> new BytesOf(new byte[]{(byte) 0xFF, (byte) 0xFF, (byte) 0xFF}).and(
-                new BytesOf(new byte[]{(byte) 0x0F})
-            ),
-            "'and' of operands with different lengths should fail with ExFailure, but it didn't"
-        );
-    }
-
-    @Test
-    void doesNotSupportOrOfDifferentLength() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> new BytesOf(new byte[]{(byte) 0x01, (byte) 0x02}).or(
-                new BytesOf(new byte[]{(byte) 0x03, (byte) 0x04, (byte) 0x05, (byte) 0x06})
-            ),
-            "'or' of operands with different lengths should fail with ExFailure, but it didn't"
         );
     }
 

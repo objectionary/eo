@@ -23,7 +23,7 @@ asserts:
   - /object[not(errors)]
   - /object/class[@java-name='org.eolang.TestEOhouse']/java[matches(., 'void can_fall\(\) \{\n        Assertions.assertThrows\(ExFailure.class, \(\) -> Dataized.bytes\(this.take\("can-fall"\)\)\);')]
   - >-
-    /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(normalize-space(.), 'case "can-fall": return EOhouse$nαcan_fall.ORIGINAL;')]
+    /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(normalize-space(.), 'case "can-fall": return this._can_fall();')]
   - /object/class[@java-name='org.eolang.TestEOhouse']/java[not(contains(., 'assertTrue'))]
 input: |
   [] > house

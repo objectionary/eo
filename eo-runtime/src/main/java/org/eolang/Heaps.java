@@ -68,13 +68,14 @@ final class Heaps {
      * @return Size
      */
     int size(final int identifier) {
-        if (!this.blocks.containsKey(identifier)) {
+        final byte[] block = this.blocks.get(identifier);
+        if (block == null) {
             throw new ExFailure(
                 "Block in memory by identifier '%d' is not allocated, can't get size",
                 identifier
             );
         }
-        return this.blocks.get(identifier).length;
+        return block.length;
     }
 
     /**
@@ -90,16 +91,14 @@ final class Heaps {
                 identifier, size
             );
         }
-        if (!this.blocks.containsKey(identifier)) {
+        final byte[] bytes = this.blocks.get(identifier);
+        if (bytes == null) {
             throw new ExFailure(
                 "Block in memory by identifier '%d' is not allocated, can't resize",
                 identifier
             );
         }
-        final byte[] bytes = this.blocks.get(identifier);
-        final byte[] resized = new Buffer(
-            String.format("the new size of the block '%d'", identifier), size
-        ).it();
+        final byte[] resized = new Buffer("the new size of a block in memory", size).it();
         System.arraycopy(bytes, 0, resized, 0, Math.min(bytes.length, size));
         this.blocks.put(identifier, resized);
     }
@@ -123,13 +122,13 @@ final class Heaps {
      *  together with the size of the block
      */
     Fetched fetched(final int identifier, final int offset, final int length) {
-        if (!this.blocks.containsKey(identifier)) {
+        final byte[] block = this.blocks.get(identifier);
+        if (block == null) {
             throw new ExFailure(
                 "Block in memory by identifier '%d' is not allocated, can't read",
                 identifier
             );
         }
-        final byte[] block = this.blocks.get(identifier);
         final Optional<byte[]> out;
         if (offset >= 0 && length >= 0 && (long) offset + length <= block.length) {
             out = Optional.of(Arrays.copyOfRange(block, offset, offset + length));
@@ -147,7 +146,8 @@ final class Heaps {
      * @param data Data to write
      */
     void write(final int identifier, final int offset, final byte[] data) {
-        if (!this.blocks.containsKey(identifier)) {
+        final byte[] source = this.blocks.get(identifier);
+        if (source == null) {
             throw new ExFailure(
                 "Can't write a block in memory with identifier '%d' because it's not allocated",
                 identifier
@@ -166,15 +166,13 @@ final class Heaps {
                 identifier, offset, end
             );
         }
-        final byte[] source = this.blocks.get(identifier);
-        final int length = source.length;
-        if (length < end) {
+        if (source.length < end) {
             throw new ExFailure(
                 "Can't write '%d' bytes with offset '%d' to the block with identifier '%d', because only '%d' were allocated",
                 data.length,
                 offset,
                 identifier,
-                length
+                source.length
             );
         }
         System.arraycopy(data, 0, source, offset, data.length);
@@ -199,12 +197,11 @@ final class Heaps {
     }
 
     private void free(final int identifier) {
-        if (!this.blocks.containsKey(identifier)) {
+        if (this.blocks.remove(identifier) == null) {
             throw new ExFailure(
                 "Can't free a block in memory with identifier '%d' because it's not allocated",
                 identifier
             );
         }
-        this.blocks.remove(identifier);
     }
 }

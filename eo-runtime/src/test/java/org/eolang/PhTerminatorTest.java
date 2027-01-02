@@ -354,6 +354,23 @@ final class PhTerminatorTest {
         );
     }
 
+    @Test
+    void letsInterruptionOfReasonThrough() {
+        final Phi terminator = PhTerminator.ORIGINAL.with(
+            0,
+            new PhRun(
+                self -> {
+                    throw new ExInterrupted();
+                }
+            )
+        );
+        Assertions.assertThrows(
+            ExInterrupted.class,
+            () -> PhTerminatorTest.message(terminator),
+            "The order to stop became a part of the reason"
+        );
+    }
+
     private static String message(final Phi phi) {
         return Assertions.assertThrows(
             ExFailure.class, () -> Dataized.bytes(phi)

@@ -3,8 +3,32 @@
  * SPDX-License-Identifier: MIT
  */
 package org.eolang;
+
+/**
+ * What the atom "left" of bytes does.
+ *
+ * <p>This is the only part of the atom that a person writes. Its voids and its
+ * parent are known from EO, so they are in {@code EObytes$EOleft}.</p>
+ *
+ * @since 0.78.0
+ */
 final class EObytes$EOleftλ {
+
+    private EObytes$EOleftλ() {
+    }
+
+    /**
+     * Shift all bits to the left and fill the empty place with zeros.
+     *
+     * @param self The atom, with its parent and its argument
+     * @return The bytes, as many as there were
+     */
     static Phi lambda(final Phi self) {
-        return Literal.bytes(Aid.shift(Dataized.bytes(self.take("ρ")), -Aid.integer(self.take("v🌵b"))));
+        return Literal.bytes(
+            Bits.shifted(
+                Dataized.bytes(self.take("ρ")),
+                -Expect.integer("the 'b' attribute", self.take("v🌵b"))
+            )
+        );
     }
 }
