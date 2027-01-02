@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# "Q" is a class that knows all top objects. They go by the alphabet, whatever order
+# the files came in. The runtime makes the only "Q", so there is no "ORIGINAL".
+sheets:
+  - /org/eolang/maven/transpile/directories.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[count(class)=1]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'package org.eolang; final class Q implements Phi { Q() { } @Override public Phi take(final String name) {')]
+  - >-
+    //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'case "inc": return EOinc.ORIGINAL; case "next": return new EOnext(this); case "zero": return EOzero.ORIGINAL; default: return PhTerminator.sealed("The object \"%s\" is not found in Q", name); }')]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'return Voids.refused(pos, "Q");')]
+document: |
+  <objects>
+    <object><metas/><o name="zero" made="once" gives="EOzero.ORIGINAL"/></object>
+    <object><o name="next" made="per-take" gives="new EOnext(this)"/></object>
+    <object><o name="inc" made="once" gives="EOinc.ORIGINAL"/></object>
+  </objects>

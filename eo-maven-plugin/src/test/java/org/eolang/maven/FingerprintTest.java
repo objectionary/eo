@@ -30,7 +30,7 @@ final class FingerprintTest {
     void producesTwelveHexCharacters() {
         MatcherAssert.assertThat(
             "the fingerprint must be twelve lowercase hex characters",
-            new Fingerprint(FingerprintTest.tojava()).get(),
+            new Fingerprint(FingerprintTest.printed()).get(),
             Matchers.matchesPattern("[0-9a-f]{12}")
         );
     }
@@ -39,9 +39,9 @@ final class FingerprintTest {
     void isDeterministic() {
         MatcherAssert.assertThat(
             "the same resources must always yield the same fingerprint",
-            new Fingerprint(FingerprintTest.tojava(), FingerprintTest.classes()).get(),
+            new Fingerprint(FingerprintTest.printed(), FingerprintTest.named()).get(),
             Matchers.equalTo(
-                new Fingerprint(FingerprintTest.tojava(), FingerprintTest.classes()).get()
+                new Fingerprint(FingerprintTest.printed(), FingerprintTest.named()).get()
             )
         );
     }
@@ -50,10 +50,10 @@ final class FingerprintTest {
     void changesWhenAnyResourceIsAddedOrChanged() {
         MatcherAssert.assertThat(
             "adding a resource to the set must change the fingerprint",
-            new Fingerprint(FingerprintTest.tojava()).get(),
+            new Fingerprint(FingerprintTest.printed()).get(),
             Matchers.not(
                 Matchers.equalTo(
-                    new Fingerprint(FingerprintTest.tojava(), FingerprintTest.classes()).get()
+                    new Fingerprint(FingerprintTest.printed(), FingerprintTest.named()).get()
                 )
             )
         );
@@ -63,10 +63,10 @@ final class FingerprintTest {
     void isSensitiveToResourceOrder() {
         MatcherAssert.assertThat(
             "reordering the resources must change the fingerprint",
-            new Fingerprint(FingerprintTest.tojava(), FingerprintTest.classes()).get(),
+            new Fingerprint(FingerprintTest.printed(), FingerprintTest.named()).get(),
             Matchers.not(
                 Matchers.equalTo(
-                    new Fingerprint(FingerprintTest.classes(), FingerprintTest.tojava()).get()
+                    new Fingerprint(FingerprintTest.named(), FingerprintTest.printed()).get()
                 )
             )
         );
@@ -160,11 +160,11 @@ final class FingerprintTest {
         );
     }
 
-    private static String tojava() {
-        return "/org/eolang/maven/transpile/to-java.xsl";
+    private static String printed() {
+        return "/org/eolang/maven/transpile/print-classes.xsl";
     }
 
-    private static String classes() {
-        return "/org/eolang/maven/transpile/classes.xsl";
+    private static String named() {
+        return "/org/eolang/maven/transpile/name-classes.xsl";
     }
 }

@@ -4,8 +4,6 @@
  */
 package org.eolang.maven;
 
-import com.jcabi.matchers.XhtmlMatchers;
-import com.jcabi.xml.XMLDocument;
 import com.yegor256.Mktmp;
 import com.yegor256.MktmpResolver;
 import com.yegor256.xsline.TrClasspath;
@@ -37,7 +35,6 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -123,7 +120,7 @@ final class MjTranspileTest {
                 .result(),
             Matchers.hasKey(
                 String.format(
-                    "target/%s/examples/x/01-set-locators.xml", maven.dirName("pre-transpile")
+                    "target/%s/examples/x/00-name-classes.xml", maven.dirName("pre-transpile")
                 )
             )
         );
@@ -141,107 +138,9 @@ final class MjTranspileTest {
                 .result(),
             Matchers.hasKey(
                 String.format(
-                    "target/%s/examples/x/01-set-locators.xml", maven.dirName("pre-transpile")
+                    "target/%s/examples/x/00-name-classes.xml", maven.dirName("pre-transpile")
                 )
             )
-        );
-    }
-
-    @Test
-    void marksSafeToCacheFormationOfTranspiledProgram(@Mktmp final Path temp)
-        throws IOException {
-        final FakeMaven maven = new FakeMaven(temp).withProgram(
-            String.join(
-                System.lineSeparator(),
-                "+package examples",
-                "",
-                "# Outer.",
-                "[] > x",
-                "  inner > @",
-                "  # Inner.",
-                "  [] > inner",
-                "    42 > @"
-            )
-        ).with("tracking", true);
-        maven.execute(MjParse.class).execute(MjInfer.class).execute(MjTranspile.class);
-        MatcherAssert.assertThat(
-            "a formation that takes nothing and copies nothing but a literal must be marked as safe to cache, but it wasnt",
-            new XMLDocument(
-                maven.targetPath()
-                    .resolve(maven.dirName("pre-transpile"))
-                    .resolve("examples")
-                    .resolve("x")
-                    .resolve("10-purify.xml")
-            ),
-            XhtmlMatchers.hasXPath("//abstract[@name='inner' and @pure='true']")
-        );
-    }
-
-    @Test
-    void wrapsSafeToCacheFormationInPhSticky(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "a formation marked as safe to cache must be wrapped in PhSticky in the generated Java, but it wasnt",
-            new TextOf(
-                MjTranspileTest.pure(temp).execute(MjParse.class).execute(MjInfer.class)
-                    .execute(MjTranspile.class).result()
-                    .get("target/generated/org/eolang/EO_examples/EOx.java")
-            ).asString(),
-            Matchers.containsString("new PhSticky(")
-        );
-    }
-
-    @Test
-    void marksTopLevelPureFormationWithPureMarker(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "a top-level formation marked as safe to cache must implement Pure in the generated Java, so PhPackage can wrap it in PhSticky, but it didnt",
-            new TextOf(
-                MjTranspileTest.pure(temp).execute(MjParse.class).execute(MjInfer.class)
-                    .execute(MjTranspile.class).result()
-                    .get("target/generated/org/eolang/EO_examples/EOx.java")
-            ).asString(),
-            Matchers.containsString("implements Pure")
-        );
-    }
-
-    @Test
-    void wrapsAnonymousPureFormationInPhSticky(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "an anonymous formation marked as safe to cache must be wrapped in PhSticky in the generated Java, but it wasnt",
-            new TextOf(
-                new FakeMaven(temp).withProgram(
-                    String.join(
-                        System.lineSeparator(),
-                        "+package examples",
-                        "",
-                        "# Outer.",
-                        "[] > x",
-                        "  seq > @",
-                        "    []",
-                        "      42 > @"
-                    )
-                )
-                .execute(MjParse.class)
-                .execute(MjInfer.class)
-                .execute(MjTranspile.class)
-                .result()
-                .get("target/generated/org/eolang/EO_examples/EOx.java")
-            ).asString(),
-            Matchers.containsString("new PhSticky(")
-        );
-    }
-
-    @Test
-    void leavesUnmarkedFormationBare(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "a formation nobody marked as safe to cache must not be wrapped in PhSticky, but it was",
-            new TextOf(
-                MjTranspileTest.pure(temp)
-                    .execute(MjParse.class)
-                    .execute(MjTranspile.class)
-                    .result()
-                    .get("target/generated/org/eolang/EO_examples/EOx.java")
-            ).asString(),
-            Matchers.not(Matchers.containsString("new PhSticky("))
         );
     }
 
@@ -255,170 +154,7 @@ final class MjTranspileTest {
                 .execute(MjParse.class)
                 .execute(MjTranspile.class)
                 .result(),
-            Matchers.hasKey("target/generated/org/eolang/EO_examples/EOy.java")
-        );
-    }
-
-    @Test
-    void wrapsObjectsIntoPhCoverageWhenTrackingEnabled(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "the generated Java must wrap located objects into PhCoverage when coverageTracking is on",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.program())
-                    .with("coverage", true)
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.containsString("new PhCoverage(")
-        );
-    }
-
-    @Test
-    void handsOneSetOfHitsToEveryPhCoverageWrapperOfAClass(@Mktmp final Path temp)
-        throws Exception {
-        MatcherAssert.assertThat(
-            "the class must declare one static set of hits and hand it to every PhCoverage wrapper, but it didnt",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.program())
-                    .with("coverage", true)
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.allOf(
-                Matchers.stringContainsInOrder(
-                    "public final class EOmain",
-                    "private static final java.util.Set<String> HITS",
-                    "new PhCoverage("
-                ),
-                Matchers.not(Matchers.matchesRegex("(?s).*new PhCoverage\\(\\w+, \".*"))
-            )
-        );
-    }
-
-    @Test
-    void excludesThrowingCasesFromPhCoverageWhenTrackingEnabled(@Mktmp final Path temp)
-        throws Exception {
-        MatcherAssert.assertThat(
-            "the generated Java must not wrap a throwing test's body into PhCoverage when coverageTracking is on",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.throwing())
-                    .with("coverage", true)
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.not(Matchers.containsString("new PhCoverage("))
-        );
-    }
-
-    @Test
-    void excludesTruthyCasesFromPhCoverageWhenTrackingEnabled(@Mktmp final Path temp)
-        throws Exception {
-        MatcherAssert.assertThat(
-            "the generated Java must not wrap a truthy test's body into PhCoverage when coverageTracking is on",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.truthy())
-                    .with("coverage", true)
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.not(Matchers.containsString("new PhCoverage("))
-        );
-    }
-
-    @Test
-    void keepsGeneratedJavaFreeOfPhCoverageByDefault(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "the generated Java must not mention PhCoverage when coverageTracking is off",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.program())
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.not(Matchers.containsString("PhCoverage"))
-        );
-    }
-
-    @Test
-    void extendsPhDefaultInGeneratedJavaByDefault(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "the generated class must extend PhDefault when phiDefaultClass is not set",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.plain())
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.containsString("extends PhDefault {")
-        );
-    }
-
-    @Test
-    void extendsGivenPhiClassInGeneratedJava(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "the generated class must extend the class named by phiDefaultClass instead of PhDefault",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.plain())
-                    .with("superclass", "org.example.PhInspected")
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.containsString("extends org.example.PhInspected {")
-        );
-    }
-
-    @Test
-    void buildsGivenPhiClassAtInstantiationSites(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "the generated Java must instantiate the class named by phiDefaultClass, never PhDefault, so that the whole tree is made of the substituted class",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.instantiating())
-                    .with("superclass", "org.example.PhInspected")
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.not(
-                Matchers.matchesPattern(
-                    "(?s).*(?:new PhDefault|new PhApplication\\([^,]+, new byte\\[\\]).*"
-                )
-            )
-        );
-    }
-
-    @Test
-    void invalidatesCacheWhenPhiDefaultClassChanges(@Mktmp final Path temp) throws Exception {
-        final Path cache = temp.resolve("cache");
-        final String src = MjTranspileTest.plain();
-        new FakeMaven(temp.resolve("first"))
-            .withProgram(src)
-            .with("cache", cache.toFile())
-            .execute(new PpTranspile());
-        MatcherAssert.assertThat(
-            "the second run's generated Java must reflect its own phiDefaultClass instead of reusing the first run's cached PhDefault output",
-            new TextOf(
-                new FakeMaven(temp.resolve("second"))
-                    .withProgram(src)
-                    .with("cache", cache.toFile())
-                    .with("superclass", "org.example.PhInspected")
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.containsString("extends org.example.PhInspected {")
+            Matchers.hasKey("target/generated/org/eolang/EOexamples$EOy.java")
         );
     }
 
@@ -454,7 +190,7 @@ final class MjTranspileTest {
                     .with("deadline", 0L)
                     .execute(new PpTranspile())
                     .result()
-                    .get("target/generated-test-sources/org/eolang/EO_foo/EO_x/TestEOmain.java")
+                    .get("target/generated-test-sources/org/eolang/TestEOfoo_EOx_EOmain.java")
             ).asString(),
             Matchers.allOf(
                 Matchers.containsString("@Budget(\"1G\")"),
@@ -509,166 +245,29 @@ final class MjTranspileTest {
     }
 
     @Test
-    void doesNotTouchAtom(@Mktmp final Path temp) throws IOException {
-        final FakeMaven maven = new FakeMaven(temp).withProgram(
-            "+architect yegor256@gmail.com",
-            "+package foo.x",
-            "+rt jvm org.eolang:eo-runtime:0.0.0",
-            "+unlint not-empty-atom",
-            String.format("+version 0.0.0%n"),
-            "[] > main /bytes",
-            "  ? > x",
-            "  ? > y",
-            "  ? > z"
-        );
+    void namesTheAtomOfAPackageMemberAfterItsPackageObject(@Mktmp final Path temp)
+        throws IOException {
         MatcherAssert.assertThat(
-            "TranspileMojo should not touch atoms, but it did",
-            maven.execute(new PpTranspile()).result(),
-            Matchers.not(
-                Matchers.allOf(
-                    Matchers.hasKey(
-                        String.format("target/%s/foo/x/main.xmir", maven.dirName("transpile"))
-                    ),
-                    Matchers.hasKey("target/generated/EO_com/EO_example/EOfoo.java")
-                )
-            )
-        );
-    }
-
-    @Test
-    void namesTheAtomOfAPackageMemberInsideItsPackageObject(@Mktmp final Path temp)
-        throws Exception {
-        MatcherAssert.assertThat(
-            "the atom of a package member must be a class nested in the class of the package object, which is where the library that ships it puts it (#8295)",
-            new TextOf(
-                MjTranspileTest.withMember(temp)
-                    .execute(MjParse.class)
-                    .execute(MjTranspile.class)
-                    .result()
-                    .get("target/generated/org/eolang/EOfoo.java")
-            ).asString(),
-            Matchers.containsString("new EOfoo$EObar$EObaz()")
+            "the class of an atom in a package must be named after the whole path to it, since the body written by hand has the same name (#8295)",
+            MjTranspileTest.withMember(temp)
+                .execute(MjParse.class)
+                .execute(MjTranspile.class)
+                .result(),
+            Matchers.hasKey("target/generated/org/eolang/EOfoo$EObar$EObaz.java")
         );
     }
 
     @Test
     void compilesAPackageMemberAsAPartOfItsObject(@Mktmp final Path temp) throws IOException {
+        final FakeMaven maven = MjTranspileTest.withMember(temp);
         MatcherAssert.assertThat(
             "a member of a package this build compiles an object for must not be compiled apart, even when the merge goal was never named",
-            MjTranspileTest.withMember(temp)
-                .execute(MjParse.class)
-                .execute(MjTranspile.class)
-                .result(),
-            Matchers.not(Matchers.hasKey("target/generated/org/eolang/EO_foo/EObar.java"))
-        );
-    }
-
-    @Test
-    void createsPackageInfoFilesForAllPackages(@Mktmp final Path temp) throws IOException {
-        MatcherAssert.assertThat(
-            "TranspileMojo must generate package-info.java files for all of the packages",
-            new FakeMaven(temp).withProgram(
-                String.join(
-                    System.lineSeparator(),
-                    "+architect yegor256@gmail.com",
-                    "+custommeta",
-                    "+package foo.x",
-                    "",
-                    "[] > main"
+            maven.execute(MjParse.class).execute(MjTranspile.class).result(),
+            Matchers.not(
+                Matchers.hasKey(
+                    String.format("target/%s/foo/bar.xmir", maven.dirName("transpile"))
                 )
             )
-            .execute(new PpTranspile())
-            .result(),
-            Matchers.allOf(
-                Matchers.hasKey("target/generated/org/eolang/EO_foo/package-info.java"),
-                Matchers.hasKey("target/generated/org/eolang/EO_foo/EO_x/package-info.java")
-            )
-        );
-    }
-
-    @Test
-    void savesValidContentToPackageInfoFile(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "TranspileMojo must save valid content to package-info.java file",
-            new TextOf(
-                new FakeMaven(temp).withProgram(
-                    String.join(
-                        System.lineSeparator(),
-                        "+architect yegor256@gmail.com",
-                        "+package foo.x",
-                        "",
-                        "[] > main",
-                        "  true > @"
-                    )
-                )
-                .execute(new PpTranspile())
-                .result()
-                .get("target/generated/org/eolang/EO_foo/EO_x/package-info.java")
-            ).asString(),
-            Matchers.allOf(
-                Matchers.containsString("@org.eolang.XmirPackage(\"foo.x\")"),
-                Matchers.containsString("package org.eolang.EO_foo.EO_x;")
-            )
-        );
-    }
-
-    @Test
-    void omitsPhSafeWrappersByDefault(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "TranspileMojo must skip PhSafe wrappers by default, but it did not",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.dispatching())
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.not(Matchers.containsString("new PhSafe("))
-        );
-    }
-
-    @Test
-    void wrapsDispatchedObjectsWithPhSafeWhenEnabled(@Mktmp final Path temp) throws Exception {
-        MatcherAssert.assertThat(
-            "TranspileMojo must wrap dispatched objects with PhSafe when enabled, but it did not",
-            new TextOf(
-                new FakeMaven(temp)
-                    .withProgram(MjTranspileTest.dispatching())
-                    .with("located", true)
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.containsString("new PhSafe(")
-        );
-    }
-
-    @ParameterizedTest
-    @CsvSource({"located, new PhSafe(", "xmir, * <o"})
-    void invalidatesCacheWhenFlagOfGeneratedJavaChanges(
-        final String flag, final String marker, @Mktmp final Path temp
-    ) throws Exception {
-        final Path cache = temp.resolve("cache");
-        final String src = MjTranspileTest.dispatching();
-        new FakeMaven(temp.resolve("first"))
-            .withProgram(src)
-            .with("cache", cache.toFile())
-            .execute(new PpTranspile());
-        MatcherAssert.assertThat(
-            String.format(
-                "the second run's generated Java must reflect its own %s=true setting instead of reusing the first run's cached %1$s=false output",
-                flag
-            ),
-            new TextOf(
-                new FakeMaven(temp.resolve("second"))
-                    .withProgram(src)
-                    .with("cache", cache.toFile())
-                    .with(flag, true)
-                    .execute(new PpTranspile())
-                    .result()
-                    .get(MjTranspileTest.compiled())
-            ).asString(),
-            Matchers.containsString(marker)
         );
     }
 
@@ -742,7 +341,7 @@ final class MjTranspileTest {
     void transpilesSimpleEoProgram(@Mktmp final Path temp) throws Exception {
         MatcherAssert.assertThat(
             String.format(
-                "Transpiled %s must contain EOmain, but it didnt", MjTranspileTest.compiled()
+                "Transpiled %s must contain the class of main, but it didnt", MjTranspileTest.compiled()
             ),
             new TextOf(
                 new FakeMaven(temp)
@@ -751,7 +350,7 @@ final class MjTranspileTest {
                     .result()
                     .get(MjTranspileTest.compiled())
             ).asString(),
-            Matchers.containsString("class EOmain")
+            Matchers.containsString("class EOfoo$EOx$EOmain ")
         );
     }
 
@@ -773,10 +372,12 @@ final class MjTranspileTest {
                 maven
                     .execute(new PpTranspile())
                     .generatedPath()
-                    .resolve("org/eolang/EO_foo/EO_x")
+                    .resolve("org/eolang")
             )
         ) {
-            files = list.collect(Collectors.toList());
+            files = list
+                .filter(file -> MjTranspileTest.filename(file).startsWith("EOfoo$EOx$"))
+                .collect(Collectors.toList());
         }
         MatcherAssert.assertThat(
             String.format(
@@ -784,7 +385,7 @@ final class MjTranspileTest {
                 files
             ),
             files.stream().filter(MjTranspileTest::intact).collect(Collectors.toList()),
-            Matchers.hasSize(total)
+            Matchers.hasSize(total - 1)
         );
     }
 
@@ -812,55 +413,11 @@ final class MjTranspileTest {
         intersection.retainAll(MjTranspileTest.classes(sources));
         MatcherAssert.assertThat(
             String.format(
-                "The main and test scopes should share nothing but package-info.java, but they didnt, out of %d transpiled program(s)",
+                "The main and test scopes should share nothing but Q and the directories, but they didnt, out of %d transpiled program(s)",
                 maven.foreign().size()
             ),
             intersection,
-            Matchers.allOf(
-                Matchers.iterableWithSize(1),
-                Matchers.hasItem("package-info.java")
-            )
-        );
-    }
-
-    private static String instantiating() {
-        return String.format(
-            "+architect yegor256@gmail.com%n+package foo.x%n%n[] > main%n  [] > inner%n    42 > @%n  42.plus > @%n    []"
-        );
-    }
-
-    private static String plain() {
-        return String.join(
-            System.lineSeparator(),
-            "+architect yegor256@gmail.com",
-            "+package foo.x",
-            "",
-            "[] > main",
-            "  42 > @"
-        );
-    }
-
-    private static String dispatching() {
-        return String.join(
-            System.lineSeparator(),
-            "+architect yegor256@gmail.com",
-            "+package foo.x",
-            "",
-            "[] > main",
-            "  42.plus 1 > @"
-        );
-    }
-
-    private static String throwing() {
-        return String.join(
-            System.lineSeparator(),
-            "+architect yegor256@gmail.com",
-            "+package foo.x",
-            "",
-            "[] > main",
-            "",
-            "  --> stops-on-dispatching-on-a-number",
-            "    42.plus 1 > @"
+            Matchers.containsInAnyOrder("Q.java", "EOfoo.java", "EOfoo$EOx.java")
         );
     }
 
@@ -898,7 +455,7 @@ final class MjTranspileTest {
     }
 
     private static String compiled() {
-        return "target/generated/org/eolang/EO_foo/EO_x/EOmain.java";
+        return "target/generated/org/eolang/EOfoo$EOx$EOmain.java";
     }
 
     private static Set<String> classes(final Path root) throws IOException {
@@ -921,8 +478,7 @@ final class MjTranspileTest {
         final String java = new UncheckedText(new TextOf(file)).asString();
         return MjTranspileTest.balanced(java, '{', '}')
             && MjTranspileTest.balanced(java, '(', ')')
-            && (!MjTranspileTest.filename(file).startsWith("EOmain")
-                || java.contains("class EOmain"));
+            && java.contains("class EOfoo$EOx$EOmain");
     }
 
     private static boolean balanced(final String text, final char open, final char close) {
@@ -943,32 +499,9 @@ final class MjTranspileTest {
         return valid && depth == 0;
     }
 
-    private static FakeMaven pure(final Path temp) throws IOException {
-        return new FakeMaven(temp).withProgram(
-            String.join(
-                System.lineSeparator(),
-                "+package examples",
-                "",
-                "# Outer.",
-                "[] > x",
-                "  inner > @",
-                "  # Inner.",
-                "  [] > inner",
-                "    42 > @"
-            )
-        );
-    }
-
     private String javaName(final String name) throws IOException {
         return new Xsline(
-            new TrClasspath<>(
-                "/org/eolang/parser/parse/set-locators.xsl",
-                "/org/eolang/maven/transpile/set-original-names.xsl",
-                "/org/eolang/maven/transpile/classes.xsl",
-                "/org/eolang/maven/transpile/attrs.xsl",
-                "/org/eolang/maven/transpile/data.xsl",
-                "/org/eolang/maven/transpile/to-java.xsl"
-            ).back()
+            new TrClasspath<>(Transpilation.XSLS).back()
         ).pass(
             new EoSyntax(String.format("[] > %s%n  42 > @%n", name)).parsed()
         ).xpath("//@java-name").get(0);

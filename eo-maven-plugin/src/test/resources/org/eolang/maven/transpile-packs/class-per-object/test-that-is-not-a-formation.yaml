@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# With a single ">" in front of "+" a test may be any object, so it has no class,
+# but it is calculated in the same place.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - >-
+    /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(normalize-space(.), 'case "can-hold": return this._can_hold();')]
+  - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'private Phi _can_hold() {')]
+  - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'void can_hold() {')]
+  - /object/class[@java-name='org.eolang.EOhouse$arg0'][@for='tests']
+  - /object/class[@java-name='org.eolang.EOhouse']/java[not(contains(., 'can_hold'))]
+input: |
+  [] > house
+    5 > width
+
+    eq. +> can-hold
+      house.width
+      [y]
+        y > @

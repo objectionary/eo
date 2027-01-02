@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test case for {@link EOposix$EOsymlink}.
+ * Test case for {@link EOposix$EOsymlinkλ}.
  *
  * @since 0.77.0
  */
@@ -19,48 +19,35 @@ final class EOposixEOsymlinkTest {
     @Test
     void refusesTargetWithNul() {
         MatcherAssert.assertThat(
-            "the 'target' attribute of posix.symlink carrying a NUL must be refused, but it wasnt",
+            "posix.symlink did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOsymlink(),
-                        "target",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
-                    ).take("code")
-                ).take(),
-                "a 'target' attribute of posix.symlink with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("symlink")
+                        .with(0, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "posix.symlink took a NUL in 'target'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'target' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'target' attribute (плюшка")
         );
     }
 
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'linkpath' attribute of posix.symlink carrying a NUL must be refused, but it wasnt",
+            "posix.symlink did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new PhApplication(
-                            new EOposix$EOsymlink(),
-                            "target",
-                            new Data.ToPhi("плюшка")
-                        ),
-                        "linkpath",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
-                    ).take("code")
-                ).take(),
-                "a 'linkpath' attribute of posix.symlink with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("symlink")
+                        .with(0, Literal.text("борщ"))
+                        .with(1, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "posix.symlink took a NUL in 'linkpath'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'linkpath' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'linkpath' attribute (плюшка")
         );
     }
 }

@@ -21,7 +21,7 @@ final class ErrnoTest {
     void leavesMessageEmptyWhenCallWorked() {
         MatcherAssert.assertThat(
             "the message of a call that worked must be an empty string, but it isnt",
-            new Dataized(new Errno(new SecureRandom().nextInt(10_000)).get()).asString(),
+            Dataized.text(new Errno(new SecureRandom().nextInt(10_000)).get()),
             Matchers.emptyString()
         );
     }

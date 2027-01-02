@@ -5,9 +5,9 @@
 package org.eolang.maven;
 
 import com.jcabi.log.Logger;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Where a transpile writes its Java output, and the report of it.
@@ -27,31 +27,27 @@ final class Written {
     private final boolean tests;
 
     /**
-     * Directories with the Java sources a human wrote.
-     */
-    private final Collection<Path> roots;
-
-    /**
      * Configured test source roots.
      */
-    private final Path[] testroots;
+    private final Path[] roots;
+
+    /**
+     * The files of this run, of both kinds.
+     */
+    private final Collection<Path> fresh;
 
     /**
      * Ctor.
      *
      * @param generated Generated sources directory
      * @param tests Whether to transpile tests
-     * @param roots Directories with the Java sources a human wrote
-     * @param testroots Configured test source roots
+     * @param roots Configured test source roots
      */
-    Written(
-        final Path generated, final boolean tests, final Collection<Path> roots,
-        final Path... testroots
-    ) {
+    Written(final Path generated, final boolean tests, final Path... roots) {
         this.generated = generated;
         this.tests = tests;
-        this.roots = roots;
-        this.testroots = testroots.clone();
+        this.roots = roots.clone();
+        this.fresh = ConcurrentHashMap.newKeySet();
     }
 
     /**
@@ -60,7 +56,18 @@ final class Written {
      * @return The files
      */
     JavaFiles files() {
-        return new JavaFiles(this.generated, this.testroots);
+        return new JavaFiles(this.generated, this.fresh);
+    }
+
+    /**
+     * Java files of tests this run writes into.
+     *
+     * @return The files
+     */
+    JunitFiles junit() {
+        return new JunitFiles(
+            this.generated.resolveSibling("generated-test-sources"), this.fresh, this.roots
+        );
     }
 
     /**
@@ -74,22 +81,15 @@ final class Written {
     }
 
     /**
-     * Log how many Java files this run wrote, creating package-info
-     * files for the directories it touched.
+     * Log how many Java files this run wrote.
      *
-     * @param transpiled Amount of Java files created directly
+     * @param created Amount of Java files created
      * @param sources Amount of XMIRs given to transpile
-     * @param files The Java files this run wrote
-     * @throws IOException If fails to create a package-info file
      */
-    void log(final int transpiled, final int sources, final JavaFiles files) throws IOException {
+    void log(final int created, final int sources) {
         Logger.info(
             this, "Transpiled %d XMIRs, created %d Java files in %[file]s",
-            sources,
-            transpiled + new PackageInfos(
-                this.generated, this.roots, files.directories()
-            ).create(),
-            this.generated
+            sources, created, this.generated
         );
     }
 }

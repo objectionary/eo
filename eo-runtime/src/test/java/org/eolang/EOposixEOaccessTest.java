@@ -2,18 +2,21 @@
  * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
  * SPDX-License-Identifier: MIT
  */
-
 package org.eolang;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Test case for {@link EOposix$EOaccess}.
+ * Test case for {@link EOposix$EOaccessλ}.
  *
  * @since 0.77.0
  */
@@ -23,25 +26,16 @@ final class EOposixEOaccessTest {
     @DisabledOnOs(OS.WINDOWS)
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'pathname' attribute carrying a NUL must be refused by name, but it wasnt",
+            "posix.access did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOaccess(),
-                        new Bind("mode", new Data.ToPhi(0L)),
-                        new Bind(
-                            "pathname",
-                            new Data.ToPhi(String.join(String.valueOf((char) 0), "one", "two"))
-                        )
-                    )
-                ).take(),
-                "a 'pathname' attribute with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("access")
+                        .with(0, Literal.text("плюшка\0щи"))
+                ),
+                "posix.access took a NUL in 'pathname'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'pathname' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'pathname' attribute (плюшка")
         );
     }
 
@@ -49,22 +43,31 @@ final class EOposixEOaccessTest {
     @DisabledOnOs(OS.WINDOWS)
     void refusesFractionalMode() {
         MatcherAssert.assertThat(
-            "the 'mode' attribute must be refused by name when it is not an integer, but it wasnt",
+            "posix.access did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOaccess(),
-                        new Bind("mode", new Data.ToPhi(3.9)),
-                        new Bind("pathname", new Data.ToPhi("one"))
-                    )
-                ).take(),
-                "a fractional 'mode' attribute was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("access")
+                        .with(0, Literal.text("щи"))
+                        .with(1, Literal.number(3.9))
+                ),
+                "posix.access took a fraction in 'mode'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'mode' attribute"),
-                Matchers.containsString("integer")
-            )
+            Matchers.startsWith("the 'mode' attribute (3.9) must be an integer")
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void tellsThatFileIsNotExecutable(@TempDir final Path temp) throws IOException {
+        MatcherAssert.assertThat(
+            "posix.access did not look at the mode",
+            Dataized.number(
+                Phi.Φ.take("posix").take("access")
+                    .with(0, Literal.text(Files.createFile(temp.resolve("щи")).toString()))
+                    .with(1, Literal.number(1))
+            ),
+            Matchers.equalTo(-1.0)
         );
     }
 }

@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The counts are separate when the objects have to wait too. An object without a name
+# inside another one starts a count of its own.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOstall']/java[contains(normalize-space(.), 'this.φ = Phi.Φ.take("sell").with(0, this::arg0).with(1, this::arg2);')]
+  - //class[@java-name='org.eolang.EOstall']/java[contains(normalize-space(.), 'private Phi arg0() { return Phi.Φ.take("apple").with(0, this::arg1); }')]
+  - //class[@java-name='org.eolang.EOstall']/java[contains(normalize-space(.), 'private Phi arg1() { return this._price().take("neg"); }')]
+  - //class[@java-name='org.eolang.EOstall']/java[contains(normalize-space(.), 'private Phi arg2() { return new EOstall$arg0(); }')]
+  - //class[@java-name='org.eolang.EOstall$arg0']/java[contains(normalize-space(.), 'this.φ = Phi.Φ.take("bag").with(0, this::arg0);')]
+  - //class[@java-name='org.eolang.EOstall$arg0']/java[contains(normalize-space(.), 'private Phi arg0() { return new EOstall$arg0$arg0(); }')]
+  - //class[@java-name='org.eolang.EOstall$arg0$arg0']/java[contains(normalize-space(.), 'PhTerminator.absent(this, "stall.arg0.arg0", "ρ")')]
+input: |
+  [price] > stall
+    sell > @
+      apple price.neg
+      bag > [x]
+        5 > [y]

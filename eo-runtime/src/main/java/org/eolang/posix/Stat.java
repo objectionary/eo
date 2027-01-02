@@ -6,7 +6,7 @@ package org.eolang.posix;
 
 import com.sun.jna.Structure;
 import java.util.function.ToIntBiFunction;
-import org.eolang.Data;
+import org.eolang.Literal;
 import org.eolang.Phi;
 
 /**
@@ -48,17 +48,17 @@ public final class Stat {
     /**
      * The status, filled.
      *
-     * @return A copy of {@code posix.stat-return}
+     * @return A filled {@code posix.stat-return}
      */
     public Phi it() {
         final FileStat info = new StatLayout().stat(this.path);
-        final Phi result = Phi.Φ.take("posix").take("stat-return").copy();
         final int code = this.call.applyAsInt(this.path, (Structure) info);
-        result.put(0, new Data.ToPhi(code));
-        result.put(1, new Errno(code).get());
-        result.put(2, new Data.ToPhi(info.mode()));
-        result.put(3, new Data.ToPhi(info.length()));
-        return result;
+        final Phi reason = new Errno(code).get();
+        return Phi.Φ.take("posix").take("stat-return")
+            .with(0, Literal.number(code))
+            .with(1, reason)
+            .with(2, Literal.number(info.mode()))
+            .with(3, Literal.number(info.length()));
     }
 
     /**

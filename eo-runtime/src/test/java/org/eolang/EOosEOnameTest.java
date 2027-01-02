@@ -9,30 +9,17 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test case for {@link EOos$EOname}.
+ * Tests for {@link EOos$EOnameλ}.
  *
  * @since 0.40
  */
 final class EOosEOnameTest {
 
     @Test
-    void readsSystemFamily() {
+    void namesSystemAsJavaDoes() {
         MatcherAssert.assertThat(
-            "Dataization of uname object should not return null",
-            new Dataized(
-                new EOos$EOname()
-            ).take(String.class),
-            Matchers.is(Matchers.notNullValue())
-        );
-    }
-
-    @Test
-    void readsSystemFamilyCorrectly() {
-        MatcherAssert.assertThat(
-            "Object uname returns incorrect system name",
-            new Dataized(
-                new EOos$EOname()
-            ).take(String.class),
+            "The name of the system was not the one that Java knows",
+            Dataized.text(EOos$EOnameλ.lambda(Phi.Φ.take("os").take("name"))),
             Matchers.equalTo(System.getProperty("os.name"))
         );
     }

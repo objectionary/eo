@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An object without "@" has nothing behind it, so an unknown name is absent at
+# once, and "^" needs no case.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - >-
+    //class[@java-name='org.eolang.EOhalf']/java[contains(normalize-space(.), 'switch (name) { case "v🌵u": return this._u(); case "part": return this._part(); default: return PhTerminator.absent(this, "half", name); }')]
+  - //class[@java-name='org.eolang.EOhalf']/java[contains(normalize-space(.), 'private Phi _part() { if (this._part == null) { this._part = Phi.Φ.take("pair").with(0, this::arg0); } return this._part; }')]
+  - //class[@java-name='org.eolang.EOhalf']/java[not(contains(., 'φ'))]
+  - //class[@java-name='org.eolang.EOhalf']/java[not(contains(., 'ρ'))]
+input: |
+  [u] > half
+    pair u.age > part

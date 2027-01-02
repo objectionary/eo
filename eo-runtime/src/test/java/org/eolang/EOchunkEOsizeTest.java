@@ -10,32 +10,21 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test case verifying {@link Expect}-based error messages
- * raised by {@link EOchunk$EOsize} when its {@code id} attribute
- * is invalid.
+ * Tests for {@link EOchunk$EOsizeλ}.
  *
  * @since 0.51
  */
 final class EOchunkEOsizeTest {
 
     @Test
-    void throwsCorrectErrorForNegativeId() {
+    void blamesNegativeIdentifier() {
         MatcherAssert.assertThat(
-            "the message in the error is correct",
+            "The negative identifier of the chunk was not blamed",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOchunk$EOsize(),
-                        Phi.RHO,
-                        new PhApplication(
-                            Phi.Φ.take("chunk"),
-                            "identifier",
-                            new Data.ToPhi(-42)
-                        )
-                    )
-                ).take(),
-                "size with negative id must fail with a proper message"
+                ExFailure.class,
+                () -> EOchunk$EOsizeλ.lambda(
+                    Phi.Φ.take("chunk").with(0, Literal.number(-42)).take("size")
+                )
             ).getMessage(),
             Matchers.equalTo("the 'id' attribute (-42) must be greater or equal to zero")
         );

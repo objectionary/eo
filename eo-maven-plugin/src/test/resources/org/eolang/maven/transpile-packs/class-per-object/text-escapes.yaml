@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A Java string holds the same characters as the text. Whatever is not a plain printable
+# one is escaped, and a character that is out of 16 bits is two in Java.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOtexts']/java[contains(normalize-space(.), 'this._empty = Literal.text("");')]
+  - //class[@java-name='org.eolang.EOtexts']/java[contains(normalize-space(.), 'this._quoted = Literal.text("say \"yes\" \\ \\u0041");')]
+  - //class[@java-name='org.eolang.EOtexts']/java[contains(normalize-space(.), 'this._lines = Literal.text("a\n\tb\r");')]
+  - //class[@java-name='org.eolang.EOtexts']/java[contains(normalize-space(.), 'this._odd = Literal.text("\000\0011\177");')]
+  - //class[@java-name='org.eolang.EOtexts']/java[contains(normalize-space(.), 'this._wide = Literal.text("\351\u044F\uFFFF\uD83C\uDF35");')]
+  - //class[@java-name='org.eolang.EOtexts']/java[contains(normalize-space(.), 'this._last = Literal.text("\uDBFF\uDFFF");')]
+input: |
+  [] > texts
+    "" > empty
+    "say \"yes\" \\ \\u0041" > quoted
+    "a\n\tb\r" > lines
+    string 00-01-31-7F > odd
+    string C3-A9-D1-8F-EF-BF-BF-F0-9F-8C-B5 > wide
+    string F4-8F-BF-BF > last

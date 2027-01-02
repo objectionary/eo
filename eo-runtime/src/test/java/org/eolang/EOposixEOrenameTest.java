@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test case for {@link EOposix$EOrename}.
+ * Test case for {@link EOposix$EOrenameλ}.
  *
  * @since 0.77.0
  */
@@ -19,48 +19,35 @@ final class EOposixEOrenameTest {
     @Test
     void refusesSourceWithNul() {
         MatcherAssert.assertThat(
-            "the 'from' attribute of posix.rename carrying a NUL must be refused, but it wasnt",
+            "posix.rename did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOrename(),
-                        "from",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
-                    ).take("code")
-                ).take(),
-                "a 'from' attribute of posix.rename with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("rename")
+                        .with(0, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "posix.rename took a NUL in 'from'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'from' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'from' attribute (плюшка")
         );
     }
 
     @Test
     void refusesTargetWithNul() {
         MatcherAssert.assertThat(
-            "the 'to' attribute of posix.rename carrying a NUL must be refused, but it wasnt",
+            "posix.rename did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new PhApplication(
-                            new EOposix$EOrename(),
-                            "from",
-                            new Data.ToPhi("плюшка")
-                        ),
-                        "to",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
-                    ).take("code")
-                ).take(),
-                "a 'to' attribute of posix.rename with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("rename")
+                        .with(0, Literal.text("борщ"))
+                        .with(1, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "posix.rename took a NUL in 'to'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'to' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'to' attribute (плюшка")
         );
     }
 }

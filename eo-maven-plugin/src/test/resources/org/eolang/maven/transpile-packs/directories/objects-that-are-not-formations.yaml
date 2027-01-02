@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An object that is not a formation is an attribute of "Q", which calculates it once.
+# All of them share the methods for arguments, so each argument has a number of its
+# own.
+sheets:
+  - /org/eolang/maven/transpile/directories.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[count(class)=1]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'private Phi _app; private Phi _greeting; private Phi _half;')]
+  - >-
+    //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'case "app": return this._app(); case "greeting": return this._greeting(); case "half": return this._half();')]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'if (this._app == null) { this._app = Phi.Φ.take("greeting"); }')]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'this._greeting = Phi.Φ.take("stdout").with(0, this::arg0).with(1, EOgreeting$arg0.ORIGINAL);')]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'this._half = Literal.number(5.0).take("div").with(0, this::arg1);')]
+  - //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'private Phi arg0() { return Phi.Φ.take("name"); } private Phi arg1() { return Phi.Φ.take("two"); }')]
+document: |
+  <objects>
+    <object>
+      <o name="half" base=".div">
+        <o base="Φ.number"><o as="α0" base="Φ.bytes"><o as="α0">40-14-00-00-00-00-00-00</o></o></o>
+        <o as="α0" base="Φ.two"/>
+      </o>
+    </object>
+    <object>
+      <o name="greeting" base="Φ.stdout">
+        <o as="α0" base="Φ.name"/>
+        <o as="α1" made="once" gives="EOgreeting$arg0.ORIGINAL"/>
+      </o>
+    </object>
+    <object><o name="app" base="Φ.greeting"/></object>
+  </objects>

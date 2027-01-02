@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An attribute behind "@" is an attribute of its own, and a terminator without a
+# reason is ready.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOtotal']/java[contains(normalize-space(.), 'private Phi φ() { if (this.φ == null) { this.φ = this._sum(); } return this.φ; }')]
+  - //class[@java-name='org.eolang.EOtotal']/java[contains(normalize-space(.), 'this._safe = Phi.Φ.take("recovered").with(0, this::_x).with(1, PhTerminator.ORIGINAL);')]
+input: |
+  [x] > total
+    x.plus 1 > sum
+    sum > @
+    recovered x T > safe

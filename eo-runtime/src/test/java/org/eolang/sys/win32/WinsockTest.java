@@ -10,15 +10,12 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
-import org.junit.jupiter.api.parallel.Execution;
-import org.junit.jupiter.api.parallel.ExecutionMode;
 
 /**
  * Test case for {@link Winsock}.
  *
  * @since 0.40
  */
-@Execution(ExecutionMode.SAME_THREAD)
 @DisabledOnOs({OS.LINUX, OS.MAC})
 final class WinsockTest {
 

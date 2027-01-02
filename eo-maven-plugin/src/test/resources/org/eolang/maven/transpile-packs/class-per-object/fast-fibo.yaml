@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The parser names a helper after the place where it is, and the names in Java
+# come from there. "|" is an ordinary application of the helper above.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - >-
+    //class[@java-name='org.eolang.EOfast_fibo']/java[contains(normalize-space(.), 'case "a🌵2-2": return new EOfast_fibo$aα2_2(this);')]
+  - //class[@java-name='org.eolang.EOfast_fibo']/java[contains(normalize-space(.), 'this.φ = this.take("a🌵2-2").with(0, this::_n).with(1, Literal.number(0.0)).with(2, Literal.number(1.0));')]
+input: |
+  [n] > fast-fibo
+    [^all left now next] >> step
+      if. > @
+        left.lt 1
+        now
+        all.step (left.minus 1) next (now.plus next)
+    | n 0 1 > @

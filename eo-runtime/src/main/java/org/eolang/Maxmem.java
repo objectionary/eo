@@ -8,6 +8,7 @@ import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.InvocationInterceptor;
 import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
@@ -30,13 +31,24 @@ import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
  * {@code 65536K}, or plain bytes. An empty value, or a zero, means no
  * limit at all and no watching either.</p>
  *
+ * <p>JUnit doesn't wait for the thread of a test that is out of time: it
+ * interrupts the thread and goes on at once. So the end of each test is the
+ * place where the threads of its body are waited for, and the next test
+ * starts when they are gone.</p>
+ *
  * <p>It lives among the classes of the runtime rather than among its tests,
  * because every test the transpiler makes out of an {@code .eo} file asks
  * for it, wherever that test is compiled (#9074).</p>
  *
  * @since 0.75.0
  */
-public final class Maxmem implements InvocationInterceptor {
+public final class Maxmem implements InvocationInterceptor, AfterEachCallback {
+
+    /**
+     * Where the guard of a running test is kept.
+     */
+    private static final ExtensionContext.Namespace SPACE =
+        ExtensionContext.Namespace.create(Maxmem.class);
 
     /**
      * What a valid value of the property looks like.
@@ -66,14 +78,24 @@ public final class Maxmem implements InvocationInterceptor {
     public void interceptTestMethod(final Invocation<Void> invocation,
         final ReflectiveInvocationContext<Method> context,
         final ExtensionContext extension) throws Throwable {
-        new Watched(Maxmem.budget(context.getExecutable())).through(invocation);
+        Maxmem.watched(context, extension).through(invocation);
     }
 
     @Override
     public void interceptTestTemplateMethod(final Invocation<Void> invocation,
         final ReflectiveInvocationContext<Method> context,
         final ExtensionContext extension) throws Throwable {
-        new Watched(Maxmem.budget(context.getExecutable())).through(invocation);
+        Maxmem.watched(context, extension).through(invocation);
+    }
+
+    @Override
+    public void afterEach(final ExtensionContext extension) throws InterruptedException {
+        final Watched watched = extension.getStore(Maxmem.SPACE).get(
+            Watched.class, Watched.class
+        );
+        if (watched != null) {
+            watched.join();
+        }
     }
 
     /**
@@ -118,6 +140,13 @@ public final class Maxmem implements InvocationInterceptor {
             }
         }
         return bytes;
+    }
+
+    private static Watched watched(final ReflectiveInvocationContext<Method> context,
+        final ExtensionContext extension) {
+        final Watched watched = new Watched(Maxmem.budget(context.getExecutable()));
+        extension.getStore(Maxmem.SPACE).put(Watched.class, watched);
+        return watched;
     }
 
     private static long scale(final String suffix) {

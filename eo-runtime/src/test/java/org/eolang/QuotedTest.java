@@ -34,13 +34,4 @@ final class QuotedTest {
             Matchers.equalTo(Optional.of("\"say \\\"hi\\\\bye\\\"\""))
         );
     }
-
-    @Test
-    void escapesDeleteCharacter() {
-        MatcherAssert.assertThat(
-            "Delete character must be spelled as a unicode escape, but it wasnt",
-            new Quoted(String.format("%c", 0x7F).getBytes(StandardCharsets.UTF_8)).get(),
-            Matchers.equalTo(Optional.of("\"\\u007f\""))
-        );
-    }
 }

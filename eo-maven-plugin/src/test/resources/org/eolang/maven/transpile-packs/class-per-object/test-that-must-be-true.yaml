@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A test is a method of the JUnit class that stands next to the object.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'public final class TestEOhouse implements Phi {')]
+  - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'import org.junit.jupiter.api.Test;')]
+  - /object/class[@java-name='org.eolang.TestEOhouse']/java[matches(., '@Test\n    @Timeout\(value = 1, unit = TimeUnit.SECONDS\)\n    @Budget\("1G"\)\n    @ExtendWith\(\{Deadline.class, Maxmem.class\}\)\n    void can_hold\(\) \{\n        Assertions.assertTrue\(Dataized.bool\(this.take\("can-hold"\)\)\);')]
+  - >-
+    /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(normalize-space(.), 'case "can-hold": return this._can_hold();')]
+input: |
+  [] > house
+    5 > width
+
+    eq. > [] +> can-hold
+      house.width
+      5

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test case for {@link EOposix$EOunlink}.
+ * Test case for {@link EOposix$EOunlinkλ}.
  *
  * @since 0.77.0
  */
@@ -19,22 +19,17 @@ final class EOposixEOunlinkTest {
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'pathname' attribute carrying a NUL must be refused by name, but it wasnt",
+            "posix.unlink did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOunlink(),
-                        "pathname",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
-                    ).take("code")
-                ).take(),
-                "a 'pathname' attribute with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("unlink")
+                        .with(0, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "posix.unlink took a NUL in 'pathname'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'pathname' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'pathname' attribute (плюшка")
         );
     }
 }

@@ -7,20 +7,19 @@ package org.eolang;
 /**
  * Error that stops a computation running on an interrupted thread.
  *
- * <p>Dataization is a long chain of attribute lookups, where nothing ever
- * blocks. A thread that has to be stopped from the outside — a test that
- * outlived its deadline, a program that must shut down — therefore never
- * notices the interrupt and keeps computing forever, holding a CPU core
- * until the JVM dies. {@link PhDefault#take(String)} throws this error on
- * the very next lookup instead.</p>
+ * <p>A computation never blocks, so a thread that has to be stopped from the
+ * outside — a test that outlived its deadline, a program that must shut
+ * down — would never notice the interrupt and would keep computing forever,
+ * holding a CPU core until the JVM dies. Every endless computation runs atoms
+ * or goes from object to object in {@link Normalized}, so these two places look
+ * at the thread and throw this error.</p>
  *
- * <p>The interrupt flag stays up when this error is thrown, so every next
- * lookup fails the same way and no {@code try} can resurrect the
- * computation.</p>
+ * <p>It is an order to the whole program and not a failure of one object,
+ * so neither an atom nor {@code recovered} turns it into a terminator.</p>
  *
  * @since 0.64.0
  */
-public final class ExInterrupted extends ExAbstract {
+public final class ExInterrupted extends RuntimeException {
 
     /**
      * Serialization identifier.
@@ -29,10 +28,8 @@ public final class ExInterrupted extends ExAbstract {
 
     /**
      * Ctor.
-     *
-     * @param cause Exception cause
      */
-    public ExInterrupted(final String cause) {
-        super(cause);
+    public ExInterrupted() {
+        super("The computation was stopped, because its thread was interrupted");
     }
 }

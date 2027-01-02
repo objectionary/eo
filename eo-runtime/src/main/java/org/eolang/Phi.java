@@ -2,118 +2,79 @@
  * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
  * SPDX-License-Identifier: MIT
  */
-
 package org.eolang;
 
 /**
- * A simple object.
+ * An EO object.
  *
- * <p>We call it Phi because of the name of the φ-calculus. Actually, a better
- * name would be "Object", but it's already occupied by Java. That's why
- * we call it Phi.</p>
+ * <p>An argument is always {@link Later}. An object is ready to be an argument,
+ * so it gives itself. An argument that is not calculated yet is a method of
+ * the object that passes it, like {@code this::arg0}. It is called when the
+ * argument is needed for the first time.</p>
  *
- * <p>Two Phi are equal when they are the same object. The hash code of a
- * Phi is its identity hash, which is not unique — two different objects
- * can share one — so equality is never decided from it.</p>
+ * <p>An application makes a new object and leaves the old one as it was. The
+ * new object gets the filled voids of the old one and calculates its other
+ * attributes again.</p>
+ *
+ * <p>A name with a cactus can't be written in EO, so nobody outside can read
+ * such an attribute. These are the voids, like {@code v🌵x}. Only the voids "φ"
+ * and "ρ" keep their names.</p>
  *
  * @since 0.1
  */
-public interface Phi extends Data, Term, NumericDispatch {
+public interface Phi extends Later {
 
     /**
-     * Lambda attribute.
+     * The root object {@code Q}, where the top-level objects of the program are
+     * taken from.
      */
-    String LAMBDA = "λ";
+    Phi Φ = Phi.root();
 
     /**
-     * Phi attribute.
-     */
-    @SuppressWarnings("PMD.AvoidFieldNameMatchingTypeName")
-    String PHI = "φ";
-
-    /**
-     * Rho attribute.
-     */
-    String RHO = "ρ";
-
-    /**
-     * The global scope object, which owns all other objects.
+     * Take an attribute, calculating it if that has not happened yet.
      *
-     * @checkstyle ConstantNameCheck (5 lines)
-     */
-    @SuppressWarnings("PMD.FieldNamingConventions")
-    Phi Φ = new PhPackage(PhPackage.GLOBAL);
-
-    /**
-     * Make a copy, leaving it at the same parent.
-     *
-     * @return A copy
-     */
-    Phi copy();
-
-    /**
-     * Does this object still await a parent?
-     *
-     * <p>True only when the object carries a rho attribute that nothing has
-     * filled yet. An object that declares no rho wants no parent, and one
-     * whose rho is already bound must keep it, so both answer FALSE and a
-     * dispatch leaves them alone.</p>
-     *
-     * @return TRUE if a rho attribute is present and empty
-     */
-    boolean needsRho();
-
-    /**
-     * Take object by name of the attribute.
-     *
-     * @param name The name of the attribute
-     * @return The object
+     * @param name Name of the attribute
+     * @return The attribute, or a terminator if nobody declares it
      */
     Phi take(String name);
 
     /**
-     * Put object by position of the attribute.
+     * Fill the first empty void, starting from the given position.
      *
-     * @param pos The position of the attribute
-     * @param object The object to put
+     * <p>If there is no such void, the result is a terminator, so a wrong
+     * application stops the program only when its result is needed.</p>
+     *
+     * @param pos Position to start from
+     * @param obj The argument
+     * @return New object, or a terminator
      */
-    void put(int pos, Phi object);
+    Phi with(int pos, Later obj);
 
     /**
-     * Put object by name of the attribute.
+     * Fill the void with the given name.
      *
-     * @param name The name of the attribute
-     * @param object The object to put
+     * @param name Name of the void
+     * @param obj The argument
+     * @return New object, or a terminator if there is no such void or it is filled
      */
-    void put(String name, Phi object);
+    Phi with(String name, Later obj);
 
     /**
-     * Get code locator of the phi.
+     * Make the root object.
      *
-     * @return String containing code locator
+     * <p>Its class is generated together with the program, and this one has to
+     * compile without it, so it is found by its name.</p>
+     *
+     * @return The object
      */
-    String locator();
-
-    /**
-     * Get forma of the phi.
-     *
-     * @return Forma of it as {@link String}
-     */
-    String forma();
-
-    /**
-     * Resolve this object to its normal form, running dispatch, λ and φ but
-     * without extracting its data.
-     *
-     * <p>The point is to reveal whether the object is a terminated
-     * computation (a terminator) without forcing it: a terminator — whether
-     * written as {@code T}, produced by an unset void, or returned by a
-     * failing atom — surfaces here as a {@link PhTerminator} instance,
-     * detectable by identity. A genuine, unrecoverable failure encountered
-     * while resolving (a type violation, a missing Δ) propagates as an
-     * {@link ExFailure}, exactly as it would during dataization.</p>
-     *
-     * @return The object in its normal form
-     */
-    Phi normalized();
+    private static Phi root() {
+        try {
+            return (Phi) Class.forName("org.eolang.Q").getDeclaredConstructor().newInstance();
+        } catch (final ReflectiveOperationException ex) {
+            throw new IllegalStateException(
+                "There is no class org.eolang.Q, which eo-maven-plugin makes in its goal \"transpile\"",
+                ex
+            );
+        }
+    }
 }

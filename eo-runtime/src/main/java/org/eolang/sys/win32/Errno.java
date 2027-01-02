@@ -5,7 +5,7 @@
 package org.eolang.sys.win32;
 
 import java.util.function.Supplier;
-import org.eolang.Data;
+import org.eolang.Literal;
 import org.eolang.Phi;
 
 /**
@@ -41,11 +41,11 @@ public final class Errno implements Supplier<Phi> {
     public Phi get() {
         final Phi output;
         if (this.code == -1) {
-            output = new Data.ToPhi(
+            output = Literal.text(
                 Msvcrt.INSTANCE.strerror(Msvcrt.INSTANCE._errno().getInt(0))
             );
         } else {
-            output = new Data.ToPhi("");
+            output = Literal.text("");
         }
         return output;
     }

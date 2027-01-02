@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The class of an object without a name starts with the name of the object around it,
+# even if this one has no class. Otherwise two programs would both make a class
+# "arg0".
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object[count(class)=2]
+  - >-
+    //class[@java-name='org.eolang.EOgreeting$arg0']/java[contains(normalize-space(.), 'default: return Decorated.take(this, "greeting.arg0", this._x(), name);')]
+  - //class[@java-name='org.eolang.EOgreeting$arg1']/java[contains(normalize-space(.), 'static final Phi ORIGINAL = new EOgreeting$arg1();')]
+  - /object/o[@name='greeting' and @base='Φ.each' and not(@gives)]/o[@gives='EOgreeting$arg0.ORIGINAL']
+input: |
+  each > greeting
+    [x]
+      x > @
+    [y]
+      y > @

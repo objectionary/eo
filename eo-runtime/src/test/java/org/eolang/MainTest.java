@@ -6,14 +6,10 @@ package org.eolang;
 
 import com.yegor256.Jaxec;
 import com.yegor256.Jhome;
-import com.yegor256.Result;
-import java.nio.file.Path;
 import java.util.logging.Logger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Test case for {@link Main}.
@@ -21,19 +17,6 @@ import org.junit.jupiter.api.io.TempDir;
  * @since 0.1
  */
 final class MainTest {
-
-    @Test
-    void runsWithBigEnoughHeap() {
-        final int gbs = 2;
-        MatcherAssert.assertThat(
-            String.format(
-                "The maximum heap size is not big enough, some tests may fail, try to set JAVA_OPTS environment variable to '-Xmx%dg'",
-                gbs
-            ),
-            Runtime.getRuntime().maxMemory(),
-            Matchers.greaterThanOrEqualTo(1024L * 1024 * 1024 * gbs)
-        );
-    }
 
     @Test
     void printsVersion() {
@@ -57,16 +40,7 @@ final class MainTest {
     }
 
     @Test
-    void dropsTheUnreachableObjectNameFromTheHelp() {
-        MatcherAssert.assertThat(
-            "the help must not name an object the root cannot take, while it did",
-            MainTest.stderr("--help"),
-            Matchers.not(Matchers.containsString("org.eolang.io.stdio"))
-        );
-    }
-
-    @Test
-    void deliversCleanOutput() {
+    void printsResultAfterLine() {
         MatcherAssert.assertThat(
             "Incorrect output when dataizing \"true\" object",
             MainTest.stderr("true"),
@@ -79,9 +53,9 @@ final class MainTest {
     }
 
     @Test
-    void executesJvmFullRun() {
+    void printsResultAfterNameOfRuntimeWhenVerbose() {
         MatcherAssert.assertThat(
-            "Incorrect verbose output when dataizing \"false\" object",
+            "The name of the runtime or the result was not printed in the verbose mode",
             MainTest.stderr(Main.VERBOSE, "false"),
             Matchers.allOf(
                 Matchers.containsString("EOLANG"),
@@ -91,74 +65,31 @@ final class MainTest {
     }
 
     @Test
-    void executesJvmFullRunWithDashedObject() {
+    void namesVoidThatNobodyFilled() {
         MatcherAssert.assertThat(
-            "Fails with the proper error message",
-            MainTest.stderr(Main.VERBOSE, "as-bytes"),
-            Matchers.containsString("Couldn't find object 'Φ.as-bytes'")
+            "The failure did not name the attribute that is not set",
+            MainTest.stderr("stdout"),
+            Matchers.containsString("The attribute \"text\" of stdout is not set")
         );
     }
 
     @Test
-    void executesJvmFullRunWithAttributeCall() {
-        MatcherAssert.assertThat(
-            "Fails with the proper error message",
-            MainTest.stderr(Main.VERBOSE, "string$as-bytes"),
-            Matchers.containsString("Couldn't find object 'Φ.string$as-bytes'")
-        );
-    }
-
-    @Test
-    void executesJvmFullRunWithError() {
-        MatcherAssert.assertThat(
-            "Fails with the proper error message",
-            MainTest.stderr(Main.VERBOSE, "stdout"),
-            Matchers.containsString(
-                "Error in \"Φ.stdout.φ.Δ\" "
-            )
-        );
-    }
-
-    @Test
-    void printsDeepestErrorMessageOnlyOnce() {
-        final String deepest = "out of i64 bounds";
+    void printsFailureOfAttributeOnlyOnce() {
+        final String reason = "out of i64 bounds";
         final String out = MainTest.stderr("nan.as-i64");
         MatcherAssert.assertThat(
-            "The deepest error message must be printed once, not once per level of the cause chain",
-            out.length() - out.replace(deepest, "").length(),
-            Matchers.equalTo(deepest.length())
+            "The failure of the attribute of the object must be printed once, but it wasnt",
+            out.length() - out.replace(reason, "").length(),
+            Matchers.equalTo(reason.length())
         );
     }
 
     @Test
-    void executesWithObjectNotFoundException() {
+    void namesObjectThatDoesNotExist() {
         MatcherAssert.assertThat(
-            "Fails with the proper error message",
+            "The failure did not name the object that nobody has",
             MainTest.stderr("unavailable-name"),
-            Matchers.containsString("Couldn't find object 'Φ.unavailable-name'")
-        );
-    }
-
-    @Test
-    @Timeout(30L)
-    void suggestsObjectsFromAJarWithSpaces(@TempDir final Path temp) throws Exception {
-        final Path classes = Path.of(
-            Main.class.getProtectionDomain().getCodeSource().getLocation().toURI()
-        );
-        final Path jar = temp.resolve("eo runtime.jar");
-        new Jaxec(
-            new Jhome().java().toString(), "--module", "jdk.jartool/sun.tools.jar.Main",
-            "--create", "--file", jar.toString(), "-C", classes.toString(), "."
-        ).exec();
-        MatcherAssert.assertThat(
-            "The CLI must suggest the five best names from the packaged runtime",
-            MainTest.exec(
-                System.getProperty("java.class.path").replace(classes.toString(), jar.toString()),
-                "datazed"
-            ).stderr(),
-            Matchers.matchesPattern(
-                "(?s).*Couldn't find object 'Φ.datazed'.*\\R\\RDid you mean\\?\\R  - dataized(?:\\R  - [^\\r\\n]+){4}\\R(?!  - ).*"
-            )
+            Matchers.containsString("The object \"unavailable-name\" is not found in Q")
         );
     }
 
@@ -167,11 +98,7 @@ final class MainTest {
         MatcherAssert.assertThat(
             "Prints full stacktrace when verbose mode is enabled",
             MainTest.stderr("--verbose", "org.eolang.examples.app"),
-            Matchers.allOf(
-                Matchers.containsString("at org.eolang.PhPackage.loadPhi"),
-                Matchers.containsString("at org.eolang.PhPackage.take"),
-                Matchers.containsString("at org.eolang.Main.run")
-            )
+            Matchers.containsString("at org.eolang.Main.run")
         );
     }
 
@@ -214,18 +141,14 @@ final class MainTest {
     }
 
     private static String stderr(final String... cmds) {
-        return MainTest.exec(System.getProperty("java.class.path"), cmds).stderr();
-    }
-
-    private static Result exec(final String classpath, final String... cmds) {
         return new Jaxec(
             new Jhome().java().toString(),
             "-Dfile.encoding=UTF-8",
             "-Dsun.stdout.encoding=UTF-8",
             "-Dsun.stderr.encoding=UTF-8",
             "-cp",
-            classpath,
+            System.getProperty("java.class.path"),
             Main.class.getCanonicalName()
-        ).with(cmds).withCheck(false).exec();
+        ).with(cmds).withCheck(false).exec().stderr();
     }
 }

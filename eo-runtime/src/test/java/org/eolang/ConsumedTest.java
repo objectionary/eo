@@ -39,25 +39,6 @@ final class ConsumedTest {
         );
     }
 
-    @Test
-    void ignoresThreadThatNobodySampled() throws InterruptedException {
-        final ThreadGroup group = new ThreadGroup("consumed-missed");
-        MatcherAssert.assertThat(
-            "A thread that ended before the first reading should not contribute bytes",
-            ConsumedTest.missed(group, group),
-            Matchers.equalTo(0L)
-        );
-    }
-
-    @Test
-    void countsNothingForEmptyGroup() {
-        MatcherAssert.assertThat(
-            "An empty group should not report any allocations",
-            new Consumed(new ThreadGroup("consumed-empty")).bytes(),
-            Matchers.equalTo(0L)
-        );
-    }
-
     private static long missed(final ThreadGroup group, final ThreadGroup origin)
         throws InterruptedException {
         final Consumed consumed = new Consumed(group);

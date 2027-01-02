@@ -13,7 +13,7 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 /**
- * Test case for {@link EOposix$EOgettimeofday}.
+ * Test case for {@link EOposix$EOgettimeofdayλ}.
  *
  * @since 0.77.0
  */
@@ -21,40 +21,46 @@ final class EOposixEOgettimeofdayTest {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void reportsSecondsCloseToCurrentWallClockTime() {
+    void reportsSecondsOfWallClock() {
         MatcherAssert.assertThat(
-            "gettimeofday must report seconds close to the current wall-clock time, not a value corrupted by a mismatched NativeLong/Java long field width",
-            new Dataized(
-                new EOposix$EOgettimeofday().take("seconds")
-            ).asNumber(),
+            "The seconds are far from the ones of the clock of Java",
+            Dataized.number(Phi.Φ.take("posix").take("gettimeofday").take("seconds")),
             Matchers.closeTo(System.currentTimeMillis() / 1000.0, 5.0)
         );
     }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void reportsMicrosecondFractionBelowOneSecond() {
+    void reportsLessThanOneSecondOfMicros() {
         MatcherAssert.assertThat(
-            "gettimeofday must report a microsecond fraction below one second, not bytes read past what the native call wrote",
-            new Dataized(
-                new EOposix$EOgettimeofday().take("micros")
-            ).asNumber().longValue(),
-            Matchers.allOf(Matchers.greaterThanOrEqualTo(0L), Matchers.lessThan(1_000_000L))
+            "The microseconds are not a part of one second",
+            Dataized.number(Phi.Φ.take("posix").take("gettimeofday").take("micros")),
+            Matchers.allOf(Matchers.greaterThanOrEqualTo(0.0), Matchers.lessThan(1_000_000.0))
         );
     }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void readsTheClockOnceForTheWholeAnswer() {
-        final Phi answer = new EOposix$EOgettimeofday().take("called");
-        final Collection<Number> reported = new HashSet<>(1);
+    void readsClockOnceForWholeAnswer() {
+        final Phi answer = Phi.Φ.take("posix").take("gettimeofday").take("called");
+        final Collection<Number> micros = new HashSet<>(1);
         for (int read = 0; read < 16; ++read) {
-            reported.add(new Dataized(answer.take("micros")).asNumber());
+            micros.add(Dataized.number(answer.take("micros")));
         }
         MatcherAssert.assertThat(
-            "every read of one answer must report the same microsecond, or seconds and micros come from two readings of the clock and name a time that never was",
-            reported,
+            "One answer has the microseconds of many readings of the clock",
+            micros,
             Matchers.hasSize(1)
+        );
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void reportsSuccess() {
+        MatcherAssert.assertThat(
+            "The clock was read, but the code is not zero",
+            Dataized.number(new Calls("posix").phi("gettimeofday").take("code")),
+            Matchers.equalTo(0.0)
         );
     }
 }

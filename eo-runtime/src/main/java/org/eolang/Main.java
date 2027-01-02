@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Formatter;
 import java.util.logging.Handler;
@@ -29,6 +28,11 @@ import java.util.logging.Logger;
  * example of this class usage is in the "sandbox/canonical" directory.</p>
  *
  * @since 0.1
+ * @todo #10560:90min Bring back what this class did with the old runtime. With
+ *  "--verbose" it printed every attribute that was taken, and when there was
+ *  no object with the given name, it suggested the five names that looked
+ *  like it. MainTest had a test for the suggestions, it is in the history of
+ *  Git.
  */
 @SuppressWarnings("PMD.MoreThanOneLogger")
 public final class Main {
@@ -64,11 +68,6 @@ public final class Main {
     private static final Handler HANDLER = Main.handler();
 
     /**
-     * Lock guarding the EO runtime logger configuration.
-     */
-    private static final ReentrantLock LOCK = new ReentrantLock();
-
-    /**
      * Not for instantiation.
      */
     private Main() {
@@ -99,7 +98,7 @@ public final class Main {
             }
             Main.LOGGER.log(Level.FINE, String.format("EOLANG Runtime %s", Main.ver()));
             Main.run(arguments);
-        } catch (final ExAbstract ex) {
+        } catch (final ExFailure ex) {
             Main.report(opts, ex);
             System.exit(1);
         }
@@ -110,43 +109,18 @@ public final class Main {
     }
 
     @SuppressWarnings("PMD.AvoidPrintStackTrace")
-    private static void report(final List<String> opts, final Throwable thr) {
+    private static void report(final List<String> opts, final ExFailure failure) {
         if (opts.contains(Main.VERBOSE)) {
-            thr.printStackTrace();
+            failure.printStackTrace();
         }
-        Main.print(thr);
-    }
-
-    private static void print(final Throwable thr) {
-        Main.print(thr, "");
-    }
-
-    private static void print(final Throwable thr, final String above) {
-        final String msg = String.valueOf(thr.getMessage());
-        final boolean fresh = above.isEmpty() || !above.contains(msg);
-        if (fresh) {
-            Main.LOGGER.log(Level.SEVERE, msg);
-        }
-        final Throwable cause = thr.getCause();
-        if (cause != null) {
-            if (fresh) {
-                Main.print(cause, msg);
-            } else {
-                Main.print(cause, above);
-            }
-        }
+        Main.LOGGER.log(Level.SEVERE, failure.getMessage());
     }
 
     private static void setup() {
-        Main.LOCK.lock();
-        try {
-            if (Arrays.stream(Main.EOLOG.getHandlers()).noneMatch(
-                handler -> Objects.equals(handler, Main.HANDLER)
-            )) {
-                Main.EOLOG.addHandler(Main.HANDLER);
-            }
-        } finally {
-            Main.LOCK.unlock();
+        if (Arrays.stream(Main.EOLOG.getHandlers()).noneMatch(
+            handler -> Objects.equals(handler, Main.HANDLER)
+        )) {
+            Main.EOLOG.addHandler(Main.HANDLER);
         }
         Main.EOLOG.setUseParentHandlers(false);
     }
@@ -186,7 +160,7 @@ public final class Main {
                     "  options:",
                     String.format("  %s     Print this documentation and exit", Main.HELP),
                     String.format("  %s  Print the version of this JAR and exit", Main.VERSION),
-                    String.format("  %s  Print all intermediate dataization results", Main.VERBOSE)
+                    String.format("  %s  Print the Java stack trace of a failure", Main.VERBOSE)
                 )
             );
             exit = true;
@@ -209,17 +183,19 @@ public final class Main {
                 "The name of the object is an empty string, why?"
             );
         }
-        final Phi app = Phi.Φ.take(obj);
+        Phi app = Phi.Φ;
+        for (final String name : obj.split("\\.", -1)) {
+            app = app.take(name);
+        }
         if (opts.size() > 1) {
             Phi args = Phi.Φ.take("tuple").take("empty");
-            for (int idx = 1; idx < opts.size(); ++idx) {
-                args = args.take("with");
-                args.put(0, new Data.ToPhi(opts.get(idx)));
+            for (final String arg : opts.subList(1, opts.size())) {
+                args = args.take("with").with(0, Literal.text(arg));
             }
-            app.put(0, args);
+            app = app.with(0, args);
         }
         final long start = System.currentTimeMillis();
-        final byte[] ret = new Dataized(app).take();
+        final byte[] ret = Dataized.bytes(app);
         Main.LOGGER.info(
             String.format(
                 "%n---%n%s%nFinished in %.02fs (%d bytes)",

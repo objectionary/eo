@@ -10,10 +10,9 @@ import java.util.Optional;
  * What {@link Heaps} answers a read request with.
  *
  * <p>It carries the bytes of the range, when the range fits inside the block,
- * and the size of the block they were checked against. Both are decided under
- * one hold of the lock, so a caller that has to explain a range that did not
- * fit never comes back to {@link Heaps} for that size, and a free running in
- * another thread cannot take the explanation away in between.</p>
+ * and the size of the block they were checked against, so a caller that has
+ * to explain a range that did not fit never comes back to {@link Heaps} for
+ * that size.</p>
  *
  * @since 0.77.0
  */

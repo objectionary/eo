@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A program without objects has "Q" all the same, because the runtime needs it.
+sheets:
+  - /org/eolang/maven/transpile/directories.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[count(class)=1]
+  - >-
+    //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'public Phi take(final String name) { switch (name) { default: return PhTerminator.sealed("The object \"%s\" is not found in Q", name); } }')]
+document: |
+  <objects/>

@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Every box has an inner object of its own, so it stays in a field of the box.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EObox']/java[contains(normalize-space(.), 'private Later _x; private Phi _inner;')]
+  - >-
+    //class[@java-name='org.eolang.EObox']/java[contains(normalize-space(.), 'case "v🌵x": case "φ": return this._x(); case "inner": return this._inner(); default: return Decorated.take(this, "box", this._x(), name);')]
+  - //class[@java-name='org.eolang.EObox']/java[contains(normalize-space(.), 'private Phi _inner() { if (this._inner == null) { this._inner = new EObox$EOinner(); } return this._inner; }')]
+input: |
+  [x] > box
+    x > @
+    [] > inner
+      5.plus 1 > six

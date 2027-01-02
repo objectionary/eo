@@ -10,88 +10,70 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test case verifying {@link Expect}-based error messages
- * raised by {@link EOchunk$EOread} when its integer attributes
- * are invalid.
+ * Tests for {@link EOchunk$EOreadλ}.
  *
  * @since 0.51
  */
 final class EOchunkEOreadTest {
 
     @Test
-    void throwsCorrectErrorForNonNumericId() {
+    void tellsWhyItCannotRead() {
         MatcherAssert.assertThat(
-            "the message in the error is correct",
+            "The fallback was not told what is wrong with the range",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOchunk$EOread(),
-                        Phi.RHO,
-                        new PhApplication(
-                            Phi.Φ.take("chunk"),
-                            "identifier",
-                            new Data.ToPhi(true)
-                        )
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Heaps.INSTANCE.malloc(
+                        5, id -> EOchunk$EOreadλ.lambda(EOchunkEOreadTest.read(id, 1, 7))
                     )
-                ).take(),
-                "read with non-numeric id must fail with a proper message"
+                )
             ).getMessage(),
-            Matchers.equalTo("the 'id' attribute must be a number")
+            Matchers.equalTo("Can't read '7' bytes from offset '1', because only '5' are allocated")
         );
     }
 
     @Test
-    void throwsCorrectErrorForFractionalOffset() {
+    void blamesNegativeIdentifier() {
         MatcherAssert.assertThat(
-            "the message in the error is correct",
+            "The negative identifier of the chunk was not blamed",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    EOchunkEOreadTest.read(
-                        new Data.ToPhi(1.5), new Data.ToPhi(0)
-                    )
-                ).take(),
-                "read with fractional offset must fail with a proper message"
+                ExFailure.class,
+                () -> EOchunk$EOreadλ.lambda(EOchunkEOreadTest.read(-42, 0, 0))
             ).getMessage(),
-            Matchers.equalTo("the 'offset' attribute (1.5) must be an integer")
+            Matchers.equalTo("the 'id' attribute (-42) must be greater or equal to zero")
         );
     }
 
     @Test
-    void throwsCorrectErrorForNegativeLength() {
+    void blamesNegativeOffset() {
         MatcherAssert.assertThat(
-            "the message in the error is correct",
+            "The negative offset was not blamed",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    EOchunkEOreadTest.read(
-                        new Data.ToPhi(0), new Data.ToPhi(-1)
-                    )
-                ).take(),
-                "read with negative length must fail with a proper message"
+                ExFailure.class,
+                () -> EOchunk$EOreadλ.lambda(EOchunkEOreadTest.read(0, -3, 0))
+            ).getMessage(),
+            Matchers.equalTo("the 'offset' attribute (-3) must be greater or equal to zero")
+        );
+    }
+
+    @Test
+    void blamesNegativeLength() {
+        MatcherAssert.assertThat(
+            "The negative length was not blamed",
+            Assertions.assertThrows(
+                ExFailure.class,
+                () -> EOchunk$EOreadλ.lambda(EOchunkEOreadTest.read(0, 0, -1))
             ).getMessage(),
             Matchers.equalTo("the 'length' attribute (-1) must be greater or equal to zero")
         );
     }
 
-    private static Phi read(final Phi offset, final Phi length) {
-        return new PhApplication(
-            new PhApplication(
-                new PhApplication(
-                    new EOchunk$EOread(),
-                    Phi.RHO,
-                    new PhApplication(
-                        Phi.Φ.take("chunk"),
-                        "identifier",
-                        new Data.ToPhi(0)
-                    )
-                ),
-                "offset",
-                offset
-            ),
-            "length",
-            length
-        );
+    private static Phi read(final int identifier, final int offset, final int length) {
+        return Phi.Φ.take("chunk")
+            .with(0, Literal.number(identifier))
+            .take("read")
+            .with(0, Literal.number(offset))
+            .with(0, Literal.number(length))
+            .with(0, PhTerminator.ORIGINAL);
     }
 }

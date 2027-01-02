@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A directory inside a directory goes the same way: every directory adds its name.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion']/java[contains(normalize-space(.), 'static final Phi ORIGINAL = new EOzoo$EObig_cats$EOlion();')]
+  - >-
+    //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion']/java[contains(normalize-space(.), 'case "paw": return new EOzoo$EObig_cats$EOlion$EOpaw(this);')]
+  - >-
+    //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion']/java[contains(normalize-space(.), 'default: return Decorated.take(this, "zoo.big-cats.lion", this._roar(), name);')]
+  - >-
+    //class[@java-name='org.eolang.EOzoo$EObig_cats$EOlion$EOpaw']/java[contains(normalize-space(.), 'default: return PhTerminator.absent(this, "zoo.big-cats.lion.paw", name);')]
+input: |
+  +package zoo.big-cats
+
+  [roar] > lion
+    roar > @
+    [^] > paw
+      ^.roar > sound

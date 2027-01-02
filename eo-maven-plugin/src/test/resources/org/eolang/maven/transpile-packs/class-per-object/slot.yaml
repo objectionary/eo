@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A word of Java and a method that every object has can be names in EO, because
+# they get an underscore.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOslot']/java[contains(normalize-space(.), 'private Later _char; private Phi _get;')]
+  - >-
+    //class[@java-name='org.eolang.EOslot']/java[contains(normalize-space(.), 'case "v🌵char": return this._char(); case "get": return this._get();')]
+  - //class[@java-name='org.eolang.EOslot']/java[contains(normalize-space(.), 'public Phi get() { return this; }')]
+  - //class[@java-name='org.eolang.EOslot']/java[contains(normalize-space(.), 'this._get = this._char().take("plus").with(0, Literal.number(1.0));')]
+input: |
+  [char] > slot
+    char.plus 1 > get

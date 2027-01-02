@@ -5,14 +5,10 @@
 package org.eolang.maven;
 
 import com.jcabi.log.Logger;
-import io.github.sekator778.seqdir.Seqdir;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collection;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -34,17 +30,20 @@ import org.eolang.cache.GlobalCache;
  * "transpile". The intermediate optimized XMIRs are stored in a directory
  * {@code Seqdir} numbers "pre-transpile".</p>
  *
+ * <p>Every object becomes a class of its own, and all of them are in the
+ * package {@code org.eolang}. The goal also makes {@code Q}, the class that
+ * knows all top objects, and a class of every directory that has no object of
+ * the same name. Tests of an object go to a class {@code TestEOx}, which stays
+ * in {@code generated-test-sources} together with all objects that the tests
+ * have.</p>
+ *
  * <p>Before anything is written, the members of every package this build
  * compiles an object for are put inside that object, the way {@link MjMerge}
  * does it. The two are the same step and running both changes nothing, since
  * {@link Merging} leaves a merged member alone; it is done here as well
- * because the shape of an object decides the name of the Java class of every
- * atom it holds, and a build that skipped the goal would name classes that
- * the library it compiles against does not carry. An atom
- * {@code string.foo.bar} ships as {@code EOstring$EOfoo$EObar}, which is
- * where it lands once {@code foo} is an attribute of {@code string}, and
- * nowhere near the {@code org.eolang.EO_string} package an unmerged
- * {@code +package string} would compile it into (#8295).</p>
+ * because an object knows its members by name. Without the merge an object
+ * {@code string} would not know {@code foo} of {@code +package string}
+ * (#8295).</p>
  *
  * @since 0.1
  */
@@ -88,7 +87,7 @@ public final class MjTranspile extends MjOptions {
      * {@code PhSafe}, so a panic reports its {@code .eo} source position.
      * Off by default, so a production build stays lean; turn it on (as
      * {@code eo-runtime} does for its tests) to keep precise {@code .eo}
-     * locations in panics.
+     * locations in panics. It does nothing now, see {@link Transpilation}.
      */
     @Parameter(alias = "transpile.located", property = "eo.transpile.located")
     private boolean located;
@@ -109,7 +108,8 @@ public final class MjTranspile extends MjOptions {
      * with {@code measure.minimum} on that same goal, failing the build when
      * the covered percentage of dataized {@code .eo} objects drops below
      * a threshold, mirroring how the {@code jacoco} profile binds a
-     * {@code check} goal with its own per-metric thresholds.
+     * {@code check} goal with its own per-metric thresholds. It does nothing
+     * now, see {@link Transpilation}.
      */
     @Parameter(alias = "transpile.coverage", property = "eo.transpile.coverage")
     private boolean coverage;
@@ -119,7 +119,8 @@ public final class MjTranspile extends MjOptions {
      * XMIR of its object. Off by default: only someone debugging the
      * transpiler reads it, while every build pays for serializing it and
      * every {@code .java} file grows by its size. Turn it on with
-     * {@code -Deo.transpile.xmir=true} to get those Javadocs back.
+     * {@code -Deo.transpile.xmir=true} to get those Javadocs back. It does
+     * nothing now, see {@link Transpilation}.
      */
     @Parameter(alias = "transpile.xmir", property = "eo.transpile.xmir")
     private boolean xmir;
@@ -149,6 +150,8 @@ public final class MjTranspile extends MjOptions {
      * the one taking a location {@code String}, and the one taking a
      * {@code byte[]}. A class that leaves one out fails to compile in
      * generated sources.</p>
+     *
+     * <p>It does nothing now, see {@link Transpilation}.</p>
      */
     @Parameter(
         alias = "transpile.superclass",
@@ -192,18 +195,6 @@ public final class MjTranspile extends MjOptions {
     private String memory;
 
     /**
-     * The directory with the tables that {@link MjInfer} writes, read by
-     * {@code purify.xsl} to find out which formations are safe to cache. The
-     * default is the one {@link MjInfer} saves them to, so a build that
-     * runs the goals in their usual order needs to say nothing here. A build
-     * that skips {@code eo:infer} leaves the directory absent, and then
-     * nothing is marked. Falls back to a directory {@code Seqdir} numbers
-     * "inference" when unset.
-     */
-    @Parameter(alias = "transpile.tables", property = "eo.transpile.tables")
-    private File tables;
-
-    /**
      * Ctor.
      */
     public MjTranspile() {
@@ -214,17 +205,11 @@ public final class MjTranspile extends MjOptions {
     public void exec() throws IOException {
         try (TjsForeign tojos = this.tojos()) {
             new Merging(tojos, this.target.toPath()).exec();
-            final Path inference;
-            if (this.tables == null) {
-                inference = new Seqdir(this.target.toPath(), 2).dirs().once("inference");
-            } else {
-                inference = this.tables.toPath();
-            }
             new Transpiling(
                 tojos.standalone(),
                 this.target.toPath(),
                 new Written(
-                    this.generated.toPath(), this.tests, this.roots(),
+                    this.generated.toPath(), this.tests,
                     this.project.getTestCompileSourceRoots().stream()
                         .map(Paths::get).toArray(Path[]::new)
                 ),
@@ -235,8 +220,7 @@ public final class MjTranspile extends MjOptions {
                     this.seconds(),
                     this.memory,
                     this.measures.toPath(),
-                    this.target.toPath(),
-                    inference
+                    this.target.toPath()
                 ),
                 this.stored()
             ).exec();
@@ -258,14 +242,6 @@ public final class MjTranspile extends MjOptions {
                 gtests
             );
         }
-    }
-
-    private Collection<Path> roots() {
-        final Path build = this.target.toPath().getParent();
-        return this.project.getCompileSourceRoots().stream()
-            .map(Paths::get)
-            .filter(root -> !root.startsWith(build))
-            .collect(Collectors.toList());
     }
 
     private long seconds() {
@@ -295,10 +271,7 @@ public final class MjTranspile extends MjOptions {
 
     // The cache is skipped when the XMIR of every step is asked for: those
     // dumps are made by the train, and a cache hit hands back a stored
-    // answer without running it (#7724). The version segment is not folded
-    // in here, because it differs from one source to the next: the rows of
-    // the inference tables an object is named in go into it (#7945), so
-    // `Transpiling` folds it in per file.
+    // answer without running it (#7724).
     private GlobalCache stored() {
         final GlobalCache store;
         if (this.tracking) {

@@ -52,29 +52,6 @@ or run every test of `number` like this:
 mvn clean test -Dtest="TestEOnumber"
 ```
 
-### Note on logging within tests
-
-By default, logging within tests is limited since it
-produces quite extensive logs which affect performance.
-However, for debugging/analysis purposes extended (debug) logs can be enabled.
-For that both JUL and Logback levels need to be set to `FINE`. This is
-accomplished by amending the following two files:
-_test\resources\jul.properties_:
-
-```text
-.level=FINE
-```
-
-_test\resources\logback.xml_:
-
-```xml
-<logger name="org.eolang.PhDefault" level="FINE"/>
-```
-
-`PhDefault` is the only object of the runtime that logs. At `FINE` it
-prints a line for every attribute it resolves, indented by the nesting
-level of the retrieval, so a deep chain of attributes reads as a tree.
-
 ## How to release eo-runtime
 
 Here is some steps to release eo-runtime:

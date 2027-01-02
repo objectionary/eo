@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The parent is ready, so it goes as an argument directly. An object of "Q" goes through
+# a method, because nobody knows here what has to be calculated to get it.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOnest$EOegg']/java[contains(normalize-space(.), 'this._both = Phi.Φ.take("pair").with(0, this.ρ).with(1, this::arg0);')]
+  - //class[@java-name='org.eolang.EOnest$EOegg']/java[contains(normalize-space(.), 'private Phi arg0() { return Phi.Φ.take("fibo"); }')]
+input: |
+  [x] > nest
+    x > given
+    bool > @
+      left > [left right]
+    [^] > egg
+      pair ^ fibo > both

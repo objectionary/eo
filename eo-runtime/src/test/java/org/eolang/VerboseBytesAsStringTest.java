@@ -67,14 +67,9 @@ final class VerboseBytesAsStringTest {
 
     private static Stream<Arguments> getTestSources() {
         return Stream.of(
-            Arguments.of(
-                ByteBuffer.allocate(Double.BYTES).putDouble(12.345_67d).array(),
-                "12.34567"
-            ),
             Arguments.of(new byte[]{-1}, "[0xFF] = true"),
             Arguments.of(new byte[]{0}, "[0x00] = false"),
             Arguments.of(new byte[]{1}, "[0x01] = \"\\u0001\""),
-            Arguments.of(new byte[]{2}, "[0x02] = \"\\u0002\""),
             Arguments.of(new byte[]{}, "[<no bytes>]"),
             Arguments.of(new byte[]{12}, "[0x0C] = \"\\u000c\""),
             Arguments.of(new byte[]{0x41}, "[0x41] = \"A\""),

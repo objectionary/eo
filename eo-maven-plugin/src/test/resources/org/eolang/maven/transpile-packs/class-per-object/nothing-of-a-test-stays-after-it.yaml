@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# JUnit makes a new "TestEOhouse" for every test, and everything that the test made has to
+# go away with it. An object that is one for the whole program would keep it in memory.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object[count(class[@for='tests'])=5]
+  - /object[count(class[@for='tests']/java[contains(., 'static')])=0]
+  - /object/class[@java-name='org.eolang.TestEOhouse']/java[contains(., 'new EOhouse$pαcan_hold()')]
+  - /object/class[@java-name='org.eolang.EOhouse$pαcan_hold']/java[contains(., 'new EOhouse$pαcan_hold$EOroom()')]
+  - /object/class[@java-name='org.eolang.EOhouse$pαcan_hold$EOroom']/java[contains(., 'new EOhouse$pαcan_hold$EOroom$EOdoor()')]
+  - /object/class[@java-name='org.eolang.EOhouse$EOroof']/java[contains(., 'static final Phi ORIGINAL')]
+input: |
+  [] > house
+    [] > roof
+      7 > height
+
+    [] +> can-hold
+      [] > room
+        [] > door
+          5 > width
+        door.width > @
+      room > @
+        [y]
+          y > @

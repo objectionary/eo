@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A directory without an object of the same name is a class, and its files are what it
+# knows.
+sheets:
+  - /org/eolang/maven/transpile/directories.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[count(class)=2]
+  - >-
+    //class[@java-name='org.eolang.Q']/java[contains(normalize-space(.), 'case "app": return EOapp.ORIGINAL; case "hello": return EOhello.ORIGINAL; default')]
+  - //class[@java-name='org.eolang.EOhello']/java[contains(normalize-space(.), 'public final class EOhello implements Phi { static final Phi ORIGINAL = new EOhello(); private Phi _five; private EOhello() { }')]
+  - >-
+    //class[@java-name='org.eolang.EOhello']/java[contains(normalize-space(.), 'case "abs": return EOhello$EOabs.ORIGINAL; case "drop": return new EOhello$EOdrop(this); case "five": return this._five(); default: return PhTerminator.absent(this, "hello", name); }')]
+  - //class[@java-name='org.eolang.EOhello']/java[contains(normalize-space(.), 'return Voids.refused(pos, "hello");')]
+document: |
+  <objects>
+    <object>
+      <metas><meta><head>package</head><tail>hello</tail></meta></metas>
+      <o name="five" base="Φ.hello.abs"/>
+    </object>
+    <object><o name="app" made="once" gives="EOapp.ORIGINAL"/></object>
+    <object>
+      <metas><meta><head>package</head><tail>hello</tail></meta></metas>
+      <o name="drop" made="per-take" gives="new EOhello$EOdrop(this)"/>
+    </object>
+    <object>
+      <metas><meta><head>package</head><tail>hello</tail></meta></metas>
+      <o name="abs" made="once" gives="EOhello$EOabs.ORIGINAL"/>
+    </object>
+  </objects>

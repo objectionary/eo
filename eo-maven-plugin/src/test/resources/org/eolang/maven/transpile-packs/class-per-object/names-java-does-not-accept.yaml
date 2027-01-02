@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# A dash becomes "_". Everything else that Java refuses, together with "_" and
+# "$", becomes "$u" with six hex digits, so two names never meet in one.
+# Strings keep the names of EO.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - /object/class[@java-name='org.eolang.EOa_b$u00005Fc$u000024d$u000025']
+  - //java[contains(., 'private Phi _x_y;')]
+  - //java[contains(., 'private Phi _x$u00005Fy;')]
+  - //java[contains(., 'private Phi _b$u01F600c;')]
+  - //java[contains(., 'private Phi _q$u000022w;')]
+  - //java[contains(., 'case "q\"w":')]
+  - //java[contains(., 'PhTerminator.absent(this, "a-b_c$d%", name)')]
+input: |
+  [] > a-b_c$d%
+    1 > x-y
+    2 > x_y
+    3 > b😀c
+    4 > q"w

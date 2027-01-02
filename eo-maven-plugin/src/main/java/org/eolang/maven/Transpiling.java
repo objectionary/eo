@@ -11,6 +11,7 @@ import io.github.sekator778.seqdir.Seqdir;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -32,6 +33,9 @@ import org.eolang.parser.OnDetailed;
  * The resulting Java files are stored in a directory {@code Seqdir} numbers
  * "transpile". The intermediate optimized XMIRs are stored in a directory
  * {@code Seqdir} numbers "pre-transpile".</p>
+ *
+ * <p>One more step goes after all files: it makes {@code Q}, which knows the
+ * top object of every file, and the classes of directories.</p>
  *
  * @since 0.1
  */
@@ -93,15 +97,22 @@ final class Transpiling implements Step {
     @Override
     public void exec() throws IOException {
         final JavaFiles files = this.written.files();
+        final JunitFiles junit = this.written.junit();
+        final Collection<Path> xmirs = new ConcurrentLinkedQueue<>();
         final int transpiled = new Threaded<>(
             this.sources,
-            tojo -> this.transpiled(tojo, files)
+            tojo -> this.transpiled(tojo, files, junit, xmirs)
         ).total();
+        final int common = files.refresh(this.train.forTops().apply(new Tops(xmirs).xml()));
+        junit.removeStale();
         files.removeStale();
-        this.written.log(transpiled, this.sources.size(), files);
+        this.written.log(transpiled + common, this.sources.size());
     }
 
-    private int transpiled(final TjForeign tojo, final JavaFiles files) throws IOException {
+    private int transpiled(
+        final TjForeign tojo, final JavaFiles files, final JunitFiles junit,
+        final Collection<Path> xmirs
+    ) throws IOException {
         final Path source = tojo.xmir();
         final XML xmir = new XMLDocument(source);
         final Path base = new Seqdir(this.target, 2).dirs().once("transpile");
@@ -110,9 +121,7 @@ final class Transpiling implements Step {
         final Supplier<String> hsh = new TojoHash(tojo);
         final AtomicBoolean rewrite = new AtomicBoolean(false);
         final Function<XML, XML> transform = this.train.forSource(name);
-        final GlobalCache store = this.cache.with(
-            this.train.version(xmir.xpath("/object/o/@loc"))
-        );
+        final GlobalCache store = this.cache.with(this.train.version());
         store.footprint(
             base.relativize(dest),
             hsh,
@@ -121,9 +130,10 @@ final class Transpiling implements Step {
                 return transform.apply(xmir).toString();
             }
         ).apply(source, dest);
-        return files.total(
-            rewrite.get(), dest, hsh.get(), this.written.tests(tojo),
-            store
-        );
+        xmirs.add(dest);
+        if (this.written.tests(tojo)) {
+            junit.save(dest);
+        }
+        return files.total(rewrite.get(), dest, hsh.get(), store);
     }
 }

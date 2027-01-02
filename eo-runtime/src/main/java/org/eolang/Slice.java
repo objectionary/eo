@@ -13,7 +13,7 @@ import java.util.Arrays;
  *
  * <p>This is the Java that eo-lowering writes in the place of the atom
  * {@code bytes.slice}. It checks the offset and the length with
- * {@link Natural}, as the atom does, so a wrong one fails with the same
+ * {@link Expect}, as the atom does, so a wrong one fails with the same
  * message. When the part goes past the end of the bytes, the atom returns
  * the {@code cant-slice} its caller binds, but no object of eo-runtime
  * binds it, so reading that unbound void fails with the message this
@@ -21,7 +21,7 @@ import java.util.Arrays;
  *
  * @since 0.64.0
  */
-public final class Slice implements Data {
+public final class Slice {
 
     /**
      * The bytes to take the part from.
@@ -51,14 +51,14 @@ public final class Slice implements Data {
         this.len = len;
     }
 
-    @Override
+    /**
+     * The part.
+     *
+     * @return Its bytes
+     */
     public byte[] delta() {
-        final int from = new Natural(
-            new Expect<>("the 'start' attribute", () -> new Data.ToPhi(this.start))
-        ).it();
-        final int size = new Natural(
-            new Expect<>("the 'len' attribute", () -> new Data.ToPhi(this.len))
-        ).it();
+        final int from = Expect.natural("the 'start' attribute", this.start);
+        final int size = Expect.natural("the 'len' attribute", this.len);
         if ((long) from + size > this.bytes.length) {
             throw new ExFailure(
                 "cannot slice '%d' bytes from offset '%d' of bytes of size %d",

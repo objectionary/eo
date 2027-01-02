@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# An object inside that declares "^" is made each time it is taken. With eight
+# names "take" has two groups, and the names of one void are together only
+# inside one group.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - >-
+    //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'switch (name.hashCode() & 1) { case 0: return this.part0(name); default: return this.part1(name); }')]
+  - >-
+    //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'private Phi part0(final String name) { switch (name) { case "φ": return this._x(); case "kid": return new EOhost$EOkid(this); case "same": return this._same(); default: return Decorated.take(this, "host", this._x(), name); } }')]
+  - >-
+    //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'private Phi part1(final String name) { switch (name) { case "ρ": return PhTerminator.absent(this, "host", "ρ"); case "v🌵x": case "given": return this._x(); case "seven": return this._seven(); case "ready": return this._ready(); default: return Decorated.take(this, "host", this._x(), name); } }')]
+  - //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'this._same = this.take("kid");')]
+  - //class[@java-name='org.eolang.EOhost']/java[contains(normalize-space(.), 'this._ready = this.take("kid").with(0, Literal.number(5.0));')]
+  - //class[@java-name='org.eolang.EOhost']/java[not(contains(., '_kid'))]
+  - //class[@java-name='org.eolang.EOhost']/java[not(contains(., '_given'))]
+  - //class[@java-name='org.eolang.EOhost']/java[not(contains(., 'Phi φ'))]
+input: |
+  [x] > host
+    x > @
+    7 > seven
+    x > given
+    [^ y] > kid
+      ^.seven.plus y > @
+      ^.seven > parental
+    kid > same
+    kid 5 > ready

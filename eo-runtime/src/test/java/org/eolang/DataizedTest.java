@@ -6,202 +6,120 @@ package org.eolang;
 
 import java.nio.ByteBuffer;
 import java.util.Random;
+import java.util.UUID;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Test case for {@link Dataized}.
+ * Tests for {@link Dataized}.
  *
- * @since 0.22
+ * @since 0.78.0
  */
 final class DataizedTest {
 
-    // Exercise the logarithm even when EO test transpilation is disabled.
-    // The lowered power ladder must reach its base case (#8561).
+    @Test
+    void survivesMillionOfDecorators() {
+        final byte[] bytes = new byte[5];
+        new Random().nextBytes(bytes);
+        Phi phi = new PhData(bytes);
+        for (int idx = 0; idx < 1_000_000; ++idx) {
+            phi = Phi.Φ.take("bytes").with(0, phi);
+        }
+        final Phi deep = phi;
+        MatcherAssert.assertThat(
+            "The bytes were not found behind a million of decorators",
+            Dataized.bytes(deep),
+            Matchers.equalTo(bytes)
+        );
+    }
+
+    @Test
+    void readsNumber() {
+        final double value = new Random().nextGaussian();
+        MatcherAssert.assertThat(
+            "The number was not the one written to the bytes",
+            Dataized.number(new PhData(ByteBuffer.allocate(8).putDouble(value).array())),
+            Matchers.equalTo(value)
+        );
+    }
+
+    @Test
+    void refusesNumberOfWrongLength() {
+        MatcherAssert.assertThat(
+            "The failure did not tell the length of the bytes",
+            Assertions.assertThrows(
+                ExFailure.class, () -> Dataized.number(new PhData(new byte[11]))
+            ).getMessage(),
+            Matchers.containsString("11")
+        );
+    }
+
     @ParameterizedTest
-    @ValueSource(doubles = {1.0, 2.0, 3.0, 20.0, 1.0e300, 1.0e-300})
-    @Timeout(30L)
-    void finishesLogarithm(final double input) {
+    @ValueSource(booleans = {true, false})
+    void readsBoolean(final boolean value) {
         MatcherAssert.assertThat(
-            "A logarithm must finish with the expected value rather than exhaust memory",
-            new Dataized(new Data.ToPhi(input).take("ln")).asNumber(),
-            Matchers.closeTo(Math.log(input), 1.0e-9)
+            "The boolean was not the one behind the object",
+            Dataized.bool(Literal.bool(value)),
+            Matchers.equalTo(value)
         );
     }
 
     @ParameterizedTest
-    @CsvSource({
-        "-1.0, NaN", "0.0, -Infinity", "Infinity, Infinity",
-        "-Infinity, NaN", "NaN, NaN"
-    })
-    void keepsLogarithmLimitingCases(final double input, final double expected) {
+    @ValueSource(ints = {0, 2, 13})
+    void refusesBooleanOfWrongLength(final int length) {
         MatcherAssert.assertThat(
-            "Logarithm limiting cases must return before evaluating the power ladder",
-            new Dataized(new Data.ToPhi(input).take("ln")).asNumber(),
-            Matchers.equalTo(expected)
-        );
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-        "0.5,0x1.eaee8744b05fp-2",
-        "1.5,0x1.feb7a9b2c6d8bp-1",
-        "-0.0,-0x0.0p0"
-    })
-    void dataizesSineWithoutEvaluatingTheTerminator(
-        final double angle, final double expected
-    ) {
-        MatcherAssert.assertThat(
-            "sine didnt preserve the bits of the selected branch",
-            Double.doubleToRawLongBits(new Dataized(new Data.ToPhi(angle).take("sine")).asNumber()),
-            Matchers.equalTo(Double.doubleToRawLongBits(expected))
+            "The failure did not tell the length of the bytes",
+            Assertions.assertThrows(
+                ExFailure.class, () -> Dataized.bool(new PhData(new byte[length]))
+            ).getMessage(),
+            Matchers.containsString(String.format("a boolean of %d bytes", length))
         );
     }
 
     @Test
-    void failsWithLocationThroughPhSafe() {
+    void refusesByteThatIsNotBoolean() {
+        final byte data = (byte) (new Random().nextInt(254) + 1);
         MatcherAssert.assertThat(
-            "failure keeps the location of the offending object and its cause",
+            "The failure did not show the wrong byte",
+            Assertions.assertThrows(
+                ExFailure.class, () -> Dataized.bool(new PhData(new byte[] {data}))
+            ).getMessage(),
+            Matchers.containsString(String.format("the byte %02X-", data))
+        );
+    }
+
+    @Test
+    void readsText() {
+        final String text = String.format("größe 🌵 %s", UUID.randomUUID());
+        MatcherAssert.assertThat(
+            "The text was not the one behind the object",
+            Dataized.text(Literal.text(text)),
+            Matchers.equalTo(text)
+        );
+    }
+
+    @Test
+    void readsEmptyText() {
+        MatcherAssert.assertThat(
+            "The text of no bytes was not empty",
+            Dataized.text(new PhData(new byte[0])),
+            Matchers.emptyString()
+        );
+    }
+
+    @Test
+    void refusesTextOfBrokenBytes() {
+        MatcherAssert.assertThat(
+            "The failure did not say that the bytes are not a text",
             Assertions.assertThrows(
                 ExFailure.class,
-                () -> new Dataized(
-                    new PhSafe(
-                        new PhDispatch(
-                            new PhDefault() {
-                                @Override
-                                public Phi take(final String name) {
-                                    throw new IllegalStateException("intentional error");
-                                }
-                            },
-                            "xyz"
-                        ),
-                        "foo.bar", 0, 0
-                    )
-                ).take(),
-                "dataization was expected to fail with ExFailure"
+                () -> Dataized.text(new PhData(new byte[] {'a', (byte) 0xC3, '('}))
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("at foo.bar:0:0"),
-                Matchers.containsString("intentional error")
-            )
-        );
-    }
-
-    @Test
-    void failsWhenForcingTerminated() {
-        MatcherAssert.assertThat(
-            "forcing a ⊥ fails with the cause it carries",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(new PhTerminator(new Data.ToPhi("boom"))).take(),
-                "forcing a ⊥ was expected to fail with ExFailure"
-            ).getMessage(),
-            Matchers.containsString("boom")
-        );
-    }
-
-    @Test
-    void readsTheExactBitsOfAnEightByteNumber() {
-        final long bits = new Random().nextLong();
-        MatcherAssert.assertThat(
-            "the eight bytes did not read back as the same binary64 bits",
-            Double.doubleToRawLongBits(
-                new Dataized(
-                    new Data.ToPhi(
-                        ByteBuffer.allocate(Double.BYTES).putLong(bits).array()
-                    )
-                ).asNumber()
-            ),
-            Matchers.equalTo(bits)
-        );
-    }
-
-    @Test
-    void refusesToReadANumberFromSevenBytes() {
-        MatcherAssert.assertThat(
-            "seven bytes did not fail with the width explained",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(new Data.ToPhi(new byte[] {1, 2, 3, 4, 5, 6, 7})).asNumber(),
-                "seven bytes were read as a number"
-            ).getMessage(),
-            Matchers.equalTo("Can't convert 7 bytes to java.lang.Double, exactly 8 bytes expected")
-        );
-    }
-
-    @Test
-    void failsWhenTypeIsUnknown() {
-        Assertions.assertThrows(
-            ExFailure.class,
-            () -> new Dataized(new Data.ToPhi(0L)).take(Object.class),
-            "requesting an unsupported type was expected to fail with ExFailure"
-        );
-    }
-
-    @Test
-    void refusesAByteThatIsNeitherTrueNorFalse() {
-        MatcherAssert.assertThat(
-            "a one byte datum that is not 00- or FF- must be refused, not read as false",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(new PhDefault(new byte[] {(byte) 0x01})).asBool(),
-                "dataizing 01- as boolean was expected to fail with ExFailure"
-            ).getMessage(),
-            Matchers.containsString("only 00- and FF- are booleans")
-        );
-    }
-
-    @Test
-    void reportsActualLengthWhenBoolIsEmpty() {
-        MatcherAssert.assertThat(
-            "the message must report the true (zero) length, not claim it's over one",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(new PhDefault(new byte[0])).asBool(),
-                "dataizing empty bytes as boolean was expected to fail with ExFailure"
-            ).getMessage(),
-            Matchers.containsString("length 0")
-        );
-    }
-
-    @Test
-    void refusesBytesThatAreNotValidText() {
-        MatcherAssert.assertThat(
-            "bytes that are not UTF-8 must be refused, not replaced with U+FFFD",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(new Data.ToPhi(new byte[]{(byte) 0xFF})).asString(),
-                "a lone FF byte was expected to fail with ExFailure"
-            ).getMessage(),
-            Matchers.containsString("not valid UTF-8")
-        );
-    }
-
-    @Test
-    void refusesHalfOfAMultiByteCharacter() {
-        MatcherAssert.assertThat(
-            "a sequence that merely stops early must be refused too, not padded with U+FFFD",
-            Assertions.assertThrows(
-                ExFailure.class,
-                () -> new Dataized(new Data.ToPhi(new byte[]{(byte) 0xD0})).asString(),
-                "the first half of a two-byte character was expected to fail with ExFailure"
-            ).getMessage(),
-            Matchers.containsString("not valid UTF-8")
-        );
-    }
-
-    @Test
-    void readsAMultiByteCharacter() {
-        MatcherAssert.assertThat(
-            "a whole multi-byte character must still be read as it is",
-            new Dataized(new Data.ToPhi("привет")).asString(),
-            Matchers.equalTo("привет")
+            Matchers.containsString("a text of 3 bytes")
         );
     }
 }

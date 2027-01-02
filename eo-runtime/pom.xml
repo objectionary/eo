@@ -34,14 +34,31 @@
     test to its end. The value here sits above the band an ordinary test
     occupies — a directory walk passes about 300M through the allocator
     without ever holding much — so that the guard fires on a runaway test
-    rather than on the population (#8341). It binds one test, while tests
-    run as wide as the box has cores, so a job raising it from the command
-    line must keep the value times the workers under -Xmx. The "transpile"
-    goal gets the same value through its "transpile.memory" parameter below
-    and writes it into the @Budget of every test it makes out of an .eo
-    file, which wins over the system property.
+    rather than on the population (#8341). It binds one test, and a JVM runs
+    one test at a time, so a job raising it from the command line must keep
+    it under -Xmx. The "transpile" goal gets the same value through its
+    "transpile.memory" parameter below and writes it into the @Budget of
+    every test it makes out of an .eo file, which wins over the system
+    property.
     -->
     <eo.maxmem>1G</eo.maxmem>
+    <!--
+    How many JVMs run the tests side by side, each of them one test at a time.
+    All tests take 9 seconds in one JVM, 7 in two, 6 in three or four, and 8
+    in ten, because every JVM has to start and to get warm first. A JVM takes
+    about half a gigabyte, so two of them fit into any box. Each may grow up to
+    -Xmx, so a job raising "heap-size" must keep in mind that there are two.
+    -->
+    <eo.forks>2</eo.forks>
+    <!--
+    The new runtime is not ready for lowered atoms yet, they still write Java
+    for the old one.
+    @todo #10560:60min Delete this property, so that "lower" makes Java atoms
+    again. It needs eo-lowering to write Java for the new runtime first.
+    A lowered atom must be called the way a handwritten one is: as
+    "EOx$EOyλ.lambda(self)", and not as a method of the object.
+    -->
+    <eo.lower.bypass>true</eo.lower.bypass>
     <!--
     The time budget and the memory and nested step limits for each Phino
     run of 'eo:lower'. An entry with an exact primitive result type gets a
@@ -222,11 +239,6 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>com.google.guava</groupId>
-      <artifactId>guava</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
       <groupId>io.github.artsok</groupId>
       <artifactId>rerunner-jupiter</artifactId>
       <version>2.1.6</version>
@@ -246,11 +258,15 @@
         <configuration>
           <skipTests>${skipUTs}</skipTests>
           <!--
-          Unlike the other modules, the methods of a class here run one after
-          another: in parallel they gain nothing, since the classes already
-          fill every core, and twice as many tests outlive "eo.deadline" and
-          are skipped.
+          Unlike in the other modules, a JVM here runs one test at a time. EO
+          has no threads, so its objects and the memory they allocate are not
+          guarded against them, and all tests of a JVM share both: every
+          object without arguments is made once, and so is the heap. To fill
+          the cores there are several JVMs instead. The parent POM turns the
+          parallel mode of JUnit on, so it has to be turned off below.
           -->
+          <forkCount>${eo.forks}</forkCount>
+          <reuseForks>true</reuseForks>
           <runOrder>random</runOrder>
           <argLine>
             @{argLine} -Xmx${heap-size} -Xss${stack-size} -Duser.language=ru -Duser.region=RU
@@ -276,11 +292,7 @@
           <forkNode implementation="org.apache.maven.plugin.surefire.extensions.SurefireForkNodeFactory"/>
           <properties>
             <configurationParameters>
-              junit.jupiter.execution.parallel.enabled = true
-              junit.jupiter.execution.parallel.mode.default = concurrent
-              junit.jupiter.execution.parallel.mode.classes.default = concurrent
-              junit.jupiter.execution.parallel.config.strategy = dynamic
-              junit.jupiter.execution.parallel.config.dynamic.factor = 1
+              junit.jupiter.execution.parallel.enabled = false
             </configurationParameters>
           </properties>
         </configuration>
@@ -302,8 +314,13 @@
           change would be silently ignored until the cache is cleared manually.
           -->
           <cache.bypass>true</cache.bypass>
-          <!-- Tests assert on precise .eo locations in panics (off by default). -->
-          <transpile.located>true</transpile.located>
+          <!--
+          Places in .eo files are not written into Java yet.
+          @todo #10560:30min Set it to "true" when the new runtime can say where
+          in .eo a computation failed, and bring back the tests that check
+          the places in messages.
+          -->
+          <transpile.located>false</transpile.located>
           <!-- The same limits that surefire gives the hand-written tests above. -->
           <transpile.deadline>${eo.deadline}</transpile.deadline>
           <transpile.memory>${eo.maxmem}</transpile.memory>
@@ -430,17 +447,6 @@
               <goal>unplace</goal>
               <goal>unspile</goal>
             </goals>
-            <configuration>
-              <!--
-              A package is named here once its members reach their parent
-              through '^' instead of through a first void, since the two only
-              work together: with the void still there the merged member never
-              gets a parent, and with '^' but no merge it has no rho to read.
-              -->
-              <keepBinaries>
-                <glob>org/eolang/package-info.class</glob>
-              </keepBinaries>
-            </configuration>
           </execution>
         </executions>
       </plugin>
@@ -484,8 +490,8 @@
     <profile>
       <id>coverage</id>
       <!--
-      The LCOV report and its minimum only make sense when the transpiler
-      wraps objects into PhCoverage, so the goal lives here and not in the
+      The LCOV report and its minimum only make sense when the objects write
+      down what was executed, so the goal lives here and not in the
       default build: a build that never opts into coverage tracking has no
       hits file, and the goal now fails rather than pass a gate it cannot
       measure. The path is the same one surefire hands the test JVM.
@@ -611,19 +617,6 @@
                 <phase>process-test-classes</phase>
               </execution>
             </executions>
-            <configuration>
-              <errorprone>
-                <!--
-                PhDefault.equals() compares hash codes on purpose. Every
-                decorator of Phi (PhOnce, PhSafe, PhCoverage, Data.ToPhi)
-                delegates both equals() and hashCode() to its origin, so a
-                wrapper has to compare equal to what it wraps. Comparing
-                identities instead breaks that, and even breaks reflexivity:
-                x.equals(x) turns into origin == x for every wrapper.
-                -->
-                <errorprone>-Xep:EqualsUsingHashCode:OFF</errorprone>
-              </errorprone>
-            </configuration>
           </plugin>
           <plugin>
             <groupId>org.codehaus.gmaven</groupId>

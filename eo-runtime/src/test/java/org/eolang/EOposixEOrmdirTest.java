@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test case for {@link EOposix$EOrmdir}.
+ * Test case for {@link EOposix$EOrmdirλ}.
  *
  * @since 0.77.0
  */
@@ -19,22 +19,17 @@ final class EOposixEOrmdirTest {
     @Test
     void refusesPathWithNul() {
         MatcherAssert.assertThat(
-            "the 'pathname' attribute carrying a NUL must be refused by name, but it wasnt",
+            "posix.rmdir did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOrmdir(),
-                        "pathname",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "плюшка", "щи"))
-                    ).take("code")
-                ).take(),
-                "a 'pathname' attribute with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("rmdir")
+                        .with(0, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "posix.rmdir took a NUL in 'pathname'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'pathname' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'pathname' attribute (плюшка")
         );
     }
 }

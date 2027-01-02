@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# The simplest object with a void: one shared original, a void that is filled
+# by "with", and "@" that is calculated once.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'public final class EOinc implements Phi {')]
+  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'static final Phi ORIGINAL = new EOinc();')]
+  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'private Later _x; private Phi φ;')]
+  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'private EOinc() { this(null); }')]
+  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'private EOinc(final Later _x) { this._x = _x; }')]
+  - >-
+    //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'switch (name) { case "ρ": return PhTerminator.absent(this, "inc", "ρ"); case "v🌵x": return this._x(); case "φ": return this.φ(); default: return Decorated.take(this, "inc", this.φ(), name); }')]
+  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'if (pos == 0 && this._x == null) { result = new EOinc(obj); } else { result = Voids.refused(pos, "inc"); }')]
+  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'if ("v🌵x".equals(name) && this._x == null) { result = this.with(0, obj); } else { result = Voids.refused(name, "inc"); }')]
+  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'private Phi φ() { if (this.φ == null) { this.φ = this._x().take("plus").with(0, Literal.number(1.0)); } return this.φ; }')]
+  - //class[@java-name='org.eolang.EOinc']/java[contains(normalize-space(.), 'if (this._x == null) { result = Voids.empty("x", "inc"); } else { result = this._x.get(); if (result != this._x) { this._x = result; } }')]
+input: |
+  [x] > inc
+    x.plus 1 > @

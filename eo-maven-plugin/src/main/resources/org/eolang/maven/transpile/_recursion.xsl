@@ -5,10 +5,8 @@
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="eo xs" id="_recursion" version="3.0">
   <!--
-  Functions shared by "recursion-to-cps.xsl" and "recursion-to-loop.xsl",
-  the two stages that turn the self-recursion of a formation into a loop
-  (see #5783). Both need the same notion of a tail position, so it lives
-  here and is imported by each of them.
+  Functions of "recursion-to-cps.xsl", which turns the self-recursion of a
+  formation into tail calls (see #5783). They say what a tail position is.
   -->
   <!--
   Is the object in a tail position of the expression rooted at $root? It is

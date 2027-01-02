@@ -4,211 +4,202 @@
  */
 package org.eolang;
 
-import java.util.concurrent.atomic.AtomicReference;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
- * The terminator of φ-calculus — a terminated computation.
+ * A terminated computation, the {@code T} of EO.
  *
- * <p>It is a value that can be carried around — returned, copied, and
- * have an object put into it — but it has no data and no behaviour.
- * It detonates only when something tries to <em>force</em> it: reading
- * its data ({@link #delta()}) aborts through an {@link ExFailure}, which
- * only {@link EOrecovered} intercepts, and only while it resolves its own
- * {@code value}, so forcing a terminator anywhere else terminates the program
- * for good.</p>
+ * <p>It travels through a program as any other object and fails only when it
+ * is dataized. It has no voids and no attributes. All it carries is a reason
+ * for a human, a plain text that EO code can't read.</p>
  *
- * <p>The remaining operations are tolerant on purpose: {@link #copy()}
- * yields the same terminator and {@link #take(String)} yields another one carrying
- * the same reason, so it propagates through copying and dispatch and surfaces
- * the failure at the outer dataization, not at the point it was produced.</p>
- *
- * <p>A terminator may carry a <em>cause</em>: it has a single slot, addressable only
- * at position 0 (as in {@code T "why it failed"}). Only a terminator without a cause
- * listens to that slot, and a dispatch hands one to the terminator it yields, so the
- * arguments that follow a propagated terminator, as in {@code (T).if a b}, are
- * dropped instead of being read as the reason it terminated. A {@code put} by
- * name other than ρ goes into that same slot, since a terminator applied to
- * any attribute stays a terminator (rule "dc"), and the name of a void the
- * program meant to fill tells nothing more about it. The ρ-binding the
- * runtime attempts on every take (via {@link AtWithRho}) is silently ignored,
- * since a terminator has no ρ; this keeps its cause from being masked by a
- * ρ-rejection while it propagates. The cause is write-once and never handed back
- * by {@link #take(String)}, so EO code can neither read it nor catch it — it
- * exists only to explain the termination at the very top.</p>
+ * <p>An argument given directly, as in {@code T "a"}, is a reason, and the next
+ * one is added after it. A dispatch seals the terminator: whatever comes later,
+ * as in {@code T.plus 1}, was meant for another object and is ignored. So are the
+ * bytes that are not a text, like the ones of a number, and another terminator
+ * without a reason. The reason is calculated only when somebody reads the failure,
+ * and then it is remembered.</p>
  *
  * @since 0.73.1
  */
 public final class PhTerminator implements Phi {
 
     /**
-     * The reason used when none is given at birth.
+     * The original, without a reason and ready to take one.
      */
-    private static final String DEFAULT =
-        "the ⊥ object is a terminated computation and cannot be used";
+    static final Phi ORIGINAL = new PhTerminator(() -> "", true, null, null);
 
     /**
-     * The reason this computation terminated, used only as the panic
-     * message when the terminator is forced, empty when none was given.
-     * Atomic because {@link #copy()} hands the same terminator to every
-     * branch of a concurrent evaluation: the write-once rule the class
-     * promises has to hold when two of those branches put at once, and the
-     * cause one of them stores has to be visible to the one that forces it.
+     * The reason, an empty text if nobody gave it. The first reading replaces
+     * it with the ready text.
      */
-    private final AtomicReference<Phi> cause;
+    private Supplier<String> reason;
 
     /**
-     * The reason to fall back to if nothing is ever {@code put} into this
-     * terminator. Unlike {@link #cause}, a birth-site default never blocks a
-     * later, more specific {@code put} — a caller that takes a void
-     * attribute's terminator and immediately puts its own reason (as
-     * {@code bytes.slice} does with its {@code cant-slice} fallback) must
-     * still win.
+     * Whether an argument is one more reason.
      */
-    private final Phi fallback;
+    private final boolean open;
 
     /**
-     * The attribute whose absence this terminator reports, empty when it
-     * reports anything else.
-     *
-     * <p>The object a program asks for an attribute is not the one that
-     * discovers that nobody declares it: the discovery happens at the end of
-     * the decoration chain, where the name of the object asked is already
-     * lost. A terminator born of such a discovery remembers the attribute,
-     * so that every object the question passed through recognizes its own
-     * question and replaces the message with one that names itself.</p>
+     * The object that lacks an attribute, or {@code null} if the reason is another one.
+     */
+    private final Phi host;
+
+    /**
+     * Name of the attribute the host lacks, or {@code null} if the reason is another one.
      */
     private final String missing;
 
     /**
      * Ctor.
+     *
+     * @param reason The reason, an empty text if nobody gave it
+     * @param open Whether an argument is one more reason
+     * @param host The object that lacks an attribute, or {@code null}
+     * @param missing Name of the attribute the host lacks, or {@code null}
      */
-    public PhTerminator() {
-        this(null, PhTerminator.DEFAULT, "");
+    private PhTerminator(
+        final Supplier<String> reason, final boolean open, final Phi host, final String missing
+    ) {
+        this.reason = reason;
+        this.open = open;
+        this.host = host;
+        this.missing = missing;
     }
 
     /**
-     * Make a terminator that explains, by default, why it was born without a
-     * dispatch ever reaching it, while still letting a caller that takes it
-     * and puts its own, more specific reason override that default.
+     * Make a terminator that adds everything given to it to its reason.
      *
-     * @param reason The default reason for the termination
+     * @param format The reason, for {@link String#format(String, Object...)}
+     * @param args Arguments for it
+     * @return An open terminator
      */
-    public PhTerminator(final String reason) {
-        this(null, reason, "");
+    public static Phi open(final String format, final Object... args) {
+        return new PhTerminator(() -> String.format(format, args), true, null, null);
     }
 
     /**
-     * Make a terminator for an attribute that nothing in the decoration
-     * chain declares.
+     * Make a terminator that keeps its reason whatever is given to it.
      *
-     * @param reason The default reason for the termination
-     * @param attribute The attribute nobody declares
+     * @param format The reason, for {@link String#format(String, Object...)}
+     * @param args Arguments for it
+     * @return A sealed terminator
      */
-    PhTerminator(final String reason, final String attribute) {
-        this(null, reason, attribute);
+    public static Phi sealed(final String format, final Object... args) {
+        return PhTerminator.sealed(() -> String.format(format, args));
     }
 
     /**
-     * Make a terminator that already carries the given reason as its cause.
+     * Make a terminator that keeps its reason whatever is given to it.
      *
-     * <p>The reason is remembered and used as the panic message when this
-     * terminator is finally forced; until then it flows like any other one.</p>
-     *
-     * @param cause The reason for the termination
+     * @param reason The reason, an empty text if nobody knows it
+     * @return A sealed terminator
      */
-    public PhTerminator(final Phi cause) {
-        this(cause, PhTerminator.DEFAULT, "");
+    static Phi sealed(final Supplier<String> reason) {
+        return new PhTerminator(reason, false, null, null);
     }
 
     /**
-     * Primary ctor.
+     * Make a terminator for an attribute that the object doesn't have.
      *
-     * @param cse The cause already carried, or {@code null} for none
-     * @param reason The default reason for the termination
-     * @param attribute The attribute nobody declares, empty when the
-     *  termination is about anything else
+     * @param host The object
+     * @param form Name of the object
+     * @param name Name of the attribute
+     * @return A sealed terminator
      */
-    private PhTerminator(final Phi cse, final String reason, final String attribute) {
-        this.cause = new AtomicReference<>(cse);
-        this.fallback = new Data.ToPhi(reason);
-        this.missing = attribute;
-    }
-
-    @Override
-    public Phi copy() {
-        return this;
-    }
-
-    @Override
-    public boolean needsRho() {
-        return false;
+    public static Phi absent(final Phi host, final String form, final String name) {
+        return new PhTerminator(
+            () -> String.format(
+                "The attribute \"%s\" is not found in %s", name.replace("v🌵", ""), form
+            ),
+            false, host, name
+        );
     }
 
     @Override
     public Phi take(final String name) {
-        final PhTerminator term = new PhTerminator();
-        term.put(0, this.reason());
-        return term;
-    }
-
-    @Override
-    public void put(final int pos, final Phi object) {
-        if (pos == 0) {
-            this.cause.compareAndSet(null, object);
+        final Phi result;
+        if (this.open) {
+            result = new PhTerminator(this.reason, false, null, null);
+        } else {
+            result = this;
         }
+        return result;
     }
 
     @Override
-    public void put(final String name, final Phi object) {
-        if (!Phi.RHO.equals(name)) {
-            this.put(0, object);
+    public Phi with(final int pos, final Later obj) {
+        final Phi result;
+        if (this.open) {
+            result = new PhTerminator(this.extended(obj), true, null, null);
+        } else {
+            result = this;
         }
+        return result;
     }
 
     @Override
-    public String locator() {
-        return "?";
+    public Phi with(final String name, final Later obj) {
+        return this.with(0, obj);
     }
 
     @Override
-    public String forma() {
-        return "⊥";
-    }
-
-    @Override
-    public byte[] delta() {
-        throw new ExFailure("%s", new Dataized(this.reason()).asString());
-    }
-
-    @Override
-    public Phi normalized() {
+    public Phi get() {
         return this;
     }
 
-    @Override
-    public String φTerm() {
-        return "⊥";
+    /**
+     * Whether the computation ended because the object lacks the attribute.
+     *
+     * @param phi The object
+     * @param name Name of the attribute
+     * @return True if this very object was asked for this very attribute
+     */
+    boolean lacks(final Phi phi, final String name) {
+        return this.host == phi && name.equals(this.missing);
     }
 
     /**
-     * Does this terminator report that the given attribute is declared
-     * nowhere, and nothing more specific?
+     * The failure to throw on dataization.
      *
-     * @param attribute The name of the attribute
-     * @return TRUE if the termination is about that very attribute
+     * @return The failure, which asks for the reason when somebody reads it
      */
-    boolean absence(final String attribute) {
-        return attribute.equals(this.missing) && this.cause.get() == null;
+    ExFailure failure() {
+        return new ExFailure(this::reason);
     }
 
-    private Phi reason() {
-        final Phi reason;
-        final Phi carried = this.cause.get();
-        if (carried != null) {
-            reason = carried;
-        } else {
-            reason = this.fallback;
+    private String reason() {
+        final String text = this.reason.get();
+        this.reason = () -> text;
+        return text;
+    }
+
+    private Supplier<String> extended(final Later obj) {
+        final Supplier<String> before = this.reason;
+        return () -> Stream.of(before.get(), PhTerminator.text(obj))
+            .filter(part -> !part.isEmpty())
+            .collect(Collectors.joining(": "));
+    }
+
+    private static String text(final Later obj) {
+        String result;
+        try {
+            result = StandardCharsets.UTF_8.newDecoder()
+                .decode(ByteBuffer.wrap(Dataized.bytes(obj.get())))
+                .toString();
+        } catch (final CharacterCodingException ex) {
+            result = "";
+        } catch (final ExFailure failure) {
+            result = failure.reason();
         }
-        return reason;
+        if (result.indexOf('\0') >= 0) {
+            result = "";
+        }
+        return result;
     }
 }

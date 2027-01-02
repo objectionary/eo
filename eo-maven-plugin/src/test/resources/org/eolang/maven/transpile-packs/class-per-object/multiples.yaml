@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# More than seven names are split into groups by their hash. Group 0 would be empty,
+# so it is not written.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - >-
+    //class[@java-name='org.eolang.EOmultiples']/java[contains(normalize-space(.), 'switch (name.hashCode() & 3) { case 1: return this.part1(name); case 2: return this.part2(name); default: return this.part3(name); }')]
+  - >-
+    //class[@java-name='org.eolang.EOmultiples']/java[contains(normalize-space(.), 'private Phi part1(final String name) { switch (name) { case "ρ": return PhTerminator.absent(this, "multiples", "ρ"); case "v🌵x": case "once": return this._x(); case "double": return this._double(); case "tenth": return this._tenth(); default: return Decorated.take(this, "multiples", this._x(), name); } }')]
+  - >-
+    //class[@java-name='org.eolang.EOmultiples']/java[contains(normalize-space(.), 'private Phi part2(final String name) { switch (name) { case "φ": return this._x(); case "triple": return this._triple();')]
+  - //class[@java-name='org.eolang.EOmultiples']/java[not(contains(., 'part0'))]
+input: |
+  [x] > multiples
+    x > @
+    x > once
+    x.times 2 > double
+    x.times 3 > triple
+    x.times 4 > fourfold
+    x.times 5 > fivefold
+    x.times 6 > sixfold
+    x.times 0.5 > half
+    x.times 0.1 > tenth

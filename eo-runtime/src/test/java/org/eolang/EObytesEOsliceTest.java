@@ -2,132 +2,63 @@
  * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
  * SPDX-License-Identifier: MIT
  */
-
 package org.eolang;
 
-import org.cactoos.text.TextOf;
-import org.cactoos.text.UncheckedText;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test case for {@link EObytes}.
+ * Tests for {@link EObytes$EOsliceλ}.
  *
  * @since 0.23
  */
 final class EObytesEOsliceTest {
 
     @Test
-    void takesLegalSlice() {
+    void tellsWhyItCannotSlice() {
         MatcherAssert.assertThat(
-            "slice is taken correctly",
-            new Dataized(
-                new PhApplication(
-                    new PhApplication(
-                        new Data.ToPhi("hello, world!")
-                            .take("as-bytes")
-                            .take("slice")
-                            .copy(),
-                        "start",
-                        new Data.ToPhi(2)
-                    ),
-                    "len",
-                    new Data.ToPhi(5)
+            "The fallback was not told what is wrong with the range",
+            Assertions.assertThrows(
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    EObytes$EOsliceλ.lambda(EObytesEOsliceTest.slice(4.0, 2.0))
                 )
-            ).asString(),
-            Matchers.equalTo("llo, ")
+            ).getMessage(),
+            Matchers.equalTo("cannot slice '2' bytes from offset '4' of bytes of size 5")
         );
     }
 
     @Test
-    void throwsOnOutOfBoundsSlice() {
+    void blamesStartThatExceedsIntRange() {
         MatcherAssert.assertThat(
-            "an out-of-bounds slice with no fallback must terminate with the reason",
-            new UncheckedText(
-                new TextOf(
-                    Assertions.assertThrows(
-                        ExAbstract.class,
-                        () -> new Dataized(
-                            new PhApplication(
-                                new PhApplication(
-                                    new Data.ToPhi("hello")
-                                        .take("as-bytes")
-                                        .take("slice")
-                                        .copy(),
-                                    "start",
-                                    new Data.ToPhi(3)
-                                ),
-                                "len",
-                                new Data.ToPhi(10)
-                            )
-                        ).asString(),
-                        "doesnt terminate on out of bounds slice"
-                    )
-                )
-            ).asString(),
-            Matchers.containsString("bytes of size 5")
+            "The start that does not fit into an integer was not blamed",
+            Assertions.assertThrows(
+                ExFailure.class,
+                () -> EObytes$EOsliceλ.lambda(EObytesEOsliceTest.slice(3.0e9, 1.0))
+            ).getMessage(),
+            Matchers.equalTo("the 'start' attribute (3.0E9) must fit into int range")
         );
     }
 
     @Test
-    void takesWrongSlice() {
+    void blamesNegativeLength() {
         MatcherAssert.assertThat(
-            "error message is correct",
-            new UncheckedText(
-                new TextOf(
-                    Assertions.assertThrows(
-                        ExFailure.class,
-                        () -> new Dataized(
-                            new PhApplication(
-                                new PhApplication(
-                                    new Data.ToPhi("hello, world!")
-                                        .take("as-bytes")
-                                        .take("slice")
-                                        .copy(),
-                                    "start",
-                                    new Data.ToPhi(2)
-                                ),
-                                "len",
-                                new Data.ToPhi(-5)
-                            )
-                        ).asString(),
-                        "fails on check"
-                    )
-                )
-            ).asString(),
-            Matchers.containsString("the 'len' attribute (-5) must be greater or equal to zero")
+            "The negative length was not blamed",
+            Assertions.assertThrows(
+                ExFailure.class,
+                () -> EObytes$EOsliceλ.lambda(EObytesEOsliceTest.slice(2.0, -5.0))
+            ).getMessage(),
+            Matchers.equalTo("the 'len' attribute (-5) must be greater or equal to zero")
         );
     }
 
-    @Test
-    void reportsRealOffsetWhenItExceedsIntRange() {
-        MatcherAssert.assertThat(
-            "an offset above Integer.MAX_VALUE must be rejected with the real value, not silently saturated",
-            new UncheckedText(
-                new TextOf(
-                    Assertions.assertThrows(
-                        RuntimeException.class,
-                        () -> new Dataized(
-                            new PhApplication(
-                                new PhApplication(
-                                    new Data.ToPhi("hello, world!")
-                                        .take("as-bytes")
-                                        .take("slice")
-                                        .copy(),
-                                    "start",
-                                    new Data.ToPhi(3.0e9)
-                                ),
-                                "len",
-                                new Data.ToPhi(1)
-                            )
-                        ).asString(),
-                        "doesnt reject an offset above int range"
-                    )
-                )
-            ).asString(),
-            Matchers.containsString("must fit into int range")
-        );
+    private static Phi slice(final double start, final double len) {
+        return Literal.bytes(new byte[] {1, 2, 3, 4, 5})
+            .take("slice")
+            .with(0, Literal.number(start))
+            .with(0, Literal.number(len))
+            .with(0, PhTerminator.ORIGINAL);
     }
 }

@@ -4,7 +4,6 @@
  */
 package org.eolang;
 
-import java.security.SecureRandom;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
@@ -13,7 +12,7 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 /**
- * Test case for {@link EOposix$EOenv}.
+ * Test case for {@link EOposix$EOenvλ}.
  *
  * @since 0.77.0
  */
@@ -22,54 +21,29 @@ final class EOposixEOenvTest {
     @Test
     void refusesNameWithNul() {
         MatcherAssert.assertThat(
-            "the 'name' attribute carrying a NUL must be refused by name, but it wasnt",
+            "posix.env did not name the argument that it refuses",
             Assertions.assertThrows(
-                ExAbstract.class,
-                () -> new Dataized(
-                    new PhApplication(
-                        new EOposix$EOenv(),
-                        "name",
-                        new Data.ToPhi(String.join(String.valueOf((char) 0), "PATH", "nope"))
-                    ).take("code")
-                ).take(),
-                "a 'name' attribute with a NUL was expected to fail"
+                ExFailure.class,
+                () -> Dataized.bytes(
+                    Phi.Φ.take("posix").take("env")
+                        .with(0, Literal.text("плюшка\0щи"))
+                        .take("code")
+                ),
+                "posix.env took a NUL in 'name'"
             ).getMessage(),
-            Matchers.allOf(
-                Matchers.containsString("'name' attribute"),
-                Matchers.containsString("NUL")
-            )
+            Matchers.startsWith("the 'name' attribute (плюшка")
         );
     }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void putsTrueIntoTheCodeOfVariableItFinds() {
+    void readsValueOfVariable() {
         MatcherAssert.assertThat(
-            "a variable that is set must put true into the code, but it didnt",
-            new Dataized(
-                new PhApplication(
-                    new EOposix$EOenv(), "name", new Data.ToPhi("PATH")
-                ).take("v🌵cde")
-            ).asBool(),
-            Matchers.is(true)
-        );
-    }
-
-    @Test
-    @DisabledOnOs(OS.WINDOWS)
-    void putsFalseIntoTheCodeOfVariableItMisses() {
-        MatcherAssert.assertThat(
-            "a variable that is not set must put false into the code, but it didnt",
-            new Dataized(
-                new PhApplication(
-                    new EOposix$EOenv(),
-                    "name",
-                    new Data.ToPhi(
-                        String.format("EO_UNSET_%d", new SecureRandom().nextInt(1_000_000))
-                    )
-                ).take("v🌵cde")
-            ).asBool(),
-            Matchers.is(false)
+            "posix.env did not give the value that Java sees",
+            Dataized.text(
+                new Calls("posix").phi("env", Literal.text("PATH")).take("value")
+            ),
+            Matchers.equalTo(System.getenv("PATH"))
         );
     }
 }

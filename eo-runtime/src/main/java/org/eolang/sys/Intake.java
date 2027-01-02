@@ -6,15 +6,14 @@ package org.eolang.sys;
 
 import java.util.Arrays;
 import java.util.function.ToIntBiFunction;
-import org.eolang.Data;
 import org.eolang.Expect;
-import org.eolang.Natural;
+import org.eolang.Literal;
 import org.eolang.Phi;
 
 /**
  * What a call that reads into a buffer hands back, as a {@code read-return}.
  *
- * <p>The size is agreed before the library is reached: {@link Natural} turns
+ * <p>The size is agreed before the library is reached: {@link Expect} turns
  * down a negative or fractional one and {@link Buffer} one the heap cannot
  * hold. The call then fills the buffer and says how much of it it filled, and
  * only that much comes back as the data, so a failed call, which fills
@@ -30,7 +29,7 @@ public final class Intake {
     /**
      * How many bytes to read.
      */
-    private final Expect<Phi> size;
+    private final Phi size;
 
     /**
      * The {@code read-return} of the platform, still empty.
@@ -50,7 +49,7 @@ public final class Intake {
      * @param call The C function filling the buffer
      */
     public Intake(
-        final Expect<Phi> size, final Phi forma, final ToIntBiFunction<byte[], Integer> call
+        final Phi size, final Phi forma, final ToIntBiFunction<byte[], Integer> call
     ) {
         this.size = size;
         this.forma = forma;
@@ -60,15 +59,14 @@ public final class Intake {
     /**
      * Return it.
      *
-     * @return A copy of the {@code read-return}, filled
+     * @return The {@code read-return}, filled
      */
     public Phi it() {
-        final int length = new Natural(this.size).it();
+        final int length = Expect.natural("the 'size' attribute", this.size);
         final byte[] buffer = new Buffer("the 'size' attribute", length).it();
         final int count = this.call.applyAsInt(buffer, length);
-        final Phi result = this.forma.copy();
-        result.put(0, new Data.ToPhi(count));
-        result.put(1, new Data.ToPhi(Arrays.copyOf(buffer, Math.max(count, 0))));
-        return result;
+        return this.forma
+            .with(0, Literal.number(count))
+            .with(1, Literal.bytes(Arrays.copyOf(buffer, Math.max(count, 0))));
     }
 }

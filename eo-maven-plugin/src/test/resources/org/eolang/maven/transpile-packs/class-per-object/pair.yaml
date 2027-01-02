@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+# Two voids are filled one after another, and a void with two names gives one answer.
+sheets:
+  - /org/eolang/maven/transpile/name-classes.xsl
+  - /org/eolang/maven/transpile/junit-class.xsl
+  - /org/eolang/maven/transpile/owners.xsl
+  - /org/eolang/maven/transpile/flat-classes.xsl
+  - /org/eolang/maven/transpile/members.xsl
+  - /org/eolang/maven/transpile/void-names.xsl
+  - /org/eolang/maven/transpile/literals.xsl
+  - /org/eolang/maven/transpile/long-bytes.xsl
+  - /org/eolang/maven/transpile/ready-objects.xsl
+  - /org/eolang/maven/transpile/arguments.xsl
+  - /org/eolang/maven/transpile/expressions.xsl
+  - /org/eolang/maven/transpile/take-cases.xsl
+  - /org/eolang/maven/transpile/take-groups.xsl
+  - /org/eolang/maven/transpile/print-classes.xsl
+asserts:
+  - /object[not(errors)]
+  - //class[@java-name='org.eolang.EOpair']/java[contains(normalize-space(.), 'private EOpair() { this(null, null); }')]
+  - //class[@java-name='org.eolang.EOpair']/java[contains(normalize-space(.), 'private EOpair(final Later _a, final Later _b) { this._a = _a; this._b = _b; }')]
+  - >-
+    //class[@java-name='org.eolang.EOpair']/java[contains(normalize-space(.), 'case "v🌵a": case "first": return this._a(); case "v🌵b": case "second": return this._b(); case "φ": return this.φ();')]
+  - //class[@java-name='org.eolang.EOpair']/java[contains(normalize-space(.), 'if (pos == 0 && this._a == null) { result = new EOpair(obj, this._b); } else if (pos < 2 && this._b == null) { result = new EOpair(this._a, obj); } else {')]
+  - //class[@java-name='org.eolang.EOpair']/java[contains(normalize-space(.), 'if ("v🌵a".equals(name) && this._a == null) { result = this.with(0, obj); } else if ("v🌵b".equals(name) && this._b == null) { result = this.with(1, obj); } else {')]
+  - //class[@java-name='org.eolang.EOpair']/java[contains(normalize-space(.), 'this.φ = this._a().take("minus").with(0, this::_b);')]
+  - //class[@java-name='org.eolang.EOpair']/java[not(contains(., '_first'))]
+  - //class[@java-name='org.eolang.EOpair']/java[not(contains(., '_second'))]
+input: |
+  [a b] > pair
+    a.minus b > @
+    a > first
+    b > second
